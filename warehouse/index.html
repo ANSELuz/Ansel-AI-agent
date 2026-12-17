@@ -122,6 +122,11 @@ span.ph{width:44px;height:44px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1b2433;color:#fff;padding:10px 16px;border-radius:12px;transition:transform .25s,opacity .25s;z-index:60;max-width:92vw;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .toast.bad{background:#a12020}
+.meter{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.meter.warn i{background:var(--amber)}
+.meter.bad i{background:var(--red)}
+.stat.u b{font-size:18px;white-space:nowrap}
 @media (max-width:760px){
   .stats{grid-template-columns:repeat(2,1fr)}
   .brand small{display:none}
@@ -163,8 +168,8 @@ const weekRange = k => { const [y, m, d] = k.split('-').map(Number); const f = x
 const byAt = (a, b) => String(a.at || '').localeCompare(String(b.at || ''));
 const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
 const UNITS = ['dona','kg','litr','metr','m²','quti','qop','rulon','juft','komplekt','boshqa'];
-const ACT = { create:["Qo'shdi",'ok'], update:['Tahrirladi','info'], delete:["O'chirdi",'bad'], in:['Kirim','ok'], out:['Chiqim','warn'], transfer:["Ko'chirdi",'purple'], snapshot:['Ostatka saqladi','gray'] };
-const ENT = { warehouse:'Sklad', row:'Qator', item:'Tovar', snapshot:'Haftalik ostatka' };
+const ACT = { create:["Qo'shdi",'ok'], update:['Tahrirladi','info'], delete:["O'chirdi",'bad'], in:['Kirim','ok'], out:['Chiqim','warn'], transfer:["Ko'chirdi",'purple'], snapshot:['Ostatka saqladi','gray'], restore:['Zaxiradan tiklandi','gray'] };
+const ENT = { warehouse:'Sklad', row:'Qator', item:'Tovar', snapshot:'Haftalik ostatka', backup:'Zaxira' };
 const F = (label, name, val = '', attrs = '') => `<label>${label}<input name="${name}" value="${esc(val)}" ${attrs}></label>`;
 const fname = s => String(s || 'sklad').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'sklad';
 const isPhoto = s => typeof s === 'string' && s.startsWith('data:image/') && s.length < 260000;
@@ -172,7 +177,7 @@ const photoTag = (i, cls = 'th') => isPhoto(i.photo) ? `<img class="${cls}" src=
 const qtyText = (h, unit) => { if (h.qty === null || h.qty === undefined) return '—'; const q = h.qty; const sign = q > 0 ? '+' : q < 0 ? '−' : ''; return `${sign}${num(Math.abs(q))} ${esc(h.unit || unit || '')}${h.action === 'update' ? ' (tuzatish)' : ''}`; };
 const qtyCls = h => (h.qty > 0 ? 'plus' : h.qty < 0 ? 'minus' : '');
 
-const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null, ro: false, backupInfo: null };
+const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null, ro: false, usage: null, restore: null };
 let db = null, dl = null, ME = '', modalClosable = true, closeHook = null;
 try { ME = (localStorage.getItem('ansel-uz-user') || '').trim(); } catch {}
 const useCap = async n => { try { return (await window.claude?.use?.(n)) ?? null; } catch { return null; } };
@@ -574,6 +579,19 @@ const ACTIONS = {
   },
   'snap-save': () => snapSave().catch(e => toast(errTxt(e), true)),
   backup: async () => { await makeBackup(); paintAll(); },
+  'usage-check': async () => { const r = await countAll(); const u = await saveUsage(r.counts, r.bytes); toast(`Hisoblandi: ${u.docs} ta hujjat`); paintAll(); },
+  'restore-cancel': () => { S.restore = null; paintAll(); },
+  'restore-go': () => {
+    const r = S.restore; if (!r) return;
+    formModal('Zaxiradan tiklash', `<p>«<b>${esc(r.name)}</b>» fayli: <b>${r.total}</b> ta hujjat.</p>
+      <p class="muted">Bir xil ID li hujjatlar zaxiradagi nusxa bilan almashtiriladi. Odatda yangi, bo'sh artefaktga tiklanadi. Jarayon tugaguncha sahifani yopmang.</p>
+      <p id="rprog" class="muted"></p>`, 'Ha, tiklash', async () => {
+      need();
+      const n = await restoreRun(r.data);
+      S.restore = null;
+      toast(`Tiklandi: ${n} ta hujjat`);
+    });
+  },
   'snap-dl': id => { const s = S.snaps.find(x => x.id === id); if (s) saveFile(`ANSEL-UZ_ostatka_${s.id}.csv`, snapCsv(s)); },
   'csv-wh': () => { const w = curWhObj(); saveFile(`ANSEL-UZ_${fname(w?.name)}_${ymd(new Date())}.csv`, stockCsv(whItems(), w?.name || '')); },
   'csv-all': () => saveFile(`ANSEL-UZ_hamma-skladlar_${ymd(new Date())}.csv`, stockCsv(S.items, 'hamma skladlar')),
@@ -605,13 +623,14 @@ document.addEventListener('click', async e => {
     const rs = S.rows.filter(r => r.warehouseId === t.value).sort(byAt);
     $('trRow').innerHTML = rs.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('') || '<option value="">(qator yo\'q)</option>';
   }
+  else if (t.id === 'restoreFile' && t.files && t.files[0]) prepareRestore(t.files[0]);
   else if (t.name === 'photo' && t.files && t.files[0] && $('pp')) {
     $('pp').innerHTML = `<img class="photo-lg" src="${esc(URL.createObjectURL(t.files[0]))}" alt="">`;
   }
 }));
 
 /* ---------- painting ---------- */
-const WRITE = new Set(['wh-add','wh-rename','row-add','row-rename','row-del','item-add','item-edit','item-in','item-out','item-move','item-del','snap-save']);
+const WRITE = new Set(['wh-add','wh-rename','row-add','row-rename','row-del','item-add','item-edit','item-in','item-out','item-move','item-del','snap-save','usage-check','restore-go']);
 function applyRO() {
   document.documentElement.classList.toggle('ro', S.ro);
   document.querySelectorAll('[data-act]').forEach(b => { b.style.display = S.ro && WRITE.has(b.dataset.act) ? 'none' : ''; });
@@ -626,6 +645,7 @@ function paintBanner() {
   else if (S.dbChecked && !db) h = `<div class="banner bad"><span>Ma'lumotlar bazasiga ulanish yo'q. Sahifani claude.ai ichida oching va yangilang. Ma'lumotlar saqlanmaydi.</span></div>`;
   else if (S.err) h = `<div class="banner bad"><span>Ulanish muammosi (${esc(S.err)}). Sahifani yangilang.</span></div>`;
   else if (S.slow && !S.ready.wh) h = `<div class="banner"><span>Ma'lumotlar hali kelmayapti. Internet aloqasini tekshiring…</span></div>`;
+  else if (S.usage && S.usage.docs >= DOC_LIMIT * 0.8) h = `<div class="banner ${S.usage.docs >= DOC_LIMIT * 0.9 ? 'bad' : ''}"><span>⚠ Ma'lumotlar bazasi ${Math.round(S.usage.docs / DOC_LIMIT * 100)}% to'ldi (${S.usage.docs} / 25 000 hujjat). Zaxira oling va «Zaxira» bo'limiga qarang.</span><button class="btn sm" data-act="view" data-id="backup">Zaxira bo'limi</button></div>`;
   else if (S.ready.snaps && S.wh.length && !S.snaps.some(s => s.id === weekKeyOf())) h = `<div class="banner"><span>📅 Bu haftaning (${weekRange(weekKeyOf())}) ostatkasi hali saqlanmagan.</span><button class="btn pri sm" data-act="snap-save">Saqlash va telefonga yuklab olish</button></div>`;
   $('banner').innerHTML = h;
 }
@@ -722,7 +742,8 @@ function stockView() {
     + (list.length ? `<div class="tw"><table><thead><tr><th>Qator</th><th>Tovar</th><th>Kod</th><th class="r">Qoldiq</th><th>Birlik</th><th class="hm">Min.</th><th>Holat</th><th class="hm">Yangilangan</th></tr></thead><tbody>${trs}</tbody></table></div>` : empty("Ma'lumot topilmadi"));
 }
 const LABEL = { warehouses: 'Skladlar', rows: 'Qatorlar', items: 'Tovarlar', log: 'Tarix yozuvlari', snapshots: 'Haftalik ostatka' };
-async function makeBackup() {
+const DOC_LIMIT = 25000, BYTE_LIMIT = 100000000;
+async function countAll() {
   need();
   const data = {}, counts = {};
   for (const c of Object.keys(LABEL)) {
@@ -730,20 +751,89 @@ async function makeBackup() {
     data[c] = s.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() }));
     counts[c] = data[c].length;
   }
+  return { data, counts, bytes: JSON.stringify(data).length };
+}
+async function saveUsage(counts, bytes) {
+  const u = { docs: Object.values(counts).reduce((a, b) => a + b, 0), bytes, counts, at: new Date().toISOString(), by: ME };
+  S.usage = u;
+  try { await db.collection('meta').doc('usage').set(u); } catch {}
+  return u;
+}
+async function makeBackup() {
+  const { data, counts, bytes } = await countAll();
   const text = JSON.stringify({ app: 'ANSEL UZ', exportedAt: new Date().toISOString(), by: ME, collections: data });
-  S.backupInfo = { counts, bytes: text.length, at: new Date().toISOString(), by: ME };
+  await saveUsage(counts, bytes);
   await saveFile(`ANSEL-UZ_zaxira_${ymd(new Date())}.json`, text);
 }
+async function prepareRestore(file) {
+  if (S.ro) return toast("Sizda tiklash huquqi yo'q: faqat ko'rish", true);
+  try {
+    const d = JSON.parse(await file.text());
+    if (d?.app !== 'ANSEL UZ' || !d.collections || typeof d.collections !== 'object') throw new Error('Bu ANSEL UZ zaxira fayli emas');
+    const counts = {}; let total = 0;
+    for (const c of Object.keys(LABEL)) { counts[c] = Array.isArray(d.collections[c]) ? d.collections[c].length : 0; total += counts[c]; }
+    S.restore = { name: file.name, data: d.collections, counts, total, at: d.exportedAt || '', by: d.by || '' };
+    paintAll();
+  } catch (e) { toast(e instanceof SyntaxError ? 'Fayl JSON emas: ANSEL UZ zaxira faylini tanlang' : errTxt(e), true); }
+}
+async function restoreRun(bk) {
+  need();
+  const order = Object.keys(LABEL);
+  const total = order.reduce((a, c) => a + (Array.isArray(bk[c]) ? bk[c].length : 0), 0);
+  let done = 0;
+  for (const c of order) {
+    const list = (Array.isArray(bk[c]) ? bk[c] : []).filter(d => d && typeof d.id === 'string' && d.id);
+    for (let i = 0; i < list.length; i += 100) {
+      const part = list.slice(i, i + 100);
+      await Promise.all(part.map(({ id, ...rest }) => db.collection(c).doc(id).set(rest)));
+      done += part.length;
+      const p = $('rprog'); if (p) p.textContent = `Tiklanmoqda: ${done} / ${total}…`;
+    }
+  }
+  await logAct({ action: 'restore', entity: 'backup', name: 'Zaxira', detail: `${done} ta hujjat tiklandi` });
+  const r = await countAll();
+  await saveUsage(r.counts, r.bytes);
+  return done;
+}
+function lvlOf(p) { return p >= 90 ? 'bad' : p >= 80 ? 'warn' : ''; }
+function usageBox() {
+  const u = S.usage;
+  if (!u) return '<p class="muted">Hali hisoblanmagan. «↻ Hisoblash» tugmasini bosing.</p>';
+  const dp = Math.min(100, u.docs / DOC_LIMIT * 100), bp = Math.min(100, u.bytes / BYTE_LIMIT * 100);
+  const trs = Object.entries(LABEL).map(([k, l]) => `<tr><td><b>${esc(l)}</b></td><td class="r">${u.counts?.[k] ?? 0}</td></tr>`).join('');
+  return `<div class="stats">
+      <div class="stat u ${lvlOf(dp)}"><b>${u.docs} / 25 000</b><span>Hujjatlar: ${dp.toFixed(1)}%</span><div class="meter ${lvlOf(dp)}"><i style="width:${dp.toFixed(1)}%"></i></div></div>
+      <div class="stat u ${lvlOf(bp)}"><b>${u.bytes < 1048576 ? Math.round(u.bytes / 1024) + ' KB' : (u.bytes / 1048576).toFixed(1) + ' MB'} / 100 MB</b><span>Taxminiy hajm: ${bp.toFixed(1)}%</span><div class="meter ${lvlOf(bp)}"><i style="width:${bp.toFixed(1)}%"></i></div></div>
+    </div>
+    <p class="muted">Oxirgi hisob: ${fmtDT(u.at)} · ${esc(u.by)}</p>
+    <div class="tw"><table><thead><tr><th>Ma'lumot turi</th><th class="r">Hujjatlar soni</th></tr></thead><tbody>${trs}</tbody></table></div>`;
+}
+function restoreBox() {
+  if (S.ro) return '';
+  const r = S.restore;
+  if (!r) return `<h4 class="sec">Zaxiradan tiklash</h4>
+    <p class="muted">Zaxira faylini (ANSEL-UZ_zaxira_….json) tanlang. Ma'lumotlar shu fayldan yangi, bo'sh artefaktga qaytariladi.</p>
+    <div class="fm"><input type="file" id="restoreFile" accept=".json,application/json"></div>`;
+  const cur = S.usage ? S.usage.docs : null;
+  const after = cur === null ? null : cur + r.total;
+  let msg = '', can = false;
+  if (r.total > DOC_LIMIT) msg = `<span class="badge bad">Sig'maydi</span> Bu zaxirada ${r.total} ta hujjat bor: 25 000 limitdan katta.`;
+  else if (after === null) msg = `<span class="badge warn">Hisoblanmagan</span> Avval «↻ Hisoblash» tugmasini bosing, limit tekshiriladi.`;
+  else if (after > DOC_LIMIT) msg = `<span class="badge bad">Limitdan oshadi</span> Hozir ${cur} ta + zaxira ${r.total} ta = ${after}. Yangi artefakt oching.`;
+  else { can = true; msg = `Hozir ${cur} ta + zaxira ${r.total} ta = <b>${after}</b> / 25 000. Tiklash mumkin.`; }
+  const trs = Object.entries(r.counts).map(([k, v]) => `<tr><td>${esc(LABEL[k])}</td><td class="r">${v}</td></tr>`).join('');
+  return `<h4 class="sec">Zaxiradan tiklash: ${esc(r.name)}</h4>
+    <p class="muted">Zaxira sanasi: ${fmtDT(r.at)} · ${esc(r.by || '—')}</p>
+    <div class="tw"><table><thead><tr><th>Ma'lumot turi</th><th class="r">Hujjatlar</th></tr></thead><tbody>${trs}</tbody></table></div>
+    <p class="mt">${msg}</p>
+    <div class="acts mt">${can ? '<button class="btn pri" data-act="restore-go">Tiklash…</button>' : ''}<button class="btn ghost" data-act="restore-cancel">Bekor qilish</button></div>`;
+}
 function backupView() {
-  const i = S.backupInfo;
-  const total = i ? Object.values(i.counts).reduce((a, b) => a + b, 0) : 0;
-  const trs = i ? Object.entries(i.counts).map(([k, v]) => `<tr><td><b>${esc(LABEL[k])}</b></td><td class="r">${v}</td></tr>`).join('') : '';
-  return `<div class="panel"><div class="bar"><div><h3>Zaxira va hajm</h3><div class="muted">Ma'lumotlar Claude bazasida saqlanadi. Muhim ma'lumotni kompyuter yoki telefoningizda ham saqlab turing.</div></div>
-      <button class="btn pri" data-act="backup">⬇ Zaxira olish (JSON)</button></div>
-    ${i ? `<p class="muted">Oxirgi hisob: ${fmtDT(i.at)} · ${esc(i.by)}. Jami hujjat: <b>${total}</b> / 25 000 · taxminiy hajm: <b>${(i.bytes / 1048576).toFixed(2)} MB</b> / 100 MB</p>
-      <div class="tw"><table><thead><tr><th>Ma'lumot turi</th><th class="r">Hujjatlar soni</th></tr></thead><tbody>${trs}</tbody></table></div>`
-      : '<p class="muted">Hujjatlar soni va hajmni ko\'rish uchun «Zaxira olish» tugmasini bosing.</p>'}
-    <p class="muted mt">Har bir amal (kirim, chiqim, qo'shish, o'chirish) tarixda alohida hujjat bo'ladi, shuning uchun hujjatlar soni vaqt o'tishi bilan ko'payadi.</p></div>`;
+  return `<div class="panel"><div class="bar"><div><h3>Hajm va zaxira</h3><div class="muted">Ma'lumotlar Claude bazasida saqlanadi. Oyiga bir marta zaxira olib, faylni telefon yoki kompyuteringizda saqlang.</div></div>
+      <div class="acts"><button class="btn" data-act="usage-check">↻ Hisoblash</button><button class="btn pri" data-act="backup">⬇ Zaxira olish (JSON)</button></div></div>
+    ${usageBox()}
+    ${restoreBox()}
+    <p class="muted mt">Har bir amal (kirim, chiqim, qo'shish, o'chirish) tarixda alohida hujjat bo'ladi, shuning uchun hujjatlar soni vaqt o'tishi bilan ko'payadi. Limitga 80% yetganda sahifa tepasida ogohlantirish chiqadi.</p></div>`;
 }
 function weeklyView() {
   const wk = weekKeyOf();
@@ -801,6 +891,7 @@ function startSubs() {
   C('items').onSnapshot(s => { S.items = s.docs.filter(d => d.exists).map(normItem); S.ready.items = true; paintAll(); }, onErr);
   C('log').orderBy('at', 'desc').limit(1000).onSnapshot(s => { S.log = s.docs.filter(d => d.exists).map(norm); S.ready.log = true; paintAll(); }, onErr);
   C('snapshots').onSnapshot(s => { S.snaps = s.docs.filter(d => d.exists).map(norm).sort((a, b) => b.id.localeCompare(a.id)); S.ready.snaps = true; paintAll(); }, onErr);
+  C('meta').onSnapshot(s => { const d = s.docs.find(x => x.id === 'usage'); S.usage = d && d.exists ? d.data() : null; paintAll(); }, () => {});
 }
 
 /* ---------- boot ---------- */
