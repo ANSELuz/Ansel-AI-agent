@@ -172,7 +172,7 @@ const photoTag = (i, cls = 'th') => isPhoto(i.photo) ? `<img class="${cls}" src=
 const qtyText = (h, unit) => { if (h.qty === null || h.qty === undefined) return '—'; const q = h.qty; const sign = q > 0 ? '+' : q < 0 ? '−' : ''; return `${sign}${num(Math.abs(q))} ${esc(h.unit || unit || '')}${h.action === 'update' ? ' (tuzatish)' : ''}`; };
 const qtyCls = h => (h.qty > 0 ? 'plus' : h.qty < 0 ? 'minus' : '');
 
-const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null, ro: false };
+const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null, ro: false, backupInfo: null };
 let db = null, dl = null, ME = '', modalClosable = true, closeHook = null;
 try { ME = (localStorage.getItem('ansel-uz-user') || '').trim(); } catch {}
 const useCap = async n => { try { return (await window.claude?.use?.(n)) ?? null; } catch { return null; } };
@@ -573,6 +573,7 @@ const ACTIONS = {
     });
   },
   'snap-save': () => snapSave().catch(e => toast(errTxt(e), true)),
+  backup: async () => { await makeBackup(); paintAll(); },
   'snap-dl': id => { const s = S.snaps.find(x => x.id === id); if (s) saveFile(`ANSEL-UZ_ostatka_${s.id}.csv`, snapCsv(s)); },
   'csv-wh': () => { const w = curWhObj(); saveFile(`ANSEL-UZ_${fname(w?.name)}_${ymd(new Date())}.csv`, stockCsv(whItems(), w?.name || '')); },
   'csv-all': () => saveFile(`ANSEL-UZ_hamma-skladlar_${ymd(new Date())}.csv`, stockCsv(S.items, 'hamma skladlar')),
@@ -635,7 +636,7 @@ function paintWhs() {
     + '<button class="chip add" data-act="wh-add">+ Sklad qo\'shish</button>';
 }
 function paintViewTabs() {
-  const tabs = [['rows', 'Qatorlar'], ['stock', 'Ostatka'], ['weekly', 'Haftalik hisobot'], ['log', 'Tarix']];
+  const tabs = [['rows', 'Qatorlar'], ['stock', 'Ostatka'], ['weekly', 'Haftalik hisobot'], ['log', 'Tarix'], ['backup', 'Zaxira']];
   $('tabs').innerHTML = tabs.map(([k, l]) => `<button class="tab ${S.view === k ? 'on' : ''}" data-act="view" data-id="${k}">${l}</button>`).join('');
 }
 function paintToolbar() {
@@ -720,6 +721,30 @@ function stockView() {
       <div class="acts"><button class="btn" data-act="csv-wh">⬇ Joriy sklad (CSV)</button><button class="btn" data-act="csv-all">⬇ Barcha skladlar (CSV)</button></div></div>`
     + (list.length ? `<div class="tw"><table><thead><tr><th>Qator</th><th>Tovar</th><th>Kod</th><th class="r">Qoldiq</th><th>Birlik</th><th class="hm">Min.</th><th>Holat</th><th class="hm">Yangilangan</th></tr></thead><tbody>${trs}</tbody></table></div>` : empty("Ma'lumot topilmadi"));
 }
+const LABEL = { warehouses: 'Skladlar', rows: 'Qatorlar', items: 'Tovarlar', log: 'Tarix yozuvlari', snapshots: 'Haftalik ostatka' };
+async function makeBackup() {
+  need();
+  const data = {}, counts = {};
+  for (const c of Object.keys(LABEL)) {
+    const s = await db.collection(c).get();
+    data[c] = s.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() }));
+    counts[c] = data[c].length;
+  }
+  const text = JSON.stringify({ app: 'ANSEL UZ', exportedAt: new Date().toISOString(), by: ME, collections: data });
+  S.backupInfo = { counts, bytes: text.length, at: new Date().toISOString(), by: ME };
+  await saveFile(`ANSEL-UZ_zaxira_${ymd(new Date())}.json`, text);
+}
+function backupView() {
+  const i = S.backupInfo;
+  const total = i ? Object.values(i.counts).reduce((a, b) => a + b, 0) : 0;
+  const trs = i ? Object.entries(i.counts).map(([k, v]) => `<tr><td><b>${esc(LABEL[k])}</b></td><td class="r">${v}</td></tr>`).join('') : '';
+  return `<div class="panel"><div class="bar"><div><h3>Zaxira va hajm</h3><div class="muted">Ma'lumotlar Claude bazasida saqlanadi. Muhim ma'lumotni kompyuter yoki telefoningizda ham saqlab turing.</div></div>
+      <button class="btn pri" data-act="backup">⬇ Zaxira olish (JSON)</button></div>
+    ${i ? `<p class="muted">Oxirgi hisob: ${fmtDT(i.at)} · ${esc(i.by)}. Jami hujjat: <b>${total}</b> / 25 000 · taxminiy hajm: <b>${(i.bytes / 1048576).toFixed(2)} MB</b> / 100 MB</p>
+      <div class="tw"><table><thead><tr><th>Ma'lumot turi</th><th class="r">Hujjatlar soni</th></tr></thead><tbody>${trs}</tbody></table></div>`
+      : '<p class="muted">Hujjatlar soni va hajmni ko\'rish uchun «Zaxira olish» tugmasini bosing.</p>'}
+    <p class="muted mt">Har bir amal (kirim, chiqim, qo'shish, o'chirish) tarixda alohida hujjat bo'ladi, shuning uchun hujjatlar soni vaqt o'tishi bilan ko'payadi.</p></div>`;
+}
 function weeklyView() {
   const wk = weekKeyOf();
   const cur = S.snaps.find(s => s.id === wk);
@@ -746,6 +771,7 @@ function paintView() {
   if (!S.ready.wh) h = empty(S.dbChecked && !db ? "Ma'lumotlar bazasiga ulanish yo'q" : "Ma'lumotlar yuklanmoqda…");
   else if (v === 'weekly') h = weeklyView();
   else if (v === 'log') h = logView();
+  else if (v === 'backup') h = backupView();
   else if (!S.curWh) h = empty(S.wh.length ? 'Sklad tanlang' : "Hali sklad yo'q. Yuqoridagi «+ Sklad qo'shish» tugmasi bilan birinchi skladni qo'shing.");
   else if (v === 'stock') h = stockView();
   else h = rowsView();
