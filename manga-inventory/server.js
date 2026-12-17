@@ -3,6 +3,7 @@
 // Manga ombori — 2 ta sklad, qatorlar va tovarlar hisobi.
 // Faqat Node.js (v22.13+) kerak: tashqi kutubxona o'rnatish shart emas.
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
@@ -12,6 +13,13 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'inventory.db');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+// Umumiy parol. Bo'sh bo'lsa, kirish so'ralmaydi (faqat lokal sinov uchun).
+const APP_PASSWORD = process.env.APP_PASSWORD || '';
+const SESSION_COOKIE = 'ombor_session';
+const SESSION_TOKEN = crypto.randomBytes(32).toString('hex'); // server qayta ishga tushsa, qayta kiriladi
+// Kirish talab qilinmaydigan yo'llar: kirish sahifasi, PWA fayllari, ikonkalar.
+const PUBLIC_PATHS = new Set(['/login.html', '/manifest.webmanifest', '/sw.js']);
 
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_TEXT = 200;
@@ -312,6 +320,55 @@ async function handleApi(req, res, url) {
   sendJson(res, status, payload);
 }
 
+// ---------- Kirish (umumiy parol) ----------
+
+const sha256 = (value) => crypto.createHash('sha256').update(value).digest();
+
+function passwordMatches(given) {
+  // Ikkala qiymat hash qilinadi: shunda uzunligi farqi ham vaqt orqali bilinmaydi.
+  return crypto.timingSafeEqual(sha256(given), sha256(APP_PASSWORD));
+}
+
+function parseCookies(header) {
+  const cookies = {};
+  for (const part of String(header || '').split(';')) {
+    const index = part.indexOf('=');
+    if (index > 0) cookies[part.slice(0, index).trim()] = part.slice(index + 1).trim();
+  }
+  return cookies;
+}
+
+function isLoggedIn(req) {
+  if (!APP_PASSWORD) return true;
+  const token = parseCookies(req.headers.cookie)[SESSION_COOKIE] || '';
+  return token.length === SESSION_TOKEN.length
+    && crypto.timingSafeEqual(Buffer.from(token), Buffer.from(SESSION_TOKEN));
+}
+
+function cookieAttributes(req) {
+  const secure = req.headers['x-forwarded-proto'] === 'https' || process.env.COOKIE_SECURE === '1';
+  return `Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
+}
+
+async function handleLogin(req, res) {
+  if (!APP_PASSWORD) return sendJson(res, 200, { ok: true });
+  const body = await readJson(req);
+  if (typeof body.password !== 'string' || !passwordMatches(body.password)) {
+    throw new ApiError(401, "Parol noto'g'ri");
+  }
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${SESSION_TOKEN}; ${cookieAttributes(req)}; Max-Age=2592000`);
+  sendJson(res, 200, { ok: true });
+}
+
+function handleLogout(req, res) {
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; ${cookieAttributes(req)}; Max-Age=0`);
+  sendJson(res, 200, { ok: true });
+}
+
+function handleSession(req, res) {
+  sendJson(res, 200, { passwordRequired: Boolean(APP_PASSWORD), loggedIn: isLoggedIn(req) });
+}
+
 // ---------- Statik fayllar ----------
 
 const MIME_TYPES = {
@@ -321,6 +378,7 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
 function serveStatic(req, res, url) {
@@ -351,7 +409,20 @@ function serveStatic(req, res, url) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
-    if (url.pathname.startsWith('/api/')) {
+    const { pathname } = url;
+
+    if (pathname === '/api/login' && req.method === 'POST') return await handleLogin(req, res);
+    if (pathname === '/api/logout' && req.method === 'POST') return handleLogout(req, res);
+    if (pathname === '/api/session' && req.method === 'GET') return handleSession(req, res);
+
+    const isPublic = PUBLIC_PATHS.has(pathname) || pathname.startsWith('/icons/');
+    if (!isPublic && !isLoggedIn(req)) {
+      if (pathname.startsWith('/api/')) return sendJson(res, 401, { error: 'Avval tizimga kiring' });
+      res.writeHead(302, { Location: '/login.html' });
+      return res.end();
+    }
+
+    if (pathname.startsWith('/api/')) {
       await handleApi(req, res, url);
     } else if (req.method === 'GET' || req.method === 'HEAD') {
       serveStatic(req, res, url);
@@ -367,6 +438,9 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`Manga ombori ishga tushdi: http://localhost:${PORT}`);
+  if (!APP_PASSWORD) {
+    console.warn("Ogohlantirish: APP_PASSWORD o'rnatilmagan. Dastur parolsiz ochiq — internetga joylashda parol qo'ying.");
+  }
 });
 
 function shutdown() {

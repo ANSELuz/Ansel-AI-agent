@@ -56,8 +56,35 @@
       throw new Error("Server bilan aloqa yo'q");
     }
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401) {
+      // Sessiya tugagan: qayta kirish sahifasiga o'tamiz.
+      location.href = '/login.html';
+      throw new Error("Sessiya tugadi. Qayta kiring");
+    }
     if (!res.ok) throw new Error(data.error || `Xatolik (${res.status})`);
     return data;
+  }
+
+  async function setupSession() {
+    try {
+      const res = await fetch('/api/session');
+      const info = await res.json();
+      document.getElementById('logout').hidden = !info.passwordRequired;
+    } catch {
+      // Aloqa yo'q bo'lsa, tugma yashirin qoladi.
+    }
+  }
+
+  document.getElementById('logout').addEventListener('click', async () => {
+    try {
+      await fetch('/api/logout', { method: 'POST' });
+    } finally {
+      location.href = '/login.html';
+    }
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 
   function findRow(id) {
@@ -475,5 +502,6 @@
     if (!document.hidden) refresh();
   }, POLL_MS);
 
+  setupSession();
   route();
 })();

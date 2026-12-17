@@ -37,7 +37,14 @@ body {
   color: #fff;
 }
 .brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 18px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
 .status { font-size: 13px; color: #9ca3af; white-space: nowrap; }
+.logout {
+  background: transparent; border: 1px solid #4b5563; color: #e5e7eb; border-radius: 8px;
+  padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.logout:hover { background: #1f2937; }
+[hidden] { display: none !important; }
 .status.ok { color: #34d399; }
 .status.bad { color: #f87171; }
 

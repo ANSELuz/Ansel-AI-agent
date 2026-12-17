@@ -3,13 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Manga do'koni ombor hisobi: skladlar, qatorlar va tovarlar">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ombor">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Manga ombori</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topbar">
     <a href="#/" class="brand">📚 Manga ombori</a>
-    <span id="status" class="status">● Ulanmoqda…</span>
+    <div class="topbar-right">
+      <span id="status" class="status">● Ulanmoqda…</span>
+      <button type="button" id="logout" class="logout" hidden>Chiqish</button>
+    </div>
   </header>
 
   <main id="app"></main>

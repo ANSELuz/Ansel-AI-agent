@@ -31,36 +31,57 @@ Brauzerda oching: http://localhost:3000
 Lokal tarmoqdagi boshqa qurilmadan (telefon, boshqa kompyuter) kirish uchun server kompyuterining IP manzilidan foydalaning:
 `http://192.168.x.x:3000`.
 
-## Internetga joylash
+## Internetga joylash va parol
 
-Dasturni hammaga onlayn ko'rsatish uchun Node.js ishlaydigan istalgan hostingga joylang (masalan, VPS, Render, Railway).
-Muhim: ma'lumotlar `data/inventory.db` faylida saqlanadi, shuning uchun hosting **doimiy disk** (persistent storage) bera olishi kerak.
-Yoki `DB_PATH` o'zgaruvchisi bilan bazaning joyini boshqa, doimiy papkaga ko'rsating.
+Dastur hammaga onlayn ishlashi uchun Node.js ishlaydigan serverga joylanadi (masalan, VPS yoki doimiy disk beradigan hosting).
+Ma'lumotlar `data/inventory.db` faylida saqlanadi, shuning uchun hostingda **doimiy disk** bo'lishi shart
+(yoki `DB_PATH` bilan doimiy papkani ko'rsating). Bepul tariflarda disk har qayta ishga tushirishda tozalanishi mumkin.
 
-Sozlamalar (ixtiyoriy):
+**Parol qo'yish majburiy.** Serverga `APP_PASSWORD` o'zgaruvchisini bering. Shunda hamma kirish uchun shu parolni kiritadi.
+Parol bo'lmasa, dastur parolsiz ochiq bo'ladi (server logida ogohlantirish chiqadi).
+
+Sozlamalar:
 
 | O'zgaruvchi | Standart qiymat | Vazifasi |
 | --- | --- | --- |
+| `APP_PASSWORD` | bo'sh | Jamoa uchun umumiy kirish paroli (tavsiya etiladi) |
 | `PORT` | `3000` | Server porti |
 | `HOST` | `0.0.0.0` | Qaysi manzilda tinglashi |
 | `DB_PATH` | `data/inventory.db` | Ma'lumotlar bazasi fayli |
+| `COOKIE_SECURE` | bo'sh | `1` qilsangiz, sessiya cookie faqat HTTPS orqali yuboriladi |
+
+Misol: `APP_PASSWORD=kuchli-parol-2026 DB_PATH=/data/inventory.db npm start`
+
+Eslatma: server qayta ishga tushsa, hamma qayta kirishi kerak bo'ladi. Parolni o'zgartirish uchun `APP_PASSWORD` ni yangilab, serverni qayta ishga tushiring.
+
+## Telefonga o'rnatish
+
+Dastur App Store yoki Play Store'ga kiritilmagan. Uni brauzerdan telefon ekraniga qo'shasiz (u ilova kabi ochiladi):
+
+- **Android (Chrome):** saytni oching, menyu (⋮) → **"Ilovani o'rnatish"** yoki **"Bosh ekranga qo'shish"**.
+- **iPhone (Safari):** saytni oching, **Ulashish** (□↑) tugmasi → **"Bosh ekranga qo'shish"**.
+
+Dastur HTTPS orqali ochilishi kerak (hosting shunday beradi). Lokal tarmoqda HTTP ishlaydi, lekin o'rnatish uchun odatda HTTPS talab qilinadi.
+
+Xodimlar uchun: havolani bering va parolni ayting. Har bir xodim o'z telefonida bir marta o'rnatadi.
 
 ## Muhim eslatmalar
 
-- **Kirish paroli yo'q.** Havola kimga ochiq bo'lsa, o'sha odam ma'lumotni o'zgartira oladi.
-  Internetga joylaganda havolani faqat ishonchli odamlarga bering yoki keyinroq login qo'shamiz.
-- **Zaxira nusxa.** `data/inventory.db` faylini muntazam nusxalab turing (server ishlayotganda ham nusxa olish mumkin, lekin server to'xtatilgan holda aniqroq).
+- Parol bitta umumiy parol. Har bir xodim alohida login emas. Kim nima o'zgartirganini hozircha kuzatmaydi.
+- **Zaxira nusxa.** `data/inventory.db` faylini muntazam nusxalab turing.
 - Git'ga `data/` papkasi kiritilmaydi (`.gitignore`da yozilgan).
 
 ## Fayllar
 
 ```
 manga-inventory/
-├── server.js        # API va server (SQLite bazasi bilan)
+├── server.js        # API, kirish (parol) va SQLite bazasi
 ├── package.json
 ├── public/
 │   ├── index.html   # sahifa tuzilishi
 │   ├── style.css    # ko'rinish
-│   └── app.js       # interfeys mantiqi
+│   ├── app.js       # interfeys mantiqi
+│   ├── login.html   # kirish sahifasi
+│   ├── manifest.webmanifest, sw.js, icons/   # telefonga o'rnatish (PWA)
 └── data/            # ma'lumotlar bazasi (avtomatik yaratiladi)
 ```

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Kirish — Manga ombori</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <style>
+    :root { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2933; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f4f6; padding: 16px; box-sizing: border-box; }
+    .box { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 28px; width: min(380px, 100%); box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    p { color: #6b7280; margin: 0 0 18px; }
+    label { display: block; font-size: 14px; margin-bottom: 6px; }
+    input { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; }
+    input:focus { outline: 2px solid #a5b4fc; border-color: #4f46e5; }
+    button { margin-top: 14px; width: 100%; font: inherit; padding: 11px; border: 0; border-radius: 8px; background: #4f46e5; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    .err { color: #dc2626; min-height: 20px; margin: 10px 0 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <form class="box" id="login-form" autocomplete="current-password">
+    <h1>📚 Manga ombori</h1>
+    <p>Davom etish uchun parolni kiriting.</p>
+    <label for="password">Parol</label>
+    <input id="password" name="password" type="password" required autofocus>
+    <button type="submit" id="submit">Kirish</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+  <script>
+    const form = document.getElementById('login-form');
+    const err = document.getElementById('err');
+    const submit = document.getElementById('submit');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+      submit.disabled = true;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: document.getElementById('password').value }),
+        });
+        if (res.ok) {
+          location.href = '/';
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        err.textContent = data.error || 'Kirish amalga oshmadi';
+      } catch {
+        err.textContent = "Server bilan aloqa yo'q";
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
