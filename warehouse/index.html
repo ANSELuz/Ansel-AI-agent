@@ -168,7 +168,7 @@ const weekRange = k => { const [y, m, d] = k.split('-').map(Number); const f = x
 const byAt = (a, b) => String(a.at || '').localeCompare(String(b.at || ''));
 const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
 const UNITS = ['dona','kg','litr','metr','m²','quti','qop','rulon','juft','komplekt','boshqa'];
-const ACT = { create:["Qo'shdi",'ok'], update:['Tahrirladi','info'], delete:["O'chirdi",'bad'], in:['Kirim','ok'], out:['Chiqim','warn'], transfer:["Ko'chirdi",'purple'], snapshot:['Ostatka saqladi','gray'], restore:['Zaxiradan tiklandi','gray'] };
+const ACT = { create:["Qo'shdi",'ok'], update:['Tahrirladi','info'], delete:["O'chirdi",'bad'], in:['Kirim','ok'], out:['Chiqim','warn'], transfer:["Ko'chirdi",'purple'], snapshot:['Ostatka saqladi','gray'], restore:['Zaxiradan tiklandi','gray'], archive:['Eski tarix arxivlandi','gray'] };
 const ENT = { warehouse:'Sklad', row:'Qator', item:'Tovar', snapshot:'Haftalik ostatka', backup:'Zaxira' };
 const F = (label, name, val = '', attrs = '') => `<label>${label}<input name="${name}" value="${esc(val)}" ${attrs}></label>`;
 const fname = s => String(s || 'sklad').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'sklad';
@@ -177,7 +177,7 @@ const photoTag = (i, cls = 'th') => isPhoto(i.photo) ? `<img class="${cls}" src=
 const qtyText = (h, unit) => { if (h.qty === null || h.qty === undefined) return '—'; const q = h.qty; const sign = q > 0 ? '+' : q < 0 ? '−' : ''; return `${sign}${num(Math.abs(q))} ${esc(h.unit || unit || '')}${h.action === 'update' ? ' (tuzatish)' : ''}`; };
 const qtyCls = h => (h.qty > 0 ? 'plus' : h.qty < 0 ? 'minus' : '');
 
-const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null, ro: false, usage: null, restore: null };
+const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null, ro: false, usage: null, restore: null, arcYears: 2, arc: null };
 let db = null, dl = null, ME = '', modalClosable = true, closeHook = null;
 try { ME = (localStorage.getItem('ansel-uz-user') || '').trim(); } catch {}
 const useCap = async n => { try { return (await window.claude?.use?.(n)) ?? null; } catch { return null; } };
@@ -581,6 +581,26 @@ const ACTIONS = {
   backup: async () => { await makeBackup(); paintAll(); },
   'usage-check': async () => { const r = await countAll(); const u = await saveUsage(r.counts, r.bytes); toast(`Hisoblandi: ${u.docs} ta hujjat`); paintAll(); },
   'restore-cancel': () => { S.restore = null; paintAll(); },
+  'archive-count': async () => {
+    need();
+    const cut = new Date(); cut.setFullYear(cut.getFullYear() - S.arcYears);
+    const cutoff = cut.toISOString();
+    const all = (await db.collection('log').get()).docs.filter(d => d.exists);
+    const n = all.filter(d => { const a = d.data().at; return a && String(a) < cutoff; }).length;
+    S.arc = { cutoff, n, total: all.length };
+    paintAll();
+  },
+  'archive-go': () => {
+    const a = S.arc; if (!a || !a.n) return;
+    formModal('Eski tarixni arxivlash', `<p><b>${a.n}</b> ta yozuv (${fmtDT(a.cutoff)} dan oldingi) bazadan olib tashlanadi.</p>
+      <p class="muted">Avval zaxira fayli telefon yoki kompyuteringizga saqlanadi. Saqlanmasa, arxivlash bekor qilinadi va hech narsa o'chmaydi.</p>
+      <p id="rprog" class="muted"></p>`, 'Zaxira olib, arxivlash', async () => {
+      need();
+      const n = await archiveRun(a.cutoff);
+      S.arc = null;
+      toast(`Arxivlandi: ${n} ta yozuv`);
+    });
+  },
   'restore-go': () => {
     const r = S.restore; if (!r) return;
     formModal('Zaxiradan tiklash', `<p>«<b>${esc(r.name)}</b>» fayli: <b>${r.total}</b> ta hujjat.</p>
@@ -623,6 +643,7 @@ document.addEventListener('click', async e => {
     const rs = S.rows.filter(r => r.warehouseId === t.value).sort(byAt);
     $('trRow').innerHTML = rs.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('') || '<option value="">(qator yo\'q)</option>';
   }
+  else if (t.id === 'arcYears') { S.arcYears = Number(t.value) || 2; S.arc = null; paintView(); }
   else if (t.id === 'restoreFile' && t.files && t.files[0]) prepareRestore(t.files[0]);
   else if (t.name === 'photo' && t.files && t.files[0] && $('pp')) {
     $('pp').innerHTML = `<img class="photo-lg" src="${esc(URL.createObjectURL(t.files[0]))}" alt="">`;
@@ -630,7 +651,7 @@ document.addEventListener('click', async e => {
 }));
 
 /* ---------- painting ---------- */
-const WRITE = new Set(['wh-add','wh-rename','row-add','row-rename','row-del','item-add','item-edit','item-in','item-out','item-move','item-del','snap-save','usage-check','restore-go']);
+const WRITE = new Set(['wh-add','wh-rename','row-add','row-rename','row-del','item-add','item-edit','item-in','item-out','item-move','item-del','snap-save','usage-check','restore-go','archive-count','archive-go']);
 function applyRO() {
   document.documentElement.classList.toggle('ro', S.ro);
   document.querySelectorAll('[data-act]').forEach(b => { b.style.display = S.ro && WRITE.has(b.dataset.act) ? 'none' : ''; });
@@ -828,11 +849,45 @@ function restoreBox() {
     <p class="mt">${msg}</p>
     <div class="acts mt">${can ? '<button class="btn pri" data-act="restore-go">Tiklash…</button>' : ''}<button class="btn ghost" data-act="restore-cancel">Bekor qilish</button></div>`;
 }
+async function archiveRun(cutoff) {
+  need();
+  const { data, counts, bytes } = await countAll();
+  const old = data.log.filter(x => x.at && String(x.at) < cutoff);
+  if (!old.length) return 0;
+  const text = JSON.stringify({ app: 'ANSEL UZ', exportedAt: new Date().toISOString(), by: ME, collections: data });
+  const saved = await saveFile(`ANSEL-UZ_zaxira_${ymd(new Date())}_arxiv.json`, text);
+  if (!saved) throw new Error("Zaxira fayli saqlanmadi. Arxivlash bekor qilindi, hech narsa o'chirilmadi");
+  let done = 0;
+  for (let i = 0; i < old.length; i += 100) {
+    const part = old.slice(i, i + 100);
+    await Promise.all(part.map(d => db.collection('log').doc(d.id).delete()));
+    done += part.length;
+    const p = $('rprog'); if (p) p.textContent = `O'chirilmoqda: ${done} / ${old.length}…`;
+  }
+  await logAct({ action: 'archive', entity: 'backup', name: 'Zaxira', detail: `${done} ta eski yozuv arxivlandi (${fmtDT(cutoff)} dan oldin)` });
+  const r = await countAll();
+  await saveUsage(r.counts, r.bytes);
+  return done;
+}
+function archiveBox() {
+  if (S.ro) return '';
+  const yrs = [1, 2, 3, 5].map(y => `<option value="${y}" ${S.arcYears === y ? 'selected' : ''}>${y} yil</option>`).join('');
+  const a = S.arc;
+  const info = !a ? '' : a.n
+    ? `<p>${fmtDT(a.cutoff)} dan oldingi <b>${a.n}</b> ta tarix yozuvi topildi (jami tarix: ${a.total}). Ular bazadan olib tashlanadi, lekin zaxira faylida qoladi.</p>`
+    : `<p class="muted">${fmtDT(a.cutoff)} dan oldingi yozuv yo'q. Arxivlash shart emas.</p>`;
+  return `<h4 class="sec">Eski tarixni arxivlash</h4>
+    <p class="muted">Har bir amal tarixda alohida hujjat bo'ladi. Eski yozuvlarni zaxira faylga olib, bazadan olib tashlash mumkin. Tovarlar, qatorlar va skladlar o'zgarmaydi. Arxivlangan tarix tovar tarixi oynasida ham ko'rinmay qoladi.</p>
+    <div class="acts"><label class="chk">Qancha yildan eski: <select id="arcYears" class="inp">${yrs}</select></label><button class="btn" data-act="archive-count">Tekshirish</button></div>
+    ${info}
+    ${a && a.n ? '<div class="acts mt"><button class="btn danger" data-act="archive-go">Zaxira olib, arxivlash…</button></div>' : ''}`;
+}
 function backupView() {
   return `<div class="panel"><div class="bar"><div><h3>Hajm va zaxira</h3><div class="muted">Ma'lumotlar Claude bazasida saqlanadi. Oyiga bir marta zaxira olib, faylni telefon yoki kompyuteringizda saqlang.</div></div>
       <div class="acts"><button class="btn" data-act="usage-check">↻ Hisoblash</button><button class="btn pri" data-act="backup">⬇ Zaxira olish (JSON)</button></div></div>
     ${usageBox()}
     ${restoreBox()}
+    ${archiveBox()}
     <p class="muted mt">Har bir amal (kirim, chiqim, qo'shish, o'chirish) tarixda alohida hujjat bo'ladi, shuning uchun hujjatlar soni vaqt o'tishi bilan ko'payadi. Limitga 80% yetganda sahifa tepasida ogohlantirish chiqadi.</p></div>`;
 }
 function weeklyView() {
