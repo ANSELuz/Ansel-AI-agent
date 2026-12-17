@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANSEL UZ</title>
+<meta name="claude:search" content="ANSEL UZ: ombor (sklad) boshqaruv dasturi. Bir nechta sklad, qator va tovarlar, kirim-chiqim, skladlar orasida ko'chirish, kim qachon qo'shgani va o'chirgani tarixi, haftalik ostatka hisoboti (CSV). Jamoa bilan birga ishlatiladigan o'zbek tilidagi inventar dasturi.">
+<link rel="icon" href="logo.png">
+<style>
+:root{--blue:#17448a;--blue2:#2f63b8;--cream:#fff1d6;--bg:#f3f5fa;--card:#ffffff;--text:#1b2433;--muted:#6b7587;--line:#e2e7f1;--red:#c62f2f;--amber:#b86e00;--shadow:0 1px 2px rgba(20,30,50,.06),0 4px 14px rgba(20,30,50,.06)}
+[data-theme=dark]{--bg:#0e1523;--card:#162033;--text:#e7ecf6;--muted:#95a1b8;--line:#273550;--cream:#2b2a24;--blue:#3f6fc2;--shadow:none}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:42px;height:42px;border-radius:11px;flex:none}
+.brand b{display:block;font-size:17px;letter-spacing:.6px;color:var(--blue)}
+[data-theme=dark] .brand b{color:#8fb4ff}
+.brand small{color:var(--muted);font-size:12px}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.who .nm{font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#banner,.whs,main{max-width:1200px;margin:0 auto;padding-left:14px;padding-right:14px}
+#banner:empty{display:none}
+.banner{margin-top:12px;padding:10px 14px;border-radius:12px;background:#fff7e0;color:#6b4300;border:1px solid #f1d58a;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+[data-theme=dark] .banner{background:#3a2f12;color:#ffe2a6;border-color:#6b5520}
+.banner.bad{background:#fdecec;color:#7a1c1c;border-color:#f3b8b8}
+[data-theme=dark] .banner.bad{background:#3d1717;color:#ffc9c9;border-color:#6b2a2a}
+.whs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:12px}
+.chip{border:1px solid var(--line);background:var(--card);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.add{border-style:dashed;color:var(--blue)}
+.chip.ghost{font-weight:500;color:var(--muted);padding:6px 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:22px;color:var(--blue)}
+[data-theme=dark] .stat b{color:#8fb4ff}
+.stat span{color:var(--muted);font-size:13px}
+.stat.warn b{color:var(--amber)}
+.stat.bad b{color:var(--red)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{border:0;background:transparent;padding:8px 12px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:600}
+.tab.on{background:var(--card);color:var(--blue);box-shadow:var(--shadow)}
+[data-theme=dark] .tab.on{color:#8fb4ff}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar:empty{display:none}
+.inp,.fm input,.fm select,.fm textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.toolbar .inp{flex:1;min-width:200px;width:auto}
+.toolbar select.inp{flex:0 1 auto;min-width:160px;width:auto}
+.chk{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.bar h3{margin:0;font-size:17px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 13px;border-radius:10px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:5px 9px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow)}
+.rc h4{margin:0;font-size:16px}
+.muted{color:var(--muted);font-size:14px}
+.crumb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td small{color:var(--muted)}
+td.ac{white-space:nowrap}
+.th{width:44px;height:44px;border-radius:9px;object-fit:cover;border:1px solid var(--line);display:block}
+.ph{display:flex;align-items:center;justify-content:center;background:var(--cream);font-size:20px}
+span.ph{width:44px;height:44px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge.ok{background:#e3f6ea;color:#17703f}
+.badge.warn{background:#fff1d6;color:#8a5200}
+.badge.bad{background:#fde3e3;color:#a12020}
+.badge.info{background:#e4ecfb;color:#1f4fa0}
+.badge.purple{background:#efe7fb;color:#5b2fa3}
+.badge.gray{background:#eceff4;color:#4a5566}
+[data-theme=dark] .badge{filter:brightness(.95)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px}
+.mt{margin-top:16px}
+.empty{padding:28px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.err{color:var(--red);font-size:14px;min-height:1em}
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal.on{display:flex}
+.box{background:var(--card);border-radius:18px;padding:18px;width:100%;max-width:470px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.box h2{margin:0 0 8px;font-size:19px}
+.box p{margin:6px 0 12px}
+.box img.big{width:100%;border-radius:12px;display:block}
+.fm label{display:block;font-weight:600;font-size:14px;margin-bottom:10px}
+.fm input,.fm select,.fm textarea{margin-top:4px;font-weight:400}
+.fm input[type=file]{padding:6px}
+.fm .acts{margin-top:6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1b2433;color:#fff;padding:10px 16px;border-radius:12px;transition:transform .25s,opacity .25s;z-index:60;max-width:92vw;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.bad{background:#a12020}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.brand small{display:none}.who .nm{max-width:110px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="logo.png" alt="ANSEL UZ logo"><div><b>ANSEL UZ</b><small>Ombor (sklad) boshqaruvi</small></div></div>
+  <div class="who"><span class="nm" id="who"></span><button class="btn sm ghost" data-act="theme" title="Kunduzgi / tungi rejim">🌓</button><button class="btn sm" data-act="logout">Chiqish</button></div>
+</header>
+<div id="banner"></div>
+<nav class="whs" id="whs"></nav>
+<main>
+  <div id="stats" class="stats"></div>
+  <div id="tabs" class="tabs"></div>
+  <div id="toolbar" class="toolbar"></div>
+  <div id="view"></div>
+</main>
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal"><div class="box" id="modalBox"></div></div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const round3 = n => Math.round(n * 1000) / 1000;
+const num = n => String(round3(Number(n) || 0));
+const parseQty = v => { const x = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? round3(x) : NaN; };
+const clean = (s, max) => String(s ?? '').trim().replace(/\s+/g, ' ').slice(0, max);
+const fmtDT = iso => { const d = new Date(iso || ''); return isNaN(d) ? '—' : `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const weekKeyOf = (d = new Date()) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return ymd(x); };
+const weekRange = k => { const [y, m, d] = k.split('-').map(Number); const f = x => `${pad(x.getDate())}.${pad(x.getMonth()+1)}.${x.getFullYear()}`; return `${f(new Date(y, m-1, d))} – ${f(new Date(y, m-1, d+6))}`; };
+const byAt = (a, b) => String(a.at || '').localeCompare(String(b.at || ''));
+const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
+const UNITS = ['dona','kg','litr','metr','m²','quti','qop','rulon','juft','komplekt','boshqa'];
+const ACT = { create:["Qo'shdi",'ok'], update:['Tahrirladi','info'], delete:["O'chirdi",'bad'], in:['Kirim','ok'], out:['Chiqim','warn'], transfer:["Ko'chirdi",'purple'], snapshot:['Ostatka saqladi','gray'] };
+const ENT = { warehouse:'Sklad', row:'Qator', item:'Tovar', snapshot:'Haftalik ostatka' };
+const F = (label, name, val = '', attrs = '') => `<label>${label}<input name="${name}" value="${esc(val)}" ${attrs}></label>`;
+const fname = s => String(s || 'sklad').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'sklad';
+
+const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false };
+let db = null, assets = null, dl = null, ME = '', modalClosable = true;
+try { ME = (localStorage.getItem('ansel-uz-user') || '').trim(); } catch {}
+const useCap = async n => { try { return (await window.claude?.use?.(n)) ?? null; } catch { return null; } };
+const errTxt = e => ({ quota_exceeded: "Ma'lumotlar bazasi to'lib qolgan", resource_exhausted: "Juda ko'p so'rov — biroz kutib, qayta urining", unavailable: 'Server vaqtincha ishlamayapti — qayta urining', revoked: 'Ulanish uzildi — sahifani yangilang', not_granted: "Ruxsat yo'q" }[e?.code]) || e?.message || e?.code || String(e);
+const need = () => { if (!ME) throw new Error('Avval ism-familiyangiz bilan kiring'); if (!db) throw new Error(S.dbChecked ? "Ma'lumotlar bazasiga ulanish yo'q" : "Ulanish hali tayyor emas — bir oz kutib qayta urining"); };
+
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = 'toast'; }, 3400); }
+
+/* ---------- modal ---------- */
+function openModal(html, closable = true) {
+  modalClosable = closable;
+  $('modalBox').innerHTML = html;
+  $('modal').classList.add('on');
+  setTimeout(() => $('modalBox').querySelector('input:not([type=file]),select,textarea')?.focus(), 30);
+}
+function closeModal() { $('modal').classList.remove('on'); $('modalBox').innerHTML = ''; }
+function formModal(title, body, label, onSubmit) {
+  openModal(`<h2>${esc(title)}</h2><form id="mf" class="fm" autocomplete="off">${body}<div class="err" id="merr"></div><div class="acts"><button type="button" class="btn ghost" data-close>Bekor qilish</button><button class="btn pri" id="msub" type="submit">${esc(label)}</button></div></form>`);
+  $('mf').onsubmit = async e => {
+    e.preventDefault();
+    $('msub').disabled = true;
+    try {
+      const ok = await onSubmit(new FormData($('mf')));
+      if (ok !== false) closeModal();
+    } catch (err) {
+      const x = $('merr'); if (x) x.textContent = errTxt(err);
+      const b = $('msub'); if (b) b.disabled = false;
+    }
+  };
+}
+function showLogin() {
+  openModal(`<h2>Xush kelibsiz</h2><p class="muted">ANSEL UZ ga kirish. Ism va familiyangizni to'liq yozing: barcha amallaringiz shu nom bilan tarixga yoziladi.</p>
+  <form id="mf" class="fm" autocomplete="name"><label>Ism familiya<input id="loginName" name="nm" required maxlength="60" placeholder="Masalan: Anvar Karimov" value="${esc(ME)}"></label><div class="err" id="merr"></div><div class="acts"><button class="btn pri" type="submit">Kirish</button></div></form>`, false);
+  $('mf').onsubmit = e => {
+    e.preventDefault();
+    const v = clean(new FormData($('mf')).get('nm'), 60);
+    if (v.split(' ').length < 2 || v.length < 5) { $('merr').textContent = "Ism va familiyani to'liq kiriting (masalan: Anvar Karimov)"; return; }
+    ME = v;
+    try { localStorage.setItem('ansel-uz-user', v); } catch {}
+    closeModal();
+    paintAll();
+  };
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalClosable && $('modal').classList.contains('on')) closeModal(); });
+
+/* ---------- data helpers ---------- */
+const norm = d => ({ id: d.id, ...d.data() });
+const normItem = d => { const x = norm(d); x.qty = Number(x.qty) || 0; x.minQty = Number(x.minQty) || 0; x.photo = x.photo || ''; x.note = x.note || ''; x.code = x.code || ''; return x; };
+const curWhObj = () => S.wh.find(w => w.id === S.curWh);
+const whName = id => S.wh.find(w => w.id === id)?.name || '—';
+const rowName = id => S.rows.find(r => r.id === id)?.name || '—';
+const whRows = () => S.rows.filter(r => r.warehouseId === S.curWh).sort(byAt);
+const whItems = () => S.items.filter(i => i.warehouseId === S.curWh);
+const isZero = i => i.qty <= 0;
+const isLow = i => i.minQty > 0 && i.qty > 0 && i.qty <= i.minQty;
+const holatTxt = i => isZero(i) ? 'Tugagan' : isLow(i) ? 'Kam' : 'Yetarli';
+const holat = i => { const t = holatTxt(i); return `<span class="badge ${t === 'Tugagan' ? 'bad' : t === 'Kam' ? 'warn' : 'ok'}">${t}</span>`; };
+const who = (n, t) => `${esc(n || '—')}<br><small>${fmtDT(t)}</small>`;
+const empty = m => `<div class="empty">${esc(m)}</div>`;
+
+async function logAct({ action, entity, name, detail = '', whId = '', whName: wn }) {
+  try {
+    await db.collection('log').doc().set({
+      at: new Date().toISOString(), by: ME, action, entity,
+      name: String(name || ''), detail: String(detail || ''),
+      warehouseId: whId || '', whName: wn ?? whName(whId)
+    });
+  } catch (e) { toast('Tarixga yozilmadi: ' + errTxt(e), true); }
+}
+
+/* ---------- CSV / downloads ---------- */
+const csvText = rows => '\uFEFF' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n') + '\r\n';
+const HEAD = ['Sklad', 'Qator', 'Tovar', 'Kod', 'Birlik', 'Qoldiq', 'Minimal qoldiq', 'Holat', "Qo'shgan", "Oxirgi o'zgartirgan", 'Oxirgi yangilanish'];
+function stockCsv(list, title) {
+  const sorted = [...list].sort((a, b) => whName(a.warehouseId).localeCompare(whName(b.warehouseId)) || rowName(a.rowId).localeCompare(rowName(b.rowId)) || byName(a, b));
+  return csvText([
+    ['ANSEL UZ — ostatka', title, 'Sana: ' + ymd(new Date())], [], HEAD,
+    ...sorted.map(i => [whName(i.warehouseId), rowName(i.rowId), i.name, i.code, i.unit, num(i.qty), i.minQty ? num(i.minQty) : '', holatTxt(i), i.by, i.updatedBy, fmtDT(i.updatedAt)])
+  ]);
+}
+function snapCsv(s) {
+  return csvText([
+    ['ANSEL UZ — haftalik ostatka', weekRange(s.id), 'Saqlagan: ' + (s.by || '—'), fmtDT(s.at)], [],
+    ['Sklad', 'Qator', 'Tovar', 'Kod', 'Birlik', 'Qoldiq', 'Minimal qoldiq', 'Holat'],
+    ...(s.items || []).map(([w, r, n, c, u, q, m]) => [w, r, n, c, u, num(q), m ? num(m) : '', holatTxt({ qty: Number(q) || 0, minQty: Number(m) || 0 })])
+  ]);
+}
+async function saveFile(name, text) {
+  if (!dl) {
+    try { await navigator.clipboard.writeText(text); toast("Yuklab olish bu oynada yo'q, lekin CSV matni nusxalandi — Google Sheets yoki Excel'ga joylang"); }
+    catch { toast("Bu oynada faylni yuklab bo'lmaydi. Sahifani claude.ai ichida oching.", true); }
+    return false;
+  }
+  try { await dl.save({ filename: name, data: text }); toast('Saqlandi: ' + name); return true; }
+  catch (e) { if (e?.code !== 'declined') toast('Saqlanmadi: ' + errTxt(e), true); return false; }
+}
+
+/* ---------- weekly snapshot ---------- */
+async function snapSave() {
+  need();
+  if (!S.items.length) throw new Error("Hali tovar yo'q — saqlash uchun avval tovar qo'shing");
+  const wk = weekKeyOf(), now = new Date().toISOString();
+  const items = [...S.items].sort((a, b) => whName(a.warehouseId).localeCompare(whName(b.warehouseId)) || rowName(a.rowId).localeCompare(rowName(b.rowId)) || byName(a, b))
+    .map(i => [whName(i.warehouseId), rowName(i.rowId), i.name, i.code, i.unit, i.qty, i.minQty]);
+  const doc = { at: now, by: ME, items };
+  await db.collection('snapshots').doc(wk).set(doc);
+  await logAct({ action: 'snapshot', entity: 'snapshot', name: weekRange(wk), detail: items.length + ' ta tovar turi', whName: '' });
+  await saveFile(`ANSEL-UZ_ostatka_${wk}.csv`, snapCsv({ id: wk, ...doc }));
+}
+
+/* ---------- photos ---------- */
+async function shrink(file) {
+  if (!file.type.startsWith('image/')) throw new Error('Faqat rasm fayl tanlang');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Rasm ochilmadi')); im.src = url; });
+    const k = Math.min(1, 900 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("Rasmni siqib bo'lmadi")), 'image/jpeg', 0.82));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function uploadPhoto(file) {
+  if (!assets) assets = await useCap('assets');
+  if (!assets) throw new Error("Surat yuklash ruxsati yo'q — surat saqlanmadi");
+  const blob = await shrink(file);
+  const r = await assets.upload(blob, { type: 'image/jpeg' });
+  return r.id;
+}
+function hydrate() {
+  document.querySelectorAll('[data-photo]').forEach(el => {
+    const img = new Image();
+    img.className = 'th'; img.alt = ''; img.loading = 'lazy';
+    img.dataset.full = '/_blob/' + el.dataset.photo;
+    img.onerror = () => img.replaceWith(Object.assign(document.createElement('span'), { className: 'th ph', textContent: '📦' }));
+    img.src = '/_blob/' + el.dataset.photo;
+    el.replaceWith(img);
+  });
+}
+
+/* ---------- item forms & operations ---------- */
+function openItemForm(item, presetRow) {
+  if (!S.curWh) return;
+  const edit = !!item;
+  const rows = whRows();
+  const selRow = item?.rowId || presetRow || rows[0]?.id;
+  const body = F('Tovar nomi *', 'name', item?.name || '', 'required maxlength="120"')
+    + F('Kod / artikul', 'code', item?.code || '', 'maxlength="40"')
+    + `<label>Qator<select name="rowId">${rows.map(r => `<option value="${esc(r.id)}" ${r.id === selRow ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>`
+    + `<label>Birlik<select name="unit">${UNITS.map(u => `<option ${(item?.unit || 'dona') === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>`
+    + F(edit ? "Qoldiq (qo'lda tuzatish)" : "Boshlang'ich qoldiq", 'qty', edit ? num(item.qty) : '0', 'type="number" step="any" min="0" inputmode="decimal"')
+    + F('Minimal qoldiq (shundan kamaysa ogohlantiradi)', 'minQty', item ? num(item.minQty) : '0', 'type="number" step="any" min="0" inputmode="decimal"')
+    + `<label>Izoh<textarea name="note" rows="2" maxlength="300">${esc(item?.note || '')}</textarea></label>`
+    + `<label>Surat${item?.photo ? ' (almashtirish uchun yangisini tanlang)' : ''}<input type="file" name="photo" accept="image/*"></label>`
+    + (assets ? '' : '<p class="muted">Eslatma: surat yuklash hozir mavjud emas</p>');
+  formModal(edit ? 'Tovarni tahrirlash' : "Yangi tovar qo'shish", body, 'Saqlash', fd => saveItem(fd, item));
+}
+async function saveItem(fd, item) {
+  need();
+  const name = clean(fd.get('name'), 120);
+  if (!name) throw new Error('Tovar nomini kiriting');
+  const rowId = String(fd.get('rowId') || '');
+  const row = S.rows.find(r => r.id === rowId && r.warehouseId === S.curWh);
+  if (!row) throw new Error('Qatorni tanlang');
+  const unit = UNITS.includes(fd.get('unit')) ? fd.get('unit') : 'dona';
+  const code = clean(fd.get('code'), 40), note = clean(fd.get('note'), 300);
+  let minQty = parseQty(fd.get('minQty')); if (!Number.isFinite(minQty)) minQty = 0;
+  if (minQty < 0) throw new Error("Minimal qoldiq manfiy bo'lmasin");
+  let qtyIn = parseQty(fd.get('qty')); if (!Number.isFinite(qtyIn)) qtyIn = 0;
+  if (qtyIn < 0) throw new Error("Qoldiq manfiy bo'lmasin");
+  const file = fd.get('photo');
+  let photo = item?.photo || '';
+  if (file && file.size) photo = await uploadPhoto(file);
+  const now = new Date().toISOString();
+  const wn = curWhObj()?.name;
+  if (!item) {
+    await db.collection('items').doc().set({ warehouseId: S.curWh, rowId, name, code, unit, qty: qtyIn, minQty, note, photo, at: now, by: ME, updatedAt: now, updatedBy: ME });
+    await logAct({ action: 'create', entity: 'item', name, detail: `${num(qtyIn)} ${unit} · qator: ${row.name}`, whId: S.curWh, whName: wn });
+    return;
+  }
+  const ref = db.collection('items').doc(item.id);
+  const snap = await ref.get();
+  if (!snap.exists) throw new Error("Tovar topilmadi — boshqa foydalanuvchi o'chirgan bo'lishi mumkin");
+  const cur = snap.data();
+  const curQty = Number(cur.qty) || 0;
+  const newQty = qtyIn !== item.qty ? qtyIn : curQty;
+  const ch = [];
+  if (cur.name !== name) ch.push(`nomi: ${cur.name} → ${name}`);
+  if ((cur.code || '') !== code) ch.push('kod');
+  if (cur.unit !== unit) ch.push(`birlik: ${cur.unit} → ${unit}`);
+  if (cur.rowId !== rowId) ch.push(`qator → ${row.name}`);
+  if ((Number(cur.minQty) || 0) !== minQty) ch.push(`min: ${num(minQty)}`);
+  if (newQty !== curQty) ch.push(`qoldiq: ${num(curQty)} → ${num(newQty)}`);
+  if (photo !== (cur.photo || '')) ch.push('surat');
+  if ((cur.note || '') !== note) ch.push('izoh');
+  await ref.update({ name, code, unit, rowId, minQty, qty: newQty, note, photo, updatedAt: now, updatedBy: ME });
+  if (ch.length) await logAct({ action: 'update', entity: 'item', name, detail: ch.join('; '), whId: cur.warehouseId, whName: whName(cur.warehouseId) });
+}
+function moveForm(id, dir) {
+  const it = S.items.find(i => i.id === id); if (!it) return;
+  formModal(`${dir === 'in' ? 'Kirim' : 'Chiqim'}: ${it.name}`,
+    `<p class="muted">Hozirgi qoldiq: <b>${num(it.qty)} ${esc(it.unit)}</b></p>
+     <label>Miqdor *<input name="q" type="number" step="any" min="0" required inputmode="decimal"></label>
+     <label>Izoh / hujjat raqami<input name="note" maxlength="200"></label>`,
+    'Tasdiqlash', async fd => {
+      need();
+      const q = parseQty(fd.get('q'));
+      if (!(q > 0)) throw new Error("Miqdor 0 dan katta bo'lsin");
+      const note = clean(fd.get('note'), 200);
+      const ref = db.collection('items').doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) throw new Error('Tovar topilmadi');
+      const c = snap.data(); const before = Number(c.qty) || 0;
+      if (dir === 'out' && q > before) throw new Error(`Qoldiq yetarli emas (mavjud: ${num(before)} ${c.unit})`);
+      const after = round3(dir === 'in' ? before + q : before - q);
+      await ref.update({ qty: after, updatedAt: new Date().toISOString(), updatedBy: ME });
+      await logAct({ action: dir, entity: 'item', name: c.name, detail: `${num(before)} → ${num(after)} ${c.unit}${note ? ' · ' + note : ''}`, whId: c.warehouseId, whName: whName(c.warehouseId) });
+    });
+}
+function transferForm(id) {
+  const it = S.items.find(i => i.id === id); if (!it) return;
+  const others = S.wh.filter(w => w.id !== it.warehouseId);
+  if (!others.length) return toast("Boshqa sklad yo'q. Avval «+ Sklad qo'shish» bilan yangi sklad yarating.", true);
+  const rowsOf = wid => S.rows.filter(r => r.warehouseId === wid).sort(byAt);
+  const opts = rs => rs.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('') || '<option value="">(qator yo\'q)</option>';
+  formModal("Boshqa skladga ko'chirish",
+    `<p class="muted">«${esc(it.name)}» — mavjud: <b>${num(it.qty)} ${esc(it.unit)}</b></p>
+     <label>Qaysi skladga *<select name="toWh" id="trWh">${others.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')}</select></label>
+     <label>Qator *<select name="toRow" id="trRow">${opts(rowsOf(others[0].id))}</select></label>
+     <label>Miqdor *<input name="q" type="number" step="any" min="0" required inputmode="decimal"></label>
+     <label>Izoh<input name="note" maxlength="200"></label>`,
+    "Ko'chirish", async fd => {
+      need();
+      const toWh = String(fd.get('toWh') || ''), toRow = String(fd.get('toRow') || '');
+      const q = parseQty(fd.get('q'));
+      if (!(q > 0)) throw new Error("Miqdor 0 dan katta bo'lsin");
+      const trow = S.rows.find(r => r.id === toRow && r.warehouseId === toWh);
+      if (!trow) throw new Error('Qator tanlang');
+      const ref = db.collection('items').doc(id);
+      const snap = await ref.get();
+      if (!snap.exists) throw new Error('Tovar topilmadi');
+      const c = snap.data(); const before = Number(c.qty) || 0;
+      if (q > before) throw new Error(`Qoldiq yetarli emas (mavjud: ${num(before)})`);
+      const now = new Date().toISOString();
+      const match = S.items.find(x => x.warehouseId === toWh && (c.code ? x.code === c.code : (x.name === c.name && x.unit === c.unit)));
+      if (match) {
+        const mRef = db.collection('items').doc(match.id);
+        const ms = await mRef.get();
+        if (!ms.exists) throw new Error('Maqsad tovar topilmadi');
+        await mRef.update({ qty: round3((Number(ms.data().qty) || 0) + q), updatedAt: now, updatedBy: ME });
+      } else {
+        await db.collection('items').doc().set({ warehouseId: toWh, rowId: toRow, name: c.name, code: c.code || '', unit: c.unit, qty: q, minQty: Number(c.minQty) || 0, note: c.note || '', photo: c.photo || '', at: now, by: ME, updatedAt: now, updatedBy: ME });
+      }
+      await ref.update({ qty: round3(before - q), updatedAt: now, updatedBy: ME });
+      await logAct({ action: 'transfer', entity: 'item', name: c.name, detail: `${num(q)} ${c.unit} → ${whName(toWh)} / ${trow.name}${fd.get('note') ? ' · ' + clean(fd.get('note'), 200) : ''}`, whId: c.warehouseId, whName: whName(c.warehouseId) });
+    });
+}
+
+/* ---------- actions (event delegation) ---------- */
+const ACTIONS = {
+  view: k => { S.view = k; paintAll(); },
+  'wh-open': id => { S.curWh = id; S.openRow = null; S.q = ''; paintAll(); },
+  'wh-add': () => formModal('Yangi sklad', F('Sklad nomi *', 'name', '', 'required maxlength="80" placeholder="Masalan: 3-sklad"'), "Qo'shish", async fd => {
+    need();
+    const name = clean(fd.get('name'), 80); if (!name) throw new Error('Nomini kiriting');
+    const ref = db.collection('warehouses').doc();
+    await ref.set({ name, at: new Date().toISOString(), by: ME });
+    await logAct({ action: 'create', entity: 'warehouse', name, whId: ref.id, whName: name });
+    S.curWh = ref.id; S.openRow = null;
+    paintAll();
+  }),
+  'wh-rename': () => {
+    const w = curWhObj(); if (!w) return;
+    formModal("Sklad nomini o'zgartirish", F('Yangi nomi *', 'name', w.name, 'required maxlength="80"'), 'Saqlash', async fd => {
+      need();
+      const name = clean(fd.get('name'), 80); if (!name) throw new Error('Nomini kiriting');
+      await db.collection('warehouses').doc(w.id).update({ name });
+      await logAct({ action: 'update', entity: 'warehouse', name, detail: `eski nomi: ${w.name}`, whId: w.id, whName: name });
+    });
+  },
+  'row-add': () => {
+    if (!S.curWh) return;
+    formModal('Yangi qator', F('Qator nomi *', 'name', '', 'required maxlength="60" placeholder="Masalan: A-rafi"'), "Qo'shish", async fd => {
+      need();
+      const name = clean(fd.get('name'), 60); if (!name) throw new Error('Qator nomini kiriting');
+      const ref = db.collection('rows').doc();
+      await ref.set({ warehouseId: S.curWh, name, at: new Date().toISOString(), by: ME });
+      await logAct({ action: 'create', entity: 'row', name, whId: S.curWh, whName: curWhObj()?.name });
+      S.openRow = ref.id;
+      paintAll();
+    });
+  },
+  'row-open': id => { S.openRow = id; S.q = ''; paintAll(); },
+  'row-back': () => { S.openRow = null; paintAll(); },
+  'row-rename': id => {
+    const r = S.rows.find(x => x.id === id); if (!r) return;
+    formModal('Qator nomini oʻzgartirish', F('Yangi nomi *', 'name', r.name, 'required maxlength="60"'), 'Saqlash', async fd => {
+      need();
+      const name = clean(fd.get('name'), 60); if (!name) throw new Error('Nomini kiriting');
+      await db.collection('rows').doc(id).update({ name });
+      await logAct({ action: 'update', entity: 'row', name, detail: `eski nomi: ${r.name}`, whId: r.warehouseId, whName: whName(r.warehouseId) });
+    });
+  },
+  'row-del': id => {
+    const r = S.rows.find(x => x.id === id); if (!r) return;
+    const n = S.items.filter(i => i.rowId === id).length;
+    if (n) return toast(`Avval qatordagi ${n} ta tovarni o'chiring yoki boshqa skladga ko'chiring`, true);
+    formModal("Qatorni o'chirish", `<p>«<b>${esc(r.name)}</b>» qatori o'chiriladi. Bu amalni qaytarib bo'lmaydi.</p>`, "O'chirish", async () => {
+      need();
+      await db.collection('rows').doc(id).delete();
+      await logAct({ action: 'delete', entity: 'row', name: r.name, whId: r.warehouseId, whName: whName(r.warehouseId) });
+      S.openRow = null;
+      paintAll();
+    });
+  },
+  'item-add': () => {
+    if (!whRows().length) return toast("Avval qator qo'shing", true);
+    openItemForm(null, S.openRow);
+  },
+  'item-edit': id => openItemForm(S.items.find(i => i.id === id)),
+  'item-in': id => moveForm(id, 'in'),
+  'item-out': id => moveForm(id, 'out'),
+  'item-move': id => transferForm(id),
+  'item-del': id => {
+    const it = S.items.find(i => i.id === id); if (!it) return;
+    formModal("Tovarni o'chirish", `<p>«<b>${esc(it.name)}</b>» tovari o'chiriladi (qoldiq: ${num(it.qty)} ${esc(it.unit)}). Tarixda saqlanib qoladi.</p>`, "O'chirish", async () => {
+      need();
+      await db.collection('items').doc(id).delete();
+      await logAct({ action: 'delete', entity: 'item', name: it.name, detail: `qoldiq ${num(it.qty)} ${it.unit} · qator: ${rowName(it.rowId)}`, whId: it.warehouseId, whName: whName(it.warehouseId) });
+    });
+  },
+  'snap-save': () => snapSave().catch(e => toast(errTxt(e), true)),
+  'snap-dl': id => { const s = S.snaps.find(x => x.id === id); if (s) saveFile(`ANSEL-UZ_ostatka_${s.id}.csv`, snapCsv(s)); },
+  'csv-wh': () => { const w = curWhObj(); saveFile(`ANSEL-UZ_${fname(w?.name)}_${ymd(new Date())}.csv`, stockCsv(whItems(), w?.name || '')); },
+  'csv-all': () => saveFile(`ANSEL-UZ_hamma-skladlar_${ymd(new Date())}.csv`, stockCsv(S.items, 'hamma skladlar')),
+  theme: () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+  logout: () => { ME = ''; try { localStorage.removeItem('ansel-uz-user'); } catch {} showLogin(); paintAll(); }
+};
+
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-close]')) return closeModal();
+  const img = e.target.closest('img.th');
+  if (img && img.dataset.full) return openModal(`<img class="big" src="${esc(img.dataset.full)}" alt=""><div class="acts mt"><button class="btn" data-close>Yopish</button></div>`);
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const fn = ACTIONS[b.dataset.act];
+  if (!fn) return;
+  try { await fn(b.dataset.id); }
+  catch (err) { toast(errTxt(err), true); }
+});
+['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
+  const t = e.target;
+  if (t.id === 'q') { S.q = t.value; paintView(); }
+  else if (t.id === 'lowOnly') { S.lowOnly = t.checked; paintView(); }
+  else if (t.id === 'logWh') { S.logWh = t.value; paintView(); }
+  else if (t.id === 'logAct') { S.logAct = t.value; paintView(); }
+  else if (t.id === 'trWh') {
+    const rs = S.rows.filter(r => r.warehouseId === t.value).sort(byAt);
+    $('trRow').innerHTML = rs.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('') || '<option value="">(qator yo\'q)</option>';
+  }
+}));
+
+/* ---------- painting ---------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('ansel-uz-theme', t); } catch {}
+}
+function paintBanner() {
+  let h = '';
+  if (S.dbChecked && !db) h = `<div class="banner bad"><span>Ma'lumotlar bazasiga ulanish yo'q. Sahifani claude.ai ichida oching va yangilang. Ma'lumotlar saqlanmaydi.</span></div>`;
+  else if (S.err) h = `<div class="banner bad"><span>Ulanish muammosi (${esc(S.err)}). Sahifani yangilang.</span></div>`;
+  else if (S.slow && !S.ready.wh) h = `<div class="banner"><span>Ma'lumotlar hali kelmayapti. Internet aloqasini tekshiring…</span></div>`;
+  else if (S.ready.snaps && S.wh.length && !S.snaps.some(s => s.id === weekKeyOf())) h = `<div class="banner"><span>📅 Bu haftaning (${weekRange(weekKeyOf())}) ostatkasi hali saqlanmagan.</span><button class="btn pri sm" data-act="snap-save">Saqlash va telefonga yuklab olish</button></div>`;
+  $('banner').innerHTML = h;
+}
+function paintWhs() {
+  const chips = S.wh.map(w => `<button class="chip ${w.id === S.curWh ? 'on' : ''}" data-act="wh-open" data-id="${esc(w.id)}">${esc(w.name)}</button>`).join('');
+  $('whs').innerHTML = (chips || '<span class="muted">Hali sklad yo\'q</span>')
+    + (curWhObj() ? '<button class="chip ghost" data-act="wh-rename">✎ nomini o\'zgartirish</button>' : '')
+    + '<button class="chip add" data-act="wh-add">+ Sklad qo\'shish</button>';
+}
+function paintViewTabs() {
+  const tabs = [['rows', 'Qatorlar'], ['stock', 'Ostatka'], ['weekly', 'Haftalik hisobot'], ['log', 'Tarix']];
+  $('tabs').innerHTML = tabs.map(([k, l]) => `<button class="tab ${S.view === k ? 'on' : ''}" data-act="view" data-id="${k}">${l}</button>`).join('');
+}
+function paintToolbar() {
+  let t = '';
+  if (S.view === 'rows' || S.view === 'stock') t += `<input id="q" class="inp" type="search" placeholder="Qidirish: tovar nomi yoki kodi…" value="${esc(S.q)}">`;
+  if (S.view === 'stock') t += `<label class="chk"><input type="checkbox" id="lowOnly" ${S.lowOnly ? 'checked' : ''}> Faqat kam yoki tugagan</label>`;
+  if (S.view === 'log') t += `<select id="logWh" class="inp">
+      <option value="all">Barcha skladlar</option>${S.wh.map(w => `<option value="${esc(w.id)}" ${S.logWh === w.id ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}</select>
+    <select id="logAct" class="inp"><option value="all">Barcha amallar</option>${Object.entries(ACT).map(([k, [l]]) => `<option value="${k}" ${S.logAct === k ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  $('toolbar').innerHTML = t;
+}
+function paintStats() {
+  if (!S.curWh) { $('stats').innerHTML = ''; return; }
+  const rows = whRows(), items = whItems();
+  const low = items.filter(isLow).length, zero = items.filter(isZero).length;
+  $('stats').innerHTML = [
+    ['Qatorlar', rows.length, ''], ['Tovar turlari', items.length, ''],
+    ['Kam qolgan', low, low ? 'warn' : ''], ['Tugagan', zero, zero ? 'bad' : '']
+  ].map(([l, v, c]) => `<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+function itemsTable(list, withRow) {
+  if (!list.length) return withRow ? empty('Hech narsa topilmadi') : '';
+  const body = list.map(i => `<tr>
+      <td>${i.photo ? `<span class="th ph" data-photo="${esc(i.photo)}">📦</span>` : '<span class="th ph">📦</span>'}</td>
+      <td><b>${esc(i.name)}</b>${i.note ? `<br><small>${esc(i.note)}</small>` : ''}</td>
+      ${withRow ? `<td>${esc(rowName(i.rowId))}</td>` : ''}
+      <td>${esc(i.code || '—')}</td>
+      <td class="r"><b>${num(i.qty)}</b></td>
+      <td>${esc(i.unit)}</td>
+      <td>${i.minQty ? num(i.minQty) : '—'}</td>
+      <td>${holat(i)}</td>
+      <td>${who(i.by, i.at)}</td>
+      <td>${who(i.updatedBy, i.updatedAt)}</td>
+      <td class="ac"><div class="acts">
+        <button class="btn sm" data-act="item-in" data-id="${esc(i.id)}">＋ Kirim</button>
+        <button class="btn sm" data-act="item-out" data-id="${esc(i.id)}">− Chiqim</button>
+        <button class="btn sm ghost" data-act="item-edit" data-id="${esc(i.id)}" title="Tahrirlash">✎</button>
+        <button class="btn sm ghost" data-act="item-move" data-id="${esc(i.id)}" title="Boshqa skladga ko'chirish">⇄</button>
+        <button class="btn sm ghost danger" data-act="item-del" data-id="${esc(i.id)}" title="O'chirish">🗑</button>
+      </div></td></tr>`).join('');
+  return `<div class="tw"><table><thead><tr><th></th><th>Tovar</th>${withRow ? '<th>Qator</th>' : ''}<th>Kod</th><th class="r">Qoldiq</th><th>Birlik</th><th>Min.</th><th>Holat</th><th>Qo'shgan</th><th>Oxirgi o'zgarish</th><th>Amallar</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function rowDetail(r) {
+  const its = S.items.filter(i => i.rowId === r.id).sort(byName);
+  return `<div class="crumb"><button class="btn ghost sm" data-act="row-back">← Qatorlar</button><span class="muted">${esc(curWhObj()?.name || '')} /</span><b>${esc(r.name)}</b></div>
+    <div class="bar"><div class="muted">Qator qo'shdi: ${esc(r.by)} · ${fmtDT(r.at)}</div>
+      <div class="acts"><button class="btn pri" data-act="item-add">+ Tovar qo'shish</button><button class="btn" data-act="row-rename" data-id="${esc(r.id)}">✎ Nomi</button><button class="btn danger" data-act="row-del" data-id="${esc(r.id)}">🗑 Qatorni o'chirish</button></div></div>
+    ${its.length ? itemsTable(its, false) : empty("Bu qatorda hali tovar yo'q. «+ Tovar qo'shish» bilan qo'shing.")}`;
+}
+function rowsView() {
+  const q = S.q.trim().toLowerCase();
+  if (q) {
+    const list = whItems().filter(i => (i.name + ' ' + i.code).toLowerCase().includes(q)).sort(byName);
+    return `<div class="bar"><h3>Qidiruv natijalari (${list.length})</h3></div>` + itemsTable(list, true);
+  }
+  if (S.openRow) {
+    const r = S.rows.find(x => x.id === S.openRow && x.warehouseId === S.curWh);
+    if (r) return rowDetail(r);
+    S.openRow = null;
+  }
+  const rows = whRows();
+  const cards = rows.map(r => {
+    const its = S.items.filter(i => i.rowId === r.id);
+    const attn = its.filter(i => isLow(i) || isZero(i)).length;
+    return `<div class="rc"><h4>${esc(r.name)}</h4>
+      <div class="muted">Tovar turlari: <b>${its.length}</b>${attn ? ` · <span class="badge warn">Kam/tugagan: ${attn}</span>` : ''}</div>
+      <div class="muted"><small>Qo'shdi: ${esc(r.by)} · ${fmtDT(r.at)}</small></div>
+      <div class="acts"><button class="btn pri sm" data-act="row-open" data-id="${esc(r.id)}">Ichiga kirish →</button></div></div>`;
+  }).join('');
+  return `<div class="bar"><h3>Qatorlar (${rows.length})</h3><button class="btn pri" data-act="row-add">+ Qator qo'shish</button></div>`
+    + (rows.length ? `<div class="grid">${cards}</div>` : empty("Hali qator yo'q. «+ Qator qo'shish» bilan boshlang, so'ng qator ichiga tovar qo'shasiz."));
+}
+function stockView() {
+  const q = S.q.trim().toLowerCase();
+  let list = whItems();
+  if (S.lowOnly) list = list.filter(i => isLow(i) || isZero(i));
+  if (q) list = list.filter(i => (i.name + ' ' + i.code).toLowerCase().includes(q));
+  list = list.sort((a, b) => rowName(a.rowId).localeCompare(rowName(b.rowId)) || byName(a, b));
+  const trs = list.map(i => `<tr><td>${esc(rowName(i.rowId))}</td><td><b>${esc(i.name)}</b></td><td>${esc(i.code || '—')}</td><td class="r"><b>${num(i.qty)}</b></td><td>${esc(i.unit)}</td><td>${i.minQty ? num(i.minQty) : '—'}</td><td>${holat(i)}</td><td>${fmtDT(i.updatedAt)}</td></tr>`).join('');
+  return `<div class="bar"><h3>Ostatka — ${esc(curWhObj()?.name || '')} (${list.length} ta)</h3>
+      <div class="acts"><button class="btn" data-act="csv-wh">⬇ Joriy sklad (CSV)</button><button class="btn" data-act="csv-all">⬇ Barcha skladlar (CSV)</button></div></div>`
+    + (list.length ? `<div class="tw"><table><thead><tr><th>Qator</th><th>Tovar</th><th>Kod</th><th class="r">Qoldiq</th><th>Birlik</th><th>Min.</th><th>Holat</th><th>Yangilangan</th></tr></thead><tbody>${trs}</tbody></table></div>` : empty("Ma'lumot topilmadi"));
+}
+function weeklyView() {
+  const wk = weekKeyOf();
+  const cur = S.snaps.find(s => s.id === wk);
+  const status = cur ? `<span class="badge ok">✓ Saqlangan</span> <span class="muted">${esc(cur.by)} · ${fmtDT(cur.at)}</span>` : '<span class="badge warn">Hali saqlanmagan</span>';
+  const rows = S.snaps.map(s => `<tr><td><b>${esc(s.id)}</b><br><small>${esc(weekRange(s.id))}</small></td><td>${esc(s.by)}<br><small>${fmtDT(s.at)}</small></td><td class="r">${(s.items || []).length}</td><td><button class="btn sm" data-act="snap-dl" data-id="${esc(s.id)}">⬇ CSV</button></td></tr>`).join('');
+  return `<div class="panel"><div class="bar"><div><h3>Bu hafta: ${esc(weekRange(wk))}</h3><div class="muted mt">Holat: ${status}</div></div>
+      <button class="btn pri" data-act="snap-save">📥 ${cur ? 'Qayta saqlash va yuklab olish' : 'Ostatkani saqlash va telefonga yuklab olish'}</button></div>
+    <p class="muted">Bu tugma barcha skladlardagi tovarlar qoldig'ini (ostatka) shu hafta sanasi bilan saqlaydi va CSV faylni telefoningizga yuklab beradi (Excel yoki Google Sheets'da ochiladi). Har hafta bir marta bosish kifoya. Saqlangan hisobotlar pastda turadi.</p></div>
+    <div class="bar mt"><h3>Saqlangan haftalar</h3></div>
+    ${rows ? `<div class="tw"><table><thead><tr><th>Hafta</th><th>Saqlagan</th><th class="r">Tovar turlari</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : empty("Hali saqlangan hafta yo'q")}`;
+}
+function logView() {
+  const list = S.log.filter(l => (S.logWh === 'all' || l.warehouseId === S.logWh) && (S.logAct === 'all' || l.action === S.logAct));
+  const trs = list.map(l => {
+    const [lab, cls] = ACT[l.action] || [l.action, 'gray'];
+    return `<tr><td>${fmtDT(l.at)}</td><td><b>${esc(l.by)}</b></td><td><span class="badge ${cls}">${esc(lab)}</span></td><td>${esc(ENT[l.entity] || l.entity)}: <b>${esc(l.name)}</b></td><td>${esc(l.whName || '')}${l.detail ? `<br><small>${esc(l.detail)}</small>` : ''}</td></tr>`;
+  }).join('');
+  return `<div class="bar"><h3>Tarix (oxirgi ${S.log.length} ta amal)</h3><span class="muted">Kim, qachon, nima qilgani shu yerda saqlanadi</span></div>`
+    + (list.length ? `<div class="tw"><table><thead><tr><th>Vaqt</th><th>Kim</th><th>Amal</th><th>Nima</th><th>Sklad / tafsilot</th></tr></thead><tbody>${trs}</tbody></table></div>` : empty("Tarix bo'sh"));
+}
+function paintView() {
+  const v = S.view;
+  let h;
+  if (!S.ready.wh) h = empty(S.dbChecked && !db ? "Ma'lumotlar bazasiga ulanish yo'q" : "Ma'lumotlar yuklanmoqda…");
+  else if (v === 'weekly') h = weeklyView();
+  else if (v === 'log') h = logView();
+  else if (!S.curWh) h = empty(S.wh.length ? 'Sklad tanlang' : "Hali sklad yo'q. Yuqoridagi «+ Sklad qo'shish» tugmasi bilan birinchi skladni qo'shing.");
+  else if (v === 'stock') h = stockView();
+  else h = rowsView();
+  $('view').innerHTML = h;
+  hydrate();
+}
+function paintAll() {
+  if (!ME && !$('modal').classList.contains('on')) showLogin();
+  $('who').textContent = ME;
+  paintBanner(); paintWhs(); paintViewTabs();
+  if (!$('toolbar').contains(document.activeElement)) paintToolbar();
+  paintStats(); paintView();
+}
+
+/* ---------- live data ---------- */
+function startSubs() {
+  const C = n => db.collection(n);
+  const onErr = e => { S.err = e?.code || 'unavailable'; toast(errTxt(e), true); paintBanner(); };
+  C('warehouses').onSnapshot(s => {
+    S.wh = s.docs.filter(d => d.exists).map(norm).sort(byAt);
+    S.ready.wh = true;
+    if (!S.wh.some(w => w.id === S.curWh)) S.curWh = S.wh[0]?.id || null;
+    paintAll();
+  }, onErr);
+  C('rows').onSnapshot(s => { S.rows = s.docs.filter(d => d.exists).map(norm); S.ready.rows = true; paintAll(); }, onErr);
+  C('items').onSnapshot(s => { S.items = s.docs.filter(d => d.exists).map(normItem); S.ready.items = true; paintAll(); }, onErr);
+  C('log').orderBy('at', 'desc').limit(300).onSnapshot(s => { S.log = s.docs.filter(d => d.exists).map(norm); S.ready.log = true; paintAll(); }, onErr);
+  C('snapshots').onSnapshot(s => { S.snaps = s.docs.filter(d => d.exists).map(norm).sort((a, b) => b.id.localeCompare(a.id)); S.ready.snaps = true; paintAll(); }, onErr);
+}
+
+/* ---------- boot ---------- */
+let savedTheme = 'light';
+try { savedTheme = localStorage.getItem('ansel-uz-theme') || 'light'; } catch {}
+applyTheme(savedTheme);
+paintAll();
+setTimeout(() => { if (!S.ready.wh) { S.slow = true; paintBanner(); } }, 10000);
+useCap('db').then(d => { db = d; S.dbChecked = true; if (db) startSubs(); paintAll(); });
+useCap('assets').then(a => { assets = a; });
+useCap('downloads').then(x => { dl = x; });
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
