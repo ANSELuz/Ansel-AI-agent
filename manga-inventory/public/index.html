@@ -3,23 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <meta name="description" content="Manga do'koni ombor hisobi: skladlar, qatorlar va tovarlar">
+  <meta name="theme-color" content="#13458a">
+  <meta name="description" content="ANSEL Skladi: skladlar, qatorlar, tovarlar va ularning tarixi">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Ombor">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Manga ombori</title>
+  <meta name="apple-mobile-web-app-title" content="ANSEL">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>ANSEL Skladi</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="topbar">
-    <a href="#/" class="brand">📚 Manga ombori</a>
+    <a href="#/" class="brand">
+      <img src="/logo.png" alt="" class="logo">
+      <span>ANSEL Skladi</span>
+    </a>
     <div class="topbar-right">
       <span id="status" class="status">● Ulanmoqda…</span>
-      <button type="button" id="logout" class="logout" hidden>Chiqish</button>
+      <nav id="nav" class="nav" hidden>
+        <a href="#/users" id="nav-users" class="nav-link" hidden>Foydalanuvchilar</a>
+        <a href="#/account" id="nav-account" class="nav-link">👤 <span id="me-name"></span></a>
+        <button type="button" id="logout" class="logout">Chiqish</button>
+      </nav>
     </div>
   </header>
 
@@ -36,8 +43,8 @@
       </div>
 
       <form id="item-form" class="inline-form" autocomplete="off">
-        <input name="itemName" type="text" placeholder="Tovar nomi, masalan: Naruto 1" maxlength="200" required>
-        <input name="itemQty" type="number" min="0" step="1" value="1" class="qty-input" aria-label="Miqdor">
+        <input id="item-name" name="itemName" type="text" placeholder="Tovar nomi, masalan: Naruto 1" maxlength="200" required>
+        <input id="item-qty" name="itemQty" type="number" min="0" step="1" value="1" class="qty-input" aria-label="Miqdor">
         <button class="btn" type="submit">+ Tovar qo'shish</button>
       </form>
 

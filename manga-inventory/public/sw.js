@@ -3,12 +3,14 @@
 // Oddiy service worker: sahifa qobig'ini (shell) keshlaydi, shunda internet uzilganda ham
 // ilova ochiladi. Ma'lumot (/api/...) hech qachon keshlanmaydi — har doim serverdan olinadi.
 
-const CACHE = 'manga-ombori-v1';
+const CACHE = 'ansel-skladi-v2';
 const SHELL = [
   '/',
   '/index.html',
+  '/login.html',
   '/style.css',
   '/app.js',
+  '/logo.png',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -36,7 +38,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        if (response.ok && response.type === 'basic') {
+        // Yo'naltirilgan javob (masalan, kirilmagan holatda login sahifasiga) keshlanmasin.
+        if (response.ok && response.type === 'basic' && !response.redirected) {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         }
