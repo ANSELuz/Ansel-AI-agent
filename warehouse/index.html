@@ -2,17 +2,23 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ANSEL UZ</title>
-<meta name="claude:search" content="ANSEL UZ: ombor (sklad) boshqaruv dasturi. Bir nechta sklad, qator va tovarlar, kirim-chiqim, skladlar orasida ko'chirish, kim qachon qo'shgani va o'chirgani tarixi, haftalik ostatka hisoboti (CSV). Jamoa bilan birga ishlatiladigan o'zbek tilidagi inventar dasturi.">
+<meta name="claude:search" content="ANSEL UZ: ombor (sklad) boshqaruv dasturi. Bir nechta sklad, qator va tovarlar, kirim-chiqim, skladlar orasida ko'chirish, tovar suratlari, har bir tovar bo'yicha kim qancha qo'shgani va olgani tarixi, haftalik ostatka hisoboti (CSV). Jamoa bilan birga ishlatiladigan o'zbek tilidagi inventar dasturi.">
+<meta name="theme-color" content="#17448a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ANSEL UZ">
 <link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <style>
-:root{--blue:#17448a;--blue2:#2f63b8;--cream:#fff1d6;--bg:#f3f5fa;--card:#ffffff;--text:#1b2433;--muted:#6b7587;--line:#e2e7f1;--red:#c62f2f;--amber:#b86e00;--shadow:0 1px 2px rgba(20,30,50,.06),0 4px 14px rgba(20,30,50,.06)}
-[data-theme=dark]{--bg:#0e1523;--card:#162033;--text:#e7ecf6;--muted:#95a1b8;--line:#273550;--cream:#2b2a24;--blue:#3f6fc2;--shadow:none}
+:root{--blue:#17448a;--cream:#fff1d6;--bg:#f3f5fa;--card:#ffffff;--text:#1b2433;--muted:#6b7587;--line:#e2e7f1;--red:#c62f2f;--green:#17844a;--amber:#b86e00;--shadow:0 1px 2px rgba(20,30,50,.06),0 4px 14px rgba(20,30,50,.06)}
+[data-theme=dark]{--bg:#0e1523;--card:#162033;--text:#e7ecf6;--muted:#95a1b8;--line:#273550;--cream:#2b2a24;--blue:#3f6fc2;--green:#4cc28a;--red:#ff7b7b;--shadow:none}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom)}
 button,input,select,textarea{font:inherit;color:inherit}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+input,select,textarea{font-size:16px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand img{width:42px;height:42px;border-radius:11px;flex:none}
 .brand b{display:block;font-size:17px;letter-spacing:.6px;color:var(--blue)}
@@ -48,6 +54,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .toolbar .inp{flex:1;min-width:200px;width:auto}
 .toolbar select.inp{flex:0 1 auto;min-width:160px;width:auto}
 .chk{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px}
+.fm label.chk{display:flex;font-weight:400}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
 .bar h3{margin:0;font-size:17px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
@@ -57,22 +64,29 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.ghost{background:transparent}
 .btn.danger{color:var(--red)}
 .btn.sm{padding:5px 9px;font-size:13px}
+.linkbtn{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-weight:700;color:var(--blue);font-size:inherit}
+[data-theme=dark] .linkbtn{color:#8fb4ff}
+.linkbtn:hover{text-decoration:underline}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow)}
 .rc h4{margin:0;font-size:16px}
 .muted{color:var(--muted);font-size:14px}
 .crumb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
 tr:last-child td{border-bottom:0}
-td.r,th.r{text-align:right}
+td.r,th.r{text-align:right;white-space:nowrap}
 td small{color:var(--muted)}
 td.ac{white-space:nowrap}
+.plus{color:var(--green)}
+.minus{color:var(--red)}
 .th{width:44px;height:44px;border-radius:9px;object-fit:cover;border:1px solid var(--line);display:block}
 .ph{display:flex;align-items:center;justify-content:center;background:var(--cream);font-size:20px}
 span.ph{width:44px;height:44px}
+.photo-lg{width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:var(--cream);display:block}
+.photo-lg.ph{height:200px;font-size:56px}
 .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .badge.ok{background:#e3f6ea;color:#17703f}
 .badge.warn{background:#fff1d6;color:#8a5200}
@@ -87,18 +101,35 @@ span.ph{width:44px;height:44px}
 .err{color:var(--red);font-size:14px;min-height:1em}
 .modal{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
 .modal.on{display:flex}
-.box{background:var(--card);border-radius:18px;padding:18px;width:100%;max-width:470px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.box{background:var(--card);border-radius:18px;padding:18px;width:100%;max-width:470px;max-height:90vh;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.box.wide{max-width:860px}
 .box h2{margin:0 0 8px;font-size:19px}
 .box p{margin:6px 0 12px}
 .box img.big{width:100%;border-radius:12px;display:block}
+.ihead{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+.ih{margin:0 0 4px;font-size:20px}
+.bigq{font-size:18px;margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bigq b{font-size:26px;color:var(--blue)}
+[data-theme=dark] .bigq b{color:#8fb4ff}
+.note{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:14px}
+.sec{margin:18px 0 8px;font-size:15px}
 .fm label{display:block;font-weight:600;font-size:14px;margin-bottom:10px}
 .fm input,.fm select,.fm textarea{margin-top:4px;font-weight:400}
 .fm input[type=file]{padding:6px}
+.fm input[type=checkbox]{width:auto;margin:0}
 .fm .acts{margin-top:6px}
+.pp{margin-bottom:10px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1b2433;color:#fff;padding:10px 16px;border-radius:12px;transition:transform .25s,opacity .25s;z-index:60;max-width:92vw;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .toast.bad{background:#a12020}
-@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.brand small{display:none}.who .nm{max-width:110px}}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .brand small{display:none}
+  .who .nm{max-width:110px}
+  .hm{display:none}
+  .ihead{grid-template-columns:1fr}
+  .box{padding:14px}
+}
 </style>
 </head>
 <body>
@@ -136,24 +167,31 @@ const ACT = { create:["Qo'shdi",'ok'], update:['Tahrirladi','info'], delete:["O'
 const ENT = { warehouse:'Sklad', row:'Qator', item:'Tovar', snapshot:'Haftalik ostatka' };
 const F = (label, name, val = '', attrs = '') => `<label>${label}<input name="${name}" value="${esc(val)}" ${attrs}></label>`;
 const fname = s => String(s || 'sklad').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'sklad';
+const isPhoto = s => typeof s === 'string' && s.startsWith('data:image/') && s.length < 260000;
+const photoTag = (i, cls = 'th') => isPhoto(i.photo) ? `<img class="${cls}" src="${esc(i.photo)}" alt="">` : `<span class="${cls} ph">📦</span>`;
+const qtyText = (h, unit) => { if (h.qty === null || h.qty === undefined) return '—'; const q = h.qty; const sign = q > 0 ? '+' : q < 0 ? '−' : ''; return `${sign}${num(Math.abs(q))} ${esc(h.unit || unit || '')}${h.action === 'update' ? ' (tuzatish)' : ''}`; };
+const qtyCls = h => (h.qty > 0 ? 'plus' : h.qty < 0 ? 'minus' : '');
 
-const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false };
-let db = null, assets = null, dl = null, ME = '', modalClosable = true;
+const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null };
+let db = null, dl = null, ME = '', modalClosable = true, closeHook = null;
 try { ME = (localStorage.getItem('ansel-uz-user') || '').trim(); } catch {}
 const useCap = async n => { try { return (await window.claude?.use?.(n)) ?? null; } catch { return null; } };
-const errTxt = e => ({ quota_exceeded: "Ma'lumotlar bazasi to'lib qolgan", resource_exhausted: "Juda ko'p so'rov — biroz kutib, qayta urining", unavailable: 'Server vaqtincha ishlamayapti — qayta urining', revoked: 'Ulanish uzildi — sahifani yangilang', not_granted: "Ruxsat yo'q" }[e?.code]) || e?.message || e?.code || String(e);
-const need = () => { if (!ME) throw new Error('Avval ism-familiyangiz bilan kiring'); if (!db) throw new Error(S.dbChecked ? "Ma'lumotlar bazasiga ulanish yo'q" : "Ulanish hali tayyor emas — bir oz kutib qayta urining"); };
+const errTxt = e => ({ quota_exceeded: "Ma'lumotlar bazasi to'lib qolgan", resource_exhausted: "Juda ko'p so'rov — biroz kutib, qayta urining", unavailable: 'Server vaqtincha ishlamayapti — qayta urining', revoked: 'Ulanish uzildi — sahifani yangilang', not_granted: "Ruxsat yo'q", invalid_argument: "Ma'lumot qabul qilinmadi (balki juda katta)" }[e?.code]) || e?.message || e?.code || String(e);
+const need = () => { if (!ME) throw new Error('Avval ism-familiyangiz bilan kiring'); if (!db) throw new Error(S.dbChecked ? "Ma'lumotlar bazasiga ulanish yo'q" : 'Ulanish hali tayyor emas — bir oz kutib qayta urining'); };
 
-function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = 'toast'; }, 3400); }
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = 'toast'; }, 3600); }
 
 /* ---------- modal ---------- */
-function openModal(html, closable = true) {
+function runCloseHook() { S.viewItem = null; if (closeHook) { const f = closeHook; closeHook = null; try { f(); } catch {} } }
+function openModal(html, closable = true, wide = false) {
+  runCloseHook();
   modalClosable = closable;
+  $('modalBox').classList.toggle('wide', wide);
   $('modalBox').innerHTML = html;
   $('modal').classList.add('on');
   setTimeout(() => $('modalBox').querySelector('input:not([type=file]),select,textarea')?.focus(), 30);
 }
-function closeModal() { $('modal').classList.remove('on'); $('modalBox').innerHTML = ''; }
+function closeModal() { runCloseHook(); $('modal').classList.remove('on'); $('modalBox').innerHTML = ''; }
 function formModal(title, body, label, onSubmit) {
   openModal(`<h2>${esc(title)}</h2><form id="mf" class="fm" autocomplete="off">${body}<div class="err" id="merr"></div><div class="acts"><button type="button" class="btn ghost" data-close>Bekor qilish</button><button class="btn pri" id="msub" type="submit">${esc(label)}</button></div></form>`);
   $('mf').onsubmit = async e => {
@@ -198,12 +236,16 @@ const holat = i => { const t = holatTxt(i); return `<span class="badge ${t === '
 const who = (n, t) => `${esc(n || '—')}<br><small>${fmtDT(t)}</small>`;
 const empty = m => `<div class="empty">${esc(m)}</div>`;
 
-async function logAct({ action, entity, name, detail = '', whId = '', whName: wn }) {
+async function logAct({ action, entity, name, detail = '', whId = '', whName: wn, itemId = '', delta = null, after = null, unit = '' }) {
   try {
     await db.collection('log').doc().set({
       at: new Date().toISOString(), by: ME, action, entity,
       name: String(name || ''), detail: String(detail || ''),
-      warehouseId: whId || '', whName: wn ?? whName(whId)
+      warehouseId: whId || '', whName: wn ?? whName(whId),
+      itemId: itemId || '',
+      qty: delta === null || delta === undefined ? null : round3(delta),
+      after: after === null || after === undefined ? null : round3(after),
+      unit: unit || ''
     });
   } catch (e) { toast('Tarixga yozilmadi: ' + errTxt(e), true); }
 }
@@ -248,35 +290,24 @@ async function snapSave() {
   await saveFile(`ANSEL-UZ_ostatka_${wk}.csv`, snapCsv({ id: wk, ...doc }));
 }
 
-/* ---------- photos ---------- */
-async function shrink(file) {
-  if (!file.type.startsWith('image/')) throw new Error('Faqat rasm fayl tanlang');
+/* ---------- photos (stored inside the item, no extra permission needed) ---------- */
+const loadImg = url => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Rasm ochilmadi — JPG yoki PNG rasm tanlang')); im.src = url; });
+async function photoToDataUrl(file) {
   const url = URL.createObjectURL(file);
   try {
-    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Rasm ochilmadi')); im.src = url; });
-    const k = Math.min(1, 900 / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("Rasmni siqib bo'lmadi")), 'image/jpeg', 0.82));
+    const img = await loadImg(url);
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) throw new Error('Rasm ochilmadi — boshqa rasm tanlang');
+    for (const [max, q] of [[720, 0.72], [560, 0.6], [420, 0.5]]) {
+      const k = Math.min(1, max / Math.max(w, h));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL('image/jpeg', q);
+      if (data.length <= 190000) return data;
+    }
+    throw new Error('Rasm juda katta — boshqa rasm tanlang');
   } finally { URL.revokeObjectURL(url); }
-}
-async function uploadPhoto(file) {
-  if (!assets) assets = await useCap('assets');
-  if (!assets) throw new Error("Surat yuklash ruxsati yo'q — surat saqlanmadi");
-  const blob = await shrink(file);
-  const r = await assets.upload(blob, { type: 'image/jpeg' });
-  return r.id;
-}
-function hydrate() {
-  document.querySelectorAll('[data-photo]').forEach(el => {
-    const img = new Image();
-    img.className = 'th'; img.alt = ''; img.loading = 'lazy';
-    img.dataset.full = '/_blob/' + el.dataset.photo;
-    img.onerror = () => img.replaceWith(Object.assign(document.createElement('span'), { className: 'th ph', textContent: '📦' }));
-    img.src = '/_blob/' + el.dataset.photo;
-    el.replaceWith(img);
-  });
 }
 
 /* ---------- item forms & operations ---------- */
@@ -285,15 +316,17 @@ function openItemForm(item, presetRow) {
   const edit = !!item;
   const rows = whRows();
   const selRow = item?.rowId || presetRow || rows[0]?.id;
-  const body = F('Tovar nomi *', 'name', item?.name || '', 'required maxlength="120"')
+  const curPhoto = item && isPhoto(item.photo) ? `<img class="photo-lg" src="${esc(item.photo)}" alt="">` : '';
+  const body = `<div id="pp" class="pp">${curPhoto}</div>`
+    + `<label>Surat${curPhoto ? ' (yangisini tanlasangiz almashadi)' : ''}<input type="file" name="photo" accept="image/*"></label>`
+    + (curPhoto ? '<label class="chk"><input type="checkbox" name="rmPhoto"> Suratni olib tashlash</label>' : '')
+    + F('Tovar nomi *', 'name', item?.name || '', 'required maxlength="120"')
     + F('Kod / artikul', 'code', item?.code || '', 'maxlength="40"')
     + `<label>Qator<select name="rowId">${rows.map(r => `<option value="${esc(r.id)}" ${r.id === selRow ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>`
     + `<label>Birlik<select name="unit">${UNITS.map(u => `<option ${(item?.unit || 'dona') === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>`
     + F(edit ? "Qoldiq (qo'lda tuzatish)" : "Boshlang'ich qoldiq", 'qty', edit ? num(item.qty) : '0', 'type="number" step="any" min="0" inputmode="decimal"')
     + F('Minimal qoldiq (shundan kamaysa ogohlantiradi)', 'minQty', item ? num(item.minQty) : '0', 'type="number" step="any" min="0" inputmode="decimal"')
-    + `<label>Izoh<textarea name="note" rows="2" maxlength="300">${esc(item?.note || '')}</textarea></label>`
-    + `<label>Surat${item?.photo ? ' (almashtirish uchun yangisini tanlang)' : ''}<input type="file" name="photo" accept="image/*"></label>`
-    + (assets ? '' : '<p class="muted">Eslatma: surat yuklash hozir mavjud emas</p>');
+    + `<label>Izoh<textarea name="note" rows="2" maxlength="300">${esc(item?.note || '')}</textarea></label>`;
   formModal(edit ? 'Tovarni tahrirlash' : "Yangi tovar qo'shish", body, 'Saqlash', fd => saveItem(fd, item));
 }
 async function saveItem(fd, item) {
@@ -309,14 +342,16 @@ async function saveItem(fd, item) {
   if (minQty < 0) throw new Error("Minimal qoldiq manfiy bo'lmasin");
   let qtyIn = parseQty(fd.get('qty')); if (!Number.isFinite(qtyIn)) qtyIn = 0;
   if (qtyIn < 0) throw new Error("Qoldiq manfiy bo'lmasin");
-  const file = fd.get('photo');
   let photo = item?.photo || '';
-  if (file && file.size) photo = await uploadPhoto(file);
+  if (fd.get('rmPhoto')) photo = '';
+  const file = fd.get('photo');
+  if (file && file.size) photo = await photoToDataUrl(file);
   const now = new Date().toISOString();
   const wn = curWhObj()?.name;
   if (!item) {
-    await db.collection('items').doc().set({ warehouseId: S.curWh, rowId, name, code, unit, qty: qtyIn, minQty, note, photo, at: now, by: ME, updatedAt: now, updatedBy: ME });
-    await logAct({ action: 'create', entity: 'item', name, detail: `${num(qtyIn)} ${unit} · qator: ${row.name}`, whId: S.curWh, whName: wn });
+    const ref = db.collection('items').doc();
+    await ref.set({ warehouseId: S.curWh, rowId, name, code, unit, qty: qtyIn, minQty, note, photo, at: now, by: ME, updatedAt: now, updatedBy: ME });
+    await logAct({ action: 'create', entity: 'item', name, detail: `qator: ${row.name}`, whId: S.curWh, whName: wn, itemId: ref.id, delta: qtyIn, after: qtyIn, unit });
     return;
   }
   const ref = db.collection('items').doc(item.id);
@@ -332,10 +367,10 @@ async function saveItem(fd, item) {
   if (cur.rowId !== rowId) ch.push(`qator → ${row.name}`);
   if ((Number(cur.minQty) || 0) !== minQty) ch.push(`min: ${num(minQty)}`);
   if (newQty !== curQty) ch.push(`qoldiq: ${num(curQty)} → ${num(newQty)}`);
-  if (photo !== (cur.photo || '')) ch.push('surat');
+  if (photo !== (cur.photo || '')) ch.push(photo ? 'surat yangilandi' : 'surat olib tashlandi');
   if ((cur.note || '') !== note) ch.push('izoh');
   await ref.update({ name, code, unit, rowId, minQty, qty: newQty, note, photo, updatedAt: now, updatedBy: ME });
-  if (ch.length) await logAct({ action: 'update', entity: 'item', name, detail: ch.join('; '), whId: cur.warehouseId, whName: whName(cur.warehouseId) });
+  if (ch.length) await logAct({ action: 'update', entity: 'item', name, detail: ch.join('; '), whId: cur.warehouseId, whName: whName(cur.warehouseId), itemId: item.id, delta: newQty !== curQty ? round3(newQty - curQty) : null, after: newQty, unit: cur.unit });
 }
 function moveForm(id, dir) {
   const it = S.items.find(i => i.id === id); if (!it) return;
@@ -355,7 +390,7 @@ function moveForm(id, dir) {
       if (dir === 'out' && q > before) throw new Error(`Qoldiq yetarli emas (mavjud: ${num(before)} ${c.unit})`);
       const after = round3(dir === 'in' ? before + q : before - q);
       await ref.update({ qty: after, updatedAt: new Date().toISOString(), updatedBy: ME });
-      await logAct({ action: dir, entity: 'item', name: c.name, detail: `${num(before)} → ${num(after)} ${c.unit}${note ? ' · ' + note : ''}`, whId: c.warehouseId, whName: whName(c.warehouseId) });
+      await logAct({ action: dir, entity: 'item', name: c.name, detail: note, whId: c.warehouseId, whName: whName(c.warehouseId), itemId: id, delta: dir === 'in' ? q : -q, after, unit: c.unit });
     });
 }
 function transferForm(id) {
@@ -373,6 +408,7 @@ function transferForm(id) {
     "Ko'chirish", async fd => {
       need();
       const toWh = String(fd.get('toWh') || ''), toRow = String(fd.get('toRow') || '');
+      const note = clean(fd.get('note'), 200);
       const q = parseQty(fd.get('q'));
       if (!(q > 0)) throw new Error("Miqdor 0 dan katta bo'lsin");
       const trow = S.rows.find(r => r.id === toRow && r.warehouseId === toWh);
@@ -381,20 +417,84 @@ function transferForm(id) {
       const snap = await ref.get();
       if (!snap.exists) throw new Error('Tovar topilmadi');
       const c = snap.data(); const before = Number(c.qty) || 0;
-      if (q > before) throw new Error(`Qoldiq yetarli emas (mavjud: ${num(before)})`);
+      if (q > before) throw new Error(`Qoldiq yetarli emas (mavjud: ${num(before)} ${c.unit})`);
       const now = new Date().toISOString();
       const match = S.items.find(x => x.warehouseId === toWh && (c.code ? x.code === c.code : (x.name === c.name && x.unit === c.unit)));
+      let targetId, tAfter;
       if (match) {
         const mRef = db.collection('items').doc(match.id);
         const ms = await mRef.get();
         if (!ms.exists) throw new Error('Maqsad tovar topilmadi');
-        await mRef.update({ qty: round3((Number(ms.data().qty) || 0) + q), updatedAt: now, updatedBy: ME });
+        tAfter = round3((Number(ms.data().qty) || 0) + q);
+        await mRef.update({ qty: tAfter, updatedAt: now, updatedBy: ME });
+        targetId = match.id;
       } else {
-        await db.collection('items').doc().set({ warehouseId: toWh, rowId: toRow, name: c.name, code: c.code || '', unit: c.unit, qty: q, minQty: Number(c.minQty) || 0, note: c.note || '', photo: c.photo || '', at: now, by: ME, updatedAt: now, updatedBy: ME });
+        tAfter = q;
+        const tRef = db.collection('items').doc();
+        await tRef.set({ warehouseId: toWh, rowId: toRow, name: c.name, code: c.code || '', unit: c.unit, qty: q, minQty: Number(c.minQty) || 0, note: c.note || '', photo: c.photo || '', at: now, by: ME, updatedAt: now, updatedBy: ME });
+        targetId = tRef.id;
       }
-      await ref.update({ qty: round3(before - q), updatedAt: now, updatedBy: ME });
-      await logAct({ action: 'transfer', entity: 'item', name: c.name, detail: `${num(q)} ${c.unit} → ${whName(toWh)} / ${trow.name}${fd.get('note') ? ' · ' + clean(fd.get('note'), 200) : ''}`, whId: c.warehouseId, whName: whName(c.warehouseId) });
+      const after = round3(before - q);
+      await ref.update({ qty: after, updatedAt: now, updatedBy: ME });
+      const srcName = whName(c.warehouseId), dstName = whName(toWh);
+      await logAct({ action: 'transfer', entity: 'item', name: c.name, detail: `→ ${dstName} / ${trow.name}${note ? ' · ' + note : ''}`, whId: c.warehouseId, whName: srcName, itemId: id, delta: -q, after, unit: c.unit });
+      await logAct({ action: 'transfer', entity: 'item', name: c.name, detail: `← ${srcName} dan${note ? ' · ' + note : ''}`, whId: toWh, whName: dstName, itemId: targetId, delta: q, after: tAfter, unit: c.unit });
     });
+}
+
+/* ---------- item history (per item: who added / took how much) ---------- */
+function openItemView(id) {
+  const it = S.items.find(i => i.id === id);
+  if (!it) return toast('Tovar topilmadi', true);
+  openModal(`<div id="ivBox"><p class="muted">Yuklanmoqda…</p></div>
+    <div class="acts mt"><button class="btn pri" data-act="item-in" data-id="${esc(id)}">＋ Kirim</button><button class="btn" data-act="item-out" data-id="${esc(id)}">− Chiqim</button><button class="btn" data-act="item-edit" data-id="${esc(id)}">✎ Tahrirlash</button><button class="btn ghost" data-close>Yopish</button></div>`, true, true);
+  S.viewItem = id; S.hist = null;
+  renderItemView();
+  if (db) {
+    closeHook = db.collection('log').where('itemId', '==', id).onSnapshot(s => {
+      S.hist = s.docs.filter(d => d.exists).map(norm).sort(byAt);
+      renderItemView();
+    }, e => { S.hist = S.hist || []; renderItemView(); toast('Tarix yuklanmadi: ' + errTxt(e), true); });
+  }
+}
+function renderItemView() {
+  const box = $('ivBox');
+  if (!box || S.viewItem === null) return;
+  const it = S.items.find(i => i.id === S.viewItem);
+  if (!it) { box.innerHTML = empty("Bu tovar o'chirib tashlangan"); return; }
+  const hist = S.hist || [];
+  const sums = new Map();
+  for (const h of hist) {
+    if (h.qty === null || h.qty === undefined) continue;
+    const k = h.by || '—';
+    const s = sums.get(k) || { kirim: 0, chiqim: 0, tuz: 0 };
+    if (h.action === 'update') s.tuz += h.qty; else if (h.qty > 0) s.kirim += h.qty; else s.chiqim += -h.qty;
+    sums.set(k, s);
+  }
+  const sumRows = [...sums.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([k, s]) => `<tr><td><b>${esc(k)}</b></td><td class="r plus">+${num(s.kirim)} ${esc(it.unit)}</td><td class="r minus">−${num(s.chiqim)} ${esc(it.unit)}</td><td class="r">${s.tuz ? (s.tuz > 0 ? '+' : '') + num(s.tuz) : '—'}</td></tr>`).join('');
+  const movRows = hist.slice().reverse().map(h => {
+    const [lab, cls] = ACT[h.action] || [h.action, 'gray'];
+    return `<tr><td>${fmtDT(h.at)}</td><td><b>${esc(h.by)}</b></td><td><span class="badge ${cls}">${esc(lab)}</span></td><td class="r ${qtyCls(h)}"><b>${qtyText(h, it.unit)}</b></td><td class="r">${h.after == null ? '—' : num(h.after)}</td><td>${esc(h.detail || '')}</td></tr>`;
+  }).join('');
+  const sumBlock = !S.hist ? '' : sumRows
+    ? `<h4 class="sec">Kim qancha qo'shdi va oldi</h4><div class="tw"><table><thead><tr><th>Kim</th><th class="r">Qo'shgan / kirim</th><th class="r">Olgan / chiqim</th><th class="r">Tuzatish</th></tr></thead><tbody>${sumRows}</tbody></table></div>`
+    : '';
+  const histBlock = !S.hist ? '<p class="muted">Tarix yuklanmoqda…</p>'
+    : movRows ? `<div class="tw"><table><thead><tr><th>Vaqt</th><th>Kim</th><th>Amal</th><th class="r">Miqdor</th><th class="r">Qoldiq</th><th>Izoh</th></tr></thead><tbody>${movRows}</tbody></table></div>`
+    : empty("Bu tovar bo'yicha hali harakat yo'q");
+  box.innerHTML = `<div class="ihead">${photoTag(it, 'photo-lg')}
+      <div>
+        <h3 class="ih">${esc(it.name)}</h3>
+        <div class="muted">Kod: ${esc(it.code || '—')} · Birlik: ${esc(it.unit)}</div>
+        <div class="bigq"><b>${num(it.qty)}</b> <span>${esc(it.unit)}</span> ${holat(it)}</div>
+        <div class="muted">Minimal qoldiq: ${it.minQty ? num(it.minQty) : '—'} · ${esc(whName(it.warehouseId))} / ${esc(rowName(it.rowId))}</div>
+        <div class="muted"><small>Qo'shdi: ${esc(it.by)} · ${fmtDT(it.at)} · Oxirgi: ${esc(it.updatedBy)} · ${fmtDT(it.updatedAt)}</small></div>
+        ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
+      </div></div>
+    ${sumBlock}
+    <h4 class="sec">Harakatlar tarixi${S.hist ? ` (${hist.length})` : ''}</h4>
+    ${histBlock}`;
 }
 
 /* ---------- actions (event delegation) ---------- */
@@ -458,6 +558,7 @@ const ACTIONS = {
     if (!whRows().length) return toast("Avval qator qo'shing", true);
     openItemForm(null, S.openRow);
   },
+  'item-view': id => openItemView(id),
   'item-edit': id => openItemForm(S.items.find(i => i.id === id)),
   'item-in': id => moveForm(id, 'in'),
   'item-out': id => moveForm(id, 'out'),
@@ -467,7 +568,7 @@ const ACTIONS = {
     formModal("Tovarni o'chirish", `<p>«<b>${esc(it.name)}</b>» tovari o'chiriladi (qoldiq: ${num(it.qty)} ${esc(it.unit)}). Tarixda saqlanib qoladi.</p>`, "O'chirish", async () => {
       need();
       await db.collection('items').doc(id).delete();
-      await logAct({ action: 'delete', entity: 'item', name: it.name, detail: `qoldiq ${num(it.qty)} ${it.unit} · qator: ${rowName(it.rowId)}`, whId: it.warehouseId, whName: whName(it.warehouseId) });
+      await logAct({ action: 'delete', entity: 'item', name: it.name, detail: `qoldiq ${num(it.qty)} ${it.unit} · qator: ${rowName(it.rowId)}`, whId: it.warehouseId, whName: whName(it.warehouseId), itemId: id, unit: it.unit });
     });
   },
   'snap-save': () => snapSave().catch(e => toast(errTxt(e), true)),
@@ -481,7 +582,9 @@ const ACTIONS = {
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-close]')) return closeModal();
   const img = e.target.closest('img.th');
-  if (img && img.dataset.full) return openModal(`<img class="big" src="${esc(img.dataset.full)}" alt=""><div class="acts mt"><button class="btn" data-close>Yopish</button></div>`);
+  if (img && img.getAttribute('src')) {
+    return openModal(`<img class="big" src="${esc(img.getAttribute('src'))}" alt=""><div class="acts mt"><button class="btn" data-close>Yopish</button></div>`, true, false);
+  }
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const fn = ACTIONS[b.dataset.act];
@@ -498,6 +601,9 @@ document.addEventListener('click', async e => {
   else if (t.id === 'trWh') {
     const rs = S.rows.filter(r => r.warehouseId === t.value).sort(byAt);
     $('trRow').innerHTML = rs.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('') || '<option value="">(qator yo\'q)</option>';
+  }
+  else if (t.name === 'photo' && t.files && t.files[0] && $('pp')) {
+    $('pp').innerHTML = `<img class="photo-lg" src="${esc(URL.createObjectURL(t.files[0]))}" alt="">`;
   }
 }));
 
@@ -545,24 +651,25 @@ function paintStats() {
 function itemsTable(list, withRow) {
   if (!list.length) return withRow ? empty('Hech narsa topilmadi') : '';
   const body = list.map(i => `<tr>
-      <td>${i.photo ? `<span class="th ph" data-photo="${esc(i.photo)}">📦</span>` : '<span class="th ph">📦</span>'}</td>
-      <td><b>${esc(i.name)}</b>${i.note ? `<br><small>${esc(i.note)}</small>` : ''}</td>
+      <td>${photoTag(i)}</td>
+      <td><button class="linkbtn" data-act="item-view" data-id="${esc(i.id)}">${esc(i.name)}</button>${i.note ? `<br><small>${esc(i.note)}</small>` : ''}</td>
       ${withRow ? `<td>${esc(rowName(i.rowId))}</td>` : ''}
       <td>${esc(i.code || '—')}</td>
       <td class="r"><b>${num(i.qty)}</b></td>
       <td>${esc(i.unit)}</td>
-      <td>${i.minQty ? num(i.minQty) : '—'}</td>
+      <td class="hm">${i.minQty ? num(i.minQty) : '—'}</td>
       <td>${holat(i)}</td>
       <td>${who(i.by, i.at)}</td>
-      <td>${who(i.updatedBy, i.updatedAt)}</td>
+      <td class="hm">${who(i.updatedBy, i.updatedAt)}</td>
       <td class="ac"><div class="acts">
         <button class="btn sm" data-act="item-in" data-id="${esc(i.id)}">＋ Kirim</button>
         <button class="btn sm" data-act="item-out" data-id="${esc(i.id)}">− Chiqim</button>
+        <button class="btn sm ghost" data-act="item-view" data-id="${esc(i.id)}" title="Tarix">📜</button>
         <button class="btn sm ghost" data-act="item-edit" data-id="${esc(i.id)}" title="Tahrirlash">✎</button>
         <button class="btn sm ghost" data-act="item-move" data-id="${esc(i.id)}" title="Boshqa skladga ko'chirish">⇄</button>
         <button class="btn sm ghost danger" data-act="item-del" data-id="${esc(i.id)}" title="O'chirish">🗑</button>
       </div></td></tr>`).join('');
-  return `<div class="tw"><table><thead><tr><th></th><th>Tovar</th>${withRow ? '<th>Qator</th>' : ''}<th>Kod</th><th class="r">Qoldiq</th><th>Birlik</th><th>Min.</th><th>Holat</th><th>Qo'shgan</th><th>Oxirgi o'zgarish</th><th>Amallar</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="tw"><table><thead><tr><th></th><th>Tovar</th>${withRow ? '<th>Qator</th>' : ''}<th>Kod</th><th class="r">Qoldiq</th><th>Birlik</th><th class="hm">Min.</th><th>Holat</th><th>Qo'shgan</th><th class="hm">Oxirgi o'zgarish</th><th>Amallar</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function rowDetail(r) {
   const its = S.items.filter(i => i.rowId === r.id).sort(byName);
@@ -600,10 +707,10 @@ function stockView() {
   if (S.lowOnly) list = list.filter(i => isLow(i) || isZero(i));
   if (q) list = list.filter(i => (i.name + ' ' + i.code).toLowerCase().includes(q));
   list = list.sort((a, b) => rowName(a.rowId).localeCompare(rowName(b.rowId)) || byName(a, b));
-  const trs = list.map(i => `<tr><td>${esc(rowName(i.rowId))}</td><td><b>${esc(i.name)}</b></td><td>${esc(i.code || '—')}</td><td class="r"><b>${num(i.qty)}</b></td><td>${esc(i.unit)}</td><td>${i.minQty ? num(i.minQty) : '—'}</td><td>${holat(i)}</td><td>${fmtDT(i.updatedAt)}</td></tr>`).join('');
+  const trs = list.map(i => `<tr><td>${esc(rowName(i.rowId))}</td><td><button class="linkbtn" data-act="item-view" data-id="${esc(i.id)}">${esc(i.name)}</button></td><td>${esc(i.code || '—')}</td><td class="r"><b>${num(i.qty)}</b></td><td>${esc(i.unit)}</td><td class="hm">${i.minQty ? num(i.minQty) : '—'}</td><td>${holat(i)}</td><td class="hm">${fmtDT(i.updatedAt)}</td></tr>`).join('');
   return `<div class="bar"><h3>Ostatka — ${esc(curWhObj()?.name || '')} (${list.length} ta)</h3>
       <div class="acts"><button class="btn" data-act="csv-wh">⬇ Joriy sklad (CSV)</button><button class="btn" data-act="csv-all">⬇ Barcha skladlar (CSV)</button></div></div>`
-    + (list.length ? `<div class="tw"><table><thead><tr><th>Qator</th><th>Tovar</th><th>Kod</th><th class="r">Qoldiq</th><th>Birlik</th><th>Min.</th><th>Holat</th><th>Yangilangan</th></tr></thead><tbody>${trs}</tbody></table></div>` : empty("Ma'lumot topilmadi"));
+    + (list.length ? `<div class="tw"><table><thead><tr><th>Qator</th><th>Tovar</th><th>Kod</th><th class="r">Qoldiq</th><th>Birlik</th><th class="hm">Min.</th><th>Holat</th><th class="hm">Yangilangan</th></tr></thead><tbody>${trs}</tbody></table></div>` : empty("Ma'lumot topilmadi"));
 }
 function weeklyView() {
   const wk = weekKeyOf();
@@ -620,10 +727,10 @@ function logView() {
   const list = S.log.filter(l => (S.logWh === 'all' || l.warehouseId === S.logWh) && (S.logAct === 'all' || l.action === S.logAct));
   const trs = list.map(l => {
     const [lab, cls] = ACT[l.action] || [l.action, 'gray'];
-    return `<tr><td>${fmtDT(l.at)}</td><td><b>${esc(l.by)}</b></td><td><span class="badge ${cls}">${esc(lab)}</span></td><td>${esc(ENT[l.entity] || l.entity)}: <b>${esc(l.name)}</b></td><td>${esc(l.whName || '')}${l.detail ? `<br><small>${esc(l.detail)}</small>` : ''}</td></tr>`;
+    return `<tr><td>${fmtDT(l.at)}</td><td><b>${esc(l.by)}</b></td><td><span class="badge ${cls}">${esc(lab)}</span></td><td>${esc(ENT[l.entity] || l.entity)}: ${l.itemId ? `<button class="linkbtn" data-act="item-view" data-id="${esc(l.itemId)}">${esc(l.name)}</button>` : `<b>${esc(l.name)}</b>`}</td><td class="r ${qtyCls(l)}">${qtyText(l)}</td><td>${esc(l.whName || '')}${l.detail ? `<br><small>${esc(l.detail)}</small>` : ''}</td></tr>`;
   }).join('');
   return `<div class="bar"><h3>Tarix (oxirgi ${S.log.length} ta amal)</h3><span class="muted">Kim, qachon, nima qilgani shu yerda saqlanadi</span></div>`
-    + (list.length ? `<div class="tw"><table><thead><tr><th>Vaqt</th><th>Kim</th><th>Amal</th><th>Nima</th><th>Sklad / tafsilot</th></tr></thead><tbody>${trs}</tbody></table></div>` : empty("Tarix bo'sh"));
+    + (list.length ? `<div class="tw"><table><thead><tr><th>Vaqt</th><th>Kim</th><th>Amal</th><th>Nima</th><th class="r">Miqdor</th><th>Sklad / tafsilot</th></tr></thead><tbody>${trs}</tbody></table></div>` : empty("Tarix bo'sh"));
 }
 function paintView() {
   const v = S.view;
@@ -635,7 +742,6 @@ function paintView() {
   else if (v === 'stock') h = stockView();
   else h = rowsView();
   $('view').innerHTML = h;
-  hydrate();
 }
 function paintAll() {
   if (!ME && !$('modal').classList.contains('on')) showLogin();
@@ -643,6 +749,7 @@ function paintAll() {
   paintBanner(); paintWhs(); paintViewTabs();
   if (!$('toolbar').contains(document.activeElement)) paintToolbar();
   paintStats(); paintView();
+  if (S.viewItem !== null) renderItemView();
 }
 
 /* ---------- live data ---------- */
@@ -668,7 +775,6 @@ applyTheme(savedTheme);
 paintAll();
 setTimeout(() => { if (!S.ready.wh) { S.slow = true; paintBanner(); } }, 10000);
 useCap('db').then(d => { db = d; S.dbChecked = true; if (db) startSubs(); paintAll(); });
-useCap('assets').then(a => { assets = a; });
 useCap('downloads').then(x => { dl = x; });
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
