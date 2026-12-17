@@ -172,7 +172,7 @@ const photoTag = (i, cls = 'th') => isPhoto(i.photo) ? `<img class="${cls}" src=
 const qtyText = (h, unit) => { if (h.qty === null || h.qty === undefined) return '—'; const q = h.qty; const sign = q > 0 ? '+' : q < 0 ? '−' : ''; return `${sign}${num(Math.abs(q))} ${esc(h.unit || unit || '')}${h.action === 'update' ? ' (tuzatish)' : ''}`; };
 const qtyCls = h => (h.qty > 0 ? 'plus' : h.qty < 0 ? 'minus' : '');
 
-const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null };
+const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null, ro: false };
 let db = null, dl = null, ME = '', modalClosable = true, closeHook = null;
 try { ME = (localStorage.getItem('ansel-uz-user') || '').trim(); } catch {}
 const useCap = async n => { try { return (await window.claude?.use?.(n)) ?? null; } catch { return null; } };
@@ -188,6 +188,7 @@ function openModal(html, closable = true, wide = false) {
   modalClosable = closable;
   $('modalBox').classList.toggle('wide', wide);
   $('modalBox').innerHTML = html;
+  applyRO();
   $('modal').classList.add('on');
   setTimeout(() => $('modalBox').querySelector('input:not([type=file]),select,textarea')?.focus(), 30);
 }
@@ -589,6 +590,7 @@ document.addEventListener('click', async e => {
   if (!b) return;
   const fn = ACTIONS[b.dataset.act];
   if (!fn) return;
+  if (S.ro && WRITE.has(b.dataset.act)) return toast("Sizda o'zgartirish huquqi yo'q: faqat ko'rish", true);
   try { await fn(b.dataset.id); }
   catch (err) { toast(errTxt(err), true); }
 });
@@ -608,13 +610,19 @@ document.addEventListener('click', async e => {
 }));
 
 /* ---------- painting ---------- */
+const WRITE = new Set(['wh-add','wh-rename','row-add','row-rename','row-del','item-add','item-edit','item-in','item-out','item-move','item-del','snap-save']);
+function applyRO() {
+  document.documentElement.classList.toggle('ro', S.ro);
+  document.querySelectorAll('[data-act]').forEach(b => { b.style.display = S.ro && WRITE.has(b.dataset.act) ? 'none' : ''; });
+}
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem('ansel-uz-theme', t); } catch {}
 }
 function paintBanner() {
   let h = '';
-  if (S.dbChecked && !db) h = `<div class="banner bad"><span>Ma'lumotlar bazasiga ulanish yo'q. Sahifani claude.ai ichida oching va yangilang. Ma'lumotlar saqlanmaydi.</span></div>`;
+  if (S.ro) h = `<div class="banner bad"><span>👀 Siz faqat ko'rish huquqiga egasiz: tovar qo'sha olmaysiz va o'chira olmaysiz. Ulashish sozlamasida sizni «Contributor» (tahrirlovchi) qilishlarini so'rang.</span></div>`;
+  else if (S.dbChecked && !db) h = `<div class="banner bad"><span>Ma'lumotlar bazasiga ulanish yo'q. Sahifani claude.ai ichida oching va yangilang. Ma'lumotlar saqlanmaydi.</span></div>`;
   else if (S.err) h = `<div class="banner bad"><span>Ulanish muammosi (${esc(S.err)}). Sahifani yangilang.</span></div>`;
   else if (S.slow && !S.ready.wh) h = `<div class="banner"><span>Ma'lumotlar hali kelmayapti. Internet aloqasini tekshiring…</span></div>`;
   else if (S.ready.snaps && S.wh.length && !S.snaps.some(s => s.id === weekKeyOf())) h = `<div class="banner"><span>📅 Bu haftaning (${weekRange(weekKeyOf())}) ostatkasi hali saqlanmagan.</span><button class="btn pri sm" data-act="snap-save">Saqlash va telefonga yuklab olish</button></div>`;
@@ -750,6 +758,7 @@ function paintAll() {
   if (!$('toolbar').contains(document.activeElement)) paintToolbar();
   paintStats(); paintView();
   if (S.viewItem !== null) renderItemView();
+  applyRO();
 }
 
 /* ---------- live data ---------- */
@@ -764,7 +773,7 @@ function startSubs() {
   }, onErr);
   C('rows').onSnapshot(s => { S.rows = s.docs.filter(d => d.exists).map(norm); S.ready.rows = true; paintAll(); }, onErr);
   C('items').onSnapshot(s => { S.items = s.docs.filter(d => d.exists).map(normItem); S.ready.items = true; paintAll(); }, onErr);
-  C('log').orderBy('at', 'desc').limit(300).onSnapshot(s => { S.log = s.docs.filter(d => d.exists).map(norm); S.ready.log = true; paintAll(); }, onErr);
+  C('log').orderBy('at', 'desc').limit(1000).onSnapshot(s => { S.log = s.docs.filter(d => d.exists).map(norm); S.ready.log = true; paintAll(); }, onErr);
   C('snapshots').onSnapshot(s => { S.snaps = s.docs.filter(d => d.exists).map(norm).sort((a, b) => b.id.localeCompare(a.id)); S.ready.snaps = true; paintAll(); }, onErr);
 }
 
@@ -776,6 +785,7 @@ paintAll();
 setTimeout(() => { if (!S.ready.wh) { S.slow = true; paintBanner(); } }, 10000);
 useCap('db').then(d => { db = d; S.dbChecked = true; if (db) startSubs(); paintAll(); });
 useCap('downloads').then(x => { dl = x; });
+useCap('user').then(async u => { if (!u) return; try { S.ro = (await u.can('data.write')) === false; } catch {} paintAll(); });
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
