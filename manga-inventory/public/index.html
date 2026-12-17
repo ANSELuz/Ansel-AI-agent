@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manga ombori</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand">📚 Manga ombori</a>
+    <span id="status" class="status">● Ulanmoqda…</span>
+  </header>
+
+  <main id="app"></main>
+
+  <dialog id="row-dialog">
+    <div class="dlg">
+      <div class="dlg-head">
+        <div>
+          <h2 id="dlg-title"></h2>
+          <p id="dlg-sub" class="muted"></p>
+        </div>
+        <button type="button" class="icon-btn" data-dlg="close" aria-label="Yopish">✕</button>
+      </div>
+
+      <form id="item-form" class="inline-form" autocomplete="off">
+        <input name="itemName" type="text" placeholder="Tovar nomi, masalan: Naruto 1" maxlength="200" required>
+        <input name="itemQty" type="number" min="0" step="1" value="1" class="qty-input" aria-label="Miqdor">
+        <button class="btn" type="submit">+ Tovar qo'shish</button>
+      </form>
+
+      <div class="dlg-tools">
+        <button type="button" class="btn ghost small" data-dlg="rename">Qator nomini o'zgartirish</button>
+        <button type="button" class="btn danger ghost small" data-dlg="delete">Qatorni o'chirish</button>
+      </div>
+
+      <div id="dlg-items" class="items"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
