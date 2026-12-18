@@ -1,5 +1,5 @@
-// Catalog: the products with filters and pictures, and the product page. On the product page the warehouse and the
-// place come first; the labels, the details and the history come after.
+// Catalog: the products with filters and pictures, and the product page. The product page has the four movements
+// (Kirim, Chiqim, Ko'chirish, Tuzatish); then the warehouse and the place, the labels, the details and the history.
 import { rpc, query, queryAll } from './api.js';
 import { el, field, selectEl, table, openDialog, toast, errorBox, fmtQty, fmtDate, debounce } from './ui.js';
 import { t } from './i18n.js';
@@ -7,6 +7,7 @@ import { can } from './roles.js';
 import { memo, loading, title, badge, activeBadge, docLabel } from './common.js';
 import { latestRate, moneyPair } from './value.js';
 import { photosFor } from './workspace.js';
+import { moveDialog } from './dialogs.js';
 
 // "warehouse · code" for every place, by place id.
 export async function placeMap() {
@@ -117,9 +118,27 @@ export async function productsView(c) {
 }
 
 // ---------- product page ----------
+// Per person: how much each one brought in, took out and adjusted, from this product's history.
+function personSums(hist) {
+  const sums = new Map();
+  for (const h of hist) {
+    const k = h.created_by_name || '—';
+    const a = sums.get(k) || { name: k, kirim: 0, chiqim: 0, tuz: 0 };
+    const q = Number(h.qty) || 0;
+    if (h.doc_type === 'adjustment') a.tuz += q;
+    else if (q > 0) a.kirim += q;
+    else a.chiqim += -q;
+    sums.set(k, a);
+  }
+  return [...sums.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+}
+
+// The product page: the actions on the product (Kirim, Chiqim, Ko'chirish, Tuzatish) come first, then where the goods
+// are (warehouse first), the labels, the details, and the history with who moved what.
 export async function productView(c) {
   const id = c.arg;
   const canEdit = can(c.role, 'manager');
+  const canStock = can(c.role, 'operator');
   const [rows, stock, tags, places, rate, photos, history, units, categories] = await Promise.all([
     query('products', (q) => q.eq('id', id).limit(1)),
     query('v_stock', (q) => q.eq('product_id', id).order('warehouse_name').order('location_code').limit(500)),
@@ -127,7 +146,7 @@ export async function productView(c) {
     placeMap(),
     latestRate(),
     photosFor([id]),
-    query('v_transactions', (q) => q.eq('product_id', id).order('created_at', { ascending: false }).limit(50)),
+    query('v_transactions', (q) => q.eq('product_id', id).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(300)),
     query('units', (q) => q.eq('active', true).order('code', { ascending: true }).limit(200)),
     query('categories', (q) => q.eq('active', true).order('name', { ascending: true }).limit(500)),
   ]);
@@ -137,8 +156,18 @@ export async function productView(c) {
   const onShelf = stock.filter((r) => Number(r.qty) > 0);
   const total = onShelf.reduce((s, r) => s + Number(r.qty), 0);
   const unit = p.unit_code;
+  // The movement dialogs start from the first place that has goods.
+  const first = onShelf[0] || null;
+  const act = (kind, label, test, cls = 'btn') => el('button', { type: 'button', class: cls, 'data-test': test,
+    onclick: () => moveDialog({ kind, productId: p.id, presetWh: first?.warehouse_id || '', presetLoc: first?.location_id || '',
+      done: () => c.reload() }) }, label);
+  const actions = (canStock || canEdit) ? el('div', { class: 'acts', 'data-test': 'product-actions' },
+    canStock ? act('in', '＋ ' + t('Kirim'), 'act-in', 'btn pri') : null,
+    canStock ? act('out', '− ' + t('Chiqim'), 'act-out') : null,
+    canStock ? act('move', '⇄ ' + t("Ko'chirish"), 'act-move') : null,
+    canEdit ? act('fix', '✎ ' + t('Tuzatish'), 'act-fix') : null) : null;
 
-  // First: where the goods are, warehouse and place by place.
+  // Warehouse and place first: where the goods are, place by place.
   const where = el('section', { class: 'card where', 'data-test': 'product-where' },
     el('div', { class: 'eyebrow' }, t('Qayerda')),
     onShelf.length
@@ -181,17 +210,27 @@ export async function productView(c) {
     canEdit ? el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', 'data-test': 'edit-product',
       onclick: () => productDialog(p, { units, categories }, () => c.reload()) }, t('Tahrirlash'))) : null);
 
-  // Last: the movements of this product, with who made each one.
+  // Last: who brought in, took out and adjusted this product, and the movements themselves.
+  const sums = personSums(history);
   const movements = el('section', { class: 'card', 'data-test': 'product-history' },
-    el('h2', {}, t('Harakatlar tarixi')),
+    el('h2', {}, t("Kim qancha qo'shdi va oldi")),
+    table([
+      { label: t('Kim'), render: (r) => el('b', {}, r.name) },
+      { label: t("Qo'shgan / kirim"), num: true, render: (r) => el('span', { class: 'plus' }, `+${fmtQty(r.kirim)} ${unit}`) },
+      { label: t('Olgan / chiqim'), num: true, render: (r) => el('span', { class: 'minus' }, `−${fmtQty(r.chiqim)} ${unit}`) },
+      { label: t('Tuzatish'), num: true, render: (r) => (r.tuz ? (r.tuz > 0 ? '+' : '') + fmtQty(r.tuz) + ' ' + unit : '—') },
+    ], sums, { empty: t('Harakat yo‘q') }),
+    el('h2', { class: 'mt' }, t('Harakatlar tarixi ({n})', { n: history.length })),
     table([
       { label: t('Vaqt'), render: (r) => fmtDate(r.created_at) },
       { label: t('Hujjat'), render: (r) => [r.doc_no, el('span', { class: 'sub' }, docLabel(r.doc_type))] },
       { label: t('Joy'), render: (r) => `${r.warehouse_name} · ${r.location_code}` },
       { label: t('Miqdor'), num: true, render: (r) => el('b', { class: Number(r.qty) < 0 ? 'minus' : 'plus' },
         (Number(r.qty) > 0 ? '+' : '') + fmtQty(r.qty) + ' ' + unit) },
+      { label: t('Qoldiq (keyin)'), num: true, render: (r) => fmtQty(r.balance_after) + ' ' + unit },
       { label: t('Kim'), render: (r) => r.created_by_name || '—' },
-    ], history, { empty: t('Harakat yo‘q') }));
+    ], history, { empty: t('Harakat yo‘q') }),
+    history.length >= 300 ? el('p', { class: 'muted' }, t("Oxirgi 300 ta harakat ko'rsatilgan.")) : null);
 
-  return el('section', { class: 'product-page' }, title(p.name), where, labels, details, movements);
+  return el('section', { class: 'product-page' }, title(p.name), actions, where, labels, details, movements);
 }

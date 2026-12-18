@@ -127,19 +127,26 @@ async function clearToast(page) {
   await page.evaluate(() => { document.getElementById('toast').textContent = ''; });
 }
 
-async function scan(page, code) {
-  await page.fill('[data-test=barcode]', code);
-  await page.press('[data-test=barcode]', 'Enter');
-  await page.waitForFunction(() => {
-    const s = document.querySelector('select[data-test=line-product]');
-    return !!s && !!s.value;
-  }, null, { timeout: 5000 });
+// Opens the rows tab at the list of rows (the warehouse chip also leaves an open row), then the row with this name.
+async function openRow(page, name) {
+  await go(page, 'rows', 'Qatorlar');
+  await page.locator('[data-test=wh-chip]', { hasText: 'Asosiy sklad' }).click();
+  await page.locator('[data-test=row-card]', { hasText: name }).locator('[data-test=open-row]').click();
+  await page.waitForSelector('[data-test=row-back]');
 }
 
-async function submitDoc(page, expectToast) {
-  await clearToast(page);
-  await page.click('[data-test=submit-doc]');
-  await waitText(page, '#toast', expectToast);
+// Opens a product from the catalogue (its card, found by the SKU) and waits for the product page.
+async function openProduct(page, sku) {
+  await go(page, 'products', 'Katalog');
+  await page.locator('[data-test=product-card]', { hasText: sku }).click();
+  await page.waitForSelector('[data-test=product-where]');
+}
+
+// The id of a row of a table: the dialogs choose warehouses, places and products by id.
+async function idOf(table, column, value) {
+  const r = await db.query(`select id from ${table} where ${column} = $1 limit 1`, [value]);
+  if (!r.rows[0]) throw new Error(`no row in ${table} with ${column} ${value}`);
+  return r.rows[0].id;
 }
 
 async function dbStock(loc, sku = 'TEST-1') {
@@ -294,10 +301,11 @@ async function main() {
     });
 
     const admin = await openAs(browser, 'admin@test.local');
-    await check('admin signs in, sees the role and all admin menu items', async () => {
+    await check('admin signs in, sees the role and the admin menu items; the screens moved into the history are not in the menu', async () => {
       await waitText(admin.page, '#whoRole', /Administrator/);
       const nav = await admin.page.textContent('#nav');
-      expect(/Foydalanuvchilar/.test(nav) && /Faollik jurnali/.test(nav), `admin nav incomplete: ${nav}`);
+      expect(/Foydalanuvchilar/.test(nav) && /Sozlamalar/.test(nav) && /Hamkorlar/.test(nav), `admin nav incomplete: ${nav}`);
+      expect(!/Faollik jurnali|Hujjatlar|Skladlar|Tuzatish|Kirim/.test(nav), `admin nav still has the moved screens: ${nav}`);
     });
 
     await check('session survives a page reload (persisted sign-in)', async () => {
@@ -336,24 +344,26 @@ async function main() {
 
     // ---------- 2. master data by admin ----------
     const A = admin.page;
-    await check('admin creates warehouse M1', async () => {
-      await go(A, 'locations', 'Skladlar');
-      await A.click('button:has-text("+ Yangi sklad")');
+    await check('admin creates warehouse M1 on the rows tab and chooses it', async () => {
+      await go(A, 'rows', 'Qatorlar');
+      await A.click('[data-test=wh-add]');
       await A.waitForSelector('#dlg[open] input[name=code]');
       await A.fill('#dlg input[name=code]', 'M1');
       await A.fill('#dlg input[name=name]', 'Asosiy sklad');
-      await A.click('#dlg button[type=submit]');
-      await A.waitForSelector('#view td:has-text("M1")');
+      await finishDialog(A);
+      await A.locator('[data-test=wh-chip]', { hasText: 'Asosiy sklad' }).click();
+      await A.waitForSelector('[data-test=new-row]');
     });
 
-    await check('admin creates storage locations A-01 and A-02', async () => {
-      for (const [code, nm] of [['A-01', 'Qator A, 1-rafa'], ['A-02', 'Qator A, 2-rafa']]) {
-        await A.click('button:has-text("+ Yangi joy")');
+    await check('admin creates storage rows A-01 and A-02 in the warehouse', async () => {
+      const newRows = [['A-01', 'Qator A, 1-rafa'], ['A-02', 'Qator A, 2-rafa']];
+      for (const [i, [code, nm]] of newRows.entries()) {
+        await A.click('[data-test=new-row]');
         await A.waitForSelector('#dlg[open] input[name=code]');
         await A.fill('#dlg input[name=code]', code);
         await A.fill('#dlg input[name=name]', nm);
-        await A.click('#dlg button[type=submit]');
-        await A.waitForSelector(`#view td:has-text("${code}")`);
+        await finishDialog(A);
+        await A.waitForFunction((n) => document.querySelectorAll('[data-test=row-card]').length === n, i + 1, { timeout: 8000 });
       }
     });
 
@@ -401,38 +411,37 @@ async function main() {
       expect(await O.locator('button:has-text("Tahrirlash")').count() === 0, 'edit buttons visible to operator');
     });
 
-    await check('receipt of 10 from a supplier, scanned by barcode, is stored and ledgered', async () => {
-      await go(O, 'receive', 'Kirim — tovar');
-      await scan(O, '4600000000011');
-      await O.selectOption('select[aria-label="1-qator joy"]', { index: 1 });
-      await O.fill('[data-test=line-qty]', '10');
-      await O.selectOption('select[name=partner_id]', { index: 1 });
-      await O.fill('[data-test=reference]', 'FAK-1');
-      await submitDoc(O, /Saqlandi: KIR-/);
+    await check('receipt of 10 from a supplier: from the product page into row A-01, with the supplier and the invoice number', async () => {
+      await openProduct(O, 'TEST-1');
+      await O.click('[data-test=product-actions] [data-test=act-in]');
+      await O.waitForSelector('#dlg[open] [data-test=mv-loc]');
+      await O.selectOption('#dlg [data-test=mv-wh]', await idOf('warehouses', 'code', 'M1'));
+      await O.selectOption('#dlg [data-test=mv-loc]', await idOf('locations', 'code', 'A-01'));
+      await O.fill('#dlg [data-test=mv-qty]', '10');
+      await O.selectOption('#dlg [data-test=mv-partner]', { index: 1 });
+      await O.fill('#dlg [data-test=mv-reference]', 'FAK-1');
+      await clearToast(O);
+      await finishDialog(O);
+      await waitText(O, '#toast', /Saqlandi: KIR-/);
       await waitDb(() => dbStock('A-01'), 10, 'A-01 after receipt');
     });
 
-    await check('row A-01: "Olish" takes 4 of TEST-1 out; the stock goes to 6 and the document is a dispatch', async () => {
-      await go(O, 'locations', 'Skladlar');
-      await O.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
-      await waitText(O, '#view h1', /Sklad: Asosiy sklad/);
-      await O.locator('tr', { hasText: 'A-01' }).locator('[data-test=open-row]').click();
-      await waitText(O, '[data-test=row-panel]', /A-01/);
-      await O.locator('[data-test=row-panel] tr', { hasText: 'TEST-1' }).locator('[data-test=take-from-row]').click();
-      await O.waitForSelector('#dlg[open] [data-test=take-qty]');
-      await O.fill('#dlg [data-test=take-qty]', '4');
+    await check('row A-01: "− Chiqim" takes 4 of TEST-1 out; the stock goes to 6 and the document is a dispatch', async () => {
+      await openRow(O, 'Qator A, 1-rafa');
+      await O.locator('[data-test=item-row]', { hasText: 'Test tovar' }).locator('[data-test=act-out]').click();
+      await O.waitForSelector('#dlg[open] [data-test=mv-qty]');
+      await O.fill('#dlg [data-test=mv-qty]', '4');
       await clearToast(O);
-      await O.click('#dlg button[type=submit]');
+      await finishDialog(O);
       await waitText(O, '#toast', /Saqlandi: CHQ-/);
       await waitDb(() => dbStock('A-01'), 6, 'A-01 after taking 4 from the row');
     });
 
-    await check('row A-01: taking more than the row holds is refused in the dialog, nothing changes', async () => {
-      await waitText(O, '[data-test=row-panel]', /A-01/);
-      await O.locator('[data-test=row-panel] tr', { hasText: 'TEST-1' }).locator('[data-test=take-from-row]').click();
-      await O.waitForSelector('#dlg[open] [data-test=take-qty]');
-      await waitText(O, '#dlg [data-test=take-available]', /6 dona/);
-      await O.fill('#dlg [data-test=take-qty]', '100');
+    await check('row A-01: taking more than the place holds is refused in the dialog, nothing changes', async () => {
+      await O.locator('[data-test=item-row]', { hasText: 'Test tovar' }).locator('[data-test=act-out]').click();
+      await O.waitForSelector('#dlg[open] [data-test=mv-qty]');
+      await waitText(O, '#dlg [data-test=mv-hint]', /6 dona/);
+      await O.fill('#dlg [data-test=mv-qty]', '100');
       await O.click('#dlg button[type=submit]');
       await waitText(O, '#dlg [role=alert]', /Joyda faqat 6 dona bor/);
       await O.click('#dlg button:has-text("Bekor qilish")');
@@ -440,26 +449,31 @@ async function main() {
     });
 
     await check('double click on save creates one document (no duplicate posting)', async () => {
-      await go(O, 'receive', 'Kirim — tovar');
-      await scan(O, '4600000000011');
-      await O.selectOption('select[aria-label="1-qator joy"]', { index: 1 });
-      await O.fill('[data-test=line-qty]', '3');
-      await O.fill('[data-test=reference]', 'DBL-1');
+      await openProduct(O, 'TEST-1');
+      await O.click('[data-test=product-actions] [data-test=act-in]');
+      await O.waitForSelector('#dlg[open] [data-test=mv-loc]');
+      await O.selectOption('#dlg [data-test=mv-wh]', await idOf('warehouses', 'code', 'M1'));
+      await O.selectOption('#dlg [data-test=mv-loc]', await idOf('locations', 'code', 'A-01'));
+      await O.fill('#dlg [data-test=mv-qty]', '3');
+      await O.fill('#dlg [data-test=mv-reference]', 'DBL-1');
       await clearToast(O);
-      await O.$eval('[data-test=submit-doc]', (b) => { b.click(); b.click(); });
+      await O.$eval('#dlg button[type=submit]', (b) => { b.click(); b.click(); });
       await waitText(O, '#toast', /Saqlandi: KIR-/);
       await waitDb(() => dbStock('A-01'), 9, 'A-01 after double-click receipt');
       const n = await db.query("select count(*)::int as n from stock_documents where reference = 'DBL-1'");
       expect(n.rows[0].n === 1, `documents with reference DBL-1: ${n.rows[0].n}`);
     });
 
-    await check("transfer moves 2 units from A-01 to A-02 (two ledger moves, one document)", async () => {
-      await go(O, 'transfer', "Ko'chirish — skladlar");
-      await scan(O, '4600000000011');
-      await O.selectOption('select[aria-label="1-qator qayerdan"]', { index: 1 });
-      await O.selectOption('select[aria-label="1-qator qayerga"]', { index: 2 });
-      await O.fill('[data-test=line-qty]', '2');
-      await submitDoc(O, /Saqlandi: KCH-/);
+    await check("transfer moves 2 units from A-01 to A-02 in one document", async () => {
+      await openProduct(O, 'TEST-1');
+      await O.click('[data-test=product-actions] [data-test=act-move]');
+      await O.waitForSelector('#dlg[open] [data-test=move-move]');
+      await O.locator('#dlg [data-test=mv-loc]').nth(0).selectOption(await idOf('locations', 'code', 'A-01'));
+      await O.locator('#dlg [data-test=mv-loc]').nth(1).selectOption(await idOf('locations', 'code', 'A-02'));
+      await O.fill('#dlg [data-test=mv-qty]', '2');
+      await clearToast(O);
+      await finishDialog(O);
+      await waitText(O, '#toast', /Saqlandi: KCH-/);
       await waitDb(() => dbStock('A-01'), 7, 'A-01 after transfer');
       await waitDb(() => dbStock('A-02'), 2, 'A-02 after transfer');
     });
@@ -474,25 +488,17 @@ async function main() {
       expect(await qty('Qator A, 2-rafa') === '2', `A-02 quantity: ${await qty('Qator A, 2-rafa')}`);
     });
 
-    await check('rows tab: the warehouse is chosen, operator sees its rows and takes 1 out of TEST-1 in row A-01', async () => {
+    await check('rows tab: the operator sees the warehouse chosen, no manager tabs, and takes 1 out of TEST-1 in row A-01', async () => {
       await go(O, 'rows', 'Qatorlar');
-      await O.waitForSelector('[data-test=row-card]');
       expect(await O.locator('[data-test=wh-chip].on').count() === 1, 'the warehouse chip is not shown as chosen');
       expect(await O.locator('[data-test=tab-ai], [data-test=tab-backup]').count() === 0, 'operator sees manager-only tabs');
       expect(await O.locator('[data-test=viewer-banner]').count() === 0, 'operator must not see the viewer banner');
-      await O.waitForSelector('[data-test=row-card]', { timeout: 8000 }).catch(async (e) => {
-        const view = ((await O.textContent('#view')) || '').replace(/\s+/g, ' ').slice(0, 300);
-        throw new Error(`no row cards; #view: ${view} (${e.message.split('\n')[0]})`);
-      });
-      await O.locator('[data-test=row-card]', { hasText: 'Qator A, 1-rafa' }).locator('[data-test=open-row]').click();
-      const item = O.locator('[data-test=item-row]', { hasText: 'Test tovar' });
-      await item.waitFor({ timeout: 8000 });
-      expect((await item.locator('[data-test=row-qty]').innerText()).trim() === '7', 'row A-01 should hold 7');
-      await item.locator('[data-test=act-out]').click();
-      await O.waitForSelector('#dlg[open] [data-test=take-qty]');
-      await O.fill('#dlg [data-test=take-qty]', '1');
+      await openRow(O, 'Qator A, 1-rafa');
+      await O.locator('[data-test=item-row]', { hasText: 'Test tovar' }).locator('[data-test=act-out]').click();
+      await O.waitForSelector('#dlg[open] [data-test=mv-qty]');
+      await O.fill('#dlg [data-test=mv-qty]', '1');
       await clearToast(O);
-      await O.click('#dlg button[type=submit]');
+      await finishDialog(O);
       await waitText(O, '#toast', /Saqlandi: CHQ-/);
       await waitDb(() => dbStock('A-01'), 6, 'A-01 after the take-out from the rows tab');
     });
@@ -507,13 +513,17 @@ async function main() {
       expect(rows.some((x) => /[-\u2212]4 dona/.test(x)) && rows.some((x) => /[-\u2212]1 dona/.test(x)), `history quantities: ${rows.join(' | ')}`);
     });
 
-    await check('operator cannot open adjustments or the activity log; the menu lists only the admin screens', async () => {
+    await check('operator cannot adjust counts or open the journal; the menu lists only the screens of an operator', async () => {
       await O.evaluate(() => { location.hash = '#/adjust'; });
-      await waitText(O, '#toast', /ochiq emas/);
       await O.waitForFunction(() => location.hash === '#/rows', null, { timeout: 8000 });
+      await go(O, 'history', 'Tarix');
+      expect(await O.locator('[data-test=log-mode][data-mode=journal]').count() === 0, 'operator sees the journal');
+      await openProduct(O, 'TEST-1');
+      expect(await O.locator('[data-test=product-actions] [data-test=act-fix]').count() === 0, 'operator sees the adjustment button');
       await openMenu(O);
       const nav = await O.textContent('#nav');
-      expect(!/Faollik jurnali|Foydalanuvchilar|Tuzatish|Analitika|Chiqim/.test(nav), `operator sees manager-only menu items: ${nav}`);
+      expect(!/Faollik jurnali|Foydalanuvchilar|Sozlamalar|Tuzatish|Analitika|Chiqim|Kirim|Hujjatlar|Skladlar/.test(nav), `operator sees manager-only menu items: ${nav}`);
+      expect(/Hamkorlar/.test(nav), `the operator's menu lacks partners: ${nav}`);
       expect(!/Tarix|Ostatka|Zaxira/.test(nav), `workspace tabs must not be in the menu: ${nav}`);
       await O.click('.nav-scrim'); // the menu is open: its backdrop closes it
       await navHidden(O);
@@ -522,22 +532,24 @@ async function main() {
     // ---------- 4. manager: adjustment with a reason, edit conflict ----------
     const mg = await openAs(browser, 'manager@test.local');
     const M = mg.page;
-    await check('manager adjusts a count: reason is required, then the adjustment is ledgered', async () => {
-      await go(M, 'adjust', 'Tuzatish — inventarizatsiya');
-      await scan(M, '4600000000011');
-      await M.selectOption('select[aria-label="1-qator joy"]', { index: 2 });
-      await M.selectOption('select[name=dir]', '-');
-      await M.fill('[data-test=line-qty]', '1');
+    await check('manager adjusts a count on the product page: the reason is required, then the adjustment is ledgered', async () => {
+      await openProduct(M, 'TEST-1');
+      await M.click('[data-test=product-actions] [data-test=act-fix]');
+      await M.waitForSelector('#dlg[open] [data-test=mv-delta]');
+      await M.selectOption('#dlg [data-test=mv-loc]', await idOf('locations', 'code', 'A-02'));
+      await M.fill('#dlg [data-test=mv-delta]', '-1');
       await clearToast(M);
-      await M.click('[data-test=submit-doc]');
-      await waitText(M, '.docform [role=alert]', /sabab/);
-      await M.fill('[data-test=note]', 'Sanoqda 1 dona kam chiqdi');
-      await submitDoc(M, /Saqlandi: TZT-/);
+      await M.click('#dlg button[type=submit]');
+      await waitText(M, '#dlg [role=alert]', /sabab/);
+      await M.fill('#dlg [data-test=mv-reason]', 'Sanoqda 1 dona kam chiqdi');
+      await finishDialog(M);
+      await waitText(M, '#toast', /Saqlandi: TZT-/);
       await waitDb(() => dbStock('A-02'), 1, 'A-02 after adjustment');
     });
 
-    await check('manager sees the activity log but not user management', async () => {
-      await go(M, 'activity', 'Faollik jurnali');
+    await check('manager sees the activity journal inside the history tab, but not user management', async () => {
+      await go(M, 'history', 'Tarix');
+      await M.click('[data-test=log-mode][data-mode=journal]');
       await waitText(M, '#view', /post_receipt/);
       expect(!/Foydalanuvchilar/.test(await M.textContent('#nav')), 'manager sees user management');
     });
@@ -557,52 +569,49 @@ async function main() {
       await ctx.close();
     });
 
-    await check('signed-in manager switches to Russian: menu, titles and role names change; the choice survives a reload', async () => {
+    await check('signed-in manager switches to Russian: menu, tabs, titles and role names change; the choice survives a reload', async () => {
       const ru = await openAs(browser, 'manager@test.local');
       const P = ru.page;
       await openMenu(P);
       await P.click('.nav-lang button[data-lang=ru]');
-      await P.waitForFunction(() => document.querySelector('#nav a[data-route=dashboard]')?.textContent === 'Главная');
+      await P.waitForFunction(() => document.querySelector('#tabbar a[data-route=rows] .tl')?.textContent === 'Главная');
       expect((await P.textContent('#whoRole')) === 'Менеджер', 'role name not translated');
       expect((await P.textContent('#logoutBtn')) === 'Выйти', 'top bar not translated');
       await P.reload();
       await P.waitForSelector('#app:not([hidden])', { timeout: 15000 });
-      await go(P, 'locations', 'Склады');
-      expect(await P.locator('button:has-text("Открыть")').count() > 0, 'warehouse buttons are not in Russian');
+      await go(P, 'rows', 'Строки');
+      await P.waitForSelector('[data-test=new-row]');
+      expect((await P.textContent('[data-test=new-row]')).includes('Добавить ряд'), 'the row button is not in Russian');
       await openMenu(P);
       await P.click('.nav-lang button[data-lang=uz]');
-      await waitText(P, '#view h1', /Skladlar/);
+      await waitText(P, '#tabbar', /Bosh sahifa/);
       await ru.ctx.close();
     });
 
-    await check('warehouse M1: a manager adds row A-03, puts 7 of TEST-1 into it as a receipt, and the row shows it', async () => {
+    await check('warehouse M1: a manager adds row A-03, then puts 7 of TEST-1 into it with "+ Tovar qo\'shish"; the row shows 7', async () => {
       const P = mg.page;
-      await go(P, 'locations', 'Skladlar');
-      await P.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
-      await waitText(P, '#view h1', /Sklad: Asosiy sklad/);
+      await go(P, 'rows', 'Qatorlar');
+      await P.locator('[data-test=wh-chip]', { hasText: 'Asosiy sklad' }).click();
       await P.click('[data-test=new-row]');
       await P.waitForSelector('#dlg[open] input[name=code]');
       await P.fill('#dlg input[name=code]', 'A-03');
       await P.fill('#dlg input[name=name]', 'Qator A, 3-rafa');
-      await P.click('#dlg button[type=submit]');
-      await P.waitForSelector('#view td:has-text("A-03")');
-      await P.locator('tr', { hasText: 'A-03' }).locator('[data-test=add-to-row]').click();
-      await P.waitForSelector('#dlg[open] [data-test=add-product-search]');
-      await P.fill('#dlg [data-test=add-product-search]', 'TEST-1');
-      await P.waitForFunction(() => !!document.querySelector('#dlg select[data-test=add-product-select]')?.value);
-      await P.fill('#dlg [data-test=add-qty]', '7');
+      await finishDialog(P);
+      await openRow(P, 'Qator A, 3-rafa');
+      await P.click('[data-test=add-item]');
+      await P.waitForSelector('#dlg[open] [data-test=item-existing]');
+      await P.selectOption('#dlg [data-test=item-existing]', await idOf('products', 'sku', 'TEST-1'));
+      await P.fill('#dlg [data-test=item-qty]', '7');
       await clearToast(P);
-      await P.click('#dlg button[type=submit]');
-      await waitText(P, '#toast', /Saqlandi: KIR-/);
+      await finishDialog(P);
+      await waitText(P, '#toast', /Tovar saqlandi/);
       await waitDb(() => dbStock('A-03'), 7, 'A-03 after the row receipt');
-      await P.locator('tr', { hasText: 'A-03' }).locator('[data-test=open-row]').click();
-      await waitText(P, '[data-test=row-panel]', /TEST-1/);
-      await waitText(P, '[data-test=row-qty]', /^7 /);
+      await P.waitForFunction(() => [...document.querySelectorAll('[data-test=item-row]')]
+        .some((r) => r.textContent.includes('Test tovar') && r.querySelector('[data-test=row-qty]')?.textContent.trim() === '7'), null, { timeout: 8000 });
     });
 
     await check('manager: the rows tab stores a photo for TEST-1; a stock change needs a reason and then is ledgered', async () => {
-      await go(M, 'rows', 'Qatorlar');
-      await M.locator('[data-test=row-card]', { hasText: 'Qator A, 3-rafa' }).locator('[data-test=open-row]').click();
+      await openRow(M, 'Qator A, 3-rafa');
       const item = M.locator('[data-test=item-row]', { hasText: 'Test tovar' });
       await item.waitFor({ timeout: 8000 });
       await item.locator('[data-test=act-edit]').click();
@@ -631,12 +640,14 @@ async function main() {
       await waitDb(() => dbStock('A-03'), 9, 'A-03 after the stock change');
     });
 
-    await check('manager: the item card shows the photo, the figures and who did what', async () => {
-      await M.locator('[data-test=item-row]', { hasText: 'Test tovar' }).first().locator('[data-test=item-name]').click();
-      await waitText(M, '#dlg', /Harakatlar tarixi/);
-      expect(await M.locator('#dlg[open] img.photo-lg').count() === 1, 'the product photo is not on the item card');
-      await M.click('#dlg button[data-close]');
-      await M.waitForSelector('#dlg:not([open])', { state: 'attached', timeout: 8000 });
+    await check('manager: the product name opens the product page, with the photo, the place and who did what', async () => {
+      await openRow(M, 'Qator A, 3-rafa');
+      await M.locator('[data-test=item-row]', { hasText: 'Test tovar' }).locator('[data-test=item-name]').click();
+      await M.waitForSelector('[data-test=product-history]');
+      expect(await M.locator('[data-test=product-details] img.photo-lg').count() === 1, 'the product photo is not on the product page');
+      expect(await M.locator('[data-test=product-where]').count() === 1, 'the place is not shown on the product page');
+      const txt = await M.textContent('[data-test=product-history]');
+      expect(txt.includes("Kim qancha qo'shdi va oldi") && txt.includes('Menejer Test'), 'the product history does not show who did what');
     });
 
     await check('AI tab: TEST-1 shows its value at cost, how much was taken out and how long it lasts', async () => {
@@ -685,16 +696,15 @@ async function main() {
 
     await check('restore: a count change after the weekly save is put back to the saved stock, with a history document; a second try has nothing to restore', async () => {
       const saved = await dbStock('A-02');
-      await go(M, 'adjust', 'Tuzatish — inventarizatsiya');
-      await scan(M, '4600000000011');
-      await M.selectOption('select[aria-label="1-qator joy"]', { index: 2 });
-      await M.selectOption('select[name=dir]', '-');
-      await M.fill('[data-test=line-qty]', '1');
+      await openProduct(M, 'TEST-1');
+      await M.click('[data-test=product-actions] [data-test=act-fix]');
+      await M.waitForSelector('#dlg[open] [data-test=mv-delta]');
+      await M.selectOption('#dlg [data-test=mv-loc]', await idOf('locations', 'code', 'A-02'));
+      await M.fill('#dlg [data-test=mv-delta]', '-1');
+      await M.fill('#dlg [data-test=mv-reason]', 'Restore testi uchun 1 dona chiqarildi');
       await clearToast(M);
-      await M.click('[data-test=submit-doc]');
-      await waitText(M, '.docform [role=alert]', /sabab/);
-      await M.fill('[data-test=note]', 'Restore testi uchun 1 dona chiqarildi');
-      await submitDoc(M, /Saqlandi: TZT-/);
+      await finishDialog(M);
+      await waitText(M, '#toast', /Saqlandi: TZT-/);
       await waitDb(() => dbStock('A-02'), saved - 1, 'A-02 after the count change');
 
       await go(M, 'weekly', 'Haftalik hisobot');
@@ -767,19 +777,19 @@ async function main() {
     // ---------- 5. viewer: read only ----------
     const vw = await openAs(browser, 'viewer@test.local');
     const V = vw.page;
-    await check('viewer sees history and products, has no write controls', async () => {
+    await check('viewer sees the products and the history, with no write controls', async () => {
       const nav = await V.textContent('#nav');
-      expect(!/Kirish|Chiqim|Tuzatish|Analitika/.test(nav), `viewer sees write or manager menu items: ${nav}`);
+      expect(!/Kirish|Chiqim|Tuzatish|Analitika|Sozlamalar|Foydalanuvchilar/.test(nav), `viewer sees write or manager menu items: ${nav}`);
       await go(V, 'products', 'Katalog');
       expect(await V.locator('button:has-text("+ Yangi tovar")').count() === 0, 'viewer sees new-product button');
-      expect(await V.locator('button:has-text("Tahrirlash")').count() === 0, 'viewer sees edit buttons');
-      await go(V, 'documents', 'Tranzaksiyalar');
-      await V.waitForSelector('[data-test=doc-row]');
-      expect(await V.locator('[data-test=doc-row]').count() >= 3, 'viewer should see the documents');
-      await V.locator('[data-test=doc-row]').first().click();
-      await V.waitForSelector('#dlg[open]');
-      await waitText(V, '#dlg', /TEST-1/);
-      await V.click('#dlg button[type=submit]');
+      await openProduct(V, 'TEST-1');
+      expect(await V.locator('[data-test=product-actions], [data-test=edit-product]').count() === 0, 'viewer sees product actions or the edit button');
+      await go(V, 'history', 'Tarix');
+      await V.waitForSelector('[data-test=hist-row]');
+      expect(await V.locator('[data-test=hist-row]').count() >= 3, 'viewer should see the movements');
+      expect(await V.locator('[data-test=log-mode][data-mode=journal]').count() === 0, 'viewer sees the journal');
+      await V.locator('[data-test=hist-item]').first().click();
+      await V.waitForSelector('[data-test=product-where]');
     });
 
     await check('viewer: the weekly report downloads as Excel; there is no restore button', async () => {
@@ -790,26 +800,20 @@ async function main() {
       expect(/\.xlsx$/.test(file.suggestedFilename()), `viewer file name ${file.suggestedFilename()}`);
     });
 
-    await check('viewer opens a warehouse and sees its rows, without add or take-out buttons', async () => {
-      await go(V, 'locations', 'Skladlar');
-      await V.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
-      await waitText(V, '#view h1', /Sklad: Asosiy sklad/);
-      await waitText(V, '#view', /A-03/);
-      expect(await V.locator('[data-test=new-row], [data-test=add-to-row], [data-test=add-product-row]').count() === 0,
-        'viewer sees add buttons inside a warehouse');
-      await V.locator('tr', { hasText: 'A-01' }).locator('[data-test=open-row]').click();
-      await waitText(V, '[data-test=row-panel]', /TEST-1/);
-      expect(await V.locator('[data-test=take-from-row]').count() === 0, 'viewer sees take-out buttons');
+    await check('viewer opens a warehouse row and sees its items, without add, take-out or edit buttons', async () => {
+      await openRow(V, 'Qator A, 1-rafa');
+      await waitText(V, '#view', /Test tovar/);
+      expect(await V.locator('[data-test=new-row], [data-test=add-item], [data-test=wh-add], [data-test=wh-rename], [data-test=row-delete], [data-test=row-rename]').count() === 0,
+        'viewer sees add or edit buttons inside a warehouse');
+      expect(await V.locator('[data-test=act-in], [data-test=act-out], [data-test=act-edit], [data-test=act-move]').count() === 0,
+        'viewer sees stock buttons');
     });
 
-    await check('viewer: the workspace shows the read-only banner, no write buttons and no manager tabs', async () => {
+    await check('viewer: the rows tab shows the read-only banner, no manager tabs and no stock value', async () => {
       await go(V, 'rows', 'Qatorlar');
       await V.waitForSelector('[data-test=viewer-banner]');
-      await V.locator('[data-test=row-card]', { hasText: 'Qator A, 1-rafa' }).locator('[data-test=open-row]').click();
-      await V.waitForSelector('[data-test=item-row]');
-      expect(await V.locator('[data-test=act-in], [data-test=act-out], [data-test=act-edit], [data-test=act-move], [data-test=add-item], [data-test=row-delete], [data-test=new-row], [data-test=wh-add]').count() === 0,
-        'viewer sees write buttons in the workspace');
       expect(await V.locator('[data-test=tab-ai], [data-test=tab-backup]').count() === 0, 'viewer sees manager tabs');
+      expect(await V.locator('[data-test=value-card]').count() === 0, 'viewer sees the stock value');
     });
 
     await check("viewer sees the movement history: the manager's row receipt of 7 with the person and the time", async () => {
@@ -849,13 +853,13 @@ async function main() {
       await waitText(A, '#view', /Xatolik topilmadi/);
     });
 
-    await check('document history opens with its lines and balances after each line', async () => {
-      await go(A, 'documents', 'Tranzaksiyalar');
-      await A.waitForSelector('[data-test=doc-row]');
-      await A.locator('[data-test=doc-row]').first().click();
-      await A.waitForSelector('#dlg[open]');
-      await waitText(A, '#dlg', /TEST-1/);
-      await A.click('#dlg button[type=submit]');
+    await check('product history: the admin opens TEST-1 and sees its movements with the balance after each one', async () => {
+      await openProduct(A, 'TEST-1');
+      await waitText(A, '[data-test=product-history]', /Harakatlar tarixi \(\d+\)/);
+      const txt = await A.textContent('[data-test=product-history]');
+      const n = Number(/Harakatlar tarixi \((\d+)\)/.exec(txt)?.[1] || 0);
+      expect(n >= 5, `product history has ${n} movements, expected at least 5`);
+      expect(txt.includes('Qoldiq (keyin)'), 'the balance after each movement is not shown');
     });
 
     // ---------- 7. layout on phone, tablet and desktop ----------
@@ -870,8 +874,8 @@ async function main() {
       await navHidden(P);
       await P.screenshot({ path: path.join(shots, 'phone-rows.png') });
       await openMenu(P);
-      await P.click('#nav a[data-route="documents"]');
-      await go(P, 'documents', 'Tranzaksiyalar');
+      await P.click('#nav a[data-route="partners"]');
+      await go(P, 'partners', 'Hamkorlar');
       await navHidden(P);
       await go(P, 'stock', 'Ostatka');
       await P.waitForSelector('[data-test=stock-row]');
@@ -882,14 +886,11 @@ async function main() {
       await P.waitForSelector('[data-test=hist-row]');
       const o3 = await sideways();
       expect(o3 <= 1, `history page is ${o3}px wider than the phone screen`);
-      // An admin screen with a warehouse and its row panel, which are wider than a form.
-      await go(P, 'locations', 'Skladlar');
-      await P.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
-      await waitText(P, '#view h1', /Sklad: Asosiy sklad/);
-      await P.locator('tr', { hasText: 'A-01' }).locator('[data-test=open-row]').click();
-      await waitText(P, '[data-test=row-panel]', /TEST-1/);
+      // A warehouse row with its items: wider than a form.
+      await openRow(P, 'Qator A, 1-rafa');
+      await P.waitForSelector('[data-test=item-row]');
       const o4 = await sideways();
-      expect(o4 <= 1, `warehouse row panel is ${o4}px wider than the phone screen`);
+      expect(o4 <= 1, `warehouse row is ${o4}px wider than the phone screen`);
       await P.screenshot({ path: path.join(shots, 'phone-row.png') });
       await ph.ctx.close();
     });
@@ -1085,7 +1086,7 @@ async function main() {
     const PH = ph2.page;
     await check('phone: the bottom bar has five tabs; the scanner is the middle one; the menu tab opens the drawer', async () => {
       const tabs = await PH.$$eval('#tabbar > *', (els) => els.map((e) => e.dataset.route || e.dataset.tab));
-      expect(tabs.join(',') === 'dashboard,products,scan,documents,menu', `tabs are ${tabs.join(',')}`);
+      expect(tabs.join(',') === 'rows,products,scan,history,menu', `tabs are ${tabs.join(',')}`);
       expect(await PH.isVisible('#tabbar a[data-route="scan"]'), 'the scanner tab is not visible');
       await PH.click('#tabbar [data-tab=menu]');
       await PH.waitForSelector('#nav.open');
@@ -1172,10 +1173,10 @@ async function main() {
       expect(/Spisat qilindi/.test(await MQ.textContent('[data-test=tag-history]')), 'the history has no write-off line');
     });
 
-    await check('transactions: the write-off is a document with the label code, under the Spisanie filter', async () => {
-      await go(MQ, 'documents', 'Tranzaksiyalar');
-      await MQ.locator('[data-kind=writeoff]').click();
-      await waitText(MQ, '[data-test=doc-days]', new RegExp(labelCode));
+    await check('transactions: the write-off is a movement in the history with the label code, under the write-off filter', async () => {
+      await go(MQ, 'history', 'Tarix');
+      await MQ.selectOption('[data-test=log-act]', 'writeoff');
+      await waitText(MQ, '#view', new RegExp(labelCode));
     });
 
     await check('delete: the manager deletes the label; it stays in the label log with who deleted it', async () => {
@@ -1185,14 +1186,15 @@ async function main() {
       await finishDialog(MQ);
       await waitText(MQ, '[data-test=tag-where]', /O.chirilgan/);
       expect((await MQ.textContent('[data-test=tag-where]')).includes('Menejer Test'), 'the deleting manager is not shown');
-      await go(MQ, 'documents', 'Tranzaksiyalar');
-      await MQ.locator('[data-kind=labels]').click();
-      await waitText(MQ, '[data-test=label-days]', new RegExp(labelCode));
-      expect((await MQ.textContent('[data-test=label-days]')).includes('Menejer Test'), 'the label log does not name who deleted the label');
+      await go(MQ, 'history', 'Tarix');
+      await MQ.locator('[data-test=log-mode][data-mode=labels]').click();
+      await waitText(MQ, '#view', new RegExp(labelCode));
+      const line = await MQ.locator('[data-test=label-row]', { hasText: labelCode }).innerText();
+      expect(line.includes('Menejer Test'), 'the label log does not name who deleted the label');
     });
 
     await check('stock value: the manager sees the stock in so\'m and in dollars; the dollar rate is typed in and the dollar amount follows it', async () => {
-      await go(MQ, 'dashboard', 'Bosh sahifa');
+      await go(MQ, 'rows', 'Qatorlar');
       await MQ.waitForSelector('[data-test=value-uzs]');
       expect(/so.m/.test(await MQ.textContent('[data-test=value-uzs]')), 'the value is not shown in so\'m');
       await MQ.click('[data-test=rate-btn]');
@@ -1207,12 +1209,12 @@ async function main() {
 
     await check('stock value is for managers and administrators: the operator and the viewer see no value card', async () => {
       for (const page of [O, V]) {
-        await go(page, 'dashboard', 'Bosh sahifa');
+        await go(page, 'rows', 'Qatorlar');
         expect((await page.locator('[data-test=value-card]').count()) === 0, 'a non-manager sees the stock value');
       }
     });
 
-    await check('catalog: the filter chips count the products; a product page shows the warehouse and place before the labels and details', async () => {
+    await check('catalog: the filter chips count the products; a product page shows the warehouse and place, then the labels, the details and the history', async () => {
       await go(MQ, 'products', 'Katalog');
       await MQ.waitForSelector('[data-test=product-card]');
       expect((await MQ.locator('.chip').count()) === 4, 'the catalog does not show four filters');
@@ -1220,8 +1222,9 @@ async function main() {
       await MQ.locator('.chip[data-filter=all]').click();
       await MQ.locator('[data-test=product-card]', { hasText: 'TEST-1' }).click();
       await MQ.waitForSelector('[data-test=product-where]');
-      expect(await followsInPage(MQ, '[data-test=product-where]', '[data-test=product-labels]'), 'the labels come before the place');
-      expect(await followsInPage(MQ, '[data-test=product-labels]', '[data-test=product-details]'), 'the details come before the labels');
+      expect(await followsInPage(MQ, '[data-test=product-where]', '[data-test=product-labels]'), 'the labels are not after the place');
+      expect(await followsInPage(MQ, '[data-test=product-labels]', '[data-test=product-details]'), 'the details are not after the labels');
+      expect(await followsInPage(MQ, '[data-test=product-details]', '[data-test=product-history]'), 'the history is not after the details');
       expect((await MQ.textContent('[data-test=product-where]')).includes('A-03'), 'the place A-03 is not shown on the product page');
     });
 

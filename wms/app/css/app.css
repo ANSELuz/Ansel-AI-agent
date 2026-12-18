@@ -157,6 +157,8 @@ small { font-size: 12px; }
 .linkbtn { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; font-weight: 700; color: var(--blue); font-size: inherit; }
 [data-theme="dark"] .linkbtn { color: #8fb4ff; }
 .linkbtn:hover { text-decoration: underline; }
+a.linkbtn { text-decoration: none; }
+a.linkbtn:hover { text-decoration: underline; }
 .clickable { cursor: pointer; }
 
 /* ---------- rows (the artifact's row cards) ---------- */

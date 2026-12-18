@@ -11,17 +11,19 @@ const $ = (id) => document.getElementById(id);
 // The first screen is the warehouse workspace (rows); the drawer lists only the administration screens.
 const HOME = 'rows';
 // Read-only screens refresh themselves when stock changes.
-const LIVE_ROUTES = ['dashboard', 'rows', 'stock', 'history', 'ai', 'documents', 'products', 'product', 'tag'];
-// The bottom tab bar. The scanner is the centre button; the last tab opens the menu (the drawer with every screen).
+const LIVE_ROUTES = ['rows', 'stock', 'history', 'ai', 'products', 'product', 'tag'];
+// The bottom tab bar. The scanner is the centre button; the last tab opens the menu (the drawer with the rest).
 const TABS = [
-  { route: 'dashboard', icon: '⌂', label: () => t('Bosh sahifa') },
+  { route: 'rows', icon: '⌂', label: () => t('Bosh sahifa') },
   { route: 'products', icon: '▦', label: () => t('Katalog') },
   { route: 'scan', icon: '⌗', label: () => t('Skaner'), center: true },
-  { route: 'documents', icon: '⇄', label: () => t('Tranzaksiya') },
+  { route: 'history', icon: '⇄', label: () => t('Tarix') },
   { menu: true, icon: '☰', label: () => t('Menyu') },
 ];
-// A detail screen is shown under the tab it belongs to.
-const TAB_OF = { product: 'products', tag: 'scan' };
+// A detail screen is shown under the tab it belongs to; the warehouse sub-tabs belong to the home tab.
+const TAB_OF = { product: 'products', tag: 'scan', stock: 'rows', weekly: 'rows', ai: 'rows', backup: 'rows' };
+// Screens that were removed from the menu: their links open the screen that now holds their content.
+const MOVED_TO = { dashboard: 'rows', receive: 'rows', transfer: 'rows', adjust: 'rows', locations: 'rows', documents: 'history', activity: 'history' };
 const THEME_KEY = 'wms.theme';
 
 const state = {
@@ -264,7 +266,9 @@ sb.auth?.onAuthStateChange?.((event, session) => {
 // ---------- navigation ----------
 function buildNav() {
   const role = state.profile.role;
-  const links = ROUTES.filter((r) => !r.workspace && !r.detail && can(role, r.min)).map((r) =>
+  // The menu lists only what the bottom bar does not show, so each screen is in one place.
+  const inBar = new Set(TABS.map((x) => x.route).filter(Boolean));
+  const links = ROUTES.filter((r) => !r.workspace && !r.detail && !inBar.has(r.id) && can(role, r.min)).map((r) =>
     el('a', { href: '#/' + r.id, 'data-route': r.id, onclick: closeNav }, r.title));
   $('nav').replaceChildren(...links, el('div', { class: 'nav-lang' }, langSwitch()));
   buildTabs();
@@ -299,9 +303,13 @@ async function route() {
   if (!state.profile) return;
   const token = ++state.renderToken;
   // "#/tag/ANS-…" is the screen "tag" with the argument "ANS-…"; a screen without an argument is "#/products".
-  const wanted = location.hash.replace(/^#\/?/, '') || HOME;
+  const wanted0 = location.hash.replace(/^#\/?/, '') || HOME;
+  const cut0 = wanted0.indexOf('/');
+  const id0 = cut0 < 0 ? wanted0 : wanted0.slice(0, cut0);
+  // An old link to a removed screen opens the screen that holds it now (the same arguments, if any).
+  const id = MOVED_TO[id0] || id0;
+  const wanted = id === id0 ? wanted0 : id + (cut0 < 0 ? '' : wanted0.slice(cut0));
   const cut = wanted.indexOf('/');
-  const id = cut < 0 ? wanted : wanted.slice(0, cut);
   let arg = '';
   try { arg = cut < 0 ? '' : decodeURIComponent(wanted.slice(cut + 1)); } catch { arg = ''; }
   let r = ROUTES.find((x) => x.id === id) || ROUTES.find((x) => x.id === HOME);

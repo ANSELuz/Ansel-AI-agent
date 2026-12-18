@@ -222,7 +222,7 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
   the item card with the history of one product in one place. An operator takes 1 unit out of row A-01 from the rows
   tab and the stock list shows the new quantity. A viewer sees the banner and no write buttons or manager tabs.
 - Movement history (tab Tarix): who added, took or moved what, when, and the balance after each line; filters by
-  warehouse and action. Viewers can read it, as they can read the documents, which already show who made them.
+  warehouse and action. Viewers can read it; each line shows who made it.
 - AI yordamchi tab (managers and administrators): stock value at cost, how many units of each product were taken out
   in the period, the daily average, the days the stock lasts, the suggested order and unusual movements, with a CSV report.
   The SQL suite checks the numbers against the ledger tables directly; viewers and operators are refused both in the
@@ -401,6 +401,11 @@ transparency) from `app/logo.png`. Run `python3 mobile/scripts/make-icons.py` af
   "Sklad 2" (code SKLAD-2) to a project whose warehouses table is empty, as the two old artifacts were two
   warehouses. A project that already has a warehouse is left as it is. Nothing is deleted.
 - **Stock restore (version 1.0.7):** `supabase/migrations/0009_stock_restore.sql` adds the functions `preview_stock_restore` and `restore_stock_snapshot`, and makes `save_stock_snapshot` keep the IDs. Run it once after `0008`; nothing existing is changed or deleted. Check with `select proname from pg_proc where proname in ('preview_stock_restore','restore_stock_snapshot');` (two rows).
+- **One set of screens (version 1.0.14):** the stock actions Kirim, Chiqim, Ko'chirish and Tuzatish are one dialog each,
+  the same on the rows tab and on the product page. The separate screens Hujjatlar, Skladlar va joylar, Tuzatish, Kirim,
+  Ko'chirish and Faollik jurnali left the menu; their content is in Tarix (movements, QR labels and, for managers, the
+  journal) and on the product page. Old links still open the right screen. The bottom bar is Bosh sahifa, Katalog,
+  Skaner, Tarix and Menyu. Android versionCode 15, iOS build 15. No database change in this version.
 - **Server address check (version 1.0.12):** a Supabase address must end with `.supabase.co`. A phone that saved `https://<project>.supabase` (without `.co`) got "Unable to resolve host" on every sign-in; that address is now refused, and the setup screen asks for it again. Android versionCode 13, iOS build 13.
 - **Sign-in messages (version 1.0.11):** the app now says why sign-in failed: a wrong password or e-mail, an unconfirmed e-mail, a wrong app key ("Invalid API key" was shown as a wrong password before), too many attempts, or a network problem. Android versionCode 12, iOS build 12.
 - **Catch-up and error fixes (version 1.0.13):** `supabase/CATCH-UP-ALL.sql` brings an existing project up to date (see section 2). A missing table or function now shows a clear message with the file name, not the technical text. The bottom tab labels no longer overlap the icons. Android versionCode 14, iOS build 14.
@@ -435,24 +440,32 @@ no shelves or products yet. The products are not in the new database until the o
 
 **Screens (tabs):**
 - **Qatorlar (rows):** the rows of the chosen warehouse as cards. Inside a row: the products, with "＋ Kirim" (receipt),
-  "− Chiqim" (take out), "⇄" (move to another warehouse), "✎" (edit) and "📜" (item card). A row can be renamed, and it
-  can be removed only when it is empty (it is then deactivated; its history stays).
+  "− Chiqim" (take out), "⇄" (move to another warehouse), "✎" (edit) and "📜" (the product page). The product name opens
+  the product page too. A receipt can name the supplier and the invoice number (both optional). A row can be renamed, and
+  it can be removed only when it is empty (it is then deactivated; its history stays).
 - **Ostatka:** all stock of the chosen warehouse by row, with search, a "only low or empty" filter and CSV downloads
   (this warehouse, or all warehouses).
 - **Haftalik hisobot:** saves the stock of all warehouses once per week (the week's key is its Monday) and downloads
   it as an Excel file (sheet "Ostatka": every line; sheet "Xulosa": the lines per warehouse); saved weeks are listed. Saving again in the same week replaces that week's copy. A manager or administrator can press "↺ Tiklash" on a saved week: the dialog shows, for the chosen warehouse, the lines whose quantity differs from the saved one, and a reason of at least 3 characters is required. On confirm, each changed line is posted as an adjustment document (reference `ZAXIRA-<week>`), so the history shows it. Goods that are not in the saved week are not changed; lines of inactive products or rows are skipped and listed.
 - **AI yordamchi (managers and administrators):** stock value at cost, days the stock lasts, suggested orders, unusual
   movements, and a CSV report. The method is in section 11 ("How the AI tab calculates").
-- **Tarix:** who added, took or moved what, when, and the balance after each line; filters by warehouse and action.
+- **Tarix:** three views. **Harakatlar**: who added, took or moved what, when, and the balance after each line; filters
+  by warehouse and action; write-offs are shown as "Spisanie". **QR yorliqlar**: every label, with who made it and what
+  happened to it. **Jurnal** (managers and administrators): the activity journal. The former screens Hujjatlar, Faollik
+  jurnali and the label log are inside Tarix.
 - **Zaxira (managers and administrators):** the number of records in each table and one JSON download of the whole
   database.
 
-**Item card:** the product photo, the minimum and the prices, who added and last changed the product, totals per person
-(received, taken out, adjusted) and the product's history in that place.
+**Product page** (the product name, the "📜" button, or a line of the history): the actions Kirim, Chiqim, Ko'chirish
+and, for managers, Tuzatish; then where the goods are (warehouse first, place by place), the QR labels, the details
+(photo, codes, prices in so'm and dollars; managers edit them), and the history: totals per person (received, taken out,
+adjusted) and every movement with the balance after it.
 
-**Side menu (☰ Boshqaruv):** the administration screens: Bosh sahifa, the document forms (Kirim, Ko'chirish, Tuzatish),
-Hujjatlar, Tovarlar, Skladlar va joylar, Hamkorlar, Faollik jurnali, Sozlamalar and Foydalanuvchilar. They are shown by
-role, as before.
+**Bottom bar:** Bosh sahifa (the warehouse rows, and the stock value for managers), Katalog, Skaner, Tarix and Menyu.
+**Side menu (☰ Menyu):** Hamkorlar, and by role Sozlamalar (managers and administrators) and Foydalanuvchilar
+(administrators). The forms Kirim, Chiqim, Ko'chirish and Tuzatish open from the rows and from the product page. The
+separate screens Hujjatlar, Skladlar va joylar, Tuzatish, Kirim, Ko'chirish and Faollik jurnali left the menu; old links
+to them open the nearest screen.
 
 **Differences from the artifact (on purpose or not yet):**
 1. **Sign-in:** e-mail and password, with roles. The artifact signed in with a name only; this app keeps accounts.
@@ -469,8 +482,8 @@ role, as before.
 8. **Quantity edits:** the edit form takes a signed change (+ or −) and needs a reason. An absolute quantity typed in
    a form could silently overwrite a count, so it is not offered.
 9. **Row "Qo'shgan":** rows have no creator field, so the row shows its creation date only.
-10. **Administration screens:** the drawer still has the older administration screens (for example Skladlar va joylar).
-    They overlap with the rows tab; they are kept for the document forms and for managing master data.
+10. **Administration screens:** warehouses and places are managed on the rows tab (the warehouse chips and "+ Qator
+    qo'shish"); the drawer keeps Hamkorlar, Sozlamalar and Foydalanuvchilar only.
 11. **Russian texts:** the new texts are written by the developer (see section 11).
 
 **Open decisions for the owner:**
@@ -479,13 +492,13 @@ role, as before.
 
 ## 16. QR labels, scanner, stock value and transfers (version 1.0.9)
 
-- **Bottom tabs:** Home, Catalog, Scanner (the centre button, in place of the old sales slot), Transactions and Menu. The Menu tab opens the drawer with every screen.
+- **Bottom tabs:** Home, Catalog, Scanner (the centre button), History (Tarix) and Menu. The Menu tab opens the drawer with the rest.
 - **QR labels** (`ANS-` and ten hexadecimal characters): a label is put on goods that are already on a shelf: product, place, quantity, info text and an optional photo. Labelling does not move goods. With "receive" ticked, a receipt (KIR) for the same quantity is posted first, in the same request.
 - **Scanner:** the camera reads the label (jsQR, shipped inside the app); a code can also be typed in. The label page shows **where the goods are first** (warehouse, place, quantity on the shelf, quantity under the label, quantity without a label), then the product (photo, prices in so'm and dollars), the label (QR picture, saved as SVG), the actions and the history.
 - **Move:** moves the whole label quantity to any place, including another warehouse. Posts a transfer (KCH) with the label code as reference.
 - **Write-off (spisanie):** manager or administrator. Posts an adjustment (TZT) of minus the label quantity, reference `SPISANIE QR <code>`, with the reason. The label stays in the database with status "written off".
 - **Delete:** manager or administrator. Marks the label deleted and records who did it. Nothing is removed; the goods do not change.
-- **History:** every event is kept in `qr_tag_events` (created, moved, edited, written off, deleted) with the name of the person who did it. Transactions has a "QR labels" filter (who added, last changed, wrote off or deleted each label) and a "Spisanie" filter for write-off documents.
+- **History:** every event is kept in `qr_tag_events` (created, moved, edited, written off, deleted) with the name of the person who did it. Tarix has a "QR yorliqlar" view (who added, last changed, wrote off or deleted each label) and a "Spisanie" filter for write-off movements.
 - **Stock value:** `stock_value_by_warehouse()` (managers and administrators) gives quantity × cost price per warehouse in so'm. Dollar amounts use the **USD rate typed in by a manager** (`set_usd_rate`); every rate change is kept in `exchange_rates`. The app does not fetch a rate from the internet.
 - **Transfers between warehouses:** the transfer form already lists the places of every warehouse; a label move uses the same ledger rule.
 

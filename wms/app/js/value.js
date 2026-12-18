@@ -49,3 +49,44 @@ export function rateDialog(current, done) {
     },
   });
 }
+
+// The value card on the warehouse home (managers and administrators only): the stock value in so'm, and in dollars when
+// a rate is typed in. "All" or one warehouse. The figures come from the server (stock_value_by_warehouse).
+const valueState = { wh: '' };
+export async function valueCard(c) {
+  const [rate, values] = await Promise.all([latestRate(), rpc('stock_value_by_warehouse')]);
+  const list = values || [];
+  const box = el('div', {});
+  const draw = () => {
+    const rows = list.filter((v) => !valueState.wh || v.warehouse_id === valueState.wh);
+    const uzs = rows.reduce((s, v) => s + Number(v.value_uzs), 0);
+    const places = rows.reduce((s, v) => s + Number(v.lines), 0);
+    const usd = usdOf(uzs, rate);
+    const one = list.find((v) => v.warehouse_id === valueState.wh);
+    box.replaceChildren(
+      el('div', { class: 'eyebrow' }, one ? one.warehouse_name : t('Ombor qiymati (hammasi)')),
+      el('b', { class: 'big', 'data-test': 'value-uzs' }, fmtUzs(uzs)),
+      el('div', { class: 'big-usd', 'data-test': 'value-usd' }, usd === null ? t('Dollarda: kurs kiritilmagan') : fmtUsd(usd)),
+      el('p', { class: 'sub' }, t('{n} ta tovar joyi', { n: places })),
+      el('div', { class: 'row-wrap' },
+        rate
+          ? el('span', { class: 'sub', 'data-test': 'rate-now' }, t('Kurs: 1 USD = {rate} so‘m', { rate: fmtQty(rate.rate) }))
+          : el('span', { class: 'sub' }, t('Dollar kursi hali kiritilmagan')),
+        el('button', { class: 'btn small', type: 'button', 'data-test': 'rate-btn',
+          onclick: () => rateDialog(rate, c.reload) }, rate ? t('Kursni o‘zgartirish') : t('Kursni kiriting'))));
+  };
+  let chips = null;
+  if (list.length) {
+    const all = list.reduce((s, v) => s + Number(v.lines), 0);
+    const options = [['', t('Hammasi'), all], ...list.map((v) => [v.warehouse_id, v.warehouse_name, Number(v.lines)])];
+    chips = el('div', { class: 'chips', role: 'group', 'aria-label': t('Sklad') }, options.map(([id, label, n]) =>
+      el('button', { class: 'chip', type: 'button', 'data-wh': id, 'aria-pressed': String(valueState.wh === id),
+        onclick: (e) => {
+          valueState.wh = id;
+          for (const b of chips.querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b === e.currentTarget));
+          draw();
+        } }, `${label} (${n})`)));
+  }
+  draw();
+  return el('div', { class: 'card hero', 'data-test': 'value-card' }, chips, box);
+}
