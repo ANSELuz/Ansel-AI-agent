@@ -305,6 +305,35 @@ async function main() {
       await admin.page.waitForSelector('#app:not([hidden])', { timeout: 15000 });
     });
 
+    await check('the server is unreachable when the app opens: the server line is shown; the app enters by itself when the server answers, or at once when the phone is back online', async () => {
+      let down = false;
+      let dropped = 0;
+      await admin.page.route('**/rest/v1/profiles**', (route) => {
+        if (!down) return route.continue();
+        dropped += 1;
+        return route.abort('failed');
+      });
+      try {
+        // Phase 1: the server answers again; the app retries by itself (2, 4, 8 s ... 30 s).
+        down = true;
+        await admin.page.reload();
+        await admin.page.waitForSelector('[data-test=server-line]', { timeout: 15000 });
+        down = false;
+        await admin.page.waitForSelector('#app:not([hidden])', { timeout: 45000 });
+        // Phase 2: the phone reports that it is back online; the app enters at once.
+        down = true;
+        await admin.page.reload();
+        await admin.page.waitForSelector('[data-test=server-line]', { timeout: 15000 });
+        down = false;
+        await admin.page.evaluate(() => window.dispatchEvent(new Event('online')));
+        await admin.page.waitForSelector('#app:not([hidden])', { timeout: 10000 });
+      } finally {
+        down = false;
+        await admin.page.unroute('**/rest/v1/profiles**');
+      }
+      expect(dropped > 0, 'no profile request was dropped, so the check proved nothing');
+    });
+
     // ---------- 2. master data by admin ----------
     const A = admin.page;
     await check('admin creates warehouse M1', async () => {

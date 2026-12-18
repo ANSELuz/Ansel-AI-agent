@@ -458,4 +458,7 @@ export const RU = {
   "Bu skladda tiklanadigan o'zgarish yo'q": "На этом складе нечего восстанавливать",
   "Bu tiklash avval bajarilgan": "Это восстановление уже было выполнено",
   "Tiklandi: {n} ta qator ({doc})": "Восстановлено строк: {n} ({doc})",
+  // ---- connection problems when the app opens ----
+  "Ilova avtomatik qayta ulanadi: internet yoki server qaytishi bilan o'zi kiradi.": "Приложение подключится само, как только появятся интернет или сервер.",
+  "Telefon brauzerida {url}/rest/v1/ manzilini oching. Ochilmasa, sabab internet yoki VPN / xavfsizlik ilovasi bo'lishi mumkin.": "Откройте в браузере телефона адрес {url}/rest/v1/. Если он не открывается, причина может быть в интернете или в VPN / приложении безопасности.",
 };

@@ -145,10 +145,31 @@ function blockedScreen(profile) {
 }
 
 function profileErrorScreen(user, e) {
+  const network = e?.code === 'network';
   return el('div', { class: 'login' }, errorBox(e),
+    network ? el('p', { class: 'muted', 'data-test': 'server-line' },
+      t('Server: {url}. Internet, manzil va Supabase loyihasi yoqilganini tekshiring.', { url: CONFIG.supabaseUrl })) : null,
+    network ? el('p', { class: 'muted' }, t("Ilova avtomatik qayta ulanadi: internet yoki server qaytishi bilan o'zi kiradi.")) : null,
+    network ? el('p', { class: 'muted' }, t("Telefon brauzerida {url}/rest/v1/ manzilini oching. Ochilmasa, sabab internet yoki VPN / xavfsizlik ilovasi bo'lishi mumkin.", { url: CONFIG.supabaseUrl })) : null,
     el('div', { class: 'actions' },
       el('button', { class: 'btn pri', type: 'button', onclick: () => loadProfile(user) }, t('Qayta urinish')),
       el('button', { class: 'btn', type: 'button', onclick: signOut }, t('Chiqish'))));
+}
+
+// A network failure while the profile loads is retried by the app itself: after 2, 4 and 8 seconds, then every
+// 30 seconds, and at once when the phone reports that it is back online. The sign-in is kept; nothing is signed out.
+const RETRY_DELAYS = [2000, 4000, 8000, 15000, 30000];
+let retry = { timer: null, count: 0, user: null };
+
+function stopRetry() {
+  clearTimeout(retry.timer);
+  retry = { timer: null, count: 0, user: null };
+}
+
+function scheduleRetry(user) {
+  clearTimeout(retry.timer);
+  const delay = RETRY_DELAYS[Math.min(retry.count, RETRY_DELAYS.length - 1)];
+  retry = { timer: setTimeout(() => loadProfile(user), delay), count: retry.count + 1, user };
 }
 
 // ---------- auth and profile ----------
@@ -157,6 +178,7 @@ async function loadProfile(user) {
   try {
     const rows = await query('profiles', (q) => q.eq('id', user.id).limit(1));
     if (token !== state.loadToken) return;
+    stopRetry();
     const profile = rows[0];
     if (!profile) throw new AppError('not_found', t("Profil topilmadi. Administrator bilan bog'laning."));
     state.user = user;
@@ -167,6 +189,7 @@ async function loadProfile(user) {
     if (token !== state.loadToken) return;
     if (e.code === 'not_signed_in') { await signOut(); return; }
     showBoot(() => profileErrorScreen(user, e));
+    if (e.code === 'network') scheduleRetry(user);
   }
 }
 
@@ -184,6 +207,7 @@ function teardown() {
   state.route = null;
   state.loadToken++;
   state.renderToken++;
+  stopRetry();
   unsubscribe();
   closeNav();
 }
@@ -311,6 +335,15 @@ NativeApp?.addListener?.('backButton', () => {
   if ($('nav').classList.contains('open')) { closeNav(); return; }
   if (state.route && state.route !== HOME) { location.hash = '#/' + HOME; return; }
   NativeApp.exitApp?.();
+});
+
+// Back online: a waiting profile load starts at once instead of after the next retry delay.
+window.addEventListener('online', () => {
+  const user = retry.user;
+  if (!user) return;
+  clearTimeout(retry.timer);
+  retry.timer = null;
+  loadProfile(user);
 });
 
 if (!configured()) showBoot(() => setupScreen());

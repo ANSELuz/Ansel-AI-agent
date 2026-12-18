@@ -179,7 +179,7 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races, analytics, workspace (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 64 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && npm install && node run.mjs            # 65 checks: real app in Chromium, test gateway, API security
 cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. mobile/www
 cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
 cd tests/e2e && node import-test.mjs                   # 10 checks: artifact import, chunks, repeat safety
@@ -228,7 +228,7 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
   list loads in about 0.2 s, the whole-ledger balance check in about 0.1 s, the ledger takes about 100 MB on disk.
   These numbers come from the build container, not from Supabase; the network to a phone adds the larger delay.
   Analytics over the same ledger (all 365,000 lines inside the window, the worst case): about 220 ms.
-- The same 64 checks pass against the web copy packaged into the apps (`mobile/www`), and with only the CSP inside
+- The same 65 checks pass against the web copy packaged into the apps (`mobile/www`), and with only the CSP inside
   `index.html` (no server headers), which is the case inside the apps.
 - Android back button: a stand-in for the Capacitor App plugin closes the menu, returns to the rows tab, then leaves.
 - Side menu: closed it is hidden (not only moved off the screen); phone, tablet and desktop widths.
@@ -312,7 +312,7 @@ One build works with any Supabase project: each phone asks once for the project 
 
 **Identity, keep these:** the bundle/application ID is `uz.anseluz.ombor` on both platforms and the name is
 "ANSEL Ombor". Sign every Android release with the same key: phones can only update an app signed with the same
-key. Version 1.0.7 has `versionCode` 8 on Android; raise the version for every new build.
+key. Version 1.0.8 has `versionCode` 9 on Android; raise the version for every new build.
 
 **Upgrading from version 1.0.0 (the first APK):** the app now runs on a different internal address, so the saved
 server settings and sign-in are not carried over. Each user enters the URL and anon key once and signs in again.
@@ -371,7 +371,7 @@ Ways to give the app to the team (choose one):
 - **Without an Apple account:** open the HTTPS address of the web app (section 6) in Safari, then Share → Add to Home
   Screen. This uses the same app and data, with an icon on the home screen, but it is not a store app.
 
-Each upload needs a higher build number (`CURRENT_PROJECT_VERSION`); set the version (`MARKETING_VERSION`) to 1.0.7
+Each upload needs a higher build number (`CURRENT_PROJECT_VERSION`); set the version (`MARKETING_VERSION`) to 1.0.8
 for this release. If App Store Connect reports a missing privacy manifest, add a `PrivacyInfo.xcprivacy` file in
 Xcode (the Capacitor packages provide their own).
 
