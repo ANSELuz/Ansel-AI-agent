@@ -70,6 +70,8 @@ async function openAs(browser, email, password, opts = {}) {
     deviceScaleFactor: opts.dsf || 1,
     locale: 'uz-UZ',
   });
+  // initScript runs before the app loads (used to imitate the native shell's plugins).
+  if (opts.initScript) await ctx.addInitScript(opts.initScript);
   const page = await ctx.newPage();
   const errors = [];
   sessions.push({ email, errors });
@@ -511,6 +513,34 @@ async function main() {
       expect(o2 <= 1, `stock page is ${o2}px wider than the phone screen`);
       await P.screenshot({ path: path.join(shots, 'phone-stock.png') });
       await ph.ctx.close();
+    });
+
+    await check('native shell: the back button closes the menu, goes to the dashboard, then leaves the app', async () => {
+      // Imitates the Capacitor App plugin that the Android shell provides (window.Capacitor.Plugins.App).
+      const nativeMock = () => {
+        window.__backHandler = null;
+        window.__exited = false;
+        window.Capacitor = { Plugins: { App: {
+          addListener(event, fn) { if (event === 'backButton') window.__backHandler = fn; return Promise.resolve({ remove() {} }); },
+          exitApp() { window.__exited = true; },
+        } } };
+      };
+      const nat = await openAs(browser, 'operator@test.local', null, {
+        viewport: { width: 390, height: 844 }, isMobile: true, dsf: 1, initScript: nativeMock,
+      });
+      const N = nat.page;
+      await go(N, 'stock', 'Qoldiq');
+      await N.click('#menuBtn');
+      expect(await N.isVisible('#nav'), 'menu did not open');
+      await N.evaluate(() => window.__backHandler());
+      expect(await N.isHidden('#nav'), 'back should close the open menu first');
+      expect(await N.evaluate(() => window.__exited) === false, 'the app must not close yet');
+      await N.evaluate(() => window.__backHandler());
+      await N.waitForFunction(() => location.hash === '#/dashboard', null, { timeout: 10000 });
+      expect(await N.evaluate(() => window.__exited) === false, 'back from a page goes to the dashboard, not out of the app');
+      await N.evaluate(() => window.__backHandler());
+      expect(await N.evaluate(() => window.__exited) === true, 'back on the dashboard leaves the app');
+      await nat.ctx.close();
     });
 
     await check('tablet and desktop: no sideways scrolling, desktop shows the side menu', async () => {

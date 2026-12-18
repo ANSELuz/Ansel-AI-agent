@@ -1,0 +1,22 @@
+{
+  "name": "ansel-ombor-mobile",
+  "version": "1.0.1",
+  "private": true,
+  "description": "ANSEL Ombor: native shell (Android and iOS) around the web app in ../app",
+  "type": "module",
+  "scripts": {
+    "copy-web": "node scripts/copy-web.mjs",
+    "sync": "node scripts/copy-web.mjs && cap sync android && cap sync ios",
+    "icons": "python3 scripts/make-icons.py",
+    "build:android": "bash scripts/build-android.sh"
+  },
+  "dependencies": {
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/cli": "8.7.1",
+    "@capacitor/ios": "8.7.1"
+  }
+}

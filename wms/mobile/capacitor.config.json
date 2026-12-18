@@ -1,0 +1,18 @@
+{
+  "appId": "uz.anseluz.ombor",
+  "appName": "ANSEL Ombor",
+  "webDir": "www",
+  "backgroundColor": "#f4f6fa",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

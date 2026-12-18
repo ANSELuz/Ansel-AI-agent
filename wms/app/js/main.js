@@ -239,4 +239,14 @@ window.addEventListener('hashchange', route);
 window.addEventListener('unhandledrejection', (e) => toast(describeError(e.reason), true));
 window.addEventListener('error', (e) => toast(describeError(e.error || e.message), true));
 
+// Android hardware back button, through the Capacitor App plugin. In a browser the plugin is absent and nothing
+// changes. Order: close an open dialog, close the menu, go to the dashboard; only then leave the app.
+const NativeApp = window.Capacitor?.Plugins?.App;
+NativeApp?.addListener?.('backButton', () => {
+  if (document.querySelector('dialog[open]')) { document.querySelector('dialog[open]').close(); return; }
+  if ($('nav').classList.contains('open')) { closeNav(); return; }
+  if (state.route && state.route !== 'dashboard') { location.hash = '#/dashboard'; return; }
+  NativeApp.exitApp?.();
+});
+
 if (!configured()) showBoot(setupScreen());

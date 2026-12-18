@@ -16,7 +16,7 @@ and `manga-inventory/` (ANSEL Skladi) has been retired (see section 13).
 
 ```
 app/                  static frontend: index.html, js/, css/, vendor/supabase.umd.js, _headers (security headers)
-android/              Android app: a WebView around app/ (Gradle project, build-apk.sh), see section 14
+mobile/               Android and iOS apps (Capacitor): packages app/ into the native projects, see section 14
 supabase/migrations/  database: 0001 schema, 0002 auth and row level security, 0003 functions,
                       0004 views and grants, 0005 seed data. Run them in this order.
 scripts/              backup.sh, restore.sh, import-artifact-backup.mjs, check-secrets.mjs, sql/integrity-check.sql
@@ -67,7 +67,7 @@ Check: `select count(*) from public.units;` returns **11**.
 
 There are two ways to connect the app to your Supabase project:
 
-- **Asked on first open (web and Android):** leave the placeholders in `app/js/config.js`. The app shows a
+- **Asked on first open (web, Android and iOS):** leave the placeholders in `app/js/config.js`. The app shows a
   setup screen and asks for the Project URL and the anon key. They are kept on that device only (in the
   browser's or the app's local storage). Afterwards the sign-in screen has a "Server sozlamalari" button.
 - **Built in (web only):** set `supabaseUrl` (Project URL) and `supabaseAnonKey` (anon public key) in
@@ -151,7 +151,7 @@ administrators only) compares balances with the ledger.
 - [ ] Migrations 0001–0005 applied; `select count(*) from public.units` returns 11.
 - [ ] Sign-up is off; the administrator is created and active.
 - [ ] Connection set: either `app/js/config.js` has the project values (web), or each user enters them on first
-      open (web and Android). `node scripts/check-secrets.mjs` prints OK.
+      open (web, Android and iOS). `node scripts/check-secrets.mjs` prints OK.
 - [ ] The app opens over HTTPS and the security headers are present (`curl -I`).
 - [ ] The anon key cannot read data: `curl -s -H "apikey: <anon key>" "https://<ref>.supabase.co/rest/v1/products?select=*"`
       returns a `permission denied` error, not rows.
@@ -166,8 +166,8 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 45 checks: real app in Chromium, test gateway, API security
-cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. the APK's assets/app
+cd tests/e2e && npm install && node run.mjs            # 46 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. mobile/www
 cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
 cd tests/e2e && node import-test.mjs                   # 10 checks: artifact import, chunks, repeat safety
 cd tests/e2e && node backup-roundtrip.mjs              # 4 checks: backup.sh and restore.sh round trip
@@ -194,11 +194,13 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
 - First launch: the setup screen asks for the URL and the anon key; plain http on a public host is refused; a
   secret (`service_role`) key is refused and never stored, even when planted in storage; saved values reopen
   in "Server sozlamalari"; the Realtime choice is kept.
-- The same 45 checks pass against the files packaged in the APK (`assets/app`), and with only the CSP inside
-  `index.html` (no server headers), which is the case inside the APK.
+- The same 46 checks pass against the web copy packaged into the apps (`mobile/www`), and with only the CSP inside
+  `index.html` (no server headers), which is the case inside the apps.
+- Android back button: a stand-in for the Capacitor App plugin closes the menu, returns to the dashboard, then leaves.
 - Artifact import and the backup round trip (see section 10).
-- Android: the release APK builds, is signed (APK signature v2 verified), and the manifest asks only for the
-  Internet permission. Its `assets/app` files are identical to `app/` (except `_headers`, which is not used there).
+- Android: the release APK builds with Capacitor 8 (target SDK 36), is signed with the same key as version 1.0.0
+  (APK signature v2 verified), and asks only for the Internet permission. Its web files are identical to `mobile/www`,
+  which is generated from `app/`.
 
 **Not tested here (check these on your real project):**
 - A real Supabase project. The build environment cannot reach one. In particular: Supabase Auth itself
@@ -208,9 +210,11 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
 - Restore into a Supabase project (see section 8).
 - Real barcode scanners and the camera. A keyboard-type scanner types into the barcode field; this was not
   tested with a device.
-- The Android app on a real phone or emulator. The build machine has no hardware virtualisation, so the APK was
-  built and checked, but never started. Not tested: the back button, the status bar and navigation bar spacing
-  (the app pads itself for edge-to-edge screens), the keyboard, and the WebView on different Android versions.
+- The apps on a real phone or tablet. The build machine has no hardware virtualisation (no emulator), so the APK
+  was built and checked, but never started. Not tested: the hardware back button, the status bar and home
+  indicator spacing, the keyboard, and the WebView on different Android versions.
+- The iOS app. There is no Mac here, so the iOS project was generated and checked but never compiled, signed or run.
+  Expect small Xcode issues on the first build (signing, bundle identifier); section 14 lists the steps.
 - The publishable key format (`sb_publishable_…`) with the bundled supabase-js 2.120.1. Use the legacy anon key
   if the sign-in fails with a publishable key, and report it.
 - Load. The design targets thousands of products and documents; it was not benchmarked. The app reads lists
@@ -235,47 +239,98 @@ file set in `DB_PATH`) lives on the host where it runs and is not in this reposi
 the artifact backup JSON, not that database. If that server holds live stock, export or copy the database first
 and ask for an importer for it before the server is stopped.
 
-## 14. Android app (APK) for the team
+## 14. Mobile apps: Android and iOS
 
-`android/` wraps the web app in a WebView. The web files are packaged inside the APK, so one APK works with any
-Supabase project: each phone asks once for the project URL and the anon key (section 5).
+`mobile/` is a Capacitor project. Capacitor packages the web app (`app/`) into a native Android app and a native
+iOS app, so both platforms run the same code. `mobile/www/` is generated from `app/` on every build; never edit it.
+Each app contains its own copy of the web app: a change in `app/` reaches the phones only with a new app build.
 
-**Build** (needs JDK 17 or newer, the Android SDK with platform 35 and build-tools 35.0.0, internet access):
+One build works with any Supabase project: each phone asks once for the project URL and the anon key (section 5).
+
+**Identity, keep these:** the bundle/application ID is `uz.anseluz.ombor` on both platforms and the name is
+"ANSEL Ombor". Sign every Android release with the same key: phones can only update an app signed with the same
+key. Version 1.0.1 has `versionCode` 2 on Android; raise the version for every new build.
+
+**Upgrading from version 1.0.0 (the first APK):** the app now runs on a different internal address, so the saved
+server settings and sign-in are not carried over. Each user enters the URL and anon key once and signs in again.
+
+### Android (APK)
+
+Needs JDK 21 (or 17 and newer), the Android SDK with platform 36 and build-tools 36.0.0, Node 22 or newer, and
+internet access.
 
 ```
-cd wms/android
-export ANDROID_HOME=/path/to/Android/Sdk      # or put sdk.dir=... in android/local.properties
-bash build-apk.sh                             # secret scan, then ./gradlew assembleRelease
+cd wms/mobile
+bash scripts/build-android.sh     # npm install, secret scan, copy the web app, cap sync, gradlew assembleRelease
 ```
 
-Output: `android/app/build/outputs/apk/release/app-release.apk`. The build copies `app/` into the APK, so there is
-one copy of the code. Change the web app, then rebuild.
+Output: `mobile/android/app/build/outputs/apk/release/app-release.apk`. If the SDK is not found, set `ANDROID_HOME`
+or put `sdk.dir=...` in `android/local.properties`.
 
-**Signing key (create once, keep it safe).** Without a key the APK is unsigned and cannot be installed.
-Create the key outside git:
+**Signing key.** Without a key the APK is unsigned and cannot be installed. The key that signed version 1.0.0 must be
+used for every later version. To create a new key (only if none exists yet), outside git:
 
 ```
 keytool -genkeypair -keystore ansel-release.jks -storetype PKCS12 -alias ansel-ombor \
         -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Then set `ANSEL_KEYSTORE` (path to the .jks), `ANSEL_KEYSTORE_PASSWORD`, `ANSEL_KEY_ALIAS` and
-`ANSEL_KEY_PASSWORD` in the environment, or put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in
-`android/keystore.properties`. Both files are ignored by git. Keep the .jks and its password in a password manager
-and in one other safe place. If the key is lost, an update cannot be installed over the old app: each phone must
-uninstall it first, and the stock data (kept in Supabase) is not affected.
+Then set `ANSEL_KEYSTORE` (path to the .jks), `ANSEL_KEYSTORE_PASSWORD`, `ANSEL_KEY_ALIAS` and `ANSEL_KEY_PASSWORD`,
+or put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in `android/keystore.properties`. Both are ignored by
+git. Keep the .jks and its password in a password manager and in one other safe place. If the key is lost, the team
+must uninstall the app before a new version can be installed.
 
 **On each phone:** install the APK (allow installs from the app you open it with), open "ANSEL Ombor", enter the
-project URL (`https://<project-ref>.supabase.co`) and the anon key, then sign in with the account the
-administrator created. To change the server later, use "Server sozlamalari" on the sign-in screen.
+project URL (`https://<project-ref>.supabase.co`) and the anon key, then sign in with the account the administrator
+created.
 
-**Team of up to 10:** the administrator creates one account per person (Users screen) and gives each a role
-(admin, manager, operator or viewer). Supabase's free plan is enough for ten users. Free projects are paused after
-a week without activity; for a warehouse that works every day this is rarely a problem, but a paid plan keeps the
-project always on.
+### iOS (iPhone and iPad)
 
-**Updates:** raise `versionCode` and `versionName` in `android/app/build.gradle`, rebuild with the same key, and
-install over the old version.
+Needs a Mac with the current Xcode and, for installing on other people's phones, an Apple Developer Program
+membership. The iOS project is in `mobile/ios/App` and uses Swift Package Manager (no CocoaPods).
 
-**Not in the APK yet:** camera barcode scanning (use a keyboard-type scanner or type the code), offline work
-(the app needs the internet to reach Supabase), push notifications, and publishing to Google Play.
+```
+cd wms/mobile
+npm install
+npm run sync            # copies the web app and the plugins into the iOS project
+npx cap open ios        # opens App.xcodeproj in Xcode
+```
+
+In Xcode: select the App target → Signing & Capabilities → choose your Team. If `uz.anseluz.ombor` is already taken
+in your Apple account, change the bundle identifier in Xcode and the `appId` in `mobile/capacitor.config.json`, then
+run `npm run sync` again. Run on a device with ⌘R first.
+
+Ways to give the app to the team (choose one):
+- **TestFlight (recommended):** Product → Archive → Distribute App → TestFlight. Internal testers (up to 100) must be
+  members of your App Store Connect team; internal testing does not need App Review.
+- **Ad Hoc:** add each iPhone's or iPad's UDID to the developer portal (up to 100 devices) and distribute an
+  Ad Hoc build. No App Review.
+- **Without an Apple account:** open the HTTPS address of the web app (section 6) in Safari, then Share → Add to Home
+  Screen. This uses the same app and data, with an icon on the home screen, but it is not a store app.
+
+Each upload needs a higher build number (`CURRENT_PROJECT_VERSION`); set the version (`MARKETING_VERSION`) to 1.0.1
+for this release. If App Store Connect reports a missing privacy manifest, add a `PrivacyInfo.xcprivacy` file in
+Xcode (the Capacitor packages provide their own).
+
+### Icons and splash screens
+
+`mobile/scripts/make-icons.py` creates all launcher icons, splash screens and the iOS app icon (1024 px, no
+transparency) from `app/logo.png`. Run `python3 mobile/scripts/make-icons.py` after changing the logo, then sync.
+
+### Updating
+
+- **Android:** raise `versionCode` and `versionName` in `mobile/android/app/build.gradle`, run `build-android.sh`,
+  and install over the old version.
+- **iOS:** raise `CURRENT_PROJECT_VERSION` in Xcode, archive, and upload.
+- **Web (for the Add to Home Screen route):** publish `app/` as in section 6.
+
+### Behaviour on the phone
+
+- Android back button: closes an open dialog or the menu, then goes to the dashboard, then leaves the app.
+- Status bar, notch and home indicator: the app reads the safe-area insets and keeps the top bar and the content clear
+  of them. This was written for both platforms but not yet checked on a device.
+
+### Not in the apps yet
+
+Camera barcode scanning (use a keyboard-type scanner, or type the code), offline work (the apps need the internet to
+reach Supabase), push notifications, and publishing to Google Play or the App Store (store listings and screenshots).
