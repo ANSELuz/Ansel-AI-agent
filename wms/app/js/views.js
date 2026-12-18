@@ -243,6 +243,17 @@ function locationDialog(l, warehouses, selectedWh, done) {
   });
 }
 
+// Posts a stock document. The same content after a failed try keeps its key, so goods are never moved twice.
+function stockPoster() {
+  let key = crypto.randomUUID();
+  let last = null;
+  return (body) => {
+    const next = JSON.stringify(body);
+    if (next !== last) { last = next; key = crypto.randomUUID(); }
+    return rpc('post_stock_document', { ...body, p_idempotency_key: key });
+  };
+}
+
 // Puts a product into one place. It is a receipt, so it is posted like every other movement and stays in the history.
 function addToLocationDialog(loc, done) {
   const optionFor = (p) => el('option', { value: p.id }, `${p.sku} · ${p.name}`);
@@ -260,8 +271,7 @@ function addToLocationDialog(loc, done) {
     oninput: debounce(applyFilter, 150) });
   const qty = el('input', { class: 'input', name: 'qty', type: 'number', inputmode: 'decimal', step: 'any', min: '0', placeholder: t('Miqdor'), 'data-test': 'add-qty' });
   const note = el('input', { class: 'input', name: 'note', maxlength: 500, placeholder: t('Izoh (ixtiyoriy)') });
-  let key = crypto.randomUUID();
-  let payload = null;
+  const post = stockPoster();
   openDialog({
     title: t('Joyga tovar qo‘shish: {code}', { code: loc.code }),
     submitLabel: t('Kirim qilish'),
@@ -275,12 +285,8 @@ function addToLocationDialog(loc, done) {
       if (!pid) throw new AppError('invalid_input', t('Tovarni tanlang.'));
       const q = Number(String(fd.get('qty') || '').replace(',', '.'));
       if (!Number.isFinite(q) || q <= 0) throw new AppError('invalid_input', t("Miqdor 0 dan katta bo'lishi kerak."));
-      const body = { p_doc_type: 'receipt', p_lines: [{ product_id: pid, location_id: loc.id, qty: q }],
-        p_partner_id: null, p_reference: '', p_note: String(fd.get('note') || '').trim() };
-      // Same content after a failed try keeps the key, so the goods are never added twice.
-      const next = JSON.stringify(body);
-      if (next !== payload) { payload = next; key = crypto.randomUUID(); }
-      const res = await rpc('post_stock_document', { ...body, p_idempotency_key: key });
+      const res = await post({ p_doc_type: 'receipt', p_lines: [{ product_id: pid, location_id: loc.id, qty: q }],
+        p_partner_id: null, p_reference: '', p_note: String(fd.get('note') || '').trim() });
       toast(res.status === 'duplicate' ? t('Bu hujjat allaqachon saqlangan: {doc}', { doc: res.doc_no }) : t('Saqlandi: {doc}', { doc: res.doc_no }));
       await done();
     },
@@ -290,6 +296,32 @@ function addToLocationDialog(loc, done) {
     products.push(...all);
     applyFilter();
   }).catch((e) => toast(describeError(e), true));
+}
+
+// Takes a product out of one place. It is a dispatch document: the form shows what is there, and the server checks it again.
+function takeFromRowDialog(row, item, done) {
+  const post = stockPoster();
+  const onHand = Number(item.qty);
+  const qty = el('input', { class: 'input', name: 'qty', type: 'number', inputmode: 'decimal', step: 'any', min: '0', placeholder: t('Miqdor'), 'data-test': 'take-qty' });
+  const note = el('input', { class: 'input', name: 'note', maxlength: 500, placeholder: t('Izoh (ixtiyoriy)') });
+  openDialog({
+    title: t('Joydan olish: {code}', { code: row.code }),
+    submitLabel: t('Olish'),
+    body: el('div', { class: 'grid2' },
+      el('p', { class: 'span2' }, el('b', {}, item.product_name), ' · ', el('span', { class: 'sub' }, item.sku)),
+      el('p', { class: 'span2 muted', 'data-test': 'take-available' }, t('Joyda bor: {qty} {unit}', { qty: fmtQty(onHand), unit: item.unit_code })),
+      field(t('Miqdor *'), qty),
+      field(t('Izoh'), note)),
+    onSubmit: async (fd) => {
+      const q = Number(String(fd.get('qty') || '').replace(',', '.'));
+      if (!Number.isFinite(q) || q <= 0) throw new AppError('invalid_input', t("Miqdor 0 dan katta bo'lishi kerak."));
+      if (q > onHand) throw new AppError('invalid_input', t('Joyda faqat {qty} {unit} bor.', { qty: fmtQty(onHand), unit: item.unit_code }));
+      const res = await post({ p_doc_type: 'dispatch', p_lines: [{ product_id: item.product_id, location_id: row.id, qty: q }],
+        p_partner_id: null, p_reference: '', p_note: String(fd.get('note') || '').trim() });
+      toast(res.status === 'duplicate' ? t('Bu hujjat allaqachon saqlangan: {doc}', { doc: res.doc_no }) : t('Saqlandi: {doc}', { doc: res.doc_no }));
+      await done();
+    },
+  });
 }
 
 // One warehouse: its places (rows), the products in each place, and the actions that change them.
@@ -326,6 +358,8 @@ async function warehouseScreen(c, st, warehouses, canEdit) {
       table([
         { label: t('Tovar'), render: (r) => [r.product_name, el('span', { class: 'sub' }, r.sku)] },
         { label: t('Qoldiq'), num: true, render: (r) => el('b', { 'data-test': 'row-qty' }, fmtQty(r.qty) + ' ' + r.unit_code) },
+        { label: '', render: (r) => (canStock ? el('button', { class: 'btn small', type: 'button', 'data-test': 'take-from-row',
+          onclick: () => takeFromRowDialog(row, r, c.reload) }, t('Olish')) : '') },
       ], items, { empty: t("Bu joyda tovar yo'q") }),
       el('div', { class: 'actions' }, el('button', { class: 'btn ghost', type: 'button',
         onclick: () => { st.row = ''; c.reload(); } }, t('Yopish'))));
@@ -447,11 +481,12 @@ async function partnersView(c) {
     el('div', { class: 'tabs' }, tab('supplier', t("Ta'minotchilar")), tab('customer', t('Mijozlar'))), list);
 }
 
-// ---------- document forms: receipt, dispatch, transfer, adjustment ----------
+// ---------- document forms: receipt, transfer, adjustment ----------
+// Taking goods out is done from the warehouse rows (takeFromRowDialog), not from a separate form.
 async function docForm(c, type) {
   const isTransfer = type === 'transfer';
   const isAdjust = type === 'adjustment';
-  const partnerKind = type === 'receipt' ? 'supplier' : type === 'dispatch' ? 'customer' : null;
+  const partnerKind = type === 'receipt' ? 'supplier' : null;
   const [products, locations, warehouses, stock, partners] = await Promise.all([
     queryAll('products', (q) => q.eq('active', true).order('sku').order('id')),
     queryAll('locations', (q) => q.eq('active', true).order('code').order('id')),
@@ -465,7 +500,7 @@ async function docForm(c, type) {
   const productOpts = [['', t('— tovar —')], ...products.map((p) => [p.id, `${p.sku} · ${p.name}`])];
   const locOpts = [['', t('— joy —')], ...locations.map((l) => [l.id, `${whName[l.warehouse_id] ? whName[l.warehouse_id] + ' · ' : ''}${l.code}`])];
   const headings = {
-    receipt: t('Kirim — tovar qabul qilish'), dispatch: t('Chiqim — tovar berish'),
+    receipt: t('Kirim — tovar qabul qilish'),
     transfer: t("Ko'chirish — skladlar orasida"), adjustment: t('Tuzatish — inventarizatsiya'),
   };
 
@@ -640,6 +675,85 @@ async function documentsView() {
     list);
 }
 
+// ---------- movement history: who added, took or moved what, and when ----------
+// Reads v_transactions, the same rows as the document lines, so every movement shows its person and time.
+function actionLabel(type) {
+  switch (type) {
+    case 'receipt': return t("Qo'shildi");
+    case 'dispatch': return t('Olindi');
+    case 'transfer': return t("Ko'chirildi");
+    case 'adjustment': return t('Tuzatildi');
+    case 'opening': return t("Boshlang'ich qoldiq");
+    default: return type;
+  }
+}
+
+const HISTORY_LIMIT = 300;
+const PRODUCT_MATCH_LIMIT = 100;
+
+async function historyView() {
+  const st = memo.history ??= { person: '', product: '', type: '' };
+  const list = el('div');
+  let seq = 0; // only the newest request may draw the list, so a slow older answer cannot overwrite it
+  const load = async () => {
+    const mine = ++seq;
+    list.replaceChildren(loading());
+    try {
+      // Product text is matched on the products table first; the history is then filtered by those product ids.
+      let productIds = null;
+      const notes = [];
+      if (st.product.trim()) {
+        const found = await searchRows('products', { term: st.product, textFields: ['name', 'sku'], barcodeField: 'barcode',
+          orderBy: 'sku', keyOf: (p) => p.id, limit: PRODUCT_MATCH_LIMIT });
+        productIds = found.map((p) => p.id);
+        if (found.length >= PRODUCT_MATCH_LIMIT) notes.push(el('p', { class: 'muted' }, t('Ko‘p tovar mos keldi: aniqroq yozing.')));
+      }
+      let rows = [];
+      if (!productIds || productIds.length) {
+        rows = await query('v_transactions', (q) => {
+          let x = q;
+          if (st.type) x = x.eq('doc_type', st.type);
+          if (st.person.trim()) x = x.ilike('created_by_name', `%${st.person.trim()}%`);
+          if (productIds) x = x.in('product_id', productIds);
+          return x.order('created_at', { ascending: false }).order('document_id').order('line_no')
+            .limit(HISTORY_LIMIT + 1);
+        });
+      }
+      if (rows.length > HISTORY_LIMIT) {
+        notes.push(el('p', { class: 'muted' }, t("So'nggi {n} ta harakat ko'rsatilmoqda. Filtr bilan toraytiring.", { n: HISTORY_LIMIT })));
+        rows = rows.slice(0, HISTORY_LIMIT);
+      }
+      if (mine !== seq) return;
+      list.replaceChildren(...notes, table([
+        { label: t('Vaqt'), render: (r) => fmtDate(r.created_at) },
+        { label: t('Kim'), render: (r) => el('b', {}, r.created_by_name || '—') },
+        { label: t('Amal'), render: (r) => actionLabel(r.doc_type) },
+        { label: t('Tovar'), render: (r) => [r.product_name, el('span', { class: 'sub' }, r.sku)] },
+        { label: t('Joy'), render: (r) => `${r.warehouse_name} · ${r.location_code}` },
+        { label: t('Miqdor'), num: true, render: (r) => el('b', { class: Number(r.qty) < 0 ? 'minus' : 'plus' }, (Number(r.qty) > 0 ? '+' : '') + fmtQty(r.qty) + ' ' + r.unit_code) },
+        { label: t('Qoldiq (keyin)'), num: true, render: (r) => fmtQty(r.balance_after) },
+        { label: t('Hujjat'), render: (r) => el('b', {}, r.doc_no) },
+      ], rows, {
+        empty: t("Harakat yo'q"),
+        rowProps: (r) => ({ class: 'clickable', 'data-test': 'history-row', onclick: () => showDocument({ ...r, id: r.document_id }) }),
+      }));
+    } catch (e) { if (mine === seq) list.replaceChildren(errorBox(e)); }
+  };
+  // The text fields keep their state at once and only the reload waits, so a type change right after typing uses the current text.
+  const reload = debounce(load, 300);
+  const types = [['', t('Barcha amallar')], ['receipt', actionLabel('receipt')], ['dispatch', actionLabel('dispatch')],
+    ['transfer', actionLabel('transfer')], ['adjustment', actionLabel('adjustment')]];
+  load();
+  return el('section', {}, title(t('Harakatlar tarixi')),
+    el('div', { class: 'toolbar' },
+      el('input', { class: 'input', type: 'search', placeholder: t("Kim (ism bo'yicha)"), value: st.person, 'data-test': 'history-person',
+        oninput: (e) => { st.person = e.target.value; reload(); } }),
+      el('input', { class: 'input grow', type: 'search', placeholder: t('Tovar nomi yoki SKU'), value: st.product, 'data-test': 'history-product',
+        oninput: (e) => { st.product = e.target.value; reload(); } }),
+      selectEl('type', types, st.type, { class: 'input fit', 'data-test': 'history-type', onchange: (e) => { st.type = e.target.value; load(); } })),
+    list);
+}
+
 // ---------- activity log (manager and admin) ----------
 async function activityView() {
   const st = memo.activity ??= { term: '' };
@@ -782,10 +896,10 @@ export const ROUTES = [
   { id: 'dashboard', get title() { return t('Bosh sahifa'); }, min: 'viewer', render: dashboard },
   { id: 'stock', get title() { return t('Qoldiq'); }, min: 'viewer', render: stockView },
   { id: 'receive', get title() { return t('Kirim'); }, min: 'operator', render: (c) => docForm(c, 'receipt') },
-  { id: 'dispatch', get title() { return t('Chiqim'); }, min: 'operator', render: (c) => docForm(c, 'dispatch') },
   { id: 'transfer', get title() { return t("Ko'chirish"); }, min: 'operator', render: (c) => docForm(c, 'transfer') },
   { id: 'adjust', get title() { return t('Tuzatish'); }, min: 'manager', render: (c) => docForm(c, 'adjustment') },
   { id: 'documents', get title() { return t('Hujjatlar'); }, min: 'viewer', render: documentsView },
+  { id: 'history', get title() { return t('Harakatlar tarixi'); }, min: 'viewer', render: historyView },
   { id: 'products', get title() { return t('Tovarlar'); }, min: 'viewer', render: productsView },
   { id: 'locations', get title() { return t('Skladlar va joylar'); }, min: 'viewer', render: locationsView },
   { id: 'partners', get title() { return t('Hamkorlar'); }, min: 'viewer', render: partnersView },

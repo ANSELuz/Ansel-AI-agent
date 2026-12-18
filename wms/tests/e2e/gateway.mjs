@@ -148,6 +148,14 @@ export async function startGateway({ dbConfig, appDir, headersFile, users, overr
       }
       if (!IDENT.test(k)) throw httpError(400, `bad column ${k}`);
       const dot = v.indexOf('.');
+      if (dot > 0 && v.slice(0, dot) === 'in') {
+        // in.(a,b,c): a list of values, quoted the way supabase-js sends them. Used by the history product filter.
+        const items = v.slice(dot + 1).replace(/^\(|\)$/g, '').split(',').map((s) => s.replace(/^"|"$/g, ''));
+        if (!items.length || items.some((s) => s === '')) throw httpError(400, `bad list ${v}`);
+        params.push(items);
+        where.push(`"${k}" = any($${params.length})`);
+        continue;
+      }
       const op = dot > 0 ? OPS[v.slice(0, dot)] : undefined;
       if (!op) throw httpError(400, `unsupported filter ${v}`);
       params.push(v.slice(dot + 1));

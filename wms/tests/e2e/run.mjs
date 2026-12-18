@@ -339,24 +339,31 @@ async function main() {
       await waitDb(() => dbStock('A-01'), 10, 'A-01 after receipt');
     });
 
-    await check('dispatch of 4 by barcode reduces the stock to 6', async () => {
-      await go(O, 'dispatch', 'Chiqim — tovar');
-      await scan(O, '4600000000011');
-      await O.selectOption('select[aria-label="1-qator joy"]', { index: 1 });
-      await O.fill('[data-test=line-qty]', '4');
-      await submitDoc(O, /Saqlandi: CHQ-/);
-      await waitDb(() => dbStock('A-01'), 6, 'A-01 after dispatch');
+    await check('row A-01: "Olish" takes 4 of TEST-1 out; the stock goes to 6 and the document is a dispatch', async () => {
+      await go(O, 'locations', 'Skladlar');
+      await O.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
+      await waitText(O, '#view h1', /Sklad: Asosiy sklad/);
+      await O.locator('tr', { hasText: 'A-01' }).locator('[data-test=open-row]').click();
+      await waitText(O, '[data-test=row-panel]', /A-01/);
+      await O.locator('[data-test=row-panel] tr', { hasText: 'TEST-1' }).locator('[data-test=take-from-row]').click();
+      await O.waitForSelector('#dlg[open] [data-test=take-qty]');
+      await O.fill('#dlg [data-test=take-qty]', '4');
+      await clearToast(O);
+      await O.click('#dlg button[type=submit]');
+      await waitText(O, '#toast', /Saqlandi: CHQ-/);
+      await waitDb(() => dbStock('A-01'), 6, 'A-01 after taking 4 from the row');
     });
 
-    await check('dispatch above the stock is refused, shows the available quantity, nothing changes', async () => {
-      await go(O, 'dispatch', 'Chiqim — tovar');
-      await scan(O, '4600000000011');
-      await O.selectOption('select[aria-label="1-qator joy"]', { index: 1 });
-      await O.fill('[data-test=line-qty]', '100');
-      await clearToast(O);
-      await O.click('[data-test=submit-doc]');
-      await waitText(O, '.docform [role=alert]', /omborda 6 bor/);
-      await waitDb(() => dbStock('A-01'), 6, 'A-01 after refused dispatch');
+    await check('row A-01: taking more than the row holds is refused in the dialog, nothing changes', async () => {
+      await waitText(O, '[data-test=row-panel]', /A-01/);
+      await O.locator('[data-test=row-panel] tr', { hasText: 'TEST-1' }).locator('[data-test=take-from-row]').click();
+      await O.waitForSelector('#dlg[open] [data-test=take-qty]');
+      await waitText(O, '#dlg [data-test=take-available]', /6 dona/);
+      await O.fill('#dlg [data-test=take-qty]', '100');
+      await O.click('#dlg button[type=submit]');
+      await waitText(O, '#dlg [role=alert]', /Joyda faqat 6 dona bor/);
+      await O.click('#dlg button:has-text("Bekor qilish")');
+      await waitDb(() => dbStock('A-01'), 6, 'A-01 after refused take');
     });
 
     await check('double click on save creates one document (no duplicate posting)', async () => {
@@ -390,6 +397,34 @@ async function main() {
       await O.waitForFunction(() => document.querySelectorAll('[data-test=qty]').length >= 2, null, { timeout: 8000 });
       const texts = await O.locator('[data-test=qty]').allInnerTexts();
       expect(texts.includes('7 dona') && texts.includes('2 dona'), `quantities shown: ${texts.join(' | ')}`);
+    });
+
+    await check('menu: Chiqim is gone for the operator; the movement history is in the menu', async () => {
+      const nav = await O.textContent('#nav');
+      expect(!/Chiqim/.test(nav), `operator still sees Chiqim: ${nav}`);
+      expect(/Harakatlar tarixi/.test(nav), `movement history missing from menu: ${nav}`);
+    });
+
+    await check('history shows who took what and when: the row dispatch has the operator, -4 dona and row A-01', async () => {
+      await go(O, 'history', 'Harakatlar tarixi');
+      await O.fill('[data-test=history-product]', 'TEST-1');
+      await O.selectOption('[data-test=history-type]', 'dispatch');
+      await O.waitForFunction(() => document.querySelectorAll('[data-test=history-row]').length === 1, null, { timeout: 8000 });
+      const text = await O.locator('[data-test=history-row]').first().innerText();
+      // The app writes the minus sign as U+2212, so both forms are accepted.
+      expect(text.includes('Operator Test') && text.includes("Olindi") && /[-\u2212]4 dona/.test(text) && text.includes('A-01'),
+        `history row: ${text}`);
+    });
+
+    await check('history filter by person: an unknown name shows no rows, the operator name shows rows again', async () => {
+      await O.fill('[data-test=history-person]', 'Nomalum Kishi');
+      await O.waitForFunction(() => /Harakat yo'q/.test(document.querySelector('#view')?.textContent || ''), null, { timeout: 8000 })
+        .catch(async (err) => {
+          const view = (await O.textContent('#view')).replace(/\s+/g, ' ').slice(0, 400);
+          throw new Error(`no empty-state text after the unknown-name filter (${err.message}); #view: ${view}`);
+        });
+      await O.fill('[data-test=history-person]', 'Operator Test');
+      await O.waitForFunction(() => document.querySelectorAll('[data-test=history-row]').length >= 1, null, { timeout: 8000 });
     });
 
     await check('operator cannot open adjustments or the activity log', async () => {
@@ -515,13 +550,27 @@ async function main() {
       await V.click('#dlg button[type=submit]');
     });
 
-    await check('viewer opens a warehouse and sees its rows, without add buttons', async () => {
+    await check('viewer opens a warehouse and sees its rows, without add or take-out buttons', async () => {
       await go(V, 'locations', 'Skladlar');
       await V.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
       await waitText(V, '#view h1', /Sklad: Asosiy sklad/);
       await waitText(V, '#view', /A-03/);
       expect(await V.locator('[data-test=new-row], [data-test=add-to-row], [data-test=add-product-row]').count() === 0,
         'viewer sees add buttons inside a warehouse');
+      await V.locator('tr', { hasText: 'A-01' }).locator('[data-test=open-row]').click();
+      await waitText(V, '[data-test=row-panel]', /TEST-1/);
+      expect(await V.locator('[data-test=take-from-row]').count() === 0, 'viewer sees take-out buttons');
+    });
+
+    await check("viewer sees the movement history: the manager's row receipt of 7 with the person and the time", async () => {
+      await go(V, 'history', 'Harakatlar tarixi');
+      await V.fill('[data-test=history-product]', 'TEST-1');
+      await V.selectOption('[data-test=history-type]', 'receipt');
+      await V.waitForFunction(() => [...document.querySelectorAll('[data-test=history-row]')]
+        .some((r) => r.innerText.includes('Menejer Test')), null, { timeout: 8000 });
+      const rows = await V.locator('[data-test=history-row]').allInnerTexts();
+      expect(rows.some((x) => x.includes('Menejer Test') && x.includes("Qo'shildi") && x.includes('+7 dona') && x.includes('A-03')),
+        `history rows: ${rows.join(' | ')}`);
     });
 
     // ---------- 6. admin: users, last-admin guard, integrity, history ----------
@@ -577,6 +626,19 @@ async function main() {
       const o2 = await P.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(o2 <= 1, `stock page is ${o2}px wider than the phone screen`);
       await P.screenshot({ path: path.join(shots, 'phone-stock.png') });
+      // The history table and a warehouse row with its take-out buttons are wider than a form: check them too.
+      await go(P, 'history', 'Harakatlar tarixi');
+      await P.waitForSelector('[data-test=history-row]');
+      const o3 = await P.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(o3 <= 1, `history page is ${o3}px wider than the phone screen`);
+      await go(P, 'locations', 'Skladlar');
+      await P.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
+      await waitText(P, '#view h1', /Sklad: Asosiy sklad/);
+      await P.locator('tr', { hasText: 'A-01' }).locator('[data-test=open-row]').click();
+      await waitText(P, '[data-test=row-panel]', /TEST-1/);
+      const o4 = await P.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(o4 <= 1, `warehouse row panel is ${o4}px wider than the phone screen`);
+      await P.screenshot({ path: path.join(shots, 'phone-row.png') });
       await ph.ctx.close();
     });
 

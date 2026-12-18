@@ -19,6 +19,7 @@ export const RU = {
   "Kirish": "Войти",
   "Kirim qilish": "Оприходовать",
   "Ochish": "Открыть",
+  "Olish": "Взять",
   "Qayta urinish": "Повторить",
   "Saqlash": "Сохранить",
   "Saqlash va ulanish": "Сохранить и подключиться",
@@ -36,6 +37,7 @@ export const RU = {
   "Ko'chirish": "Перемещение",
   "Tuzatish": "Корректировка",
   "Hujjatlar": "Документы",
+  "Harakatlar tarixi": "История движений",
   "Tovarlar": "Товары",
   "Skladlar va joylar": "Склады и места",
   "Skladlar": "Склады",
@@ -58,7 +60,6 @@ export const RU = {
   "Ko'ruvchi": "Наблюдатель",
   "Boshlang'ich qoldiq": "Начальный остаток",
   "Kirim — tovar qabul qilish": "Приход — приём товара",
-  "Chiqim — tovar berish": "Расход — выдача товара",
   "Ko'chirish — skladlar orasida": "Перемещение — между складами",
   "Tuzatish — inventarizatsiya": "Корректировка — инвентаризация",
 
@@ -217,6 +218,21 @@ export const RU = {
   "Amal bo‘yicha qidirish (masalan post_receipt)": "Поиск по действию (например post_receipt)",
   "Yozuv yo'q": "Записей нет",
   "Hamkor / hujjat": "Контрагент / документ",
+
+  // ---- taking goods out and the movement history ----
+  "Joydan olish: {code}": "Взять из места: {code}",
+  "Joyda bor: {qty} {unit}": "На месте: {qty} {unit}",
+  "Joyda faqat {qty} {unit} bor.": "На месте только {qty} {unit}.",
+  "Qo'shildi": "Добавлено",
+  "Olindi": "Взято",
+  "Ko'chirildi": "Перемещено",
+  "Tuzatildi": "Исправлено",
+  "Barcha amallar": "Все действия",
+  "Harakat yo'q": "Действий нет",
+  "Kim (ism bo'yicha)": "Кто (по имени)",
+  "Tovar nomi yoki SKU": "Товар по названию или SKU",
+  "Ko‘p tovar mos keldi: aniqroq yozing.": "Подходит много товаров: уточните запрос.",
+  "So'nggi {n} ta harakat ko'rsatilmoqda. Filtr bilan toraytiring.": "Показаны последние {n} действий. Уточните фильтр.",
 
   // ---- users ----
   "Foydalanuvchi saqlandi": "Пользователь сохранён",

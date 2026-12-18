@@ -1,8 +1,8 @@
 # ANSEL UZ — Warehouse Management System (WMS), Phase 1
 
-Core inventory system: products with unique SKU and barcode, categories and units, goods receiving and
-dispatch, transfers, adjustments, suppliers and customers, real-time quantities by warehouse and location,
-complete stock history, activity log, role-based access, and backups.
+Core inventory system: products with unique SKU and barcode, categories and units, goods receiving, taking goods out of a row,
+transfers, adjustments, suppliers and customers, real-time quantities by warehouse and location,
+complete stock history with who took or added what and when, activity log, role-based access, and backups.
 
 - **Frontend:** static files in `app/` (no build step). Works on desktop, laptop, tablet and phone.
 - **Database:** PostgreSQL on Supabase (`supabase/migrations/`). All stock changes go through one posting
@@ -161,8 +161,9 @@ administrators only) compares balances with the ledger.
 - [ ] The app opens over HTTPS and the security headers are present (`curl -I`).
 - [ ] The anon key cannot read data: `curl -s -H "apikey: <anon key>" "https://<ref>.supabase.co/rest/v1/products?select=*"`
       returns a `permission denied` error, not rows.
-- [ ] Test on a test product: receipt, dispatch by barcode, a dispatch above the stock (must be refused with the
-      available quantity), a transfer, an adjustment with a reason.
+- [ ] Test on a test product: receipt by barcode, taking goods out of a row with "Olish" (more than the row holds must be
+      refused with the available quantity), a transfer, an adjustment with a reason, then the movement history shows each
+      of them with the person and the time.
 - [ ] A viewer account sees no write buttons.
 - [ ] Import done; totals match the old app; integrity check shows no mismatches.
 - [ ] Backup made and restored once to a test target.
@@ -172,7 +173,7 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 50 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && npm install && node run.mjs            # 54 checks: real app in Chromium, test gateway, API security
 cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. mobile/www
 cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
 cd tests/e2e && node import-test.mjs                   # 10 checks: artifact import, chunks, repeat safety
@@ -194,7 +195,7 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
 - Concurrency: two dispatches racing for the same stock (one succeeds, the other gets `insufficient_stock`);
   the same idempotency key from two sessions (one document).
 - The app in Chromium at 390 px (phone), 820 px (tablet) and 1280/1366 px (desktop): sign-in, blocked inactive
-  account, wrong password, master data, duplicate SKU refusal, receipt, dispatch, transfer, adjustment,
+  account, wrong password, master data, duplicate SKU refusal, receipt, taking goods out of a row, transfer, adjustment,
   overdraw refusal, double click, stale-edit conflict, role restrictions, user activation, last-administrator
   guard, integrity check, document history, no sideways scrolling, no JavaScript errors.
 - API security: anonymous reads and posting denied, forged and expired tokens rejected, viewer and operator
@@ -204,13 +205,16 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
   in "Server sozlamalari"; the Realtime choice is kept.
 - Interface language: Uzbek (default) and Russian, chosen on the sign-in screen or in the menu and kept on the device.
   The check `scripts/check-i18n.mjs` finds no text without a Russian translation.
-- Warehouses: open a warehouse, add a row (place), put a product into a row as a receipt, see the products of a row.
-  A viewer sees the rows, without the add buttons.
+- Warehouses: open a warehouse, add a row (place), put a product into a row as a receipt, take a product out of a row
+  ("Olish"; more than the row holds is refused), see the products of a row. A viewer sees the rows, without the add or
+  take-out buttons. The separate Chiqim page is gone: taking goods out is done from the rows.
+- Movement history: who added, took or moved what, when, and the balance after each line; filters by person, product
+  and action. Viewers can read it, as they can read the documents, which already show who made them.
 - Load (local PostgreSQL 16, `tests/e2e/load-check.mjs`): 400 products, 20 places, one year of work (36,500 documents
   of 10 lines, 365,000 lines). One document posts in about 3.4 ms on average (95% under 4.5 ms). The 8,000-row stock
   list loads in about 0.2 s, the whole-ledger balance check in about 0.1 s, the ledger takes about 100 MB on disk.
   These numbers come from the build container, not from Supabase; the network to a phone adds the larger delay.
-- The same 50 checks pass against the web copy packaged into the apps (`mobile/www`), and with only the CSP inside
+- The same 54 checks pass against the web copy packaged into the apps (`mobile/www`), and with only the CSP inside
   `index.html` (no server headers), which is the case inside the apps.
 - Android back button: a stand-in for the Capacitor App plugin closes the menu, returns to the dashboard, then leaves.
 - Artifact import and the backup round trip (see section 10).
@@ -268,7 +272,7 @@ One build works with any Supabase project: each phone asks once for the project 
 
 **Identity, keep these:** the bundle/application ID is `uz.anseluz.ombor` on both platforms and the name is
 "ANSEL Ombor". Sign every Android release with the same key: phones can only update an app signed with the same
-key. Version 1.0.3 has `versionCode` 4 on Android; raise the version for every new build.
+key. Version 1.0.4 has `versionCode` 5 on Android; raise the version for every new build.
 
 **Upgrading from version 1.0.0 (the first APK):** the app now runs on a different internal address, so the saved
 server settings and sign-in are not carried over. Each user enters the URL and anon key once and signs in again.
@@ -327,7 +331,7 @@ Ways to give the app to the team (choose one):
 - **Without an Apple account:** open the HTTPS address of the web app (section 6) in Safari, then Share → Add to Home
   Screen. This uses the same app and data, with an icon on the home screen, but it is not a store app.
 
-Each upload needs a higher build number (`CURRENT_PROJECT_VERSION`); set the version (`MARKETING_VERSION`) to 1.0.3
+Each upload needs a higher build number (`CURRENT_PROJECT_VERSION`); set the version (`MARKETING_VERSION`) to 1.0.4
 for this release. If App Store Connect reports a missing privacy manifest, add a `PrivacyInfo.xcprivacy` file in
 Xcode (the Capacitor packages provide their own).
 
