@@ -9,7 +9,8 @@ complete stock history, activity log, role-based access, and backups.
   function, in one transaction, into an append-only ledger.
 - **Design, decisions and the analysis of the old artifact:** `docs/ARCHITECTURE.md`.
 
-The old artifact pages and `manga-inventory/` are not changed by this work.
+This WMS is the only inventory system in this repository. The old artifact pages are not changed by this work,
+and `manga-inventory/` (ANSEL Skladi) has been retired (see section 13).
 
 ## Folder layout
 
@@ -192,7 +193,13 @@ deploy the gateway; it is not part of the app.
 - Multi-company use and warehouse-level user restrictions.
 - AI features: only after the core inventory has been used for a while and proven reliable.
 
-## 13. Two existing implementations
+## 13. Retired: `manga-inventory/` (ANSEL Skladi)
 
-`manga-inventory/` (Node 22 with SQLite, "ANSEL Skladi") still exists and is untouched. This WMS is the target
-system. Decide which one to keep once the import is verified; the other can then be retired.
+Decision: the WMS is the system to keep. `manga-inventory/` (Node 22 with SQLite) was removed from the
+repository. Its code is not lost: it is in git history, at commit `1a5d694` and earlier. To look at it or restore
+it, run `git checkout 1a5d694 -- manga-inventory`.
+
+Before you switch off a running ANSEL Skladi server, check its data. Its database (`data/inventory.db`, or the
+file set in `DB_PATH`) lives on the host where it runs and is not in this repository. The WMS import reads only
+the artifact backup JSON, not that database. If that server holds live stock, export or copy the database first
+and ask for an importer for it before the server is stopped.

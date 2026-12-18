@@ -14,12 +14,16 @@ The repository contains two existing implementations of the same warehouse idea.
 - Permissions: two levels (viewer = read only, contributor = read and write), enforced by the artifact database rules.
 - Features: warehouses → rows → items, stock in/out, transfer between warehouses, per-item history, weekly stock snapshot (CSV), backup/restore JSON, history archive, AI analytics (prices, profit, sales speed, reorder advice, anomalies).
 
-### 1.2 `manga-inventory/` — Node.js server ("ANSEL Skladi")
+### 1.2 `manga-inventory/` — Node.js server ("ANSEL Skladi") — RETIRED
+
+Retired by the owner's decision: the WMS is the only system kept. The code was removed from the repository;
+it remains in git history (commit `1a5d694` and earlier). The description below is kept as the record of the
+analysis that led to the decision.
 
 - `server.js` (~800 lines, no dependencies beyond Node 22 built-ins), SQLite via `node:sqlite`, PWA.
 - Real authentication: hashed passwords (scrypt), server-side sessions, login lockout after repeated failures, admin-managed users.
 - Stock changes run inside `BEGIN IMMEDIATE` and use a conditional update (`UPDATE items SET quantity = quantity + ? WHERE id = ? AND quantity + ? >= 0`). This is the correct pattern and is carried over to PostgreSQL.
-- Not changed in this phase. It is a second, self-hosted implementation; the choice of which one continues is a business decision (see §7).
+- It is a second, self-hosted implementation. The owner decided to keep the WMS and retire this one (see §7).
 
 ## 2. Defects and risks found in the artifact
 
@@ -136,6 +140,6 @@ The UI hides controls the role cannot use, but the database is the authority.
 ## 7. Decisions and open points
 
 1. **The artifact cannot be the Supabase frontend.** Artifact pages may not call other hosts (`fetch` is blocked by the sandbox policy). The WMS frontend is therefore a static site in `wms/app/`, hosted anywhere static (Netlify, Cloudflare Pages, Vercel, GitHub Pages). The artifact is left unchanged and stays available as a fallback until cut-over.
-2. **Two existing implementations.** `manga-inventory/` and the artifact both exist. The owner should decide which one is retired after cut-over. This phase does not touch `manga-inventory/`.
+2. **Two existing implementations: decided.** The owner chose to keep the WMS and retire `manga-inventory/` (removed from the repository; see the README, section 13). The artifact remains only as the data source for the one-time import and as a fallback until cut-over.
 3. **No public sign-up.** Users are created in Supabase Auth by an admin (or invited). The first admin is promoted with SQL (see the deployment guide).
 4. **Phase 1 excludes:** photos, barcode camera scanning (a keyboard-wedge scanner works in the search field), draft documents, stock counts, multi-currency, AI features.
