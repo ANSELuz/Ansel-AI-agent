@@ -8,6 +8,7 @@ import { t } from './i18n.js';
 import { can } from './roles.js';
 import { moveDialog, warehouseDialog, locationDialog, stockPoster } from './dialogs.js';
 import { valueCard } from './value.js';
+import { serverUsage, storageBanner } from './storage.js';
 import { saveFile, csvText } from './files.js';
 import { xlsxBytes, XLSX_MIME } from './xlsx.js';
 import { PERIODS, loadAnalysis, analysisBody, saveAnalysisReport } from './analysis.js';
@@ -317,9 +318,15 @@ export async function renderTab(c, id) {
   const fill = () => holder.replaceChildren(tab.body(ctx, data, fill));
   const toolbar = tab.toolbar ? tab.toolbar(ctx, data, fill) : null;
   fill();
-  // The stock value is on the first tab (the warehouse home), for managers and administrators.
-  const valueNode = id === 'rows' && can(c.role, 'manager') ? await valueCard(c).catch((e) => errorBox(e)) : null;
+  // On the first tab (the warehouse home), for managers and administrators: the stock value, and a warning when the
+  // server is nearly full. If the server figures cannot be read, the warning is simply not shown.
+  const manager = id === 'rows' && can(c.role, 'manager');
+  const [valueNode, storageNode] = await Promise.all([
+    manager ? valueCard(c).catch((e) => errorBox(e)) : null,
+    manager ? serverUsage().then(storageBanner, () => null) : null,
+  ]);
   return el('section', { class: 'ws', 'data-test': 'workspace' },
+    storageNode,
     ctx.canStock ? null : el('div', { class: 'banner bad', 'data-test': 'viewer-banner' },
       el('span', {}, t("👀 Siz faqat ko'rish huquqiga egasiz: o'zgartirish tugmalari ko'rinmaydi. Administrator bilan bog'laning."))),
     chipsBar(ctx),

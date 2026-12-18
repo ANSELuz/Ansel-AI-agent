@@ -1228,6 +1228,92 @@ async function main() {
       expect((await MQ.textContent('[data-test=product-where]')).includes('A-03'), 'the place A-03 is not shown on the product page');
     });
 
+    // ---------- 9. server storage: the size, the plan, the limits and the warning ----------
+    await check('storage: the manager sees the server size, the plan and what still fits on the settings page, but cannot change the plan', async () => {
+      await go(MQ, 'settings', 'Sozlamalar');
+      await MQ.waitForSelector('[data-test=storage-card]');
+      const txt = await MQ.textContent('[data-test=storage-card]');
+      expect(/\d+% band/.test(txt), `the storage card shows no percentage: ${txt.slice(0, 200)}`);
+      expect(/Tarif: Tekin/.test(txt), `the plan is not shown as free: ${txt.slice(0, 200)}`);
+      expect(/sig.adi/.test(txt), 'the card does not say what still fits');
+      expect((await MQ.locator('[data-test=plan-btn]').count()) === 0, 'a manager can change the plan');
+    });
+
+    await check('storage: the administrator changes the plan on the settings page (pro, then back to free)', async () => {
+      await go(A, 'settings', 'Sozlamalar');
+      await A.waitForSelector('[data-test=plan-btn]');
+      await A.click('[data-test=plan-btn]');
+      await A.selectOption('#dlg [data-test=plan-select]', 'pro');
+      await finishDialog(A);
+      await waitText(A, '[data-test=storage-plan]', /Pulik/);
+      await A.click('[data-test=plan-btn]');
+      await A.selectOption('#dlg [data-test=plan-select]', 'free');
+      await finishDialog(A);
+      await waitText(A, '[data-test=storage-plan]', /Tekin/);
+    });
+
+    await check('storage through the API: only managers and administrators read the usage; only administrators change the plan; a plan below the database is refused', async () => {
+      const opU = await rpc('server_usage', {}, opT);
+      expect(opU.status === 403 && opU.json.message === 'forbidden', `operator server_usage: ${opU.status} ${JSON.stringify(opU.json)}`);
+      const mgU = await rpc('server_usage', {}, mgT);
+      expect(mgU.status === 200 && mgU.json.plan, `manager server_usage: ${mgU.status} ${JSON.stringify(mgU.json)}`);
+      const mgP = await rpc('set_server_plan', { p_plan: 'pro', p_custom_limit_bytes: null }, mgT);
+      expect(mgP.status === 403 && mgP.json.message === 'forbidden', `manager set_server_plan: ${mgP.status} ${JSON.stringify(mgP.json)}`);
+      const small = await rpc('set_server_plan', { p_plan: 'custom', p_custom_limit_bytes: 1048576 }, adT);
+      expect(small.status === 400 && small.json.message === 'invalid_input', `a plan below the database: ${small.status} ${JSON.stringify(small.json)}`);
+      const plan = await db.query('select plan from server_settings where id = 1');
+      expect(plan.rows[0].plan === 'free', `the refused change was saved: ${plan.rows[0].plan}`);
+    });
+
+    // The warning reads the usage when a page is opened, so each check opens a new page after the limit is changed.
+    const storageBannerAt = async (limitSql, label) => {
+      await db.query(`update server_settings set plan = 'custom', auto_changed_at = null, limit_bytes = ${limitSql} where id = 1`);
+      try {
+        const w = await openAs(browser, 'manager@test.local');
+        try {
+          await go(w.page, 'rows', 'Qatorlar');
+          await w.page.waitForSelector('[data-test=storage-banner]', { timeout: 15000 });
+          return { text: await w.page.textContent('[data-test=storage-banner]'),
+            role: await w.page.getAttribute('[data-test=storage-banner]', 'role'),
+            link: await w.page.locator('[data-test=storage-banner] a[href="#/settings"]').count() };
+        } catch (e) {
+          throw new Error(`${label}: ${e.message}`);
+        } finally {
+          await w.ctx.close();
+        }
+      } finally {
+        await db.query("update server_settings set plan = 'free', limit_bytes = 524288000, auto_changed_at = null where id = 1");
+      }
+    };
+
+    await check('storage warning: at about 85 % of the limit the warehouse page shows a warning with a link to the settings', async () => {
+      const b = await storageBannerAt("ceil(pg_database_size(current_database()) / 0.85)", 'warn');
+      expect(/Server to.lishiga yaqin/.test(b.text), `the warning says: ${b.text}`);
+      expect(b.role === 'status' && b.link === 1, `warning role ${b.role}, link ${b.link}`);
+    });
+
+    await check('storage warning: when the limit is reached the warning is an alert and says the server is full', async () => {
+      const b = await storageBannerAt('pg_database_size(current_database())', 'full');
+      expect(/Server to.lib qoldi/.test(b.text), `the alert says: ${b.text}`);
+      expect(b.role === 'alert', `full role: ${b.role}`);
+    });
+
+    await check('storage: with room to spare (a quarter of the limit used) the warehouse page has no warning', async () => {
+      await db.query("update server_settings set plan = 'custom', auto_changed_at = null, limit_bytes = pg_database_size(current_database()) * 4 where id = 1");
+      try {
+        const w = await openAs(browser, 'manager@test.local');
+        try {
+          await go(w.page, 'rows', 'Qatorlar');
+          await w.page.waitForSelector('[data-test=value-card]');
+          expect((await w.page.locator('[data-test=storage-banner]').count()) === 0, 'a warning shows although there is room');
+        } finally {
+          await w.ctx.close();
+        }
+      } finally {
+        await db.query("update server_settings set plan = 'free', limit_bytes = 524288000, auto_changed_at = null where id = 1");
+      }
+    });
+
     await q1.ctx.close();
     await mq.ctx.close();
     await ph2.ctx.close();

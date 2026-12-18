@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks supabase/CATCH-UP-ALL.sql on databases at different versions:
-#   fresh (nothing yet), old (migrations 0001-0006), partly (0001-0007), full (0001-0010).
+#   fresh (nothing yet), old (migrations 0001-0006), partly (0001-0007), before storage (0001-0010), full (0001-0011).
 # For each: the file runs without error, runs a second time without error, does not change any row, and leaves
 # every table, view and function the app uses in place.
 # Needs psql and a superuser connection through PGHOST, PGPORT, PGUSER (the same as run.sh).
@@ -47,10 +47,10 @@ scenario() {   # name, last migration number ("none" for an empty project)
     check "$name: rows unchanged" $([ "$sums" = "$(checksum "$db")" ] && echo ok || echo "data changed")
   fi
   local missing=""
-  for t in products locations v_stock warehouses v_transactions units qr_tags categories stock_snapshots v_documents profiles product_photos partners exchange_rates activity_log stock_balances stock_transactions stock_documents qr_tag_events; do
+  for t in products locations v_stock warehouses v_transactions units qr_tags categories stock_snapshots v_documents profiles product_photos partners exchange_rates activity_log stock_balances stock_transactions stock_documents qr_tag_events server_settings; do
     [ "$(psql -d "$db" -X -tA -q -c "select to_regclass('public.$t') is not null")" = "t" ] || missing="$missing $t"
   done
-  for f in set_product_photo save_product save_location post_stock_document write_off_qr_tag update_qr_tag stock_value_by_warehouse stock_analytics set_usd_rate save_warehouse save_unit save_stock_snapshot save_partner save_category restore_stock_snapshot qr_tag_lookup preview_stock_restore move_qr_tag delete_qr_tag create_qr_tag check_stock_integrity admin_set_profile; do
+  for f in set_product_photo save_product save_location post_stock_document write_off_qr_tag update_qr_tag stock_value_by_warehouse stock_analytics set_usd_rate save_warehouse save_unit save_stock_snapshot save_partner save_category restore_stock_snapshot qr_tag_lookup preview_stock_restore move_qr_tag delete_qr_tag create_qr_tag check_stock_integrity admin_set_profile server_usage set_server_plan; do
     [ "$(psql -d "$db" -X -tA -q -c "select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='$f'")" -ge 1 ] || missing="$missing $f()"
   done
   check "$name: app objects present" $([ -z "$missing" ] && echo ok || echo "missing:$missing")
@@ -61,5 +61,6 @@ scenario "fresh project" none
 scenario "project with 0001-0006" 6
 scenario "project with 0001-0007" 7
 scenario "project with 0001-0010" 10
+scenario "project with 0001-0011" 11
 echo "catch-up checks: $fails failing"
 [ $fails -eq 0 ]

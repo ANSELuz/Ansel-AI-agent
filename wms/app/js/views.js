@@ -8,6 +8,7 @@ import { WORKSPACE_ROUTES } from './workspace.js';
 import { memo, loading, activeBadge, title } from './common.js';
 import { productsView, productView } from './catalog.js';
 import { scanView, tagView } from './tags.js';
+import { serverUsage, storageCard } from './storage.js';
 
 // ---------- partners ----------
 function partnerDialog(p, kind, done) {
@@ -92,10 +93,13 @@ async function usersView() {
 // ---------- settings: units, categories, integrity ----------
 async function settingsView(c) {
   const admin = can(c.role, 'admin');
-  const [categories, products, locations] = await Promise.all([
+  // The server storage card (managers and administrators). If it cannot be read, only that card shows the error.
+  const storage = can(c.role, 'manager') ? serverUsage().then((u) => storageCard(c, u), (e) => errorBox(e)) : Promise.resolve(null);
+  const [categories, products, locations, storageNode] = await Promise.all([
     query('categories', (q) => q.order('name', { ascending: true }).limit(500)),
     admin ? queryAll('products', (q) => q.order('id')) : Promise.resolve([]),
     admin ? queryAll('locations', (q) => q.order('id')) : Promise.resolve([]),
+    storage,
   ]);
 
   const unitForm = el('div', { class: 'grid2' },
@@ -157,6 +161,7 @@ async function settingsView(c) {
   }));
 
   return el('section', {}, title(t('Sozlamalar')),
+    storageNode,
     el('div', { class: 'panel' }, el('h2', {}, t('Birliklar')), unitBox,
       el('div', { class: 'toolbar' }, unitForm), saveUnit),
     el('div', { class: 'panel' }, el('h2', {}, t('Kategoriyalar')),

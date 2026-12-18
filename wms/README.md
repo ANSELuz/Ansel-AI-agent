@@ -401,6 +401,7 @@ transparency) from `app/logo.png`. Run `python3 mobile/scripts/make-icons.py` af
   "Sklad 2" (code SKLAD-2) to a project whose warehouses table is empty, as the two old artifacts were two
   warehouses. A project that already has a warehouse is left as it is. Nothing is deleted.
 - **Stock restore (version 1.0.7):** `supabase/migrations/0009_stock_restore.sql` adds the functions `preview_stock_restore` and `restore_stock_snapshot`, and makes `save_stock_snapshot` keep the IDs. Run it once after `0008`; nothing existing is changed or deleted. Check with `select proname from pg_proc where proname in ('preview_stock_restore','restore_stock_snapshot');` (two rows).
+- **Server storage (version 1.0.15):** the "Hammasi / Sklad 1 / Sklad 2" buttons inside the stock value box on the rows tab were removed; the box shows the total, and the warehouse chips above the rows still choose the rows. Managers see how full the database is on Sozlamalar, and get a warning at the top of the rows tab when it is nearly full (section 17). `supabase/migrations/0011_server_storage.sql` adds `server_settings`, `server_usage` and `set_server_plan`; run `supabase/CATCH-UP-ALL.sql` once (it contains this migration). Check with `select proname from pg_proc where proname in ('server_usage','set_server_plan');` (two rows). Android versionCode 16, iOS build 16.
 - **One set of screens (version 1.0.14):** the stock actions Kirim, Chiqim, Ko'chirish and Tuzatish are one dialog each,
   the same on the rows tab and on the product page. The separate screens Hujjatlar, Skladlar va joylar, Tuzatish, Kirim,
   Ko'chirish and Faollik jurnali left the menu; their content is in Tarix (movements, QR labels and, for managers, the
@@ -510,3 +511,13 @@ Rules and limits:
 - Photos are JPEG pictures of about 190 KB at most, kept in the database like product photos.
 - Viewers see labels and their history; operators create, move and edit them; managers write off, delete and see the stock value; managers type the dollar rate.
 - Not tested here: the camera on a real phone (the browser suite checks the typed-code path, and the camera path needs a device), the migration on the live Supabase project, and the iOS build.
+
+## 17. Server storage: size, plan, limit and warning (version 1.0.15)
+
+- **What is shown (Sozlamalar, managers and administrators):** the size of the whole database against the plan limit, the percentage used, roughly how many more stock movements and products fit, and the eight biggest tables. The size is the whole Supabase database, so it is a little larger than the WMS data alone.
+- **The plan is chosen in the app.** The Supabase plan cannot be read from inside the database, and the app must not hold a Supabase token, so an administrator sets it: Tekin (500 MB), Pulik (8 GB) or Boshqa, a custom limit in MB from 1 MB to 1 TB. The limits are Supabase's published figures for the Free and Pro plans; if Supabase changes them, set a custom limit until the app is updated.
+- **Automatic move to the paid plan:** when the database is bigger than the free limit, the plan becomes Pulik (8 GB) by itself, and the change is written to the activity log. A plan cannot be set below the size of the database; the change is refused and nothing changes.
+- **Warnings:** at 80 % used, a line appears at the top of the rows tab for managers and administrators; at 95 % it is red and says new records may not be saved. The figures are read when the page opens and kept for ten minutes.
+- **Capacity estimate:** the size of one movement and one product is measured from up to 5,000 existing rows (doubled for indexes), with minimums of 150 bytes per movement and 400 bytes per product. It is an estimate, not a promise.
+- **Who sees what:** managers and administrators read the usage (`server_usage`); only administrators change the plan (`set_server_plan`). The table `server_settings` cannot be read or written directly.
+- **Tests:** `tests/sql/16_server_usage.sql` (roles, status thresholds, the plan rules, the automatic move, the activity log) and the browser suite (the storage card, the plan dialog, the warning page, the API refusals). Not tested: the figures on the live Supabase project, which was not touched.
