@@ -80,7 +80,10 @@ function loginScreen(message = '') {
         const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
         if (error) {
           const network = /Failed to fetch|network/i.test(error.message || '');
-          msgBox.replaceChildren(errorBox(network ? describeError(error) : "Email yoki parol noto'g'ri."));
+          // A network failure usually means the server address is wrong, the project is paused, or the phone is offline.
+          msgBox.replaceChildren(errorBox(network
+            ? `${describeError(error)} Server: ${CONFIG.supabaseUrl}. Internet, manzil va Supabase loyihasi yoqilganini tekshiring.`
+            : "Email yoki parol noto'g'ri."));
         }
       });
     } },
