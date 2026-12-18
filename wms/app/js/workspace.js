@@ -15,6 +15,8 @@ import { PERIODS, loadAnalysis, analysisBody, saveAnalysisReport } from './analy
 
 // Screen state kept while the app is open (the same filters come back after switching tabs).
 const ws = { tab: '', wh: '', row: '', q: '', low: false, logWh: '', logAct: '', logMode: 'moves', ana: { days: 30 } };
+// The "Hammasi" choice: every active warehouse together. It is not a warehouse id, so it never matches one.
+const ALL_WH = 'all';
 
 const pad = (n) => String(n).padStart(2, '0');
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -118,7 +120,9 @@ async function loadBase() {
     queryAll('profiles', (q) => q.order('id')),
     query('units', (q) => q.eq('active', true).order('code').limit(100)),
   ]);
-  if (!warehouses.some((w) => w.id === ws.wh)) ws.wh = warehouses[0]?.id || '';
+  // "Hammasi" needs at least two warehouses; otherwise the first warehouse is shown.
+  const usable = ws.wh === ALL_WH ? warehouses.length > 1 : warehouses.some((w) => w.id === ws.wh);
+  if (!usable) ws.wh = warehouses[0]?.id || '';
   return {
     warehouses,
     units,
@@ -135,6 +139,16 @@ async function loadWarehouse(whId) {
     queryAll('v_stock', (q) => q.eq('warehouse_id', whId).eq('product_active', true).order('location_id').order('product_id')),
   ]);
   return { locs, stock };
+}
+
+// Every active warehouse together ("Hammasi"): the places and the stock lines, each line with its warehouse name.
+async function loadAllWarehouses(warehouses) {
+  const active = new Set(warehouses.map((w) => w.id));
+  const [locs, stock] = await Promise.all([
+    queryAll('locations', (q) => q.eq('active', true).order('code').order('id')),
+    queryAll('v_stock', (q) => q.eq('product_active', true).order('warehouse_name').order('location_id').order('product_id')),
+  ]);
+  return { locs: locs.filter((l) => active.has(l.warehouse_id)), stock: stock.filter((s) => active.has(s.warehouse_id)) };
 }
 
 // ---------- stock dialogs: the four movements are in dialogs.js (moveDialog) ----------
@@ -283,20 +297,47 @@ const TAB_LIST = [
 ];
 
 function chipsBar(ctx) {
+  const pick = (id) => () => { ws.wh = id; ws.row = ''; ws.q = ''; ctx.c.reload(); };
   return el('div', { class: 'whs', 'data-test': 'wh-chips' },
     ctx.warehouses.length
-      ? ctx.warehouses.map((w) => el('button', { type: 'button', class: 'chip' + (w.id === ws.wh ? ' on' : ''), 'data-test': 'wh-chip',
-        onclick: () => { ws.wh = w.id; ws.row = ''; ws.q = ''; ctx.c.reload(); } }, w.name))
+      ? [
+        // "Hammasi" appears when there are two or more warehouses: all of them together.
+        ctx.warehouses.length > 1 ? el('button', { type: 'button', class: 'chip' + (ctx.all ? ' on' : ''), 'data-test': 'wh-chip-all',
+          'aria-pressed': String(ctx.all), onclick: pick(ALL_WH) }, t('Hammasi')) : null,
+        ...ctx.warehouses.map((w) => el('button', { type: 'button', class: 'chip' + (!ctx.all && w.id === ws.wh ? ' on' : ''), 'data-test': 'wh-chip',
+          'aria-pressed': String(!ctx.all && w.id === ws.wh), onclick: pick(w.id) }, w.name)),
+      ]
       : el('span', { class: 'muted' }, t("Hali sklad yo'q")),
     ctx.wh && ctx.canEdit ? el('button', { type: 'button', class: 'chip ghost', 'data-test': 'wh-rename', onclick: () => warehouseDialog(ctx.wh, ctx.c.reload) }, t("✎ nomini o'zgartirish")) : null,
     ctx.canEdit ? el('button', { type: 'button', class: 'chip add', 'data-test': 'wh-add', onclick: () => warehouseDialog(null, ctx.c.reload) }, t("+ Sklad qo'shish")) : null);
 }
 
+// "Hammasi": every product once, its quantity added up over the warehouses; the parts say how much is in each one.
+function productTotals(ctx) {
+  const by = new Map();
+  for (const s of ctx.stock) {
+    let g = by.get(s.product_id);
+    if (!g) {
+      g = { product_id: s.product_id, product_name: s.product_name, sku: s.sku, unit_code: s.unit_code,
+        min_stock: s.min_stock, qty: 0, updated_at: s.updated_at, parts: new Map() };
+      by.set(s.product_id, g);
+    }
+    g.qty += Number(s.qty);
+    const part = g.parts.get(s.warehouse_id) || { name: s.warehouse_name, qty: 0 };
+    part.qty += Number(s.qty);
+    g.parts.set(s.warehouse_id, part);
+    if (String(s.updated_at || '') > String(g.updated_at || '')) g.updated_at = s.updated_at;
+  }
+  return [...by.values()];
+}
+
+// "Hammasi" counts each product once (its total over the warehouses); a single warehouse counts its stock lines.
 function statsBar(ctx) {
-  const low = ctx.stock.filter(isLow).length;
-  const zero = ctx.stock.filter(isZero).length;
+  const pool = ctx.all ? productTotals(ctx) : ctx.stock;
+  const low = pool.filter(isLow).length;
+  const zero = pool.filter(isZero).length;
   return el('div', { class: 'stats' }, [
-    [ctx.locs.length, t('Qatorlar'), ''], [ctx.stock.length, t('Tovar turlari'), ''],
+    [ctx.locs.length, t('Qatorlar'), ''], [pool.length, t('Tovar turlari'), ''],
     [low, t('Kam qolgan'), low ? 'warn' : ''], [zero, t('Tugagan'), zero ? 'bad' : ''],
   ].map(([v, l, cls]) => el('div', { class: 'stat ' + cls }, el('b', {}, String(v)), el('span', {}, l))));
 }
@@ -310,8 +351,10 @@ export async function renderTab(c, id) {
   // A search typed on one tab does not follow the user to another tab.
   if (ws.tab !== id) { ws.tab = id; ws.q = ''; }
   const base = await loadBase();
-  const wh = base.warehouses.find((w) => w.id === ws.wh) || null;
-  const ctx = { c, role: c.role, canStock: can(c.role, 'operator'), canEdit: can(c.role, 'manager'), wh, ...base, ...(await loadWarehouse(wh?.id)) };
+  const all = ws.wh === ALL_WH;
+  const wh = all ? null : base.warehouses.find((w) => w.id === ws.wh) || null;
+  const loaded = all ? await loadAllWarehouses(base.warehouses) : await loadWarehouse(wh?.id);
+  const ctx = { c, role: c.role, canStock: can(c.role, 'operator'), canEdit: can(c.role, 'manager'), wh, all, ...base, ...loaded };
   const tab = TABS[id];
   const data = tab.load ? await tab.load(ctx) : null;
   const holder = el('div', { class: 'tab-body' });
@@ -331,7 +374,7 @@ export async function renderTab(c, id) {
       el('span', {}, t("👀 Siz faqat ko'rish huquqiga egasiz: o'zgartirish tugmalari ko'rinmaydi. Administrator bilan bog'laning."))),
     chipsBar(ctx),
     valueNode,
-    wh && ['rows', 'stock'].includes(id) ? statsBar(ctx) : null,
+    (wh || all) && ['rows', 'stock'].includes(id) ? statsBar(ctx) : null,
     tabsBar(ctx, id),
     toolbar,
     holder);
@@ -408,6 +451,34 @@ function rowDetail(ctx, row) {
     items.length ? itemsTable(ctx, items, false) : empty(t("Bu qatorda hali tovar yo'q. «+ Tovar qo'shish» bilan qo'shing.")));
 }
 
+// "Hammasi" on the rows tab: every product once, with the total over the warehouses and how much is in each one.
+function allProductsBody(ctx) {
+  const term = ws.q.trim().toLowerCase();
+  let list = productTotals(ctx);
+  if (term) list = list.filter((g) => searchHit(g, term));
+  list = list.sort((a, b) => byText(a.product_name, b.product_name));
+  const head = el('div', { class: 'bar' }, el('h3', {}, t('Hamma skladlar: tovarlar ({n} ta)', { n: list.length })));
+  const note = el('p', { class: 'muted' }, t('Barcha skladlar birlashtirilgan. Qatorlarga kirish uchun yuqoridan Sklad 1 yoki Sklad 2 ni tanlang.'));
+  if (!list.length) return el('div', {}, head, note, empty(t('Hech narsa topilmadi')));
+  return el('div', {}, head, note, grid([
+    { label: '' }, { label: t('Tovar') }, { label: t('Kod') }, { label: t('Qoldiq'), cls: 'r' }, { label: t('Birlik') },
+    { label: t('Min.'), cls: 'hm' }, { label: t('Holat') }, { label: t('Qayerda') },
+  ], list.map((g) => {
+    const photo = (ctx.photos || new Map()).get(g.product_id);
+    const where = [...g.parts.values()].filter((p) => p.qty > 0).sort((a, b) => byText(a.name, b.name))
+      .map((p) => el('div', {}, p.name + ': ', el('b', {}, fmtQty(p.qty))));
+    return el('tr', { 'data-test': 'all-item' },
+      el('td', {}, photo ? el('img', { class: 'th', src: photo, alt: '' }) : el('span', { class: 'th ph' }, '📦')),
+      el('td', {}, productLink(g.product_id, g.product_name, 'all-item-name')),
+      el('td', {}, g.sku || '—'),
+      el('td', { class: 'r' }, el('b', { 'data-test': 'all-qty' }, fmtQty(g.qty))),
+      el('td', {}, g.unit_code),
+      el('td', { class: 'hm' }, Number(g.min_stock) ? fmtQty(g.min_stock) : '—'),
+      el('td', {}, holat(g)),
+      el('td', {}, where.length ? where : '—'));
+  })));
+}
+
 const TABS = {
   rows: {
     load: (ctx) => photosFor(ctx.stock.map((s) => s.product_id)),
@@ -419,6 +490,7 @@ const TABS = {
     },
     body(ctx, photos) {
       ctx.photos = photos;
+      if (ctx.all) return allProductsBody(ctx);
       if (!ctx.wh) return empty(t("Hali sklad yo'q. Yuqoridagi «+ Sklad qo'shish» tugmasi bilan birinchi skladni qo'shing."));
       const term = ws.q.trim().toLowerCase();
       if (term) {
@@ -441,24 +513,30 @@ const TABS = {
           onchange: (e) => { ws.low = e.target.checked; fill(); } }), ' ' + t('Faqat kam yoki tugagan')));
     },
     body(ctx) {
-      if (!ctx.wh) return empty(t("Hali sklad yo'q. Yuqoridagi «+ Sklad qo'shish» tugmasi bilan birinchi skladni qo'shing."));
+      if (!ctx.wh && !ctx.all) return empty(t("Hali sklad yo'q. Yuqoridagi «+ Sklad qo'shish» tugmasi bilan birinchi skladni qo'shing."));
       const term = ws.q.trim().toLowerCase();
       let list = ctx.stock;
       if (ws.low) list = list.filter((s) => isLow(s) || isZero(s));
       if (term) list = list.filter((s) => searchHit(s, term));
-      list = [...list].sort((a, b) => byText(locLabel(a), locLabel(b)) || byText(a.product_name, b.product_name));
+      // "Hammasi" lists the lines of every warehouse, the warehouse first.
+      list = [...list].sort((a, b) => (ctx.all ? byText(a.warehouse_name, b.warehouse_name) : 0)
+        || byText(locLabel(a), locLabel(b)) || byText(a.product_name, b.product_name));
+      const title = ctx.all
+        ? t('Ostatka — hamma skladlar ({n} ta)', { n: list.length })
+        : t('Ostatka — {name} ({n} ta)', { name: ctx.wh.name, n: list.length });
       const buttons = el('div', { class: 'acts' },
-        el('button', { type: 'button', class: 'btn', 'data-test': 'csv-wh', onclick: () => saveFile(`ANSEL-UZ_${fname(ctx.wh.name)}_${ymd(new Date())}.csv`, stockCsv(ctx.stock, ctx.wh.name, ctx)) }, t('⬇ Joriy sklad (CSV)')),
+        ctx.all ? null : el('button', { type: 'button', class: 'btn', 'data-test': 'csv-wh', onclick: () => saveFile(`ANSEL-UZ_${fname(ctx.wh.name)}_${ymd(new Date())}.csv`, stockCsv(ctx.stock, ctx.wh.name, ctx)) }, t('⬇ Joriy sklad (CSV)')),
         el('button', { type: 'button', class: 'btn', 'data-test': 'csv-all', onclick: async () => {
           const all = await queryAll('v_stock', (q) => q.eq('product_active', true).order('warehouse_name').order('location_id').order('product_id'));
           await saveFile(`ANSEL-UZ_hamma-skladlar_${ymd(new Date())}.csv`, stockCsv(all, t('hamma skladlar'), ctx));
         } }, t('⬇ Barcha skladlar (CSV)')));
       return el('div', {},
-        el('div', { class: 'bar' }, el('h3', {}, t('Ostatka — {name} ({n} ta)', { name: ctx.wh.name, n: list.length })), buttons),
+        el('div', { class: 'bar' }, el('h3', {}, title), buttons),
         list.length ? grid([
+          ...(ctx.all ? [{ label: t('Sklad') }] : []),
           { label: t('Qator') }, { label: t('Tovar') }, { label: t('Kod') }, { label: t('Qoldiq'), cls: 'r' }, { label: t('Birlik') },
           { label: t('Min.'), cls: 'hm' }, { label: t('Holat') }, { label: t('Yangilangan'), cls: 'hm' },
-        ], list.map((s) => el('tr', { 'data-test': 'stock-row' }, el('td', {}, locLabel(s)),
+        ], list.map((s) => el('tr', { 'data-test': 'stock-row' }, ctx.all ? el('td', {}, s.warehouse_name) : null, el('td', {}, locLabel(s)),
           el('td', {}, productLink(s.product_id, s.product_name, 'stock-item')),
           el('td', {}, s.sku || '—'), el('td', { class: 'r' }, el('b', { 'data-test': 'stock-qty' }, fmtQty(s.qty))), el('td', {}, s.unit_code),
           el('td', { class: 'hm' }, Number(s.min_stock) ? fmtQty(s.min_stock) : '—'), el('td', {}, holat(s)),

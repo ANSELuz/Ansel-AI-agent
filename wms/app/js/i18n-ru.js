@@ -530,4 +530,8 @@ export const RU = {
   "Tarif saqlandi": "Тариф сохранён",
   "Server to‘lib qoldi ({p}% band). Yangi yozuvlar saqlanmasligi mumkin.": "Сервер заполнен ({p}% занято). Новые записи могут не сохраниться.",
   "Server to‘lishiga yaqin ({p}% band). Tarifni ko‘rib chiqing.": "Сервер почти заполнен ({p}% занято). Посмотрите тариф.",
+  // ---- "Hammasi": all warehouses together (workspace.js) ----
+  "Hamma skladlar: tovarlar ({n} ta)": "Все склады: товары ({n} шт.)",
+  "Barcha skladlar birlashtirilgan. Qatorlarga kirish uchun yuqoridan Sklad 1 yoki Sklad 2 ni tanlang.": "Все склады объединены. Чтобы открыть ряды, выберите сверху Склад 1 или Склад 2.",
+  "Ostatka — hamma skladlar ({n} ta)": "Остаток — все склады ({n} шт.)",
 };

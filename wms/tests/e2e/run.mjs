@@ -1314,6 +1314,46 @@ async function main() {
       }
     });
 
+    // ---------- 10. "Hammasi": both warehouses together, then one warehouse again ----------
+    await check('Hammasi: the rows tab shows each product once with the total of both warehouses; a warehouse chip brings back its rows', async () => {
+      await go(MQ, 'rows', 'Qatorlar');
+      await MQ.locator('[data-test=wh-chip-all]').click();
+      await MQ.waitForSelector('[data-test=all-item]');
+      expect((await MQ.locator('[data-test=wh-chip-all].on').count()) === 1, 'the Hammasi chip is not shown as chosen');
+      const r = await db.query(`select coalesce(sum(b.qty), 0) as q from stock_balances b
+        join products p on p.id = b.product_id join locations l on l.id = b.location_id join warehouses w on w.id = l.warehouse_id
+        where p.sku = 'TEST-1' and w.active`);
+      const total = Math.round(Number(r.rows[0].q));
+      const row = MQ.locator('[data-test=all-item]', { has: MQ.locator('[data-test=all-item-name]', { hasText: 'Test tovar' }) });
+      expect((await row.count()) === 1, 'TEST-1 is not listed once in Hammasi');
+      const shown = Number((await row.locator('[data-test=all-qty]').textContent()).replace(/\D/g, ''));
+      expect(shown === total, `Hammasi shows ${shown} for TEST-1, the database has ${total} in all warehouses`);
+      await MQ.locator('[data-test=wh-chip]', { hasText: 'Asosiy sklad' }).click();
+      await MQ.waitForSelector('[data-test=row-card]');
+      expect((await MQ.locator('[data-test=all-item]').count()) === 0, 'the combined list is still shown after choosing one warehouse');
+      expect((await MQ.locator('[data-test=wh-chip-all].on').count()) === 0, 'Hammasi is still chosen after choosing one warehouse');
+    });
+
+    await check('Hammasi: the stock tab lists the lines of both warehouses, each with its warehouse name', async () => {
+      await go(MQ, 'rows', 'Qatorlar');
+      await MQ.locator('[data-test=wh-chip-all]').click();
+      await MQ.waitForSelector('[data-test=all-item]');
+      await MQ.click('[data-test=tab-stock]');
+      await MQ.waitForSelector('[data-test=stock-row]');
+      const lines = await MQ.locator('[data-test=stock-row]').allTextContents();
+      expect(lines.some((x) => x.includes('Asosiy sklad')), 'no line of Asosiy sklad in the combined stock');
+      expect(lines.some((x) => x.includes('Ikkinchi sklad')), 'no line of Ikkinchi sklad in the combined stock');
+      // The stock lines in the database: all active warehouses together, and the second warehouse alone.
+      const all = Number((await db.query(
+        'select count(*)::int as n from v_stock s join warehouses w on w.id = s.warehouse_id where s.product_active = true and w.active')).rows[0].n);
+      const n2 = Number((await db.query(
+        'select count(*)::int as n from v_stock where product_active = true and warehouse_name = $1', ['Ikkinchi sklad'])).rows[0].n);
+      expect(lines.length === all, `combined stock shows ${lines.length} lines, the database has ${all} in all active warehouses`);
+      await MQ.locator('[data-test=wh-chip]', { hasText: 'Ikkinchi sklad' }).click();
+      await MQ.waitForFunction((n) => document.querySelectorAll('[data-test=stock-row]').length === n, n2, { timeout: 10000 });
+      expect((await MQ.locator('[data-test=wh-chip-all].on').count()) === 0, 'Hammasi is still chosen on the stock tab');
+    });
+
     await q1.ctx.close();
     await mq.ctx.close();
     await ph2.ctx.close();
