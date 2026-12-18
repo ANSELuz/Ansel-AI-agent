@@ -1,0 +1,210 @@
+// App shell: boot, sign-in, role-aware navigation, hash router, live stock updates.
+import { CONFIG } from './config.js';
+import { sb, query, describeError, AppError } from './api.js';
+import { ROUTES, can, roleLabel } from './views.js';
+import { el, field, errorBox, toast, busy, debounce } from './ui.js';
+
+const $ = (id) => document.getElementById(id);
+const LIVE_ROUTES = ['dashboard', 'stock', 'documents'];
+
+const state = {
+  user: null,
+  profile: null,
+  route: null,
+  renderToken: 0,
+  loadToken: 0,
+  channel: null,
+};
+
+const configured = () => !/YOUR-PROJECT-REF|YOUR-ANON-KEY/.test(CONFIG.supabaseUrl + CONFIG.supabaseAnonKey);
+
+function showBoot(node) {
+  $('app').hidden = true;
+  const boot = $('boot');
+  boot.hidden = false;
+  boot.replaceChildren(node);
+}
+
+function showApp() {
+  $('boot').hidden = true;
+  $('app').hidden = false;
+}
+
+// ---------- screens shown before the app ----------
+function setupScreen() {
+  return el('div', { class: 'login', role: 'alert' },
+    el('div', { class: 'brand-big' }, el('img', { src: 'logo.png', alt: '' }), el('span', {}, 'ANSEL UZ — Ombor')),
+    el('h1', { class: 'h-sm' }, 'Sozlash kerak'),
+    el('p', {}, "app/js/config.js faylida supabaseUrl va supabaseAnonKey qiymatlarini Supabase loyihangiz (Project Settings → API) bilan almashtiring. Batafsil: wms/README.md."));
+}
+
+function loginScreen(message = '') {
+  const email = el('input', { class: 'input', type: 'email', name: 'email', autocomplete: 'username', required: true, 'data-test': 'email', inputmode: 'email' });
+  const pass = el('input', { class: 'input', type: 'password', name: 'password', autocomplete: 'current-password', required: true, 'data-test': 'password' });
+  const msgBox = el('div', {}, message ? errorBox(message) : null);
+  const btn = el('button', { class: 'btn pri', type: 'submit', 'data-test': 'login' }, 'Kirish');
+  const form = el('form', { class: 'dlgform', novalidate: true,
+    onsubmit: (e) => {
+      e.preventDefault();
+      msgBox.replaceChildren();
+      busy(btn, async () => {
+        const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
+        if (error) {
+          const network = /Failed to fetch|network/i.test(error.message || '');
+          msgBox.replaceChildren(errorBox(network ? describeError(error) : "Email yoki parol noto'g'ri."));
+        }
+      });
+    } },
+    field('Email', email), field('Parol', pass), msgBox,
+    el('div', { class: 'actions' }, btn));
+  return el('div', { class: 'login' },
+    el('div', { class: 'brand-big' }, el('img', { src: 'logo.png', alt: '' }), el('span', {}, 'ANSEL UZ — Ombor')),
+    el('p', { class: 'muted' }, "Hisob ma'muriyat tomonidan yaratiladi. O'z-o'zidan ro'yxatdan o'tish yopiq."),
+    form);
+}
+
+function blockedScreen(profile) {
+  const who = profile?.full_name ? `${profile.full_name}, ` : '';
+  return el('div', { class: 'login' },
+    el('h1', { class: 'h-sm' }, 'Hisob faollashtirilmagan'),
+    el('p', {}, `${who}hisobingiz hali faollashtirilmagan. Administrator rolni belgilab, hisobni faollashtirgandan so'ng qayta kiring.`),
+    el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: signOut }, 'Chiqish')));
+}
+
+// ---------- auth and profile ----------
+async function loadProfile(user) {
+  const token = ++state.loadToken;
+  try {
+    const rows = await query('profiles', (q) => q.eq('id', user.id).limit(1));
+    if (token !== state.loadToken) return;
+    const profile = rows[0];
+    if (!profile) throw new AppError('not_found', "Profil topilmadi. Administrator bilan bog'laning.");
+    state.user = user;
+    state.profile = profile;
+    if (!profile.active) { showBoot(blockedScreen(profile)); return; }
+    enterApp();
+  } catch (e) {
+    if (token !== state.loadToken) return;
+    if (e.code === 'not_signed_in') { await signOut(); return; }
+    showBoot(el('div', { class: 'login' }, errorBox(e),
+      el('div', { class: 'actions' },
+        el('button', { class: 'btn pri', type: 'button', onclick: () => loadProfile(user) }, 'Qayta urinish'),
+        el('button', { class: 'btn', type: 'button', onclick: signOut }, 'Chiqish'))));
+  }
+}
+
+function enterApp() {
+  const p = state.profile;
+  $('whoName').textContent = p.full_name;
+  $('whoRole').textContent = roleLabel(p.role);
+  buildNav();
+  showApp();
+  subscribe();
+  route();
+}
+
+function teardown() {
+  state.user = null;
+  state.profile = null;
+  state.route = null;
+  state.loadToken++;
+  state.renderToken++;
+  unsubscribe();
+  closeNav();
+}
+
+async function signOut() {
+  teardown();
+  showBoot(loginScreen());
+  await sb.auth.signOut().catch(() => {});
+}
+
+// Supabase calls inside this callback can wait on the auth lock, so the work is deferred.
+sb.auth?.onAuthStateChange?.((event, session) => {
+  if (!configured()) return;
+  if (!session) { if (state.user || event === 'SIGNED_OUT') { teardown(); } showBoot(loginScreen()); return; }
+  if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') return;
+  if (event === 'SIGNED_IN' && state.user?.id === session.user.id && state.profile) return;
+  setTimeout(() => loadProfile(session.user), 0);
+});
+
+// ---------- navigation ----------
+function buildNav() {
+  const role = state.profile.role;
+  $('nav').replaceChildren(...ROUTES.filter((r) => can(role, r.min)).map((r) =>
+    el('a', { href: '#/' + r.id, 'data-route': r.id, onclick: closeNav }, r.title)));
+}
+
+function openNav() {
+  $('nav').classList.add('open');
+  $('menuBtn').setAttribute('aria-expanded', 'true');
+  if (!document.querySelector('.nav-scrim')) {
+    document.body.append(el('div', { class: 'nav-scrim', onclick: closeNav }));
+  }
+}
+
+function closeNav() {
+  $('nav')?.classList.remove('open');
+  $('menuBtn')?.setAttribute('aria-expanded', 'false');
+  document.querySelector('.nav-scrim')?.remove();
+}
+
+async function route() {
+  if (!state.profile) return;
+  const token = ++state.renderToken;
+  const wanted = location.hash.replace(/^#\/?/, '') || 'dashboard';
+  let r = ROUTES.find((x) => x.id === wanted) || ROUTES[0];
+  if (!can(state.profile.role, r.min)) {
+    r = ROUTES[0];
+    toast("Bu bo'lim sizning rolingizga ochiq emas.", true);
+  }
+  if (location.hash !== '#/' + r.id) history.replaceState(null, '', '#/' + r.id);
+  state.route = r.id;
+  for (const a of $('nav').querySelectorAll('a')) {
+    if (a.dataset.route === r.id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  document.title = `${r.title} — ANSEL UZ`;
+  $('view').replaceChildren(el('p', { class: 'muted', role: 'status' }, 'Yuklanmoqda…'));
+  const c = { role: state.profile.role, user: state.user, reload: () => route() };
+  try {
+    const node = await r.render(c);
+    if (token !== state.renderToken) return;
+    $('view').replaceChildren(node);
+  } catch (e) {
+    if (token !== state.renderToken) return;
+    if (e.code === 'not_signed_in') { await signOut(); return; }
+    $('view').replaceChildren(errorBox(e));
+  }
+}
+
+// ---------- live updates ----------
+// Only read-only screens refresh by themselves, so a form the user is filling is never wiped.
+const refreshLive = debounce(() => {
+  if (state.profile && LIVE_ROUTES.includes(state.route)) route();
+}, 800);
+
+function subscribe() {
+  unsubscribe();
+  if (!CONFIG.realtime || !sb.channel) return;
+  state.channel = sb.channel('ombor-live')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'stock_transactions' }, refreshLive)
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'stock_balances' }, refreshLive)
+    .subscribe();
+}
+
+function unsubscribe() {
+  if (state.channel) {
+    sb.removeChannel(state.channel);
+    state.channel = null;
+  }
+}
+
+// ---------- boot ----------
+$('logoutBtn').addEventListener('click', signOut);
+$('menuBtn').addEventListener('click', () => ($('nav').classList.contains('open') ? closeNav() : openNav()));
+window.addEventListener('hashchange', route);
+window.addEventListener('unhandledrejection', (e) => toast(describeError(e.reason), true));
+window.addEventListener('error', (e) => toast(describeError(e.error || e.message), true));
+
+if (!configured()) showBoot(setupScreen());

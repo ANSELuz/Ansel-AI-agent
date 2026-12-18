@@ -1,0 +1,13 @@
+{
+  "name": "ANSEL UZ — Ombor",
+  "short_name": "ANSEL Ombor",
+  "lang": "uz",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1f4fa0",
+  "icons": [
+    { "src": "logo.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}

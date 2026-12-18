@@ -1,0 +1,5 @@
+node_modules/
+backups/
+*.dump
+*.dump.sha256
+tests/sql/.last-sql.log

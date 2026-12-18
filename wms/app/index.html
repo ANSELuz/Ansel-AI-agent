@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ANSEL UZ — Ombor (WMS)</title>
+  <meta name="description" content="ANSEL UZ ombor boshqaruvi: qoldiq, kirim, chiqim, ko'chirish, tuzatish va hujjatlar tarixi.">
+  <meta name="theme-color" content="#1f4fa0">
+  <link rel="icon" href="logo.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/supabase.umd.js"></script>
+</head>
+<body>
+  <div id="boot" class="boot">Yuklanmoqda…</div>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn" type="button" aria-label="Menyu" aria-expanded="false" aria-controls="nav">☰</button>
+      <div class="brand"><img src="logo.png" alt="" width="30" height="30"><span>ANSEL UZ</span></div>
+      <div class="who">
+        <span id="whoName" class="who-name"></span>
+        <span id="whoRole" class="badge"></span>
+      </div>
+      <button id="logoutBtn" class="btn ghost small" type="button">Chiqish</button>
+    </header>
+    <nav id="nav" class="nav" aria-label="Asosiy menyu"></nav>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="dlg" class="dlg"></dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
