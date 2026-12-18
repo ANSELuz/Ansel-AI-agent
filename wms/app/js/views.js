@@ -1,19 +1,41 @@
 // Screens. Each screen returns a DOM node. Reads come from views and tables; writes only from public.* functions.
-import { rpc, query, queryAll, describeError } from './api.js';
-import { el, field, selectEl, table, openDialog, toast, fmtQty, fmtMoney, fmtDate, DOC_LABEL, errorBox, busy, debounce } from './ui.js';
+// Every text the user sees goes through t() (see i18n.js), so the Uzbek and Russian screens share one code path.
+import { rpc, query, queryAll, describeError, AppError } from './api.js';
+import { el, field, selectEl, table, openDialog, toast, fmtQty, fmtMoney, fmtDate, errorBox, busy, debounce } from './ui.js';
+import { t } from './i18n.js';
 
 export const LEVEL = { viewer: 0, operator: 1, manager: 2, admin: 3 };
 export const can = (role, min) => (LEVEL[role] ?? -1) >= LEVEL[min];
-const ROLE_LABEL = { admin: 'Administrator', manager: 'Menejer', operator: 'Operator', viewer: "Ko'ruvchi" };
-export const roleLabel = (r) => ROLE_LABEL[r] || r;
+const ROLES = ['admin', 'manager', 'operator', 'viewer'];
+
+export function roleLabel(r) {
+  switch (r) {
+    case 'admin': return t('Administrator');
+    case 'manager': return t('Menejer');
+    case 'operator': return t('Operator');
+    case 'viewer': return t("Ko'ruvchi");
+    default: return r;
+  }
+}
+
+function docLabel(type) {
+  switch (type) {
+    case 'receipt': return t('Kirim');
+    case 'dispatch': return t('Chiqim');
+    case 'transfer': return t("Ko'chirish");
+    case 'adjustment': return t('Tuzatish');
+    case 'opening': return t("Boshlang'ich qoldiq");
+    default: return type;
+  }
+}
 
 const memo = {}; // filter state kept across re-renders of the same screen
 
-const loading = () => el('p', { class: 'muted', role: 'status' }, 'Yuklanmoqda…');
+const loading = () => el('p', { class: 'muted', role: 'status' }, t('Yuklanmoqda…'));
 const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
 const stat = (value, label, cls = '') => el('div', { class: 'stat ' + cls }, el('b', {}, String(value)), el('span', {}, label));
 const badge = (text, cls) => el('span', { class: 'badge ' + cls }, text);
-const activeBadge = (active) => (active ? badge('Faol', 'ok') : badge('Nofaol', 'gray'));
+const activeBadge = (active) => (active ? badge(t('Faol'), 'ok') : badge(t('Nofaol'), 'gray'));
 const title = (text, ...actions) => el('div', { class: 'toolbar' }, el('h1', { class: 'grow' }, text), actions);
 
 // Searches text fields with ilike and, when the term looks like a barcode, also matches it exactly.
@@ -50,26 +72,26 @@ async function dashboard() {
     .filter((p) => Number(p.min_stock) > 0 && (totals.get(p.id) || 0) <= Number(p.min_stock))
     .map((p) => ({ ...p, total: totals.get(p.id) || 0 }));
   return el('section', {},
-    title('Bosh sahifa'),
+    title(t('Bosh sahifa')),
     el('div', { class: 'stats' },
-      stat(products.length, 'Faol tovarlar'),
-      stat(todayDocs.length, 'Bugungi hujjatlar'),
-      stat(low.length, 'Kam qolgan tovarlar', low.length ? 'warn' : ''),
-      stat(stock.filter((r) => Number(r.qty) > 0).length, "Qoldig'i bor joylar")),
-    el('h2', {}, 'Minimal qoldiqdan kam tovarlar'),
+      stat(products.length, t('Faol tovarlar')),
+      stat(todayDocs.length, t('Bugungi hujjatlar')),
+      stat(low.length, t('Kam qolgan tovarlar'), low.length ? 'warn' : ''),
+      stat(stock.filter((r) => Number(r.qty) > 0).length, t("Qoldig'i bor joylar"))),
+    el('h2', {}, t('Minimal qoldiqdan kam tovarlar')),
     table([
-      { label: 'Tovar', render: (r) => [r.name, el('span', { class: 'sub' }, r.sku)] },
-      { label: 'Jami qoldiq', num: true, render: (r) => fmtQty(r.total) + ' ' + r.unit_code },
-      { label: 'Minimal', num: true, render: (r) => fmtQty(r.min_stock) },
-      { label: 'Holat', render: (r) => (r.total <= 0 ? badge('Tugagan', 'bad') : badge('Kam', 'warn')) },
-    ], low, { empty: 'Hammasi yetarli' }),
-    el('h2', { class: 'sec' }, "So'nggi hujjatlar"),
+      { label: t('Tovar'), render: (r) => [r.name, el('span', { class: 'sub' }, r.sku)] },
+      { label: t('Jami qoldiq'), num: true, render: (r) => fmtQty(r.total) + ' ' + r.unit_code },
+      { label: t('Minimal'), num: true, render: (r) => fmtQty(r.min_stock) },
+      { label: t('Holat'), render: (r) => (r.total <= 0 ? badge(t('Tugagan'), 'bad') : badge(t('Kam'), 'warn')) },
+    ], low, { empty: t('Hammasi yetarli') }),
+    el('h2', { class: 'sec' }, t("So'nggi hujjatlar")),
     table([
-      { label: 'Hujjat', render: (r) => [r.doc_no, el('span', { class: 'sub' }, fmtDate(r.created_at))] },
-      { label: 'Turi', render: (r) => DOC_LABEL[r.doc_type] || r.doc_type },
-      { label: 'Hamkor / izoh', render: (r) => r.partner_name || r.reference || '—' },
-      { label: 'Kim', render: (r) => r.created_by_name },
-    ], recent, { empty: "Hujjat yo'q" }));
+      { label: t('Hujjat'), render: (r) => [r.doc_no, el('span', { class: 'sub' }, fmtDate(r.created_at))] },
+      { label: t('Turi'), render: (r) => docLabel(r.doc_type) },
+      { label: t('Hamkor / izoh'), render: (r) => r.partner_name || r.reference || '—' },
+      { label: t('Kim'), render: (r) => r.created_by_name },
+    ], recent, { empty: t("Hujjat yo'q") }));
 }
 
 // ---------- stock by location ----------
@@ -77,7 +99,7 @@ async function stockView() {
   const st = memo.stock ??= { term: '', wh: '', onlyStock: true };
   const warehouses = await query('warehouses', (q) => q.eq('active', true).order('name', { ascending: true }).limit(200));
   const list = el('div');
-  const note = el('div', { class: 'notice' }, "Natijalar ko'p: faqat birinchi 1000 tasi ko'rsatildi. Qidiruvni aniqlashtiring.");
+  const note = el('div', { class: 'notice' }, t("Natijalar ko'p: faqat birinchi 1000 tasi ko'rsatildi. Qidiruvni aniqlashtiring."));
   note.hidden = true;
   const load = async () => {
     list.replaceChildren(loading());
@@ -90,26 +112,26 @@ async function stockView() {
       note.hidden = rows.length < 1000;
       const shown = st.onlyStock ? rows.filter((r) => Number(r.qty) > 0) : rows;
       list.replaceChildren(table([
-        { label: 'Tovar', render: (r) => [r.product_name, el('span', { class: 'sub' }, `${r.sku}${r.barcode ? ' · ' + r.barcode : ''}`)] },
-        { label: 'Joy', render: (r) => [`${r.warehouse_name} · ${r.location_code}`] },
-        { label: 'Qoldiq', num: true, render: (r) => el('b', { 'data-test': 'qty' }, fmtQty(r.qty) + ' ' + r.unit_code) },
-        { label: 'Jami (hamma joy)', num: true, render: (r) => fmtQty(r.product_total_qty) },
-        { label: 'Minimal', num: true, render: (r) => (Number(r.min_stock) ? fmtQty(r.min_stock) : '—') },
-        { label: 'Holat', render: (r) => (Number(r.qty) <= 0 ? badge('Tugagan', 'gray')
-          : Number(r.min_stock) > 0 && Number(r.product_total_qty) <= Number(r.min_stock) ? badge('Kam', 'warn') : badge('OK', 'ok')) },
-      ], shown, { empty: "Qoldiq topilmadi" }));
+        { label: t('Tovar'), render: (r) => [r.product_name, el('span', { class: 'sub' }, `${r.sku}${r.barcode ? ' · ' + r.barcode : ''}`)] },
+        { label: t('Joy'), render: (r) => [`${r.warehouse_name} · ${r.location_code}`] },
+        { label: t('Qoldiq'), num: true, render: (r) => el('b', { 'data-test': 'qty' }, fmtQty(r.qty) + ' ' + r.unit_code) },
+        { label: t('Jami (hamma joy)'), num: true, render: (r) => fmtQty(r.product_total_qty) },
+        { label: t('Minimal'), num: true, render: (r) => (Number(r.min_stock) ? fmtQty(r.min_stock) : '—') },
+        { label: t('Holat'), render: (r) => (Number(r.qty) <= 0 ? badge(t('Tugagan'), 'gray')
+          : Number(r.min_stock) > 0 && Number(r.product_total_qty) <= Number(r.min_stock) ? badge(t('Kam'), 'warn') : badge(t('OK'), 'ok')) },
+      ], shown, { empty: t('Qoldiq topilmadi') }));
     } catch (e) {
       list.replaceChildren(errorBox(e));
     }
   };
-  const search = el('input', { class: 'input grow', type: 'search', placeholder: 'Tovar nomi, SKU yoki shtrix-kod', value: st.term, 'data-test': 'stock-search',
+  const search = el('input', { class: 'input grow', type: 'search', placeholder: t('Tovar nomi, SKU yoki shtrix-kod'), value: st.term, 'data-test': 'stock-search',
     oninput: debounce((e) => { st.term = e.target.value; load(); }, 250) });
-  const wh = selectEl('wh', [['', 'Barcha skladlar'], ...warehouses.map((w) => [w.id, w.name])], st.wh, {
+  const wh = selectEl('wh', [['', t('Barcha skladlar')], ...warehouses.map((w) => [w.id, w.name])], st.wh, {
     class: 'input fit', onchange: (e) => { st.wh = e.target.value; load(); } });
   const only = el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: st.onlyStock,
-    onchange: (e) => { st.onlyStock = e.target.checked; load(); } }), ' Faqat qoldig‘i bor');
+    onchange: (e) => { st.onlyStock = e.target.checked; load(); } }), ' ' + t('Faqat qoldig‘i bor'));
   load();
-  return el('section', {}, title('Qoldiq'), el('div', { class: 'toolbar' }, search, wh, only), note, list);
+  return el('section', {}, title(t('Qoldiq')), el('div', { class: 'toolbar' }, search, wh, only), note, list);
 }
 
 // ---------- products ----------
@@ -117,17 +139,17 @@ function productDialog(p, lookups, done) {
   const v = (k, d = '') => (p && p[k] !== null && p[k] !== undefined ? p[k] : d);
   const body = el('div', { class: 'grid2' },
     field('SKU *', el('input', { class: 'input', name: 'sku', value: v('sku'), maxlength: 40, required: true, 'data-test': 'p-sku' })),
-    field('Shtrix-kod', el('input', { class: 'input', name: 'barcode', value: v('barcode'), maxlength: 64, inputmode: 'numeric', 'data-test': 'p-barcode' })),
-    field('Nomi *', el('input', { class: 'input span2', name: 'name', value: v('name'), maxlength: 200, required: true, 'data-test': 'p-name' })),
-    field('Birlik *', selectEl('unit_code', lookups.units.map((u) => [u.code, u.name]), v('unit_code', 'dona'))),
-    field('Kategoriya', selectEl('category_id', [['', '—'], ...lookups.categories.map((c) => [c.id, c.name])], v('category_id', ''))),
-    field('Minimal qoldiq', el('input', { class: 'input', name: 'min_stock', type: 'number', step: 'any', min: '0', value: v('min_stock', 0) })),
-    field("Tan narxi (so'm)", el('input', { class: 'input', name: 'cost_price', type: 'number', step: '0.01', min: '0', value: v('cost_price', 0) })),
-    field("Sotuv narxi (so'm)", el('input', { class: 'input', name: 'sale_price', type: 'number', step: '0.01', min: '0', value: v('sale_price', 0) })),
-    field('Izoh', el('textarea', { class: 'input span2', name: 'description', maxlength: 2000 }, v('description'))),
-    el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' Faol'));
+    field(t('Shtrix-kod'), el('input', { class: 'input', name: 'barcode', value: v('barcode'), maxlength: 64, inputmode: 'numeric', 'data-test': 'p-barcode' })),
+    field(t('Nomi *'), el('input', { class: 'input span2', name: 'name', value: v('name'), maxlength: 200, required: true, 'data-test': 'p-name' })),
+    field(t('Birlik *'), selectEl('unit_code', lookups.units.map((u) => [u.code, u.name]), v('unit_code', 'dona'))),
+    field(t('Kategoriya'), selectEl('category_id', [['', '—'], ...lookups.categories.map((c) => [c.id, c.name])], v('category_id', ''))),
+    field(t('Minimal qoldiq'), el('input', { class: 'input', name: 'min_stock', type: 'number', step: 'any', min: '0', value: v('min_stock', 0) })),
+    field(t("Tan narxi (so'm)"), el('input', { class: 'input', name: 'cost_price', type: 'number', step: '0.01', min: '0', value: v('cost_price', 0) })),
+    field(t("Sotuv narxi (so'm)"), el('input', { class: 'input', name: 'sale_price', type: 'number', step: '0.01', min: '0', value: v('sale_price', 0) })),
+    field(t('Izoh'), el('textarea', { class: 'input span2', name: 'description', maxlength: 2000 }, v('description'))),
+    el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol')));
   openDialog({
-    title: p ? 'Tovarni tahrirlash' : 'Yangi tovar', body,
+    title: p ? t('Tovarni tahrirlash') : t('Yangi tovar'), body,
     onSubmit: async (fd) => {
       await rpc('save_product', {
         p_id: p ? p.id : null,
@@ -139,7 +161,7 @@ function productDialog(p, lookups, done) {
           description: fd.get('description') || '', active: fd.has('active'),
         },
       });
-      toast('Tovar saqlandi');
+      toast(t('Tovar saqlandi'));
       await done();
     },
   });
@@ -163,24 +185,24 @@ async function productsView(c) {
       });
       list.replaceChildren(table([
         { label: 'SKU', render: (r) => el('b', {}, r.sku) },
-        { label: 'Shtrix-kod', render: (r) => r.barcode || '—' },
-        { label: 'Nomi', render: (r) => [r.name, el('span', { class: 'sub' }, catName[r.category_id] || '')] },
-        { label: 'Birlik', render: (r) => r.unit_code },
-        { label: 'Minimal', num: true, render: (r) => fmtQty(r.min_stock) },
-        { label: 'Tan narxi', num: true, render: (r) => fmtMoney(r.cost_price) },
-        { label: 'Sotuv narxi', num: true, render: (r) => fmtMoney(r.sale_price) },
-        { label: 'Holat', render: (r) => activeBadge(r.active) },
+        { label: t('Shtrix-kod'), render: (r) => r.barcode || '—' },
+        { label: t('Nomi'), render: (r) => [r.name, el('span', { class: 'sub' }, catName[r.category_id] || '')] },
+        { label: t('Birlik'), render: (r) => r.unit_code },
+        { label: t('Minimal'), num: true, render: (r) => fmtQty(r.min_stock) },
+        { label: t('Tan narxi'), num: true, render: (r) => fmtMoney(r.cost_price) },
+        { label: t('Sotuv narxi'), num: true, render: (r) => fmtMoney(r.sale_price) },
+        { label: t('Holat'), render: (r) => activeBadge(r.active) },
         { label: '', render: (r) => (canEdit ? el('button', { class: 'btn small', type: 'button', 'data-test': 'edit-product',
-          onclick: () => productDialog(r, lookups, load) }, 'Tahrirlash') : '') },
-      ], rows, { empty: 'Tovar topilmadi' }));
+          onclick: () => productDialog(r, lookups, load) }, t('Tahrirlash')) : '') },
+      ], rows, { empty: t('Tovar topilmadi') }));
     } catch (e) { list.replaceChildren(errorBox(e)); }
   };
-  const search = el('input', { class: 'input grow', type: 'search', placeholder: 'Nomi, SKU yoki shtrix-kod', value: st.term, 'data-test': 'product-search',
+  const search = el('input', { class: 'input grow', type: 'search', placeholder: t('Nomi, SKU yoki shtrix-kod'), value: st.term, 'data-test': 'product-search',
     oninput: debounce((e) => { st.term = e.target.value; load(); }, 250) });
   load();
   return el('section', {},
-    title('Tovarlar', canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-product',
-      onclick: () => productDialog(null, lookups, load) }, '+ Yangi tovar') : null),
+    title(t('Tovarlar'), canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-product',
+      onclick: () => productDialog(null, lookups, load) }, t('+ Yangi tovar')) : null),
     el('div', { class: 'toolbar' }, search), list);
 }
 
@@ -188,53 +210,157 @@ async function productsView(c) {
 function warehouseDialog(w, done) {
   const v = (k, d = '') => (w && w[k] !== null && w[k] !== undefined ? w[k] : d);
   openDialog({
-    title: w ? 'Skladni tahrirlash' : 'Yangi sklad',
+    title: w ? t('Skladni tahrirlash') : t('Yangi sklad'),
     body: el('div', { class: 'grid2' },
-      field('Kod *', el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 20, required: true })),
-      field('Nomi *', el('input', { class: 'input', name: 'name', value: v('name'), maxlength: 120, required: true })),
-      el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' Faol')),
+      field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 20, required: true })),
+      field(t('Nomi *'), el('input', { class: 'input', name: 'name', value: v('name'), maxlength: 120, required: true })),
+      el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol'))),
     onSubmit: async (fd) => {
       await rpc('save_warehouse', { p_id: w ? w.id : null, p_expected_version: w ? w.version : null,
         p_data: { code: fd.get('code'), name: fd.get('name'), active: fd.has('active') } });
-      toast('Sklad saqlandi');
+      toast(t('Sklad saqlandi'));
       await done();
     },
   });
 }
 
+// A place (joy, row or rack) inside a warehouse. Stock is never typed here: it arrives through documents.
 function locationDialog(l, warehouses, selectedWh, done) {
   const v = (k, d = '') => (l && l[k] !== null && l[k] !== undefined ? l[k] : d);
   openDialog({
-    title: l ? 'Joyni tahrirlash' : 'Yangi joy',
+    title: l ? t('Joyni tahrirlash') : t('Yangi joy (qator)'),
     body: el('div', { class: 'grid2' },
-      field('Sklad *', selectEl('warehouse_id', warehouses.map((w) => [w.id, w.name]), v('warehouse_id', selectedWh))),
-      field('Kod *', el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 30, required: true, placeholder: 'masalan A-01' })),
-      field('Nomi', el('input', { class: 'input span2', name: 'name', value: v('name'), maxlength: 120 })),
-      el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' Faol')),
+      field(t('Sklad *'), selectEl('warehouse_id', warehouses.map((w) => [w.id, w.name]), v('warehouse_id', selectedWh))),
+      field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 30, required: true, placeholder: t('masalan A-01') })),
+      field(t('Nomi'), el('input', { class: 'input span2', name: 'name', value: v('name'), maxlength: 120 })),
+      el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol'))),
     onSubmit: async (fd) => {
       await rpc('save_location', { p_id: l ? l.id : null, p_expected_version: l ? l.version : null,
         p_data: { warehouse_id: fd.get('warehouse_id'), code: fd.get('code'), name: fd.get('name') || '', active: fd.has('active') } });
-      toast('Joy saqlandi');
+      toast(t('Joy saqlandi'));
       await done();
     },
   });
 }
 
+// Puts a product into one place. It is a receipt, so it is posted like every other movement and stays in the history.
+function addToLocationDialog(loc, done) {
+  const optionFor = (p) => el('option', { value: p.id }, `${p.sku} · ${p.name}`);
+  const noneOption = () => el('option', { value: '' }, t('— tovar —'));
+  const products = [];
+  const list = el('select', { name: 'product_id', class: 'input', 'aria-label': t('Tovar'), 'data-test': 'add-product-select' }, noneOption());
+  // Narrows the list to the search text. It also runs when the products arrive, so text typed earlier still applies.
+  const applyFilter = () => {
+    const term = search.value.trim().toLowerCase();
+    const hits = term ? products.filter((p) => [p.name, p.sku, p.barcode].some((x) => String(x || '').toLowerCase().includes(term))) : products;
+    list.replaceChildren(noneOption(), ...hits.map(optionFor));
+    if (hits.length === 1) list.value = hits[0].id;
+  };
+  const search = el('input', { class: 'input', type: 'search', autocomplete: 'off', placeholder: t('Nomi, SKU yoki shtrix-kod'), 'data-test': 'add-product-search',
+    oninput: debounce(applyFilter, 150) });
+  const qty = el('input', { class: 'input', name: 'qty', type: 'number', inputmode: 'decimal', step: 'any', min: '0', placeholder: t('Miqdor'), 'data-test': 'add-qty' });
+  const note = el('input', { class: 'input', name: 'note', maxlength: 500, placeholder: t('Izoh (ixtiyoriy)') });
+  let key = crypto.randomUUID();
+  let payload = null;
+  openDialog({
+    title: t('Joyga tovar qo‘shish: {code}', { code: loc.code }),
+    submitLabel: t('Kirim qilish'),
+    body: el('div', { class: 'grid2' },
+      field(t('Qidirish'), search),
+      field(t('Tovar *'), list),
+      field(t('Miqdor *'), qty),
+      field(t('Izoh'), note)),
+    onSubmit: async (fd) => {
+      const pid = fd.get('product_id');
+      if (!pid) throw new AppError('invalid_input', t('Tovarni tanlang.'));
+      const q = Number(String(fd.get('qty') || '').replace(',', '.'));
+      if (!Number.isFinite(q) || q <= 0) throw new AppError('invalid_input', t("Miqdor 0 dan katta bo'lishi kerak."));
+      const body = { p_doc_type: 'receipt', p_lines: [{ product_id: pid, location_id: loc.id, qty: q }],
+        p_partner_id: null, p_reference: '', p_note: String(fd.get('note') || '').trim() };
+      // Same content after a failed try keeps the key, so the goods are never added twice.
+      const next = JSON.stringify(body);
+      if (next !== payload) { payload = next; key = crypto.randomUUID(); }
+      const res = await rpc('post_stock_document', { ...body, p_idempotency_key: key });
+      toast(res.status === 'duplicate' ? t('Bu hujjat allaqachon saqlangan: {doc}', { doc: res.doc_no }) : t('Saqlandi: {doc}', { doc: res.doc_no }));
+      await done();
+    },
+  });
+  // The product list is loaded once the dialog is open; the search narrows it.
+  queryAll('products', (q) => q.eq('active', true).order('sku').order('id')).then((all) => {
+    products.push(...all);
+    applyFilter();
+  }).catch((e) => toast(describeError(e), true));
+}
+
+// One warehouse: its places (rows), the products in each place, and the actions that change them.
+async function warehouseScreen(c, st, warehouses, canEdit) {
+  const canStock = can(c.role, 'operator');
+  const wh = warehouses.find((w) => w.id === st.open);
+  const [locs, stock] = await Promise.all([
+    queryAll('locations', (q) => q.eq('warehouse_id', wh.id).order('code').order('id')),
+    queryAll('v_stock', (q) => q.eq('warehouse_id', wh.id).order('location_id').order('product_id')),
+  ]);
+  const kinds = new Map(); // place id -> number of products with stock
+  for (const r of stock) if (Number(r.qty) > 0) kinds.set(r.location_id, (kinds.get(r.location_id) || 0) + 1);
+
+  const back = el('button', { class: 'btn ghost', type: 'button', 'data-test': 'back-warehouses',
+    onclick: () => { st.open = ''; st.row = ''; c.reload(); } }, t('← Barcha skladlar'));
+  const rowsTable = table([
+    { label: t('Kod'), render: (r) => el('b', {}, r.code) },
+    { label: t('Nomi'), render: (r) => r.name || '—' },
+    { label: t('Tovar turlari'), num: true, render: (r) => String(kinds.get(r.id) || 0) },
+    { label: t('Holat'), render: (r) => activeBadge(r.active) },
+    { label: '', render: (r) => el('span', { class: 'row-actions' },
+      el('button', { class: 'btn small', type: 'button', 'data-test': 'open-row', onclick: () => { st.row = r.id; c.reload(); } }, t('Tovarlar')),
+      canStock ? el('button', { class: 'btn small pri', type: 'button', 'data-test': 'add-to-row', onclick: () => addToLocationDialog(r, c.reload) }, t('+ Tovar')) : null,
+      canEdit ? el('button', { class: 'btn small', type: 'button', 'data-test': 'edit-location', onclick: () => locationDialog(r, warehouses, wh.id, c.reload) }, t('Tahrirlash')) : null) },
+  ], locs, { empty: t("Bu skladda joy yo'q. «+ Yangi qator» bilan qo'shing.") });
+
+  let rowPanel = null;
+  const row = locs.find((l) => l.id === st.row);
+  if (row) {
+    const items = stock.filter((r) => r.location_id === row.id && Number(r.qty) > 0);
+    rowPanel = el('section', { class: 'panel', 'data-test': 'row-panel' },
+      title(t('{code} — tovarlar', { code: row.code }), canStock ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'add-product-row',
+        onclick: () => addToLocationDialog(row, c.reload) }, t("+ Tovar qo'shish")) : null),
+      table([
+        { label: t('Tovar'), render: (r) => [r.product_name, el('span', { class: 'sub' }, r.sku)] },
+        { label: t('Qoldiq'), num: true, render: (r) => el('b', { 'data-test': 'row-qty' }, fmtQty(r.qty) + ' ' + r.unit_code) },
+      ], items, { empty: t("Bu joyda tovar yo'q") }),
+      el('div', { class: 'actions' }, el('button', { class: 'btn ghost', type: 'button',
+        onclick: () => { st.row = ''; c.reload(); } }, t('Yopish'))));
+  }
+
+  return el('section', { 'data-test': 'warehouse-screen' },
+    back,
+    title(t('Sklad: {name}', { name: wh.name }), canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-row',
+      onclick: () => locationDialog(null, warehouses, wh.id, c.reload) }, t('+ Yangi qator')) : null),
+    el('h2', {}, t('Joylar (qator, rafa)')),
+    rowsTable,
+    rowPanel);
+}
+
 async function locationsView(c) {
-  const st = memo.locations ??= { wh: '' };
+  const st = memo.locations ??= { wh: '', open: '', row: '' };
   const canEdit = can(c.role, 'manager');
   const warehouses = await query('warehouses', (q) => q.order('name', { ascending: true }).limit(200));
+  if (st.open && !warehouses.some((w) => w.id === st.open)) { st.open = ''; st.row = ''; }
+  if (st.open) return warehouseScreen(c, st, warehouses, canEdit);
+
   const whName = Object.fromEntries(warehouses.map((w) => [w.id, w.name]));
   const whBox = el('div');
   const locBox = el('div');
   const loadWh = async () => {
     const rows = await query('warehouses', (q) => q.order('name', { ascending: true }).limit(200));
     whBox.replaceChildren(table([
-      { label: 'Kod', render: (r) => el('b', {}, r.code) },
-      { label: 'Nomi', render: (r) => r.name },
-      { label: 'Holat', render: (r) => activeBadge(r.active) },
-      { label: '', render: (r) => (canEdit ? el('button', { class: 'btn small', type: 'button', onclick: () => warehouseDialog(r, c.reload) }, 'Tahrirlash') : '') },
-    ], rows, { empty: "Sklad yo'q" }));
+      { label: t('Kod'), render: (r) => el('b', {}, r.code) },
+      { label: t('Nomi'), render: (r) => r.name },
+      { label: t('Holat'), render: (r) => activeBadge(r.active) },
+      { label: '', render: (r) => el('span', { class: 'row-actions' },
+        el('button', { class: 'btn small pri', type: 'button', 'data-test': 'open-warehouse',
+          onclick: () => { st.open = r.id; st.row = ''; c.reload(); } }, t('Ochish')),
+        canEdit ? el('button', { class: 'btn small', type: 'button', onclick: () => warehouseDialog(r, c.reload) }, t('Tahrirlash')) : null) },
+    ], rows, { empty: t("Sklad yo'q") }));
   };
   const loadLoc = async () => {
     locBox.replaceChildren(loading());
@@ -244,48 +370,50 @@ async function locationsView(c) {
         return x.order('code', { ascending: true }).limit(1000);
       });
       locBox.replaceChildren(table([
-        { label: 'Sklad', render: (r) => whName[r.warehouse_id] || '—' },
-        { label: 'Joy kodi', render: (r) => el('b', {}, r.code) },
-        { label: 'Nomi', render: (r) => r.name || '—' },
-        { label: 'Holat', render: (r) => activeBadge(r.active) },
+        { label: t('Sklad'), render: (r) => whName[r.warehouse_id] || '—' },
+        { label: t('Joy kodi'), render: (r) => el('b', {}, r.code) },
+        { label: t('Nomi'), render: (r) => r.name || '—' },
+        { label: t('Holat'), render: (r) => activeBadge(r.active) },
         { label: '', render: (r) => (canEdit ? el('button', { class: 'btn small', type: 'button', 'data-test': 'edit-location',
-          onclick: () => locationDialog(r, warehouses, st.wh, loadLoc) }, 'Tahrirlash') : '') },
-      ], rows, { empty: "Joy yo'q" }));
+          onclick: () => locationDialog(r, warehouses, st.wh, loadLoc) }, t('Tahrirlash')) : '') },
+      ], rows, { empty: t("Joy yo'q") }));
     } catch (e) { locBox.replaceChildren(errorBox(e)); }
   };
   await loadWh();
   await loadLoc();
-  const whFilter = selectEl('wh', [['', 'Barcha skladlar'], ...warehouses.map((w) => [w.id, w.name])], st.wh, {
+  const whFilter = selectEl('wh', [['', t('Barcha skladlar')], ...warehouses.map((w) => [w.id, w.name])], st.wh, {
     class: 'input fit', onchange: (e) => { st.wh = e.target.value; loadLoc(); } });
   return el('section', {},
-    title('Skladlar', canEdit ? el('button', { class: 'btn pri', type: 'button', onclick: () => warehouseDialog(null, c.reload) }, '+ Yangi sklad') : null),
+    title(t('Skladlar'), canEdit ? el('button', { class: 'btn pri', type: 'button', onclick: () => warehouseDialog(null, c.reload) }, t('+ Yangi sklad')) : null),
     whBox,
-    title('Joylar (qator, rafa)', canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-location',
-      onclick: () => locationDialog(null, warehouses, st.wh || warehouses[0]?.id, loadLoc) }, '+ Yangi joy') : null),
+    title(t('Joylar (qator, rafa)'), canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-location',
+      onclick: () => locationDialog(null, warehouses, st.wh || warehouses[0]?.id, loadLoc) }, t('+ Yangi joy')) : null),
     el('div', { class: 'toolbar' }, whFilter), locBox);
 }
 
 // ---------- partners ----------
 function partnerDialog(p, kind, done) {
   const v = (k, d = '') => (p && p[k] !== null && p[k] !== undefined ? p[k] : d);
-  const kindLabel = (p ? p.kind : kind) === 'supplier' ? "Ta'minotchi" : 'Mijoz';
+  const isSupplier = (p ? p.kind : kind) === 'supplier';
   openDialog({
-    title: p ? `${kindLabel}ni tahrirlash` : `Yangi ${kindLabel.toLowerCase()}`,
+    title: p
+      ? (isSupplier ? t("Ta'minotchini tahrirlash") : t('Mijozni tahrirlash'))
+      : (isSupplier ? t("Yangi ta'minotchi") : t('Yangi mijoz')),
     body: el('div', { class: 'grid2' },
-      field('Kod *', el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 20, required: true })),
-      field('Nomi *', el('input', { class: 'input', name: 'name', value: v('name'), maxlength: 160, required: true })),
-      field('Telefon', el('input', { class: 'input', name: 'phone', value: v('phone'), maxlength: 40, inputmode: 'tel' })),
+      field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 20, required: true })),
+      field(t('Nomi *'), el('input', { class: 'input', name: 'name', value: v('name'), maxlength: 160, required: true })),
+      field(t('Telefon'), el('input', { class: 'input', name: 'phone', value: v('phone'), maxlength: 40, inputmode: 'tel' })),
       field('Email', el('input', { class: 'input', name: 'email', value: v('email'), maxlength: 120, inputmode: 'email' })),
-      field('Manzil', el('input', { class: 'input span2', name: 'address', value: v('address'), maxlength: 300 })),
+      field(t('Manzil'), el('input', { class: 'input span2', name: 'address', value: v('address'), maxlength: 300 })),
       field('STIR / INN', el('input', { class: 'input', name: 'tax_id', value: v('tax_id'), maxlength: 30 })),
-      field('Izoh', el('input', { class: 'input', name: 'note', value: v('note'), maxlength: 500 })),
-      el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' Faol')),
+      field(t('Izoh'), el('input', { class: 'input', name: 'note', value: v('note'), maxlength: 500 })),
+      el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol'))),
     onSubmit: async (fd) => {
       await rpc('save_partner', { p_id: p ? p.id : null, p_expected_version: p ? p.version : null,
         p_data: { kind: p ? p.kind : kind, code: fd.get('code'), name: fd.get('name'), phone: fd.get('phone') || '',
           email: fd.get('email') || '', address: fd.get('address') || '', tax_id: fd.get('tax_id') || '',
           note: fd.get('note') || '', active: fd.has('active') } });
-      toast('Saqlandi');
+      toast(t('Saqlandi'));
       await done();
     },
   });
@@ -300,23 +428,23 @@ async function partnersView(c) {
     try {
       const rows = await query('partners', (q) => q.eq('kind', st.kind).order('name', { ascending: true }).limit(1000));
       list.replaceChildren(table([
-        { label: 'Kod', render: (r) => el('b', {}, r.code) },
-        { label: 'Nomi', render: (r) => r.name },
-        { label: 'Telefon', render: (r) => r.phone || '—' },
+        { label: t('Kod'), render: (r) => el('b', {}, r.code) },
+        { label: t('Nomi'), render: (r) => r.name },
+        { label: t('Telefon'), render: (r) => r.phone || '—' },
         { label: 'Email', render: (r) => r.email || '—' },
         { label: 'STIR', render: (r) => r.tax_id || '—' },
-        { label: 'Holat', render: (r) => activeBadge(r.active) },
-        { label: '', render: (r) => (canEdit ? el('button', { class: 'btn small', type: 'button', onclick: () => partnerDialog(r, st.kind, load) }, 'Tahrirlash') : '') },
-      ], rows, { empty: "Hamkor yo'q" }));
+        { label: t('Holat'), render: (r) => activeBadge(r.active) },
+        { label: '', render: (r) => (canEdit ? el('button', { class: 'btn small', type: 'button', onclick: () => partnerDialog(r, st.kind, load) }, t('Tahrirlash')) : '') },
+      ], rows, { empty: t("Hamkor yo'q") }));
     } catch (e) { list.replaceChildren(errorBox(e)); }
   };
   const tab = (kind, label) => el('button', { type: 'button', 'aria-pressed': st.kind === kind ? 'true' : 'false',
     onclick: () => { st.kind = kind; c.reload(); } }, label);
   load();
   return el('section', {},
-    title('Hamkorlar', canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-partner',
-      onclick: () => partnerDialog(null, st.kind, load) }, '+ Yangi') : null),
-    el('div', { class: 'tabs' }, tab('supplier', "Ta'minotchilar"), tab('customer', 'Mijozlar')), list);
+    title(t('Hamkorlar'), canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-partner',
+      onclick: () => partnerDialog(null, st.kind, load) }, t('+ Yangi')) : null),
+    el('div', { class: 'tabs' }, tab('supplier', t("Ta'minotchilar")), tab('customer', t('Mijozlar'))), list);
 }
 
 // ---------- document forms: receipt, dispatch, transfer, adjustment ----------
@@ -334,51 +462,55 @@ async function docForm(c, type) {
   const whName = Object.fromEntries(warehouses.map((w) => [w.id, w.name]));
   const prodById = new Map(products.map((p) => [p.id, p]));
   const onHand = new Map(stock.map((r) => [r.product_id + '|' + r.location_id, Number(r.qty)]));
-  const productOpts = [['', '— tovar —'], ...products.map((p) => [p.id, `${p.sku} · ${p.name}`])];
-  const locOpts = [['', '— joy —'], ...locations.map((l) => [l.id, `${whName[l.warehouse_id] ? whName[l.warehouse_id] + ' · ' : ''}${l.code}`])];
-  const headings = { receipt: 'Kirim — tovar qabul qilish', dispatch: 'Chiqim — tovar berish', transfer: "Ko'chirish — skladlar orasida", adjustment: 'Tuzatish — inventarizatsiya' };
+  const productOpts = [['', t('— tovar —')], ...products.map((p) => [p.id, `${p.sku} · ${p.name}`])];
+  const locOpts = [['', t('— joy —')], ...locations.map((l) => [l.id, `${whName[l.warehouse_id] ? whName[l.warehouse_id] + ' · ' : ''}${l.code}`])];
+  const headings = {
+    receipt: t('Kirim — tovar qabul qilish'), dispatch: t('Chiqim — tovar berish'),
+    transfer: t("Ko'chirish — skladlar orasida"), adjustment: t('Tuzatish — inventarizatsiya'),
+  };
 
   const sess = { lines: [], key: crypto.randomUUID(), payload: null, lastLoc: locations[0]?.id || '' };
-  const bc = el('input', { class: 'input grow', placeholder: 'Shtrix-kod (skanerlang yoki yozing, Enter)', inputmode: 'numeric', autocomplete: 'off', 'data-test': 'barcode' });
+  const bc = el('input', { class: 'input grow', placeholder: t('Shtrix-kod (skanerlang yoki yozing, Enter)'), inputmode: 'numeric', autocomplete: 'off', 'data-test': 'barcode' });
   const linesBox = el('div', { class: 'lines' });
   const errBox = el('div', { role: 'alert' });
   const okBox = el('div', { role: 'status' });
-  const partnerSel = partnerKind ? selectEl('partner_id', [['', '— tanlang (ixtiyoriy)'], ...partners.map((p) => [p.id, `${p.name} (${p.code})`])], '', { 'data-test': 'partner' }) : null;
-  const ref = el('input', { class: 'input', maxlength: 80, placeholder: 'Faktura, buyurtma yoki hujjat raqami', 'data-test': 'reference' });
-  const note = el('input', { class: 'input', maxlength: 500, placeholder: isAdjust ? 'Sabab (majburiy)' : 'Izoh (ixtiyoriy)', 'data-test': 'note' });
-  const submit = el('button', { class: 'btn pri', type: 'button', 'data-test': 'submit-doc' }, 'Saqlash');
+  const partnerSel = partnerKind ? selectEl('partner_id', [['', t('— tanlang (ixtiyoriy)')], ...partners.map((p) => [p.id, `${p.name} (${p.code})`])], '', { 'data-test': 'partner' }) : null;
+  const ref = el('input', { class: 'input', maxlength: 80, placeholder: t('Faktura, buyurtma yoki hujjat raqami'), 'data-test': 'reference' });
+  const note = el('input', { class: 'input', maxlength: 500, placeholder: isAdjust ? t('Sabab (majburiy)') : t('Izoh (ixtiyoriy)'), 'data-test': 'note' });
+  const submit = el('button', { class: 'btn pri', type: 'button', 'data-test': 'submit-doc' }, t('Saqlash'));
 
-  const hint = (pid, lid) => (pid && lid ? `Mavjud: ${fmtQty(onHand.get(pid + '|' + lid) ?? 0)} ${prodById.get(pid)?.unit_code || ''}` : '');
+  const hint = (pid, lid) => (pid && lid ? t('Mavjud: {qty} {unit}', { qty: fmtQty(onHand.get(pid + '|' + lid) ?? 0), unit: prodById.get(pid)?.unit_code || '' }) : '');
   const newLine = (pid = '') => ({ product_id: pid, location_id: sess.lastLoc, to_location_id: '', qty: '', dir: '+' });
 
   function lineRow(l, i) {
+    const n = i + 1;
     const locSel = (val, label, onchange) => selectEl('loc', locOpts, val, { 'aria-label': label, onchange });
-    const prod = selectEl('product', productOpts, l.product_id, { 'aria-label': `${i + 1}-qator tovari`, 'data-test': 'line-product',
+    const prod = selectEl('product', productOpts, l.product_id, { 'aria-label': t('{n}-qator tovari', { n }), 'data-test': 'line-product',
       onchange: (e) => { l.product_id = e.target.value; renderLines(); } });
-    const qty = el('input', { class: 'input', type: 'number', inputmode: 'decimal', step: 'any', min: '0', placeholder: 'Miqdor',
-      value: l.qty, 'aria-label': `${i + 1}-qator miqdori`, 'data-test': 'line-qty', oninput: (e) => { l.qty = e.target.value; } });
-    const remove = el('button', { class: 'btn ghost danger', type: 'button', 'aria-label': `${i + 1}-qatorni o'chirish`,
+    const qty = el('input', { class: 'input', type: 'number', inputmode: 'decimal', step: 'any', min: '0', placeholder: t('Miqdor'),
+      value: l.qty, 'aria-label': t('{n}-qator miqdori', { n }), 'data-test': 'line-qty', oninput: (e) => { l.qty = e.target.value; } });
+    const remove = el('button', { class: 'btn ghost danger', type: 'button', 'aria-label': t("{n}-qatorni o'chirish", { n }),
       onclick: () => { sess.lines.splice(i, 1); renderLines(); } }, '✕');
-    const dirSel = isAdjust ? selectEl('dir', [['+', "+ qo'shish"], ['-', "− kamaytirish"]], l.dir, {
-      'aria-label': 'yo‘nalish', onchange: (e) => { l.dir = e.target.value; } }) : null;
+    const dirSel = isAdjust ? selectEl('dir', [['+', t("+ qo'shish")], ['-', t('− kamaytirish')]], l.dir, {
+      'aria-label': t('yo‘nalish'), onchange: (e) => { l.dir = e.target.value; } }) : null;
     if (isTransfer) {
       return el('div', { class: 'line transfer' }, prod,
-        el('div', {}, el('span', { class: 'sub' }, 'Qayerdan'),
-          locSel(l.location_id, `${i + 1}-qator qayerdan`, (e) => { l.location_id = e.target.value; sess.lastLoc = l.location_id || sess.lastLoc; renderLines(); }),
+        el('div', {}, el('span', { class: 'sub' }, t('Qayerdan')),
+          locSel(l.location_id, t('{n}-qator qayerdan', { n }), (e) => { l.location_id = e.target.value; sess.lastLoc = l.location_id || sess.lastLoc; renderLines(); }),
           el('span', { class: 'sub' }, hint(l.product_id, l.location_id))),
-        el('div', {}, el('span', { class: 'sub' }, 'Qayerga'),
-          locSel(l.to_location_id, `${i + 1}-qator qayerga`, (e) => { l.to_location_id = e.target.value; })),
+        el('div', {}, el('span', { class: 'sub' }, t('Qayerga')),
+          locSel(l.to_location_id, t('{n}-qator qayerga', { n }), (e) => { l.to_location_id = e.target.value; })),
         qty, remove);
     }
     return el('div', { class: 'line' }, prod,
-      el('div', {}, locSel(l.location_id, `${i + 1}-qator joy`, (e) => { l.location_id = e.target.value; sess.lastLoc = l.location_id || sess.lastLoc; renderLines(); }),
+      el('div', {}, locSel(l.location_id, t('{n}-qator joy', { n }), (e) => { l.location_id = e.target.value; sess.lastLoc = l.location_id || sess.lastLoc; renderLines(); }),
         el('span', { class: 'sub' }, hint(l.product_id, l.location_id))),
       dirSel ? el('div', {}, dirSel) : null,
       qty, remove);
   }
   function renderLines() {
     if (!sess.lines.length) {
-      linesBox.replaceChildren(el('div', { class: 'empty' }, "Qator yo'q. Shtrix-kodni yozing yoki «+ Bo‘sh qator» tugmasini bosing."));
+      linesBox.replaceChildren(el('div', { class: 'empty' }, t("Qator yo'q. Shtrix-kodni yozing yoki «+ Bo‘sh qator» tugmasini bosing.")));
       return;
     }
     linesBox.replaceChildren(...sess.lines.map((l, i) => lineRow(l, i)));
@@ -387,13 +519,13 @@ async function docForm(c, type) {
     const code = bc.value.trim();
     if (!code) return;
     const p = products.find((x) => x.barcode === code) || products.find((x) => x.sku === code.toUpperCase());
-    if (!p) { toast(`Tovar topilmadi: ${code}`, true); return; }
+    if (!p) { toast(t('Tovar topilmadi: {code}', { code }), true); return; }
     const empty = sess.lines.find((l) => !l.product_id);
     if (empty) empty.product_id = p.id; else sess.lines.push(newLine(p.id));
     bc.value = '';
     renderLines();
     bc.focus();
-    toast(`Qo'shildi: ${p.name}`);
+    toast(t("Qo'shildi: {name}", { name: p.name }));
   }
   bc.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addByBarcode(); } });
 
@@ -401,23 +533,23 @@ async function docForm(c, type) {
 
   async function send() {
     errBox.replaceChildren(); okBox.replaceChildren();
-    if (!sess.lines.length) return fail("Kamida bitta qator qo'shing");
+    if (!sess.lines.length) return fail(t("Kamida bitta qator qo'shing"));
     const lines = [];
     for (const [i, l] of sess.lines.entries()) {
       const n = i + 1;
-      if (!l.product_id) return fail(`${n}-qator: tovar tanlang`);
+      if (!l.product_id) return fail(t('{n}-qator: tovar tanlang', { n }));
       const q = Number(String(l.qty).replace(',', '.'));
-      if (!Number.isFinite(q) || q <= 0) return fail(`${n}-qator: miqdor 0 dan katta bo'lishi kerak`);
+      if (!Number.isFinite(q) || q <= 0) return fail(t("{n}-qator: miqdor 0 dan katta bo'lishi kerak", { n }));
       if (isTransfer) {
-        if (!l.location_id || !l.to_location_id) return fail(`${n}-qator: qayerdan va qayerga joyni tanlang`);
-        if (l.location_id === l.to_location_id) return fail(`${n}-qator: joylar bir xil bo'lmasin`);
+        if (!l.location_id || !l.to_location_id) return fail(t('{n}-qator: qayerdan va qayerga joyni tanlang', { n }));
+        if (l.location_id === l.to_location_id) return fail(t("{n}-qator: joylar bir xil bo'lmasin", { n }));
         lines.push({ product_id: l.product_id, from_location_id: l.location_id, to_location_id: l.to_location_id, qty: q });
       } else {
-        if (!l.location_id) return fail(`${n}-qator: joyni tanlang`);
+        if (!l.location_id) return fail(t('{n}-qator: joyni tanlang', { n }));
         lines.push({ product_id: l.product_id, location_id: l.location_id, qty: isAdjust && l.dir === '-' ? -q : q });
       }
     }
-    if (isAdjust && note.value.trim().length < 3) return fail('Tuzatish uchun sabab yozing (kamida 3 belgi)');
+    if (isAdjust && note.value.trim().length < 3) return fail(t('Tuzatish uchun sabab yozing (kamida 3 belgi)'));
     const body = { p_doc_type: type, p_lines: lines, p_partner_id: partnerSel ? partnerSel.value || null : null,
       p_reference: ref.value.trim(), p_note: note.value.trim() };
     // Same content as the last try (for example after a network error) keeps the key, so nothing is posted twice.
@@ -428,7 +560,7 @@ async function docForm(c, type) {
       try {
         const res = await rpc('post_stock_document', { ...body, p_idempotency_key: sess.key });
         sess.lines = []; sess.payload = null; sess.key = crypto.randomUUID();
-        toast(res.status === 'duplicate' ? `Bu hujjat allaqachon saqlangan: ${res.doc_no}` : `Saqlandi: ${res.doc_no}`);
+        toast(res.status === 'duplicate' ? t('Bu hujjat allaqachon saqlangan: {doc}', { doc: res.doc_no }) : t('Saqlandi: {doc}', { doc: res.doc_no }));
         await c.reload();
       } catch (e) {
         errBox.replaceChildren(errorBox(e));
@@ -438,19 +570,19 @@ async function docForm(c, type) {
   submit.addEventListener('click', send);
 
   const addLineButton = el('button', { class: 'btn ghost', type: 'button', 'data-test': 'add-line',
-    onclick: () => { sess.lines.push(newLine()); renderLines(); } }, '+ Bo‘sh qator');
+    onclick: () => { sess.lines.push(newLine()); renderLines(); } }, t('+ Bo‘sh qator'));
   sess.lines.push(newLine());
   renderLines();
 
   return el('section', { class: 'docform' },
     title(headings[type]),
     el('div', { class: 'panel' },
-      el('div', { class: 'toolbar' }, bc, el('button', { class: 'btn', type: 'button', onclick: addByBarcode }, "+ Qo'shish"), addLineButton),
+      el('div', { class: 'toolbar' }, bc, el('button', { class: 'btn', type: 'button', onclick: addByBarcode }, t("+ Qo'shish")), addLineButton),
       linesBox,
       el('div', { class: 'grid2' },
-        partnerSel ? field(partnerKind === 'supplier' ? "Ta'minotchi" : 'Mijoz', partnerSel) : null,
-        field(isAdjust ? 'Hujjat (ixtiyoriy)' : 'Faktura / hujjat raqami', ref),
-        field(isAdjust ? 'Sabab *' : 'Izoh', note)),
+        partnerSel ? field(partnerKind === 'supplier' ? t("Ta'minotchi") : t('Mijoz'), partnerSel) : null,
+        field(isAdjust ? t('Hujjat (ixtiyoriy)') : t('Faktura / hujjat raqami'), ref),
+        field(isAdjust ? t('Sabab *') : t('Izoh'), note)),
       errBox, okBox,
       el('div', { class: 'actions' }, submit)));
 }
@@ -459,16 +591,16 @@ async function docForm(c, type) {
 async function showDocument(doc) {
   const lines = await query('v_transactions', (q) => q.eq('document_id', doc.id).order('line_no', { ascending: true }).limit(500));
   openDialog({
-    title: `${doc.doc_no} — ${DOC_LABEL[doc.doc_type] || doc.doc_type}`, wide: true, submitLabel: 'Yopish',
+    title: `${doc.doc_no} — ${docLabel(doc.doc_type)}`, wide: true, submitLabel: t('Yopish'),
     body: el('div', {},
       el('p', { class: 'muted' }, [fmtDate(doc.created_at), ' · ', doc.created_by_name, doc.partner_name ? ' · ' + doc.partner_name : '', doc.reference ? ' · ' + doc.reference : '']),
       doc.note ? el('p', {}, doc.note) : null,
       table([
-        { label: 'Tovar', render: (r) => [r.product_name, el('span', { class: 'sub' }, r.sku)] },
-        { label: 'Joy', render: (r) => `${r.warehouse_name} · ${r.location_code}` },
-        { label: 'Miqdor', num: true, render: (r) => el('b', { class: Number(r.qty) < 0 ? 'minus' : 'plus' }, (Number(r.qty) > 0 ? '+' : '') + fmtQty(r.qty) + ' ' + r.unit_code) },
-        { label: 'Qoldiq (keyin)', num: true, render: (r) => fmtQty(r.balance_after) },
-      ], lines, { empty: 'Qatorlar yo‘q' })),
+        { label: t('Tovar'), render: (r) => [r.product_name, el('span', { class: 'sub' }, r.sku)] },
+        { label: t('Joy'), render: (r) => `${r.warehouse_name} · ${r.location_code}` },
+        { label: t('Miqdor'), num: true, render: (r) => el('b', { class: Number(r.qty) < 0 ? 'minus' : 'plus' }, (Number(r.qty) > 0 ? '+' : '') + fmtQty(r.qty) + ' ' + r.unit_code) },
+        { label: t('Qoldiq (keyin)'), num: true, render: (r) => fmtQty(r.balance_after) },
+      ], lines, { empty: t('Qatorlar yo‘q') })),
     onSubmit: () => {},
   });
 }
@@ -486,24 +618,24 @@ async function documentsView() {
         return x.order('created_at', { ascending: false }).limit(200);
       });
       list.replaceChildren(table([
-        { label: 'Hujjat', render: (r) => [el('b', {}, r.doc_no), el('span', { class: 'sub' }, fmtDate(r.created_at))] },
-        { label: 'Turi', render: (r) => DOC_LABEL[r.doc_type] || r.doc_type },
-        { label: 'Hamkor / hujjat', render: (r) => [r.partner_name || '—', el('span', { class: 'sub' }, r.reference || '')] },
-        { label: 'Izoh', render: (r) => r.note || '—' },
-        { label: 'Kim', render: (r) => r.created_by_name },
-        { label: 'Qatorlar', num: true, render: (r) => String(r.line_count) },
+        { label: t('Hujjat'), render: (r) => [el('b', {}, r.doc_no), el('span', { class: 'sub' }, fmtDate(r.created_at))] },
+        { label: t('Turi'), render: (r) => docLabel(r.doc_type) },
+        { label: t('Hamkor / hujjat'), render: (r) => [r.partner_name || '—', el('span', { class: 'sub' }, r.reference || '')] },
+        { label: t('Izoh'), render: (r) => r.note || '—' },
+        { label: t('Kim'), render: (r) => r.created_by_name },
+        { label: t('Qatorlar'), num: true, render: (r) => String(r.line_count) },
       ], rows, {
-        empty: "Hujjat topilmadi",
+        empty: t('Hujjat topilmadi'),
         rowProps: (r) => ({ class: 'clickable', 'data-test': 'doc-row', onclick: () => showDocument(r) }),
       }));
     } catch (e) { list.replaceChildren(errorBox(e)); }
   };
-  const types = [['', 'Barcha turlar'], ['receipt', 'Kirim'], ['dispatch', 'Chiqim'], ['transfer', "Ko'chirish"], ['adjustment', 'Tuzatish']];
+  const types = [['', t('Barcha turlar')], ['receipt', t('Kirim')], ['dispatch', t('Chiqim')], ['transfer', t("Ko'chirish")], ['adjustment', t('Tuzatish')]];
   load();
-  return el('section', {}, title('Hujjatlar'),
+  return el('section', {}, title(t('Hujjatlar')),
     el('div', { class: 'toolbar' },
       selectEl('type', types, st.type, { class: 'input fit', onchange: (e) => { st.type = e.target.value; load(); } }),
-      el('input', { class: 'input grow', type: 'search', placeholder: 'Hujjat raqami (masalan KIR-2026-000001)', value: st.term,
+      el('input', { class: 'input grow', type: 'search', placeholder: t('Hujjat raqami (masalan KIR-2026-000001)'), value: st.term,
         oninput: debounce((e) => { st.term = e.target.value; load(); }, 300) })),
     list);
 }
@@ -521,17 +653,17 @@ async function activityView() {
         return x.order('occurred_at', { ascending: false }).limit(300);
       });
       list.replaceChildren(table([
-        { label: 'Vaqt', render: (r) => fmtDate(r.occurred_at) },
-        { label: 'Kim', render: (r) => el('b', {}, r.actor_name || '—') },
-        { label: 'Amal', render: (r) => r.action },
-        { label: 'Obyekt', render: (r) => r.entity },
-        { label: 'Tafsilot', render: (r) => el('span', { class: 'sub' }, Object.entries(r.details || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')) },
-      ], rows, { empty: "Yozuv yo'q" }));
+        { label: t('Vaqt'), render: (r) => fmtDate(r.occurred_at) },
+        { label: t('Kim'), render: (r) => el('b', {}, r.actor_name || '—') },
+        { label: t('Amal'), render: (r) => r.action },
+        { label: t('Obyekt'), render: (r) => r.entity },
+        { label: t('Tafsilot'), render: (r) => el('span', { class: 'sub' }, Object.entries(r.details || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')) },
+      ], rows, { empty: t("Yozuv yo'q") }));
     } catch (e) { list.replaceChildren(errorBox(e)); }
   };
   load();
-  return el('section', {}, title('Faollik jurnali'),
-    el('div', { class: 'toolbar' }, el('input', { class: 'input grow', type: 'search', placeholder: 'Amal bo‘yicha qidirish (masalan post_receipt)', value: st.term,
+  return el('section', {}, title(t('Faollik jurnali')),
+    el('div', { class: 'toolbar' }, el('input', { class: 'input grow', type: 'search', placeholder: t('Amal bo‘yicha qidirish (masalan post_receipt)'), value: st.term,
       oninput: debounce((e) => { st.term = e.target.value; load(); }, 300) })),
     list);
 }
@@ -540,23 +672,24 @@ async function activityView() {
 async function usersView() {
   const rows = await query('profiles', (q) => q.order('full_name', { ascending: true }).limit(500));
   const body = rows.map((u) => {
-    const name = el('input', { class: 'input', value: u.full_name, maxlength: 120, 'aria-label': 'Ism' });
-    const role = selectEl('role', Object.entries(ROLE_LABEL), u.role, { 'aria-label': 'Rol' });
-    const active = el('input', { type: 'checkbox', checked: u.active, 'aria-label': 'Faol' });
-    const save = el('button', { class: 'btn small pri', type: 'button', 'data-test': 'save-user' }, 'Saqlash');
+    const name = el('input', { class: 'input', value: u.full_name, maxlength: 120, 'aria-label': t('Ism') });
+    const role = selectEl('role', ROLES.map((r) => [r, roleLabel(r)]), u.role, { 'aria-label': t('Rol') });
+    const active = el('input', { type: 'checkbox', checked: u.active, 'aria-label': t('Faol') });
+    const save = el('button', { class: 'btn small pri', type: 'button', 'data-test': 'save-user' }, t('Saqlash'));
     save.addEventListener('click', () => busy(save, async () => {
       try {
         await rpc('admin_set_profile', { p_user: u.id, p_role: role.value, p_active: active.checked, p_full_name: name.value });
-        toast('Foydalanuvchi saqlandi');
+        toast(t('Foydalanuvchi saqlandi'));
       } catch (e) { toast(describeError(e), true); }
     }));
     return { cells: [name, role, el('label', { class: 'check' }, active), save], u };
   });
-  return el('section', {}, title('Foydalanuvchilar'),
-    el('div', { class: 'notice' }, "Yangi foydalanuvchini Supabase'da Authentication → Users → Invite user orqali qo'shing. U bu ro'yxatda faolsiz holatda paydo bo'ladi: rolini tanlab, faollashtiring."),
+  const heads = [t('Ism'), t('Rol'), t('Faol'), ''];
+  return el('section', {}, title(t('Foydalanuvchilar')),
+    el('div', { class: 'notice' }, t("Yangi foydalanuvchini Supabase'da Authentication → Users → Invite user orqali qo'shing. U bu ro'yxatda faolsiz holatda paydo bo'ladi: rolini tanlab, faollashtiring.")),
     rows.length ? el('div', { class: 'tablewrap' }, el('table', { class: 'grid' },
-      el('thead', {}, el('tr', {}, ['Ism', 'Rol', 'Faol', ''].map((h) => el('th', {}, h)))),
-      el('tbody', {}, body.map((b) => el('tr', {}, b.cells.map((cell, i) => el('td', { 'data-label': ['Ism', 'Rol', 'Faol', ''][i] }, cell))))))) : el('div', { class: 'empty' }, "Foydalanuvchi yo'q"));
+      el('thead', {}, el('tr', {}, heads.map((h) => el('th', {}, h)))),
+      el('tbody', {}, body.map((b) => el('tr', {}, b.cells.map((cell, i) => el('td', { 'data-label': heads[i] }, cell))))))) : el('div', { class: 'empty' }, t("Foydalanuvchi yo'q")));
 }
 
 // ---------- settings: units, categories, integrity ----------
@@ -570,92 +703,93 @@ async function settingsView(c) {
   ]);
 
   const unitForm = el('div', { class: 'grid2' },
-    field('Kod (lotin, raqam)', el('input', { class: 'input', name: 'code', maxlength: 12, 'data-test': 'unit-code' })),
-    field('Nomi', el('input', { class: 'input', name: 'name', maxlength: 40 })));
+    field(t('Kod (lotin, raqam)'), el('input', { class: 'input', name: 'code', maxlength: 12, 'data-test': 'unit-code' })),
+    field(t('Nomi'), el('input', { class: 'input', name: 'name', maxlength: 40 })));
   const unitBox = el('div');
   const reloadUnits = async () => {
     const rows = await query('units', (q) => q.order('code', { ascending: true }).limit(200));
     unitBox.replaceChildren(table([
-      { label: 'Kod', render: (r) => el('b', {}, r.code) },
-      { label: 'Nomi', render: (r) => r.name },
-      { label: 'Holat', render: (r) => activeBadge(r.active) },
-    ], rows, { empty: "Birlik yo'q" }));
+      { label: t('Kod'), render: (r) => el('b', {}, r.code) },
+      { label: t('Nomi'), render: (r) => r.name },
+      { label: t('Holat'), render: (r) => activeBadge(r.active) },
+    ], rows, { empty: t("Birlik yo'q") }));
   };
-  const saveUnit = el('button', { class: 'btn pri', type: 'button', 'data-test': 'save-unit' }, "Birlik qo'shish");
+  const saveUnit = el('button', { class: 'btn pri', type: 'button', 'data-test': 'save-unit' }, t("Birlik qo'shish"));
   saveUnit.addEventListener('click', () => busy(saveUnit, async () => {
     const code = unitForm.querySelector('[name=code]').value.trim();
     const name = unitForm.querySelector('[name=name]').value.trim();
     try {
       await rpc('save_unit', { p_code: code, p_data: { name, active: true } });
-      toast('Birlik saqlandi');
+      toast(t('Birlik saqlandi'));
       await reloadUnits();
     } catch (e) { toast(describeError(e), true); }
   }));
   await reloadUnits();
 
   const catName = Object.fromEntries(categories.map((x) => [x.id, x.name]));
-  const catSel = selectEl('parent_id', [['', '— yo‘q (asosiy)'], ...categories.map((x) => [x.id, x.name])], '');
-  const catName2 = el('input', { class: 'input', maxlength: 120, 'aria-label': 'Kategoriya nomi', 'data-test': 'cat-name' });
-  const saveCat = el('button', { class: 'btn pri', type: 'button', 'data-test': 'save-cat' }, "Kategoriya qo'shish");
+  const catSel = selectEl('parent_id', [['', t('— yo‘q (asosiy)')], ...categories.map((x) => [x.id, x.name])], '');
+  const catName2 = el('input', { class: 'input', maxlength: 120, 'aria-label': t('Kategoriya nomi'), 'data-test': 'cat-name' });
+  const saveCat = el('button', { class: 'btn pri', type: 'button', 'data-test': 'save-cat' }, t("Kategoriya qo'shish"));
   saveCat.addEventListener('click', () => busy(saveCat, async () => {
     try {
       await rpc('save_category', { p_id: null, p_expected_version: null, p_data: { name: catName2.value.trim(), parent_id: catSel.value || null, active: true } });
-      toast('Kategoriya saqlandi');
+      toast(t('Kategoriya saqlandi'));
       await c.reload();
     } catch (e) { toast(describeError(e), true); }
   }));
 
-  let integrity = el('div');
-  const checkBtn = el('button', { class: 'btn', type: 'button', 'data-test': 'integrity' }, 'Tekshirish');
+  const integrity = el('div');
+  const checkBtn = el('button', { class: 'btn', type: 'button', 'data-test': 'integrity' }, t('Tekshirish'));
   checkBtn.addEventListener('click', () => busy(checkBtn, async () => {
     integrity.replaceChildren(loading());
     try {
       const rows = await rpc('check_stock_integrity');
       if (!rows.length) {
-        integrity.replaceChildren(el('div', { class: 'ok-box', role: 'status' }, 'Xatolik topilmadi: qoldiqlar harakatlar tarixiga to‘liq mos.'));
+        integrity.replaceChildren(el('div', { class: 'ok-box', role: 'status' }, t('Xatolik topilmadi: qoldiqlar harakatlar tarixiga to‘liq mos.')));
       } else {
         const pn = Object.fromEntries(products.map((p) => [p.id, p.sku]));
         const ln = Object.fromEntries(locations.map((l) => [l.id, l.code]));
-        integrity.replaceChildren(el('div', { class: 'error', role: 'alert' }, `${rows.length} ta nomuvofiqlik topildi. Administrator bilan bog‘laning.`),
+        integrity.replaceChildren(el('div', { class: 'error', role: 'alert' }, t('{n} ta nomuvofiqlik topildi. Administrator bilan bog‘laning.', { n: rows.length })),
           table([
-            { label: 'Tovar', render: (r) => pn[r.mismatch_product_id] || r.mismatch_product_id },
-            { label: 'Joy', render: (r) => ln[r.mismatch_location_id] || r.mismatch_location_id },
-            { label: 'Qoldiq', num: true, render: (r) => fmtQty(r.balance_qty) },
-            { label: 'Harakatlar yig‘indisi', num: true, render: (r) => fmtQty(r.ledger_qty) },
+            { label: t('Tovar'), render: (r) => pn[r.mismatch_product_id] || r.mismatch_product_id },
+            { label: t('Joy'), render: (r) => ln[r.mismatch_location_id] || r.mismatch_location_id },
+            { label: t('Qoldiq'), num: true, render: (r) => fmtQty(r.balance_qty) },
+            { label: t('Harakatlar yig‘indisi'), num: true, render: (r) => fmtQty(r.ledger_qty) },
           ], rows));
       }
     } catch (e) { integrity.replaceChildren(errorBox(e)); }
   }));
 
-  return el('section', {}, title('Sozlamalar'),
-    el('div', { class: 'panel' }, el('h2', {}, 'Birliklar'), unitBox,
+  return el('section', {}, title(t('Sozlamalar')),
+    el('div', { class: 'panel' }, el('h2', {}, t('Birliklar')), unitBox,
       el('div', { class: 'toolbar' }, unitForm), saveUnit),
-    el('div', { class: 'panel' }, el('h2', {}, 'Kategoriyalar'),
+    el('div', { class: 'panel' }, el('h2', {}, t('Kategoriyalar')),
       el('div', { class: 'tablewrap' }, table([
-        { label: 'Nomi', render: (r) => r.name },
-        { label: 'Ota kategoriya', render: (r) => catName[r.parent_id] || '—' },
-        { label: 'Holat', render: (r) => activeBadge(r.active) },
-      ], categories, { empty: "Kategoriya yo'q" })),
-      el('div', { class: 'grid2' }, field('Nomi', catName2), field('Ota kategoriya', catSel)),
+        { label: t('Nomi'), render: (r) => r.name },
+        { label: t('Ota kategoriya'), render: (r) => catName[r.parent_id] || '—' },
+        { label: t('Holat'), render: (r) => activeBadge(r.active) },
+      ], categories, { empty: t("Kategoriya yo'q") })),
+      el('div', { class: 'grid2' }, field(t('Nomi'), catName2), field(t('Ota kategoriya'), catSel)),
       el('div', { class: 'actions' }, saveCat)),
-    admin ? el('div', { class: 'panel' }, el('h2', {}, 'Qoldiq tekshiruvi'),
-      el('p', { class: 'muted' }, 'Har bir joydagi qoldiq harakatlar tarixining yig‘indisiga mosligini tekshiradi.'),
+    admin ? el('div', { class: 'panel' }, el('h2', {}, t('Qoldiq tekshiruvi')),
+      el('p', { class: 'muted' }, t('Har bir joydagi qoldiq harakatlar tarixining yig‘indisiga mosligini tekshiradi.')),
       checkBtn, integrity) : null);
 }
 
 // ---------- routes ----------
+// Titles are getters, so the menu and the page title follow the language chosen at the moment they are read.
 export const ROUTES = [
-  { id: 'dashboard', title: 'Bosh sahifa', min: 'viewer', render: dashboard },
-  { id: 'stock', title: 'Qoldiq', min: 'viewer', render: stockView },
-  { id: 'receive', title: 'Kirim', min: 'operator', render: (c) => docForm(c, 'receipt') },
-  { id: 'dispatch', title: 'Chiqim', min: 'operator', render: (c) => docForm(c, 'dispatch') },
-  { id: 'transfer', title: "Ko'chirish", min: 'operator', render: (c) => docForm(c, 'transfer') },
-  { id: 'adjust', title: 'Tuzatish', min: 'manager', render: (c) => docForm(c, 'adjustment') },
-  { id: 'documents', title: 'Hujjatlar', min: 'viewer', render: documentsView },
-  { id: 'products', title: 'Tovarlar', min: 'viewer', render: productsView },
-  { id: 'locations', title: 'Skladlar va joylar', min: 'viewer', render: locationsView },
-  { id: 'partners', title: 'Hamkorlar', min: 'viewer', render: partnersView },
-  { id: 'activity', title: 'Faollik jurnali', min: 'manager', render: activityView },
-  { id: 'settings', title: 'Sozlamalar', min: 'manager', render: settingsView },
-  { id: 'users', title: 'Foydalanuvchilar', min: 'admin', render: usersView },
+  { id: 'dashboard', get title() { return t('Bosh sahifa'); }, min: 'viewer', render: dashboard },
+  { id: 'stock', get title() { return t('Qoldiq'); }, min: 'viewer', render: stockView },
+  { id: 'receive', get title() { return t('Kirim'); }, min: 'operator', render: (c) => docForm(c, 'receipt') },
+  { id: 'dispatch', get title() { return t('Chiqim'); }, min: 'operator', render: (c) => docForm(c, 'dispatch') },
+  { id: 'transfer', get title() { return t("Ko'chirish"); }, min: 'operator', render: (c) => docForm(c, 'transfer') },
+  { id: 'adjust', get title() { return t('Tuzatish'); }, min: 'manager', render: (c) => docForm(c, 'adjustment') },
+  { id: 'documents', get title() { return t('Hujjatlar'); }, min: 'viewer', render: documentsView },
+  { id: 'products', get title() { return t('Tovarlar'); }, min: 'viewer', render: productsView },
+  { id: 'locations', get title() { return t('Skladlar va joylar'); }, min: 'viewer', render: locationsView },
+  { id: 'partners', get title() { return t('Hamkorlar'); }, min: 'viewer', render: partnersView },
+  { id: 'activity', get title() { return t('Faollik jurnali'); }, min: 'manager', render: activityView },
+  { id: 'settings', get title() { return t('Sozlamalar'); }, min: 'manager', render: settingsView },
+  { id: 'users', get title() { return t('Foydalanuvchilar'); }, min: 'admin', render: usersView },
 ];

@@ -178,3 +178,11 @@ table.grid tr.clickable:hover td { background: var(--blue-soft); }
   .nav a { padding: 11px 12px; }
   .view { grid-area: view; }
 }
+
+/* Language choice (login screen and menu). */
+.nav-lang { display: flex; flex: 0 0 auto; align-items: center; padding: 4px 2px; }
+.nav-lang .tabs { margin: 0; }
+.login .lang-switch { margin: 18px 0 0; }
+
+/* Action buttons inside a table cell (warehouse rows). */
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }

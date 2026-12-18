@@ -1,9 +1,10 @@
-// App shell: boot, sign-in, role-aware navigation, hash router, live stock updates.
+// App shell: boot, sign-in, role-aware navigation, hash router, live stock updates, interface language.
 import { CONFIG } from './config.js';
 import { readStored, saveConnection } from './connection.js';
 import { sb, query, describeError, AppError } from './api.js';
 import { ROUTES, can, roleLabel } from './views.js';
 import { el, field, errorBox, toast, busy, debounce } from './ui.js';
+import { t, setLang, getLang, applyStatic, LANGS } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const LIVE_ROUTES = ['dashboard', 'stock', 'documents'];
@@ -15,20 +16,50 @@ const state = {
   renderToken: 0,
   loadToken: 0,
   channel: null,
+  boot: null, // the screen shown before sign-in, so a language change can draw it again
 };
 
 const configured = () => !/YOUR-PROJECT-REF|YOUR-ANON-KEY/.test(CONFIG.supabaseUrl + CONFIG.supabaseAnonKey);
 
-function showBoot(node) {
+// view is a function that returns the screen's DOM node.
+function showBoot(view) {
+  state.boot = view;
   $('app').hidden = true;
   const boot = $('boot');
   boot.hidden = false;
-  boot.replaceChildren(node);
+  boot.replaceChildren(view());
 }
 
 function showApp() {
   $('boot').hidden = true;
   $('app').hidden = false;
+}
+
+// ---------- language ----------
+// Two buttons; the current language is pressed. Changing it redraws the screen that is on show.
+function langSwitch() {
+  const cur = getLang();
+  return el('div', { class: 'tabs lang-switch', role: 'group', 'aria-label': t('Til') },
+    LANGS.map(([code, label]) => el('button', { type: 'button', 'aria-pressed': String(code === cur), 'data-lang': code,
+      onclick: () => changeLang(code) }, label)));
+}
+
+function changeLang(code) {
+  setLang(code); // also translates the static text in index.html
+  if (state.profile) {
+    setWho();
+    buildNav();
+    route();
+  } else if (state.boot) {
+    showBoot(state.boot);
+  }
+}
+
+function setWho() {
+  const p = state.profile;
+  if (!p) return;
+  $('whoName').textContent = p.full_name;
+  $('whoRole').textContent = roleLabel(p.role);
 }
 
 // ---------- screens shown before the app ----------
@@ -39,11 +70,11 @@ function setupScreen({ canCancel = false } = {}) {
     value: cur.supabaseUrl || '', placeholder: 'https://abcdefgh.supabase.co',
     autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: 'url' });
   const key = el('input', { class: 'input', type: 'text', name: 'key', required: true, 'data-test': 'setup-key',
-    value: cur.supabaseAnonKey || '', placeholder: 'eyJ… yoki sb_publishable_…',
+    value: cur.supabaseAnonKey || '', placeholder: t('eyJ… yoki sb_publishable_…'),
     autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   const realtime = el('input', { type: 'checkbox', name: 'realtime', 'data-test': 'setup-realtime', checked: cur.realtime !== false });
   const msgBox = el('div', {});
-  const btn = el('button', { class: 'btn pri', type: 'submit', 'data-test': 'setup-save' }, 'Saqlash va ulanish');
+  const btn = el('button', { class: 'btn pri', type: 'submit', 'data-test': 'setup-save' }, t('Saqlash va ulanish'));
   const form = el('form', { class: 'dlgform', novalidate: true,
     onsubmit: (e) => {
       e.preventDefault();
@@ -53,25 +84,26 @@ function setupScreen({ canCancel = false } = {}) {
       btn.disabled = true;
       location.reload();
     } },
-    field('Loyiha manzili (URL)', url, 'Supabase: Project Settings → API → Project URL'),
-    field('Anon (public) kalit', key, "Supabase: Project Settings → API → anon public yoki publishable kalit. Maxfiy (service_role / secret) kalitni kiritmang."), // check-secrets:allow
-    el('label', { class: 'field check' }, realtime, el('span', {}, 'Jonli yangilanish (Realtime) yoqilsin')),
+    field(t('Loyiha manzili (URL)'), url, t('Supabase: Project Settings → API → Project URL')),
+    field('Anon (public) kalit', key, t("Supabase: Project Settings → API → anon public yoki publishable kalit. Maxfiy (service_role / secret) kalitni kiritmang.")), // check-secrets:allow
+    el('label', { class: 'field check' }, realtime, el('span', {}, t('Jonli yangilanish (Realtime) yoqilsin'))),
     msgBox,
     el('div', { class: 'actions' },
-      canCancel ? el('button', { class: 'btn', type: 'button', onclick: () => showBoot(loginScreen()) }, 'Bekor qilish') : null,
+      canCancel ? el('button', { class: 'btn', type: 'button', onclick: () => showBoot(() => loginScreen()) }, t('Bekor qilish')) : null,
       btn));
   return el('div', { class: 'login' },
     el('div', { class: 'brand-big' }, el('img', { src: 'logo.png', alt: '' }), el('span', {}, 'ANSEL UZ — Ombor')),
-    el('h1', { class: 'h-sm' }, canCancel ? 'Server sozlamalari' : 'Birinchi sozlash'),
-    el('p', { class: 'muted' }, "Ilovani ulash uchun Supabase loyihangiz manzili va anon kalitini kiriting. Ma'lumotlar faqat shu qurilmada saqlanadi."),
-    form);
+    el('h1', { class: 'h-sm' }, canCancel ? t('Server sozlamalari') : t('Birinchi sozlash')),
+    el('p', { class: 'muted' }, t("Ilovani ulash uchun Supabase loyihangiz manzili va anon kalitini kiriting. Ma'lumotlar faqat shu qurilmada saqlanadi.")),
+    form,
+    langSwitch());
 }
 
 function loginScreen(message = '') {
   const email = el('input', { class: 'input', type: 'email', name: 'email', autocomplete: 'username', required: true, 'data-test': 'email', inputmode: 'email' });
   const pass = el('input', { class: 'input', type: 'password', name: 'password', autocomplete: 'current-password', required: true, 'data-test': 'password' });
   const msgBox = el('div', {}, message ? errorBox(message) : null);
-  const btn = el('button', { class: 'btn pri', type: 'submit', 'data-test': 'login' }, 'Kirish');
+  const btn = el('button', { class: 'btn pri', type: 'submit', 'data-test': 'login' }, t('Kirish'));
   const form = el('form', { class: 'dlgform', novalidate: true,
     onsubmit: (e) => {
       e.preventDefault();
@@ -82,28 +114,36 @@ function loginScreen(message = '') {
           const network = /Failed to fetch|network/i.test(error.message || '');
           // A network failure usually means the server address is wrong, the project is paused, or the phone is offline.
           msgBox.replaceChildren(errorBox(network
-            ? `${describeError(error)} Server: ${CONFIG.supabaseUrl}. Internet, manzil va Supabase loyihasi yoqilganini tekshiring.`
-            : "Email yoki parol noto'g'ri."));
+            ? `${describeError(error)} ${t('Server: {url}. Internet, manzil va Supabase loyihasi yoqilganini tekshiring.', { url: CONFIG.supabaseUrl })}`
+            : t("Email yoki parol noto'g'ri.")));
         }
       });
     } },
-    field('Email', email), field('Parol', pass), msgBox,
+    field('Email', email), field(t('Parol'), pass), msgBox,
     el('div', { class: 'actions' }, btn));
   return el('div', { class: 'login' },
     el('div', { class: 'brand-big' }, el('img', { src: 'logo.png', alt: '' }), el('span', {}, 'ANSEL UZ — Ombor')),
-    el('p', { class: 'muted' }, "Hisob ma'muriyat tomonidan yaratiladi. O'z-o'zidan ro'yxatdan o'tish yopiq."),
+    el('p', { class: 'muted' }, t("Hisob ma'muriyat tomonidan yaratiladi. O'z-o'zidan ro'yxatdan o'tish yopiq.")),
     form,
     el('div', { class: 'actions' },
       el('button', { class: 'btn ghost small', type: 'button', 'data-test': 'server-settings',
-        onclick: () => showBoot(setupScreen({ canCancel: true })) }, 'Server sozlamalari')));
+        onclick: () => showBoot(() => setupScreen({ canCancel: true })) }, t('Server sozlamalari'))),
+    langSwitch());
 }
 
 function blockedScreen(profile) {
   const who = profile?.full_name ? `${profile.full_name}, ` : '';
   return el('div', { class: 'login' },
-    el('h1', { class: 'h-sm' }, 'Hisob faollashtirilmagan'),
-    el('p', {}, `${who}hisobingiz hali faollashtirilmagan. Administrator rolni belgilab, hisobni faollashtirgandan so'ng qayta kiring.`),
-    el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: signOut }, 'Chiqish')));
+    el('h1', { class: 'h-sm' }, t('Hisob faollashtirilmagan')),
+    el('p', {}, t("{who}hisobingiz hali faollashtirilmagan. Administrator rolni belgilab, hisobni faollashtirgandan so'ng qayta kiring.", { who })),
+    el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: signOut }, t('Chiqish'))));
+}
+
+function profileErrorScreen(user, e) {
+  return el('div', { class: 'login' }, errorBox(e),
+    el('div', { class: 'actions' },
+      el('button', { class: 'btn pri', type: 'button', onclick: () => loadProfile(user) }, t('Qayta urinish')),
+      el('button', { class: 'btn', type: 'button', onclick: signOut }, t('Chiqish'))));
 }
 
 // ---------- auth and profile ----------
@@ -113,25 +153,20 @@ async function loadProfile(user) {
     const rows = await query('profiles', (q) => q.eq('id', user.id).limit(1));
     if (token !== state.loadToken) return;
     const profile = rows[0];
-    if (!profile) throw new AppError('not_found', "Profil topilmadi. Administrator bilan bog'laning.");
+    if (!profile) throw new AppError('not_found', t("Profil topilmadi. Administrator bilan bog'laning."));
     state.user = user;
     state.profile = profile;
-    if (!profile.active) { showBoot(blockedScreen(profile)); return; }
+    if (!profile.active) { showBoot(() => blockedScreen(profile)); return; }
     enterApp();
   } catch (e) {
     if (token !== state.loadToken) return;
     if (e.code === 'not_signed_in') { await signOut(); return; }
-    showBoot(el('div', { class: 'login' }, errorBox(e),
-      el('div', { class: 'actions' },
-        el('button', { class: 'btn pri', type: 'button', onclick: () => loadProfile(user) }, 'Qayta urinish'),
-        el('button', { class: 'btn', type: 'button', onclick: signOut }, 'Chiqish'))));
+    showBoot(() => profileErrorScreen(user, e));
   }
 }
 
 function enterApp() {
-  const p = state.profile;
-  $('whoName').textContent = p.full_name;
-  $('whoRole').textContent = roleLabel(p.role);
+  setWho();
   buildNav();
   showApp();
   subscribe();
@@ -150,14 +185,14 @@ function teardown() {
 
 async function signOut() {
   teardown();
-  showBoot(loginScreen());
+  showBoot(() => loginScreen());
   await sb.auth.signOut().catch(() => {});
 }
 
 // Supabase calls inside this callback can wait on the auth lock, so the work is deferred.
 sb.auth?.onAuthStateChange?.((event, session) => {
   if (!configured()) return;
-  if (!session) { if (state.user || event === 'SIGNED_OUT') { teardown(); } showBoot(loginScreen()); return; }
+  if (!session) { if (state.user || event === 'SIGNED_OUT') { teardown(); } showBoot(() => loginScreen()); return; }
   if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') return;
   if (event === 'SIGNED_IN' && state.user?.id === session.user.id && state.profile) return;
   setTimeout(() => loadProfile(session.user), 0);
@@ -166,8 +201,9 @@ sb.auth?.onAuthStateChange?.((event, session) => {
 // ---------- navigation ----------
 function buildNav() {
   const role = state.profile.role;
-  $('nav').replaceChildren(...ROUTES.filter((r) => can(role, r.min)).map((r) =>
-    el('a', { href: '#/' + r.id, 'data-route': r.id, onclick: closeNav }, r.title)));
+  const links = ROUTES.filter((r) => can(role, r.min)).map((r) =>
+    el('a', { href: '#/' + r.id, 'data-route': r.id, onclick: closeNav }, r.title));
+  $('nav').replaceChildren(...links, el('div', { class: 'nav-lang' }, langSwitch()));
 }
 
 function openNav() {
@@ -191,7 +227,7 @@ async function route() {
   let r = ROUTES.find((x) => x.id === wanted) || ROUTES[0];
   if (!can(state.profile.role, r.min)) {
     r = ROUTES[0];
-    toast("Bu bo'lim sizning rolingizga ochiq emas.", true);
+    toast(t("Bu bo'lim sizning rolingizga ochiq emas."), true);
   }
   if (location.hash !== '#/' + r.id) history.replaceState(null, '', '#/' + r.id);
   state.route = r.id;
@@ -200,7 +236,7 @@ async function route() {
     else a.removeAttribute('aria-current');
   }
   document.title = `${r.title} — ANSEL UZ`;
-  $('view').replaceChildren(el('p', { class: 'muted', role: 'status' }, 'Yuklanmoqda…'));
+  $('view').replaceChildren(el('p', { class: 'muted', role: 'status' }, t('Yuklanmoqda…')));
   const c = { role: state.profile.role, user: state.user, reload: () => route() };
   try {
     const node = await r.render(c);
@@ -236,6 +272,7 @@ function unsubscribe() {
 }
 
 // ---------- boot ----------
+applyStatic(); // the static text in index.html follows the saved language
 $('logoutBtn').addEventListener('click', signOut);
 $('menuBtn').addEventListener('click', () => ($('nav').classList.contains('open') ? closeNav() : openNav()));
 window.addEventListener('hashchange', route);
@@ -252,4 +289,4 @@ NativeApp?.addListener?.('backButton', () => {
   NativeApp.exitApp?.();
 });
 
-if (!configured()) showBoot(setupScreen());
+if (!configured()) showBoot(() => setupScreen());

@@ -421,6 +421,62 @@ async function main() {
       expect(!/Foydalanuvchilar/.test(await M.textContent('#nav')), 'manager sees user management');
     });
 
+    await check('sign-in screen offers Uzbek and Russian; the choice is kept after a reload', async () => {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, locale: 'uz-UZ' });
+      const page = await ctx.newPage();
+      await page.goto(gw.url + '/');
+      await page.waitForSelector('[data-test=login]');
+      await page.click('.lang-switch button[data-lang=ru]');
+      await page.waitForFunction(() => document.querySelector('[data-test=login]')?.textContent === 'Войти');
+      await page.reload();
+      await page.waitForSelector('[data-test=login]');
+      expect((await page.textContent('[data-test=login]')) === 'Войти', 'the Russian choice was not kept after a reload');
+      await page.click('.lang-switch button[data-lang=uz]');
+      await page.waitForFunction(() => document.querySelector('[data-test=login]')?.textContent === 'Kirish');
+      await ctx.close();
+    });
+
+    await check('signed-in manager switches to Russian: menu, titles and role names change; the choice survives a reload', async () => {
+      const ru = await openAs(browser, 'manager@test.local');
+      const P = ru.page;
+      await P.click('.nav-lang button[data-lang=ru]');
+      await P.waitForFunction(() => document.querySelector('#nav a[data-route=dashboard]')?.textContent === 'Главная');
+      expect((await P.textContent('#whoRole')) === 'Менеджер', 'role name not translated');
+      expect((await P.textContent('#logoutBtn')) === 'Выйти', 'top bar not translated');
+      await P.reload();
+      await P.waitForSelector('#app:not([hidden])', { timeout: 15000 });
+      await go(P, 'locations', 'Склады');
+      expect(await P.locator('button:has-text("Открыть")').count() > 0, 'warehouse buttons are not in Russian');
+      await P.click('.nav-lang button[data-lang=uz]');
+      await waitText(P, '#view h1', /Skladlar/);
+      await ru.ctx.close();
+    });
+
+    await check('warehouse M1: a manager adds row A-03, puts 7 of TEST-1 into it as a receipt, and the row shows it', async () => {
+      const P = mg.page;
+      await go(P, 'locations', 'Skladlar');
+      await P.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
+      await waitText(P, '#view h1', /Sklad: Asosiy sklad/);
+      await P.click('[data-test=new-row]');
+      await P.waitForSelector('#dlg[open] input[name=code]');
+      await P.fill('#dlg input[name=code]', 'A-03');
+      await P.fill('#dlg input[name=name]', 'Qator A, 3-rafa');
+      await P.click('#dlg button[type=submit]');
+      await P.waitForSelector('#view td:has-text("A-03")');
+      await P.locator('tr', { hasText: 'A-03' }).locator('[data-test=add-to-row]').click();
+      await P.waitForSelector('#dlg[open] [data-test=add-product-search]');
+      await P.fill('#dlg [data-test=add-product-search]', 'TEST-1');
+      await P.waitForFunction(() => !!document.querySelector('#dlg select[data-test=add-product-select]')?.value);
+      await P.fill('#dlg [data-test=add-qty]', '7');
+      await clearToast(P);
+      await P.click('#dlg button[type=submit]');
+      await waitText(P, '#toast', /Saqlandi: KIR-/);
+      await waitDb(() => dbStock('A-03'), 7, 'A-03 after the row receipt');
+      await P.locator('tr', { hasText: 'A-03' }).locator('[data-test=open-row]').click();
+      await waitText(P, '[data-test=row-panel]', /TEST-1/);
+      await waitText(P, '[data-test=row-qty]', /^7 /);
+    });
+
     await check('stale edit is refused: second save of the same product shows the conflict message', async () => {
       const p2 = await mg.ctx.newPage();
       await watch(p2, mg.errors, 'manager-tab2');
@@ -457,6 +513,15 @@ async function main() {
       await V.waitForSelector('#dlg[open]');
       await waitText(V, '#dlg', /TEST-1/);
       await V.click('#dlg button[type=submit]');
+    });
+
+    await check('viewer opens a warehouse and sees its rows, without add buttons', async () => {
+      await go(V, 'locations', 'Skladlar');
+      await V.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
+      await waitText(V, '#view h1', /Sklad: Asosiy sklad/);
+      await waitText(V, '#view', /A-03/);
+      expect(await V.locator('[data-test=new-row], [data-test=add-to-row], [data-test=add-product-row]').count() === 0,
+        'viewer sees add buttons inside a warehouse');
     });
 
     // ---------- 6. admin: users, last-admin guard, integrity, history ----------
@@ -652,8 +717,9 @@ async function main() {
       const total = Number((await db.query(
         `select coalesce(sum(b.qty), 0) as q from stock_balances b join products p on p.id = b.product_id
           where p.sku = 'TEST-1'`)).rows[0].q);
-      // UI flows: +10 -4 +3 -2 (moves stay in the total) -1 = 8; the API receipt adds 1 once = 9
-      expect(total === 9, `total ${total}, expected 9`);
+      // UI flows: +10 -4 +3 -2 (moves stay in the total) -1 = 8; the API receipt adds 1 once = 9;
+      // the row receipt in warehouse M1 (row A-03) adds 7 = 16
+      expect(total === 16, `total ${total}, expected 16`);
       // The integrity check is admin-only, so it runs through the API as the admin, the way the app calls it.
       const integrity = await rpc('check_stock_integrity', {}, adT);
       expect(integrity.status === 200 && Array.isArray(integrity.json) && integrity.json.length === 0,

@@ -1,5 +1,6 @@
 // Small DOM helpers. Text always goes through textContent, never innerHTML, so data cannot inject markup.
 import { describeError } from './api.js';
+import { t } from './i18n.js';
 
 export function el(tag, props = {}, ...kids) {
   const node = document.createElement(tag);
@@ -45,15 +46,7 @@ export function fmtDate(iso) {
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export const DOC_LABEL = {
-  receipt: 'Kirim',
-  dispatch: 'Chiqim',
-  transfer: "Ko'chirish",
-  adjustment: 'Tuzatish',
-  opening: "Boshlang'ich qoldiq",
-};
-
-export function table(cols, rows, { rowProps, empty = "Ma'lumot yo'q" } = {}) {
+export function table(cols, rows, { rowProps, empty = t("Ma'lumot yo'q") } = {}) {
   if (!rows.length) return el('div', { class: 'empty' }, empty);
   const head = el('thead', {}, el('tr', {}, cols.map((c) => el('th', { class: c.num ? 'num' : '' }, c.label))));
   const body = el('tbody', {}, rows.map((r) => el('tr', rowProps ? rowProps(r) : {},
@@ -62,11 +55,11 @@ export function table(cols, rows, { rowProps, empty = "Ma'lumot yo'q" } = {}) {
 }
 
 export function toast(message, bad = false) {
-  const t = document.getElementById('toast');
-  t.textContent = message;
-  t.className = 'toast show' + (bad ? ' bad' : '');
+  const node = document.getElementById('toast');
+  node.textContent = message;
+  node.className = 'toast show' + (bad ? ' bad' : '');
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { t.className = 'toast'; }, 3600);
+  toast.timer = setTimeout(() => { node.className = 'toast'; }, 3600);
 }
 
 export function errorBox(err) {
@@ -74,11 +67,11 @@ export function errorBox(err) {
 }
 
 // Opens a modal form. onSubmit(formData) may throw; the message is shown in the dialog and the dialog stays open.
-export function openDialog({ title, body, submitLabel = 'Saqlash', onSubmit, wide = false }) {
+export function openDialog({ title, body, submitLabel = t('Saqlash'), onSubmit, wide = false }) {
   const dlg = document.getElementById('dlg');
   const err = el('div', { class: 'error', role: 'alert', hidden: true });
   const submit = el('button', { type: 'submit', class: 'btn pri' }, submitLabel);
-  const cancel = el('button', { type: 'button', class: 'btn ghost', onclick: () => dlg.close() }, 'Bekor qilish');
+  const cancel = el('button', { type: 'button', class: 'btn ghost', onclick: () => dlg.close() }, t('Bekor qilish'));
   const form = el('form', { class: 'dlgform', novalidate: true, autocomplete: 'off' },
     el('h2', {}, title), body, err, el('div', { class: 'actions' }, cancel, submit));
   if (wide) dlg.style.width = 'min(980px, calc(100vw - 24px))';
@@ -118,6 +111,6 @@ export async function busy(button, fn) {
 }
 
 export function debounce(fn, ms = 250) {
-  let t;
-  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+  let timer;
+  return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
 }

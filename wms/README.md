@@ -172,11 +172,13 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 46 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && npm install && node run.mjs            # 50 checks: real app in Chromium, test gateway, API security
 cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. mobile/www
 cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
 cd tests/e2e && node import-test.mjs                   # 10 checks: artifact import, chunks, repeat safety
 cd tests/e2e && node backup-roundtrip.mjs              # 4 checks: backup.sh and restore.sh round trip
+cd tests/e2e && node load-check.mjs                    # a year of work for ~400 products: timings (LOAD_DOCS=2000 for a quick run)
+node scripts/check-i18n.mjs                           # every Uzbek text the app shows has a Russian translation
 node scripts/check-secrets.mjs                         # no secrets in app/
 ```
 
@@ -200,7 +202,15 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
 - First launch: the setup screen asks for the URL and the anon key; plain http on a public host is refused; a
   secret (`service_role`) key is refused and never stored, even when planted in storage; saved values reopen
   in "Server sozlamalari"; the Realtime choice is kept.
-- The same 46 checks pass against the web copy packaged into the apps (`mobile/www`), and with only the CSP inside
+- Interface language: Uzbek (default) and Russian, chosen on the sign-in screen or in the menu and kept on the device.
+  The check `scripts/check-i18n.mjs` finds no text without a Russian translation.
+- Warehouses: open a warehouse, add a row (place), put a product into a row as a receipt, see the products of a row.
+  A viewer sees the rows, without the add buttons.
+- Load (local PostgreSQL 16, `tests/e2e/load-check.mjs`): 400 products, 20 places, one year of work (36,500 documents
+  of 10 lines, 365,000 lines). One document posts in about 3.4 ms on average (95% under 4.5 ms). The 8,000-row stock
+  list loads in about 0.2 s, the whole-ledger balance check in about 0.1 s, the ledger takes about 100 MB on disk.
+  These numbers come from the build container, not from Supabase; the network to a phone adds the larger delay.
+- The same 50 checks pass against the web copy packaged into the apps (`mobile/www`), and with only the CSP inside
   `index.html` (no server headers), which is the case inside the apps.
 - Android back button: a stand-in for the Capacitor App plugin closes the menu, returns to the dashboard, then leaves.
 - Artifact import and the backup round trip (see section 10).
@@ -221,10 +231,13 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
   indicator spacing, the keyboard, and the WebView on different Android versions.
 - The iOS app. There is no Mac here, so the iOS project was generated and checked but never compiled, signed or run.
   Expect small Xcode issues on the first build (signing, bundle identifier); section 14 lists the steps.
-- The publishable key format (`sb_publishable_…`) with the bundled supabase-js 2.120.1. Use the legacy anon key
-  if the sign-in fails with a publishable key, and report it.
-- Load. The design targets thousands of products and documents; it was not benchmarked. The app reads lists
-  in pages of 1000 rows (the Supabase API default limit) and shows a warning when a stock list is cut.
+- The publishable key (`sb_publishable_…`) in the browser client. The REST and Auth endpoints of a real project accepted it
+  in both headers (checked with curl), but the bundled supabase-js 2.120.1 with it was not tested in a browser against
+  a real project. Use the legacy anon key if the sign-in fails with a publishable key, and report it.
+- The Russian texts were written by the developer, not by a professional translator. A Russian speaker should read
+  them through; they are all in `app/js/i18n-ru.js`. Product names, units and categories stay as they were typed.
+- Load on the real Supabase project and over mobile networks: only the local database was measured (see above).
+  The app reads lists in pages of 1000 rows (the Supabase API default limit) and shows a warning when a stock list is cut.
 
 ## 12. Not in Phase 1 (planned next)
 
@@ -255,7 +268,7 @@ One build works with any Supabase project: each phone asks once for the project 
 
 **Identity, keep these:** the bundle/application ID is `uz.anseluz.ombor` on both platforms and the name is
 "ANSEL Ombor". Sign every Android release with the same key: phones can only update an app signed with the same
-key. Version 1.0.2 has `versionCode` 3 on Android; raise the version for every new build.
+key. Version 1.0.3 has `versionCode` 4 on Android; raise the version for every new build.
 
 **Upgrading from version 1.0.0 (the first APK):** the app now runs on a different internal address, so the saved
 server settings and sign-in are not carried over. Each user enters the URL and anon key once and signs in again.
@@ -314,7 +327,7 @@ Ways to give the app to the team (choose one):
 - **Without an Apple account:** open the HTTPS address of the web app (section 6) in Safari, then Share → Add to Home
   Screen. This uses the same app and data, with an icon on the home screen, but it is not a store app.
 
-Each upload needs a higher build number (`CURRENT_PROJECT_VERSION`); set the version (`MARKETING_VERSION`) to 1.0.2
+Each upload needs a higher build number (`CURRENT_PROJECT_VERSION`); set the version (`MARKETING_VERSION`) to 1.0.3
 for this release. If App Store Connect reports a missing privacy manifest, add a `PrivacyInfo.xcprivacy` file in
 Xcode (the Capacitor packages provide their own).
 
