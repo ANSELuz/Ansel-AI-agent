@@ -127,6 +127,7 @@ span.ph{width:44px;height:44px}
 .meter.warn i{background:var(--amber)}
 .meter.bad i{background:var(--red)}
 .stat.u b{font-size:18px;white-space:nowrap}
+.aitext{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin:10px 0 0;line-height:1.55}
 @media (max-width:760px){
   .stats{grid-template-columns:repeat(2,1fr)}
   .brand small{display:none}
@@ -177,7 +178,7 @@ const photoTag = (i, cls = 'th') => isPhoto(i.photo) ? `<img class="${cls}" src=
 const qtyText = (h, unit) => { if (h.qty === null || h.qty === undefined) return '—'; const q = h.qty; const sign = q > 0 ? '+' : q < 0 ? '−' : ''; return `${sign}${num(Math.abs(q))} ${esc(h.unit || unit || '')}${h.action === 'update' ? ' (tuzatish)' : ''}`; };
 const qtyCls = h => (h.qty > 0 ? 'plus' : h.qty < 0 ? 'minus' : '');
 
-const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null, ro: false, usage: null, restore: null, arcYears: 2, arc: null };
+const S = { wh: [], rows: [], items: [], log: [], snaps: [], curWh: null, openRow: null, view: 'rows', q: '', lowOnly: false, logWh: 'all', logAct: 'all', ready: {}, err: '', slow: false, dbChecked: false, viewItem: null, hist: null, ro: false, usage: null, restore: null, arcYears: 2, arc: null, allLog: null, allLogAt: null, anaDays: 30, aiText: '', aiBusy: false };
 let db = null, dl = null, ME = '', modalClosable = true, closeHook = null;
 try { ME = (localStorage.getItem('ansel-uz-user') || '').trim(); } catch {}
 const useCap = async n => { try { return (await window.claude?.use?.(n)) ?? null; } catch { return null; } };
@@ -229,7 +230,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalClosa
 
 /* ---------- data helpers ---------- */
 const norm = d => ({ id: d.id, ...d.data() });
-const normItem = d => { const x = norm(d); x.qty = Number(x.qty) || 0; x.minQty = Number(x.minQty) || 0; x.photo = x.photo || ''; x.note = x.note || ''; x.code = x.code || ''; return x; };
+const normItem = d => { const x = norm(d); x.qty = Number(x.qty) || 0; x.minQty = Number(x.minQty) || 0; x.photo = x.photo || ''; x.note = x.note || ''; x.code = x.code || ''; x.costPrice = Number(x.costPrice) || 0; x.salePrice = Number(x.salePrice) || 0; return x; };
 const curWhObj = () => S.wh.find(w => w.id === S.curWh);
 const whName = id => S.wh.find(w => w.id === id)?.name || '—';
 const rowName = id => S.rows.find(r => r.id === id)?.name || '—';
@@ -242,16 +243,16 @@ const holat = i => { const t = holatTxt(i); return `<span class="badge ${t === '
 const who = (n, t) => `${esc(n || '—')}<br><small>${fmtDT(t)}</small>`;
 const empty = m => `<div class="empty">${esc(m)}</div>`;
 
-async function logAct({ action, entity, name, detail = '', whId = '', whName: wn, itemId = '', delta = null, after = null, unit = '' }) {
+async function logAct({ action, entity, name, detail = '', whId = '', whName: wn, itemId = '', delta = null, after = null, unit = '', price = null, cost = null, profit = null }) {
+  const n = v => v === null || v === undefined || v === '' ? null : round3(Number(v));
   try {
     await db.collection('log').doc().set({
       at: new Date().toISOString(), by: ME, action, entity,
       name: String(name || ''), detail: String(detail || ''),
       warehouseId: whId || '', whName: wn ?? whName(whId),
       itemId: itemId || '',
-      qty: delta === null || delta === undefined ? null : round3(delta),
-      after: after === null || after === undefined ? null : round3(after),
-      unit: unit || ''
+      qty: n(delta), after: n(after), unit: unit || '',
+      price: n(price), cost: n(cost), profit: n(profit)
     });
   } catch (e) { toast('Tarixga yozilmadi: ' + errTxt(e), true); }
 }
@@ -332,6 +333,8 @@ function openItemForm(item, presetRow) {
     + `<label>Birlik<select name="unit">${UNITS.map(u => `<option ${(item?.unit || 'dona') === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>`
     + F(edit ? "Qoldiq (qo'lda tuzatish)" : "Boshlang'ich qoldiq", 'qty', edit ? num(item.qty) : '0', 'type="number" step="any" min="0" inputmode="decimal"')
     + F('Minimal qoldiq (shundan kamaysa ogohlantiradi)', 'minQty', item ? num(item.minQty) : '0', 'type="number" step="any" min="0" inputmode="decimal"')
+    + F("Tan narxi (bir birlik, so'm)", 'costPrice', item ? num(item.costPrice) : '0', 'type="number" step="any" min="0" inputmode="decimal"')
+    + F("Sotuv narxi (bir birlik, so'm)", 'salePrice', item ? num(item.salePrice) : '0', 'type="number" step="any" min="0" inputmode="decimal"')
     + `<label>Izoh<textarea name="note" rows="2" maxlength="300">${esc(item?.note || '')}</textarea></label>`;
   formModal(edit ? 'Tovarni tahrirlash' : "Yangi tovar qo'shish", body, 'Saqlash', fd => saveItem(fd, item));
 }
@@ -348,6 +351,8 @@ async function saveItem(fd, item) {
   if (minQty < 0) throw new Error("Minimal qoldiq manfiy bo'lmasin");
   let qtyIn = parseQty(fd.get('qty')); if (!Number.isFinite(qtyIn)) qtyIn = 0;
   if (qtyIn < 0) throw new Error("Qoldiq manfiy bo'lmasin");
+  let costPrice = parseQty(fd.get('costPrice')); if (!Number.isFinite(costPrice) || costPrice < 0) costPrice = 0;
+  let salePrice = parseQty(fd.get('salePrice')); if (!Number.isFinite(salePrice) || salePrice < 0) salePrice = 0;
   let photo = item?.photo || '';
   if (fd.get('rmPhoto')) photo = '';
   const file = fd.get('photo');
@@ -356,7 +361,7 @@ async function saveItem(fd, item) {
   const wn = curWhObj()?.name;
   if (!item) {
     const ref = db.collection('items').doc();
-    await ref.set({ warehouseId: S.curWh, rowId, name, code, unit, qty: qtyIn, minQty, note, photo, at: now, by: ME, updatedAt: now, updatedBy: ME });
+    await ref.set({ warehouseId: S.curWh, rowId, name, code, unit, qty: qtyIn, minQty, costPrice, salePrice, note, photo, at: now, by: ME, updatedAt: now, updatedBy: ME });
     await logAct({ action: 'create', entity: 'item', name, detail: `qator: ${row.name}`, whId: S.curWh, whName: wn, itemId: ref.id, delta: qtyIn, after: qtyIn, unit });
     return;
   }
@@ -372,31 +377,48 @@ async function saveItem(fd, item) {
   if (cur.unit !== unit) ch.push(`birlik: ${cur.unit} → ${unit}`);
   if (cur.rowId !== rowId) ch.push(`qator → ${row.name}`);
   if ((Number(cur.minQty) || 0) !== minQty) ch.push(`min: ${num(minQty)}`);
+  if ((Number(cur.costPrice) || 0) !== costPrice) ch.push(`tan narx: ${fmtMoney(cur.costPrice)} → ${fmtMoney(costPrice)}`);
+  if ((Number(cur.salePrice) || 0) !== salePrice) ch.push(`sotuv narxi: ${fmtMoney(cur.salePrice)} → ${fmtMoney(salePrice)}`);
   if (newQty !== curQty) ch.push(`qoldiq: ${num(curQty)} → ${num(newQty)}`);
   if (photo !== (cur.photo || '')) ch.push(photo ? 'surat yangilandi' : 'surat olib tashlandi');
   if ((cur.note || '') !== note) ch.push('izoh');
-  await ref.update({ name, code, unit, rowId, minQty, qty: newQty, note, photo, updatedAt: now, updatedBy: ME });
+  await ref.update({ name, code, unit, rowId, minQty, qty: newQty, costPrice, salePrice, note, photo, updatedAt: now, updatedBy: ME });
   if (ch.length) await logAct({ action: 'update', entity: 'item', name, detail: ch.join('; '), whId: cur.warehouseId, whName: whName(cur.warehouseId), itemId: item.id, delta: newQty !== curQty ? round3(newQty - curQty) : null, after: newQty, unit: cur.unit });
 }
 function moveForm(id, dir) {
   const it = S.items.find(i => i.id === id); if (!it) return;
+  const priceField = dir === 'in'
+    ? `<label>Bir birlik kirish narxi (tan narx, so'm)<input name="price" type="number" step="any" min="0" inputmode="decimal" value="${esc(num(it.costPrice))}"></label>`
+    : `<label>Bir birlik sotuv narxi (so'm)<input name="price" type="number" step="any" min="0" inputmode="decimal" value="${esc(num(it.salePrice))}"></label>`;
   formModal(`${dir === 'in' ? 'Kirim' : 'Chiqim'}: ${it.name}`,
     `<p class="muted">Hozirgi qoldiq: <b>${num(it.qty)} ${esc(it.unit)}</b></p>
      <label>Miqdor *<input name="q" type="number" step="any" min="0" required inputmode="decimal"></label>
+     ${priceField}
      <label>Izoh / hujjat raqami<input name="note" maxlength="200"></label>`,
     'Tasdiqlash', async fd => {
       need();
       const q = parseQty(fd.get('q'));
       if (!(q > 0)) throw new Error("Miqdor 0 dan katta bo'lsin");
+      let price = parseQty(fd.get('price')); if (!Number.isFinite(price) || price < 0) price = 0;
       const note = clean(fd.get('note'), 200);
       const ref = db.collection('items').doc(id);
       const snap = await ref.get();
       if (!snap.exists) throw new Error('Tovar topilmadi');
       const c = snap.data(); const before = Number(c.qty) || 0;
+      const oldCost = Number(c.costPrice) || 0;
       if (dir === 'out' && q > before) throw new Error(`Qoldiq yetarli emas (mavjud: ${num(before)} ${c.unit})`);
       const after = round3(dir === 'in' ? before + q : before - q);
-      await ref.update({ qty: after, updatedAt: new Date().toISOString(), updatedBy: ME });
-      await logAct({ action: dir, entity: 'item', name: c.name, detail: note, whId: c.warehouseId, whName: whName(c.warehouseId), itemId: id, delta: dir === 'in' ? q : -q, after, unit: c.unit });
+      const now = new Date().toISOString();
+      if (dir === 'in') {
+        const cost = price > 0 ? Math.round(((before * oldCost + q * price) / (before + q)) * 100) / 100 : oldCost;
+        await ref.update({ qty: after, costPrice: cost, updatedAt: now, updatedBy: ME });
+        const det = [note, price > 0 ? `kirish narxi: ${fmtMoney(price)}` : ''].filter(Boolean).join(' · ');
+        await logAct({ action: 'in', entity: 'item', name: c.name, detail: det, whId: c.warehouseId, whName: whName(c.warehouseId), itemId: id, delta: q, after, unit: c.unit, price: price > 0 ? price : null });
+      } else {
+        const profit = price > 0 && oldCost > 0 ? (price - oldCost) * q : null;
+        await ref.update({ qty: after, updatedAt: now, updatedBy: ME });
+        await logAct({ action: 'out', entity: 'item', name: c.name, detail: note, whId: c.warehouseId, whName: whName(c.warehouseId), itemId: id, delta: -q, after, unit: c.unit, price: price > 0 ? price : null, cost: oldCost > 0 ? oldCost : null, profit });
+      }
     });
 }
 function transferForm(id) {
@@ -437,7 +459,7 @@ function transferForm(id) {
       } else {
         tAfter = q;
         const tRef = db.collection('items').doc();
-        await tRef.set({ warehouseId: toWh, rowId: toRow, name: c.name, code: c.code || '', unit: c.unit, qty: q, minQty: Number(c.minQty) || 0, note: c.note || '', photo: c.photo || '', at: now, by: ME, updatedAt: now, updatedBy: ME });
+        await tRef.set({ warehouseId: toWh, rowId: toRow, name: c.name, code: c.code || '', unit: c.unit, qty: q, minQty: Number(c.minQty) || 0, costPrice: Number(c.costPrice) || 0, salePrice: Number(c.salePrice) || 0, note: c.note || '', photo: c.photo || '', at: now, by: ME, updatedAt: now, updatedBy: ME });
         targetId = tRef.id;
       }
       const after = round3(before - q);
@@ -495,6 +517,7 @@ function renderItemView() {
         <div class="muted">Kod: ${esc(it.code || '—')} · Birlik: ${esc(it.unit)}</div>
         <div class="bigq"><b>${num(it.qty)}</b> <span>${esc(it.unit)}</span> ${holat(it)}</div>
         <div class="muted">Minimal qoldiq: ${it.minQty ? num(it.minQty) : '—'} · ${esc(whName(it.warehouseId))} / ${esc(rowName(it.rowId))}</div>
+        <div class="muted">Tan narxi: <b>${fmtMoney(it.costPrice)}</b> so'm · Sotuv narxi: <b>${fmtMoney(it.salePrice)}</b> so'm</div>
         <div class="muted"><small>Qo'shdi: ${esc(it.by)} · ${fmtDT(it.at)} · Oxirgi: ${esc(it.updatedBy)} · ${fmtDT(it.updatedAt)}</small></div>
         ${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}
       </div></div>
@@ -503,9 +526,133 @@ function renderItemView() {
     ${histBlock}`;
 }
 
+/* ---------- AI yordamchi: sarf, tugash muddati, buyurtma tavsiyasi, foyda, g'ayrioddiy harakatlar ---------- */
+const MS_DAY = 864e5;
+const ANA = { lead: 7, safety: 3, cover: 30 };
+const K_OUT = 'Odatdan katta chiqim', K_IN = 'Odatdan katta kirim', K_MAN = "Qo'lda tuzatish";
+const RISK = { tugagan: ['Tugagan', 'bad'], xavfli: ['Xavfli: 1 haftada tugaydi', 'bad'], diqqat: ['Diqqat: 3 haftada tugaydi', 'warn'], harakatsiz: ['Harakatsiz', 'gray'] };
+const fmtMoney = n => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const fmtPct = n => n === null || n === undefined ? '—' : (Math.round(n * 10) / 10).toFixed(1) + '%';
+const fmtDay = t => { if (!t) return '—'; const d = new Date(t); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
+const r1 = x => Math.round(Number(x) * 100) / 100;
+const medianOf = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const sgnOf = x => x.kind === K_OUT ? '−' : x.kind === K_IN ? '+' : (x.q > 0 ? '+' : '−');
+
+async function loadAllLog() {
+  need();
+  const s = await db.collection('log').get();
+  S.allLog = s.docs.filter(d => d.exists).map(norm);
+  S.allLogAt = new Date().toISOString();
+  paintAll();
+}
+function analyze(days) {
+  const now = Date.now(), since = now - days * MS_DAY;
+  const per = new Map();
+  const st = id => { let s = per.get(id); if (!s) { s = { outQty: 0, outCount: 0, outs: [], ins: [], rev: 0, revCost: 0, costP: 0, unknown: 0 }; per.set(id, s); } return s; };
+  const manual = [];
+  for (const h of (S.allLog || [])) {
+    const t = Date.parse(h.at || '');
+    if (!(t >= since) || !h.itemId) continue;
+    const ev = { at: h.at, by: h.by, name: h.name, whName: h.whName, unit: h.unit || '' };
+    const qty = Number(h.qty);
+    if (h.action === 'out' && qty < 0) {
+      const q = -qty, s = st(h.itemId), price = Number(h.price) || 0, cost = Number(h.cost) || 0;
+      s.outQty += q; s.outCount++; s.outs.push({ ...ev, q });
+      if (price > 0) s.rev += price * q;
+      if (price > 0 && cost > 0) { s.revCost += price * q; s.costP += cost * q; } else s.unknown++;
+    } else if (h.action === 'in' && qty > 0) {
+      st(h.itemId).ins.push({ ...ev, q: qty });
+    } else if (h.action === 'update' && h.qty !== null && h.qty !== undefined && qty !== 0) {
+      manual.push({ ...ev, q: qty, note: h.detail || '' });
+    }
+  }
+  const rows = S.items.map(i => {
+    const s = per.get(i.id) || st(i.id);
+    const daily = s.outQty / days;
+    const daysLeft = daily > 0 ? i.qty / daily : null;
+    let risk = null;
+    if (i.qty <= 0) risk = 'tugagan';
+    else if (daysLeft !== null && daysLeft <= 7) risk = 'xavfli';
+    else if (daysLeft !== null && daysLeft <= 21) risk = 'diqqat';
+    else if (daily === 0) risk = 'harakatsiz';
+    return {
+      id: i.id, name: i.name, code: i.code || '', unit: i.unit, wh: whName(i.warehouseId), qty: i.qty, cost: i.costPrice, sale: i.salePrice,
+      outQty: s.outQty, outCount: s.outCount, daily, daysLeft,
+      runOut: daysLeft === null ? null : now + daysLeft * MS_DAY,
+      orderBy: daysLeft === null ? null : now + (daysLeft - ANA.lead) * MS_DAY,
+      risk, needOrder: daily > 0 && i.qty <= daily * (ANA.lead + ANA.safety),
+      orderQty: daily > 0 ? Math.max(0, Math.ceil(daily * ANA.cover - i.qty)) : 0,
+      rev: s.rev, revCost: s.revCost, profit: s.revCost - s.costP,
+      margin: s.revCost > 0 ? (s.revCost - s.costP) / s.revCost * 100 : null, unknown: s.unknown
+    };
+  });
+  const anomalies = [];
+  for (const s of per.values()) {
+    if (s.outs.length >= 4) { const m = medianOf(s.outs.map(x => x.q)); if (m > 0) s.outs.forEach(x => { if (x.q >= 3 * m) anomalies.push({ ...x, kind: K_OUT, note: `odatdagi o'rtacha: ${num(m)}` }); }); }
+    if (s.ins.length >= 4) { const m = medianOf(s.ins.map(x => x.q)); if (m > 0) s.ins.forEach(x => { if (x.q >= 3 * m) anomalies.push({ ...x, kind: K_IN, note: `odatdagi o'rtacha: ${num(m)}` }); }); }
+  }
+  manual.forEach(m => anomalies.push({ ...m, kind: K_MAN }));
+  anomalies.sort((a, b) => byAt(b, a));
+  const tot = { rev: 0, revCost: 0, costP: 0, outCount: 0, unknown: 0 };
+  for (const s of per.values()) { tot.rev += s.rev; tot.revCost += s.revCost; tot.costP += s.costP; tot.outCount += s.outCount; tot.unknown += s.unknown; }
+  tot.profit = tot.revCost - tot.costP;
+  tot.margin = tot.revCost > 0 ? tot.profit / tot.revCost * 100 : null;
+  return { days, rows, anomalies, tot };
+}
+function aiPayload(A) {
+  const pos = x => x === null || x === undefined ? null : Math.round(x * 10) / 10;
+  return {
+    davr_kun: A.days, sana: ymd(new Date()),
+    jami: { tushum_som: fmtMoney(A.tot.rev), foyda_som: fmtMoney(A.tot.profit), marja_foiz: pos(A.tot.margin), chiqimlar_soni: A.tot.outCount, narxsiz_chiqimlar: A.tot.unknown },
+    tovarlar_soni: A.rows.length,
+    tez_tugaydi: A.rows.filter(r => r.risk === 'tugagan' || r.risk === 'xavfli' || r.risk === 'diqqat').slice(0, 30).map(r => ({ tovar: r.name, qoldiq: r1(r.qty), birlik: r.unit, kunlik_sarf: r1(r.daily), yetadi_kun: r.daysLeft === null ? null : Math.max(0, Math.round(r.daysLeft)), holat: r.risk })),
+    buyurtma_kerak: A.rows.filter(r => r.needOrder).slice(0, 30).map(r => ({ tovar: r.name, qoldiq: r1(r.qty), birlik: r.unit, tavsiya_miqdor: r.orderQty, buyurtma_muddati: r.orderBy !== null && r.orderBy > Date.now() ? fmtDay(r.orderBy) : 'hozir' })),
+    eng_foydali: A.rows.filter(r => r.revCost > 0).sort((x, y) => y.profit - x.profit).slice(0, 5).map(r => ({ tovar: r.name, foyda_som: fmtMoney(r.profit), marja_foiz: pos(r.margin) })),
+    eng_kop_sotilgan: [...A.rows].sort((x, y) => y.outQty - x.outQty).slice(0, 5).map(r => ({ tovar: r.name, sarf: r1(r.outQty), birlik: r.unit })),
+    gayrioddiy: A.anomalies.slice(0, 15).map(x => ({ vaqt: fmtDT(x.at), tur: x.kind, tovar: x.name, miqdor: r1(x.q), birlik: x.unit }))
+  };
+}
+function aiView() {
+  const bar = `<div class="bar"><div><h3>AI yordamchi</h3><div class="muted">Sarf, tugash muddati, buyurtma tavsiyasi, foyda va g'ayrioddiy harakatlar. Ma'lumot holati: ${S.allLogAt ? fmtDT(S.allLogAt) : '—'}</div></div>
+    <div class="acts"><select id="anaDays" class="inp">${[7, 30, 90].map(d => `<option value="${d}" ${S.anaDays === d ? 'selected' : ''}>So'nggi ${d} kun</option>`).join('')}</select><button class="btn" data-act="ana-refresh">↻ Yangilash</button><button class="btn" data-act="ana-csv">⬇ Hisobot (CSV)</button></div></div>`;
+  if (!S.allLog) return `<div class="panel">${bar}<p class="muted">Ma'lumotlar yuklanmoqda…</p></div>`;
+  const A = analyze(S.anaDays), T = A.tot;
+  const riskN = A.rows.filter(r => r.risk === 'xavfli' || r.risk === 'tugagan' || r.risk === 'diqqat').length;
+  const riskHard = A.rows.some(r => r.risk === 'xavfli' || r.risk === 'tugagan');
+  const orderN = A.rows.filter(r => r.needOrder).length;
+  const cards = `<div class="stats">
+      <div class="stat"><b>${fmtMoney(T.rev)}</b><span>Tushum, so'm</span></div>
+      <div class="stat ${T.profit < 0 ? 'bad' : ''}"><b>${fmtMoney(T.profit)}</b><span>Foyda, so'm</span></div>
+      <div class="stat"><b>${fmtPct(T.margin)}</b><span>Marja</span></div>
+      <div class="stat"><b>${T.outCount}</b><span>Chiqimlar soni</span></div>
+      <div class="stat ${riskHard ? 'bad' : riskN ? 'warn' : ''}"><b>${riskN}</b><span>Tez tugaydi</span></div>
+      <div class="stat ${orderN ? 'warn' : ''}"><b>${orderN}</b><span>Buyurtma kerak</span></div>
+      <div class="stat ${A.anomalies.length ? 'warn' : ''}"><b>${A.anomalies.length}</b><span>G'ayrioddiy</span></div>
+    </div>`;
+  const note = T.unknown ? `<p class="note">Eslatma: ${T.unknown} ta chiqimda tan yoki sotuv narxi yo'q. Foyda faqat narxi bor yozuvlar bo'yicha hisoblanadi. Tovarni tahrirlab narx kiriting.</p>` : '';
+  const risky = A.rows.filter(r => r.risk === 'tugagan' || r.risk === 'xavfli' || r.risk === 'diqqat').sort((x, y) => (x.daysLeft ?? -1) - (y.daysLeft ?? -1));
+  const riskT = risky.length ? `<div class="tw"><table><thead><tr><th>Tovar</th><th class="r">Qoldiq</th><th class="r">Kunlik sarf</th><th class="r">Yetadi (kun)</th><th>Tugash sanasi</th><th>Holat</th></tr></thead><tbody>${risky.map(r => `<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.wh)}${r.code ? ' · ' + esc(r.code) : ''}</small></td><td class="r">${num(r.qty)} ${esc(r.unit)}</td><td class="r">${r1(r.daily)}</td><td class="r">${r.daysLeft === null ? '—' : Math.max(0, Math.round(r.daysLeft))}</td><td>${fmtDay(r.runOut)}</td><td><span class="badge ${RISK[r.risk][1]}">${RISK[r.risk][0]}</span></td></tr>`).join('')}</tbody></table></div>` : empty("Tez tugaydigan tovar yo'q");
+  const orders = A.rows.filter(r => r.needOrder).sort((x, y) => x.orderBy - y.orderBy);
+  const ordT = orders.length ? `<div class="tw"><table><thead><tr><th>Tovar</th><th class="r">Qoldiq</th><th>Qachon buyurtma</th><th class="r">Necha birlik</th><th class="r">Taxminiy summa, so'm</th></tr></thead><tbody>${orders.map(r => `<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.wh)}</small></td><td class="r">${num(r.qty)} ${esc(r.unit)}</td><td>${r.orderBy <= Date.now() ? '<span class="badge bad">Hozir</span>' : fmtDay(r.orderBy)}</td><td class="r"><b>${r.orderQty} ${esc(r.unit)}</b></td><td class="r">${r.cost ? fmtMoney(r.orderQty * r.cost) : '—'}</td></tr>`).join('')}</tbody></table></div>` : empty("Hozircha buyurtma kerak emas");
+  const yoq = '<span class="badge warn">yo\'q</span>';
+  const all = [...A.rows].sort((x, y) => y.outQty - x.outQty || x.name.localeCompare(y.name));
+  const allT = all.length ? `<div class="tw"><table><thead><tr><th>Tovar</th><th class="r">Qoldiq</th><th class="r">Sarf (${A.days} kun)</th><th class="r">Kunlik</th><th class="r">Tan narx</th><th class="r">Sotuv narxi</th><th class="r">Tushum</th><th class="r">Foyda</th><th class="r">Marja</th></tr></thead><tbody>${all.map(r => `<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.wh)}${r.code ? ' · ' + esc(r.code) : ''}</small></td><td class="r">${num(r.qty)} ${esc(r.unit)}</td><td class="r">${num(r.outQty)}</td><td class="r">${r1(r.daily)}</td><td class="r">${r.cost ? fmtMoney(r.cost) : yoq}</td><td class="r">${r.sale ? fmtMoney(r.sale) : yoq}</td><td class="r">${r.rev ? fmtMoney(r.rev) : '—'}</td><td class="r ${r.revCost ? (r.profit < 0 ? 'minus' : 'plus') : ''}">${r.revCost ? fmtMoney(r.profit) : '—'}</td><td class="r">${fmtPct(r.margin)}</td></tr>`).join('')}</tbody></table></div>` : empty("Tovar yo'q");
+  const an = A.anomalies.slice(0, 50);
+  const anT = an.length ? `<div class="tw"><table><thead><tr><th>Vaqt</th><th>Kim</th><th>Tur</th><th>Tovar</th><th class="r">Miqdor</th><th>Izoh</th></tr></thead><tbody>${an.map(x => `<tr><td>${fmtDT(x.at)}</td><td><b>${esc(x.by)}</b></td><td><span class="badge warn">${esc(x.kind)}</span></td><td>${esc(x.name)}<br><small>${esc(x.whName || '')}</small></td><td class="r ${sgnOf(x) === '+' ? 'plus' : 'minus'}">${sgnOf(x)}${num(Math.abs(x.q))} ${esc(x.unit)}</td><td><small>${esc(x.note || '')}</small></td></tr>`).join('')}</tbody></table></div>` : empty("G'ayrioddiy harakat topilmadi");
+  return `<div class="panel">${bar}${cards}${note}
+    <h4 class="sec">Tez tugaydigan tovarlar</h4>${riskT}
+    <h4 class="sec">Buyurtma tavsiyasi</h4>${ordT}
+    <h4 class="sec">Tovarlar bo'yicha sarf, tushum va foyda</h4>${allT}
+    <h4 class="sec">G'ayrioddiy harakatlar</h4>${anT}
+    <h4 class="sec">AI xulosa va rahbar hisoboti</h4>
+    <p class="muted">Yuqoridagi raqamlar asosida Claude qisqa hisobot yozadi. Javobni tekshirib ishlating.</p>
+    <div class="acts"><button class="btn pri" data-act="ai-ask" ${S.aiBusy ? 'disabled' : ''}>✨ AI tahlil yozdirish</button></div>
+    ${S.aiText ? `<pre class="aitext">${esc(S.aiText)}</pre>` : ''}</div>`;
+}
+
 /* ---------- actions (event delegation) ---------- */
 const ACTIONS = {
-  view: k => { S.view = k; paintAll(); },
+  view: k => { S.view = k; if (k === 'ai' && !S.allLog) loadAllLog().catch(e => toast(errTxt(e), true)); paintAll(); },
   'wh-open': id => { S.curWh = id; S.openRow = null; S.q = ''; paintAll(); },
   'wh-add': () => formModal('Yangi sklad', F('Sklad nomi *', 'name', '', 'required maxlength="80" placeholder="Masalan: 3-sklad"'), "Qo'shish", async fd => {
     need();
@@ -577,6 +724,25 @@ const ACTIONS = {
       await logAct({ action: 'delete', entity: 'item', name: it.name, detail: `qoldiq ${num(it.qty)} ${it.unit} · qator: ${rowName(it.rowId)}`, whId: it.warehouseId, whName: whName(it.warehouseId), itemId: id, unit: it.unit });
     });
   },
+  'ana-refresh': () => loadAllLog().then(() => toast("Ma'lumot yangilandi")),
+  'ana-csv': () => {
+    const A = analyze(S.anaDays);
+    const head = ['Tovar', 'Kod', 'Sklad', 'Birlik', 'Qoldiq', `Sarf (${A.days} kun)`, 'Kunlik sarf', 'Yetadi (kun)', 'Tugash sanasi', 'Holat', 'Buyurtma kerak', 'Tavsiya miqdor', 'Tan narx', 'Sotuv narxi', 'Tushum', 'Foyda', 'Marja %'];
+    return saveFile(`ANSEL-UZ_tahlil_${A.days}kun_${ymd(new Date())}.csv`, csvText([head, ...A.rows.map(r => [r.name, r.code, r.wh, r.unit, num(r.qty), num(r.outQty), r1(r.daily), r.daysLeft === null ? '' : Math.round(r.daysLeft), r.runOut ? fmtDay(r.runOut) : '', r.risk ? RISK[r.risk][0] : 'Yetarli', r.needOrder ? 'ha' : "yo'q", r.orderQty, r.cost || '', r.sale || '', Math.round(r.rev), r.revCost ? Math.round(r.profit) : '', r.margin === null ? '' : r.margin.toFixed(1)])]));
+  },
+  'ai-ask': async () => {
+    if (S.aiBusy) return;
+    const sample = await useCap('sample');
+    if (!sample) { S.aiText = "AI xizmati bu oynada yo'q. Sahifani claude.ai ichida oching va AI ruxsatini bering."; paintAll(); return; }
+    S.aiBusy = true; S.aiText = 'Tahlil tayyorlanmoqda…'; paintAll();
+    try {
+      const A = analyze(S.anaDays);
+      const prompt = "Sen ombor boshqaruvi bo'yicha tahlilchisan. Quyidagi JSON ombor tahlilining natijasi (davr: " + A.days + " kun). Rahbar uchun o'zbek tilida (lotin yozuvida) qisqa hisobot yoz. Tartib: 1) umumiy holat va foyda; 2) tez tugaydigan tovarlar va nima qilish kerakligi; 3) buyurtma tavsiyalari; 4) g'ayrioddiy harakatlar va ularni tekshirish bo'yicha tavsiya; 5) narxi yo'q chiqimlar haqida eslatma. Faqat berilgan raqamlarga tayan, o'ylab topma.\n\nMa'lumot:\n" + JSON.stringify(aiPayload(A));
+      const r = await sample(prompt, { modelTier: 'quick', cache: false });
+      S.aiText = (r && r.text) || "(javob bo'sh)";
+    } catch (e) { S.aiText = 'Tahlil yozilmadi: ' + errTxt(e); }
+    S.aiBusy = false; paintAll();
+  },
   'snap-save': () => snapSave().catch(e => toast(errTxt(e), true)),
   backup: async () => { await makeBackup(); paintAll(); },
   'usage-check': async () => { const r = await countAll(); const u = await saveUsage(r.counts, r.bytes); toast(`Hisoblandi: ${u.docs} ta hujjat`); paintAll(); },
@@ -643,6 +809,7 @@ document.addEventListener('click', async e => {
     const rs = S.rows.filter(r => r.warehouseId === t.value).sort(byAt);
     $('trRow').innerHTML = rs.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('') || '<option value="">(qator yo\'q)</option>';
   }
+  else if (t.id === 'anaDays') { S.anaDays = Number(t.value) || 30; paintView(); }
   else if (t.id === 'arcYears') { S.arcYears = Number(t.value) || 2; S.arc = null; paintView(); }
   else if (t.id === 'restoreFile' && t.files && t.files[0]) prepareRestore(t.files[0]);
   else if (t.name === 'photo' && t.files && t.files[0] && $('pp')) {
@@ -677,7 +844,7 @@ function paintWhs() {
     + '<button class="chip add" data-act="wh-add">+ Sklad qo\'shish</button>';
 }
 function paintViewTabs() {
-  const tabs = [['rows', 'Qatorlar'], ['stock', 'Ostatka'], ['weekly', 'Haftalik hisobot'], ['log', 'Tarix'], ['backup', 'Zaxira']];
+  const tabs = [['rows', 'Qatorlar'], ['stock', 'Ostatka'], ['weekly', 'Haftalik hisobot'], ['ai', 'AI yordamchi'], ['log', 'Tarix'], ['backup', 'Zaxira']];
   $('tabs').innerHTML = tabs.map(([k, l]) => `<button class="tab ${S.view === k ? 'on' : ''}" data-act="view" data-id="${k}">${l}</button>`).join('');
 }
 function paintToolbar() {
@@ -917,6 +1084,7 @@ function paintView() {
   else if (v === 'weekly') h = weeklyView();
   else if (v === 'log') h = logView();
   else if (v === 'backup') h = backupView();
+  else if (v === 'ai') h = aiView();
   else if (!S.curWh) h = empty(S.wh.length ? 'Sklad tanlang' : "Hali sklad yo'q. Yuqoridagi «+ Sklad qo'shish» tugmasi bilan birinchi skladni qo'shing.");
   else if (v === 'stock') h = stockView();
   else h = rowsView();
