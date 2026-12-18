@@ -83,7 +83,8 @@ async function main() {
       `select public.post_stock_document('adjustment', $1::uuid, jsonb_build_array(jsonb_build_object('product_id', $2::text, 'location_id', $3::text, 'qty', -2)), null, 'BK-2', 'Sinov tuzatishi')`,
       [randomUUID(), prod, loc]));
 
-    const dumpDir = path.join(work, 'dumps');
+    // A folder of its own for this run: an older dump left in a shared folder would be picked up by mistake.
+    const dumpDir = path.join(work, 'dumps', `run-${Date.now()}`);
     let dump;
 
     await check('backup.sh writes a dump with a checksum', async () => {

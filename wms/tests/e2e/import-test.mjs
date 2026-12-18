@@ -104,7 +104,9 @@ async function main() {
 
     await check('warehouses, shelves and codes are made valid and unique', async () => {
       const wh = (await db.query('select code from warehouses order by code')).rows.map((r) => r.code);
-      expect(JSON.stringify(wh) === JSON.stringify(['SKLAD-1', 'SKLAD-2-CHILONZOR']), `warehouses ${wh}`);
+      // SKLAD-1 and SKLAD-2 come from migration 0008 (the starting warehouses); the import attaches to SKLAD-1
+      // instead of creating a copy, and adds the Chilonzor warehouse.
+      expect(JSON.stringify(wh) === JSON.stringify(['SKLAD-1', 'SKLAD-2', 'SKLAD-2-CHILONZOR']), `warehouses ${wh}`);
       const loc = (await db.query(`select w.code as wh, l.code from locations l join warehouses w on w.id = l.warehouse_id
         order by w.code, l.code`)).rows.map((r) => `${r.wh}/${r.code}`);
       expect(JSON.stringify(loc) === JSON.stringify(['SKLAD-1/A-RAFI', 'SKLAD-1/A-RAFI-2', 'SKLAD-2-CHILONZOR/IMPORT', 'SKLAD-2-CHILONZOR/OMBOR']),
