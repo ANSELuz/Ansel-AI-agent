@@ -30,6 +30,7 @@ done
 
 echo "== sql tests"
 run "$HERE/10_security_and_posting.sql"
+run "$HERE/11_analytics.sql"
 
 echo "== concurrency"
 "$HERE/20_concurrency.sh" "$DB"

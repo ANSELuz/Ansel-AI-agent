@@ -401,7 +401,7 @@ async function main() {
 
     await check('menu: Chiqim is gone for the operator; the movement history is in the menu', async () => {
       const nav = await O.textContent('#nav');
-      expect(!/Chiqim/.test(nav), `operator still sees Chiqim: ${nav}`);
+      expect(!/Chiqim|Analitika/.test(nav), `operator still sees Chiqim or Analitika: ${nav}`);
       expect(/Harakatlar tarixi/.test(nav), `movement history missing from menu: ${nav}`);
     });
 
@@ -512,6 +512,29 @@ async function main() {
       await waitText(P, '[data-test=row-qty]', /^7 /);
     });
 
+    await check('analytics: TEST-1 shows its value at cost, how often it was taken out and how long it lasts', async () => {
+      await go(M, 'analytics', 'Analitika va prognoz');
+      await M.waitForSelector('[data-test=an-stats]');
+      const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      const led = await db.query(
+        `select coalesce(sum(b.qty), 0) as q from stock_balances b join products p on p.id = b.product_id where p.sku = 'TEST-1'`);
+      const onHand = Number(led.rows[0].q);
+      const cnt = await db.query(
+        `select count(distinct d.id)::int as n from stock_documents d
+           join stock_transactions t on t.document_id = d.id join products p on p.id = t.product_id
+          where d.doc_type = 'dispatch' and p.sku = 'TEST-1' and t.created_at >= now() - interval '30 days'`);
+      const row = M.locator('#view tr', { hasText: 'TEST-1' }).first();
+      await row.waitFor({ timeout: 8000 });
+      const cells = (await row.locator('td').allInnerTexts()).map((x) => x.trim());
+      expect(cells[1].startsWith(String(onHand)), `on hand cell "${cells[1]}" vs ledger ${onHand}`);
+      expect(cells[2] === fmt(onHand * 1000), `value cell "${cells[2]}", expected ${fmt(onHand * 1000)} (cost 1000)`);
+      expect(cells[3] === String(cnt.rows[0].n), `taken-out count "${cells[3]}" vs ledger ${cnt.rows[0].n}`);
+      expect(/kun|kam/.test(cells[6]), `days-left cell "${cells[6]}"`);
+      const insights = await M.textContent('[data-test=an-insights]');
+      expect(/Tarixda atigi/.test(insights), `new-database history note missing: ${insights}`);
+      expect(/Test tovar/.test(insights), `the most taken-out product is not named in the insights: ${insights}`);
+    });
+
     await check('stale edit is refused: second save of the same product shows the conflict message', async () => {
       const p2 = await mg.ctx.newPage();
       await watch(p2, mg.errors, 'manager-tab2');
@@ -537,7 +560,7 @@ async function main() {
     const V = vw.page;
     await check('viewer sees history and products, has no write controls', async () => {
       const nav = await V.textContent('#nav');
-      expect(!/Kirish|Chiqim|Tuzatish/.test(nav), `viewer sees write menu items: ${nav}`);
+      expect(!/Kirish|Chiqim|Tuzatish|Analitika/.test(nav), `viewer sees write or manager menu items: ${nav}`);
       await go(V, 'products', 'Tovarlar');
       expect(await V.locator('button:has-text("+ Yangi tovar")').count() === 0, 'viewer sees new-product button');
       expect(await V.locator('button:has-text("Tahrirlash")').count() === 0, 'viewer sees edit buttons');
@@ -642,6 +665,17 @@ async function main() {
       await ph.ctx.close();
     });
 
+    await check('phone: the analytics page (wide table) does not scroll sideways', async () => {
+      const mph = await openAs(browser, 'manager@test.local', null, { viewport: { width: 390, height: 844 }, isMobile: true, dsf: 2 });
+      const MP = mph.page;
+      await go(MP, 'analytics', 'Analitika va prognoz');
+      await MP.waitForSelector('[data-test=an-stats]');
+      const over = await MP.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(over <= 1, `analytics page is ${over}px wider than the phone screen`);
+      await MP.screenshot({ path: path.join(shots, 'phone-analytics.png') });
+      await mph.ctx.close();
+    });
+
     await check('native shell: the back button closes the menu, goes to the dashboard, then leaves the app', async () => {
       // Imitates the Capacitor App plugin that the Android shell provides (window.Capacitor.Plugins.App).
       const nativeMock = () => {
@@ -707,6 +741,7 @@ async function main() {
     };
     const opT = await tokenFor('operator@test.local');
     const vwT = await tokenFor('viewer@test.local');
+    const mgT = await tokenFor('manager@test.local');
     const adT = await tokenFor('admin@test.local');
     let productId = null;
     let a01 = null;
@@ -746,6 +781,22 @@ async function main() {
       expect(r.status === 403 && r.json.message === 'forbidden', `viewer post: ${r.status} ${JSON.stringify(r.json)}`);
       const log = await read('activity_log', 'select=*', vwT);
       expect(Array.isArray(log.json) && log.json.length === 0, 'viewer can see activity rows');
+    });
+
+    await check('analytics API: viewer and operator are refused; manager gets the ledger numbers; bad input is refused', async () => {
+      const args = { p_days: 30, p_target_days: 30, p_warehouse: null };
+      for (const [who, tok] of [['viewer', vwT], ['operator', opT]]) {
+        const r = await rpc('stock_analytics', args, tok);
+        expect(r.status === 403 && r.json.message === 'forbidden', `${who}: ${r.status} ${JSON.stringify(r.json)}`);
+      }
+      const ok = await rpc('stock_analytics', args, mgT);
+      expect(ok.status === 200 && Array.isArray(ok.json), `manager: ${ok.status} ${JSON.stringify(ok.json).slice(0, 200)}`);
+      const led = await db.query(
+        `select coalesce(sum(b.qty), 0) as q from stock_balances b join products p on p.id = b.product_id where p.sku = 'TEST-1'`);
+      const row = ok.json.find((x) => x.sku === 'TEST-1');
+      expect(row && Number(row.on_hand) === Number(led.rows[0].q), `on hand ${row && row.on_hand} vs ledger ${led.rows[0].q}`);
+      const bad = await rpc('stock_analytics', { p_days: 0, p_target_days: 30, p_warehouse: null }, mgT);
+      expect(bad.status === 400 && bad.json.message === 'invalid_input', `bad period: ${bad.status} ${JSON.stringify(bad.json)}`);
     });
 
     await check('operators cannot change master data through the API', async () => {

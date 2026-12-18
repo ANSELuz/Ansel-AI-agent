@@ -754,6 +754,116 @@ async function historyView() {
     list);
 }
 
+// ---------- analytics (manager and admin): how much and how often goods leave, how long the stock lasts, its value ----------
+// The numbers come from stock_analytics (migration 0006). The sentences above the table use only those numbers.
+const cmp = (x, y) => (x === y ? 0 : x < y ? -1 : 1);
+const ANALYTICS_SORTS = {
+  days: (a, b) => cmp(a.days_left ?? Infinity, b.days_left ?? Infinity),
+  taken: (a, b) => cmp(b.out_count, a.out_count) || cmp(b.out_qty, a.out_qty),
+  value: (a, b) => cmp(b.stock_value, a.stock_value),
+  sku: (a, b) => cmp(a.sku, b.sku),
+};
+const analyticsSortOptions = () => [
+  ['days', t('Yetish muddati')], ['taken', t("Eng ko'p olingan")], ['value', t("Qiymat bo'yicha")], ['sku', t("SKU bo'yicha")],
+];
+
+// Plain sentences built from the numbers. This is a forecast from the history, not a language model.
+function analyticsInsights(rows, st) {
+  const out = [];
+  if (rows.length && rows[0].period_days < st.days) {
+    out.push(t("Tarixda atigi {n} kun ma'lumot bor. Hisob shu kunlar bo'yicha qilindi, prognoz vaqt o'tishi bilan aniqlashadi.", { n: rows[0].period_days }));
+  }
+  const taken = rows.filter((r) => r.out_qty > 0).sort(ANALYTICS_SORTS.taken);
+  if (taken.length) {
+    const top = taken[0];
+    out.push(t("Eng ko'p olinadigan tovar: {name} — {count} marta olingan, jami {qty} {unit}.",
+      { name: top.name, count: top.out_count, qty: fmtQty(top.out_qty), unit: top.unit_code }));
+  }
+  const soon = rows.filter((r) => r.on_hand > 0 && r.days_left !== null && r.days_left <= 7).sort(ANALYTICS_SORTS.days);
+  if (soon.length) {
+    out.push(t("7 kundan kam yetadigan tovarlar: {n} ta. Eng yaqini: {name} — taxminan {days} kun.",
+      { n: soon.length, name: soon[0].name, days: Math.max(0, Math.round(soon[0].days_left)) }));
+  }
+  const gone = rows.filter((r) => r.on_hand <= 0 && r.out_qty > 0).length;
+  if (gone) out.push(t("Tugagan tovarlar (shu davrda olingan edi): {n} ta.", { n: gone }));
+  const rising = rows.filter((r) => r.trend_pct !== null && r.trend_pct >= 20).length;
+  const falling = rows.filter((r) => r.trend_pct !== null && r.trend_pct <= -20).length;
+  if (rising) out.push(t("Olinishi 20% dan ko'proq oshgan tovarlar: {n} ta.", { n: rising }));
+  if (falling) out.push(t("Olinishi 20% dan ko'proq kamaygan tovarlar: {n} ta.", { n: falling }));
+  const toOrder = rows.filter((r) => r.suggest_qty > 0);
+  if (toOrder.length) {
+    const sum = toOrder.reduce((s, r) => s + r.suggest_qty * r.cost_price, 0);
+    out.push(t("{target} kunlik zaxira uchun buyurtma tavsiya etiladigan tovarlar: {n} ta (taxminan {sum} so'm).",
+      { target: st.target, n: toOrder.length, sum: fmtMoney(sum) }));
+  }
+  const noCost = rows.filter((r) => r.on_hand > 0 && !(r.cost_price > 0)).length;
+  if (noCost) out.push(t("Tan narxi kiritilmagan tovarlar: {n} ta. Ularning qiymati hisoblanmaydi.", { n: noCost }));
+  return out.length ? out : [t("Hozircha e'tibor talab qiladigan narsa yo'q.")];
+}
+
+function daysLeftCell(r) {
+  if (!(r.on_hand > 0)) return el('span', { class: 'badge bad' }, t('Tugagan'));
+  if (r.days_left === null) return el('span', { class: 'muted' }, t('Olinmagan'));
+  const d = Math.round(r.days_left);
+  const cls = d <= 7 ? 'bad' : d <= 14 ? 'warn' : 'ok';
+  return el('span', { class: 'badge ' + cls }, d < 1 ? t('1 kundan kam') : t('{n} kun', { n: d }));
+}
+
+function analyticsBody(rows, st) {
+  const sorted = [...rows].sort(ANALYTICS_SORTS[st.sort] || ANALYTICS_SORTS.days);
+  const total = rows.reduce((s, r) => s + Number(r.stock_value), 0);
+  const inStock = rows.filter((r) => r.on_hand > 0);
+  const soon = inStock.filter((r) => r.days_left !== null && r.days_left <= 7).length;
+  const noCost = inStock.filter((r) => !(r.cost_price > 0)).length;
+  return el('div', {},
+    el('div', { class: 'stats', 'data-test': 'an-stats' },
+      stat(fmtMoney(total), t("Ombor qiymati (so'm)")),
+      stat(inStock.length, t("Qoldig'i bor tovarlar")),
+      stat(soon, t('7 kundan kam yetadi'), soon ? 'warn' : ''),
+      stat(noCost, t("Tan narxi yo'q"), noCost ? 'warn' : '')),
+    el('h2', {}, t('Xulosa')),
+    el('ul', { class: 'insights', 'data-test': 'an-insights' }, analyticsInsights(rows, st).map((x) => el('li', {}, x))),
+    el('h2', { class: 'sec' }, t('Tovarlar')),
+    table([
+      { label: t('Tovar'), render: (r) => [r.name, el('span', { class: 'sub' }, r.sku)] },
+      { label: t('Qoldiq'), num: true, render: (r) => fmtQty(r.on_hand) + ' ' + r.unit_code },
+      { label: t("Qiymat (so'm)"), num: true, render: (r) => (r.cost_price > 0 ? fmtMoney(r.stock_value) : el('span', { class: 'badge warn' }, t("Tan narxi yo'q"))) },
+      { label: t('Olingan (marta)'), num: true, render: (r) => String(r.out_count) },
+      { label: t('Olingan (jami)'), num: true, render: (r) => (r.out_qty > 0 ? fmtQty(r.out_qty) + ' ' + r.unit_code : '—') },
+      { label: t("Kunlik o'rtacha"), num: true, render: (r) => (r.out_qty > 0 ? fmtQty(r.daily_rate) : '—') },
+      { label: t('Yetadi'), num: true, render: daysLeftCell },
+      { label: t('Trend'), num: true, render: (r) => (r.trend_pct === null ? el('span', { class: 'muted' }, '—') : (r.trend_pct > 0 ? '+' : '') + fmtQty(r.trend_pct) + '%') },
+      { label: t('Tavsiya buyurtma'), num: true, render: (r) => (r.suggest_qty > 0 ? fmtQty(r.suggest_qty) + ' ' + r.unit_code : '—') },
+    ], sorted, { empty: t("Qoldig'i bor yoki shu davrda olingan tovar yo'q") }));
+}
+
+async function analyticsView() {
+  const st = memo.analytics ??= { days: 30, target: 30, warehouse: '', sort: 'days' };
+  const warehouses = await query('warehouses', (q) => q.order('name', { ascending: true }).limit(200));
+  let cached = [];
+  const box = el('div');
+  const show = () => box.replaceChildren(analyticsBody(cached, st));
+  const load = async () => {
+    box.replaceChildren(loading());
+    try {
+      cached = await rpc('stock_analytics', { p_days: st.days, p_target_days: st.target, p_warehouse: st.warehouse || null });
+      show();
+    } catch (e) { box.replaceChildren(errorBox(e)); }
+  };
+  const reloadOn = (key, options) => selectEl(key, options, st[key], { class: 'input fit', 'data-test': 'an-' + key,
+    onchange: (e) => { st[key] = key === 'warehouse' ? e.target.value : Number(e.target.value); load(); } });
+  load();
+  return el('section', {}, title(t('Analitika va prognoz')),
+    el('div', { class: 'toolbar' },
+      reloadOn('days', [[7, t('7 kun')], [30, t('30 kun')], [90, t('90 kun')]]),
+      reloadOn('target', [[14, t('14 kunlik zaxira')], [30, t('30 kunlik zaxira')], [60, t('60 kunlik zaxira')]]),
+      reloadOn('warehouse', [['', t('Barcha skladlar')], ...warehouses.map((w) => [w.id, w.name])]),
+      selectEl('sort', analyticsSortOptions(), st.sort, { class: 'input fit', 'data-test': 'an-sort',
+        onchange: (e) => { st.sort = e.target.value; show(); } })),
+    el('p', { class: 'muted' }, t("Prognoz ombordagi qoldiq va tanlangan davrda olingan miqdor o'rtachasiga asoslanadi. Bu sun'iy intellekt modeli emas, oddiy hisob-kitob.")),
+    box);
+}
+
 // ---------- activity log (manager and admin) ----------
 async function activityView() {
   const st = memo.activity ??= { term: '' };
@@ -900,6 +1010,7 @@ export const ROUTES = [
   { id: 'adjust', get title() { return t('Tuzatish'); }, min: 'manager', render: (c) => docForm(c, 'adjustment') },
   { id: 'documents', get title() { return t('Hujjatlar'); }, min: 'viewer', render: documentsView },
   { id: 'history', get title() { return t('Harakatlar tarixi'); }, min: 'viewer', render: historyView },
+  { id: 'analytics', get title() { return t('Analitika'); }, min: 'manager', render: analyticsView },
   { id: 'products', get title() { return t('Tovarlar'); }, min: 'viewer', render: productsView },
   { id: 'locations', get title() { return t('Skladlar va joylar'); }, min: 'viewer', render: locationsView },
   { id: 'partners', get title() { return t('Hamkorlar'); }, min: 'viewer', render: partnersView },

@@ -111,6 +111,14 @@ try {
   console.log(`balance check over the whole ledger (Settings > Tekshirish): ${ms(t0).toFixed(0)} ms, mismatches ${integrity.rowCount}`);
   failed = integrity.rowCount !== 0;
 
+  // Analytics (migration 0006) reads the same ledger. Every document here is from today, so the window holds all of it.
+  t0 = performance.now();
+  const an30 = await db.query(`select * from public.stock_analytics(30, 30, null)`);
+  console.log(`analytics, 30-day window (${an30.rowCount} products): ${ms(t0).toFixed(0)} ms`);
+  t0 = performance.now();
+  await db.query(`select * from public.stock_analytics(90, 30, null)`);
+  console.log(`analytics, 90-day window: ${ms(t0).toFixed(0)} ms`);
+
   const size = await db.query(`select pg_size_pretty(pg_total_relation_size('public.stock_transactions')) as size,
     (select count(*) from public.stock_transactions)::int as n`);
   console.log(`ledger: ${size.rows[0].n} lines, ${size.rows[0].size} on disk`);
