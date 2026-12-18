@@ -255,7 +255,7 @@ One build works with any Supabase project: each phone asks once for the project 
 
 **Identity, keep these:** the bundle/application ID is `uz.anseluz.ombor` on both platforms and the name is
 "ANSEL Ombor". Sign every Android release with the same key: phones can only update an app signed with the same
-key. Version 1.0.1 has `versionCode` 2 on Android; raise the version for every new build.
+key. Version 1.0.2 has `versionCode` 3 on Android; raise the version for every new build.
 
 **Upgrading from version 1.0.0 (the first APK):** the app now runs on a different internal address, so the saved
 server settings and sign-in are not carried over. Each user enters the URL and anon key once and signs in again.
@@ -314,7 +314,7 @@ Ways to give the app to the team (choose one):
 - **Without an Apple account:** open the HTTPS address of the web app (section 6) in Safari, then Share → Add to Home
   Screen. This uses the same app and data, with an icon on the home screen, but it is not a store app.
 
-Each upload needs a higher build number (`CURRENT_PROJECT_VERSION`); set the version (`MARKETING_VERSION`) to 1.0.1
+Each upload needs a higher build number (`CURRENT_PROJECT_VERSION`); set the version (`MARKETING_VERSION`) to 1.0.2
 for this release. If App Store Connect reports a missing privacy manifest, add a `PrivacyInfo.xcprivacy` file in
 Xcode (the Capacitor packages provide their own).
 
