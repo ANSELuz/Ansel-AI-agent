@@ -294,14 +294,18 @@ span.ph { width: 44px; height: 44px; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr);
   align-items: end; max-width: 760px; margin: 0 auto; background: var(--card); border-top: 1px solid var(--line);
   padding: 6px 6px calc(6px + var(--inset-bottom)); box-shadow: 0 -4px 18px rgba(20, 30, 50, 0.07); }
-.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 4px 0; color: var(--muted);
-  text-decoration: none; background: none; border: 0; font: inherit; font-size: 11px; cursor: pointer; }
-.tab .ti { font-size: 20px; line-height: 1; }
-.tab .tl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tab[aria-current="page"] { color: var(--blue); font-weight: 700; }
-.tab.center .ti { width: 58px; height: 58px; margin-top: -30px; border-radius: 50%; background: var(--blue); color: #fff;
+/* Tab bar items. Scoped to .tabbar so they win over the chip rules (.tab) used elsewhere. */
+.tabbar .tab { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  min-width: 0; width: 100%; box-sizing: border-box; margin: 0; padding: 4px 2px 2px; border: 0; border-radius: 0;
+  background: none; box-shadow: none; color: var(--muted); font: inherit; font-size: 10.5px; font-weight: 500;
+  line-height: 1.2; text-decoration: none; cursor: pointer; }
+.tabbar .tab .ti { display: block; font-size: 20px; line-height: 1; height: 22px; }
+.tabbar .tab .tl { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabbar .tab[aria-current="page"] { color: var(--blue); font-weight: 700; }
+.tabbar .tab.center .ti { width: 58px; height: 58px; margin-top: -30px; border-radius: 50%; background: var(--blue); color: #fff;
   display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 6px 18px rgba(23, 68, 138, 0.35); }
-.tab.center .tl { margin-top: 2px; }
+.tabbar .tab.center .tl { margin-top: 4px; }
+@media (max-width: 360px) { .tabbar .tab { font-size: 9.5px; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 16px; margin: 12px 0; }
 .card h2 { margin: 0 0 8px; font-size: 17px; }
 .eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }

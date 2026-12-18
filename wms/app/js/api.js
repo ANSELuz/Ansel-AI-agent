@@ -45,6 +45,11 @@ export function toAppError(err) {
   if (/Failed to fetch|NetworkError|network/i.test(raw)) {
     return new AppError('network', t("Internet yoki server bilan aloqa yo'q. Qayta urining."));
   }
+  // The project is missing a table, view or function of this version (for example an old project).
+  if (/schema cache|Could not find the (table|function|view)|relation .* does not exist|function .* does not exist/i.test(raw)) {
+    return new AppError('schema_missing',
+      t("Ma'lumotlar bazasi yangilanmagan. Supabase'da SQL Editor → CATCH-UP-ALL.sql faylini ishga tushiring."), raw);
+  }
   return new AppError('unknown', t('Xatolik: {raw}', { raw }));
 }
 
@@ -59,6 +64,7 @@ export function describeError(err) {
         sku: d.sku, location: d.location, available: Number(d.available), requested: Number(d.requested) })}`;
     }
   }
+  if (e.code === 'schema_missing' && e.details) return `${e.message}\n${e.details}`;
   if (e.code === 'invalid_input' && e.details) return `${e.message}\n${e.details}`;
   if (e.code === 'duplicate_value' && e.details) return `${e.message} (${e.details})`;
   return e.message;

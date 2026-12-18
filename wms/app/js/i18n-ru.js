@@ -566,4 +566,5 @@ export const RU = {
   "Email hali tasdiqlanmagan. Administrator Supabase'da hisobni tasdiqlashi kerak.": "Email ещё не подтверждён. Администратор должен подтвердить учётную запись в Supabase.",
   "Juda ko'p urinish bo'ldi. Bir necha daqiqa kutib, qayta urining.": "Слишком много попыток. Подождите несколько минут и попробуйте снова.",
   "Kirishda xatolik: {raw}": "Ошибка входа: {raw}",
+  "Ma'lumotlar bazasi yangilanmagan. Supabase'da SQL Editor → CATCH-UP-ALL.sql faylini ishga tushiring.": "База данных не обновлена. В Supabase откройте SQL Editor и выполните файл CATCH-UP-ALL.sql.",
 };
