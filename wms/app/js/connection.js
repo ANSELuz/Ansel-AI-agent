@@ -12,6 +12,11 @@ export function checkUrl(raw) {
   try { u = new URL(text); } catch { return { ok: false, message: "Manzil noto'g'ri. Masalan: https://abcdefgh.supabase.co" }; }
   const local = u.protocol === 'http:' && LOCAL_HOSTS.includes(u.hostname);
   if (u.protocol !== 'https:' && !local) return { ok: false, message: "Manzil https:// bilan boshlanishi kerak." };
+  // A Supabase project address always ends with .supabase.co. A saved address without ".co" cannot be reached,
+  // so it is refused here (a stored one is refused again on the next start and the setup screen asks once more).
+  if (!local && !/\.supabase\.co$/i.test(u.hostname)) {
+    return { ok: false, message: "Manzil noto'g'ri: oxiri .supabase.co bilan tugashi kerak. Masalan: https://abcdefgh.supabase.co" };
+  }
   if (u.search || u.hash || (u.pathname && u.pathname !== '/')) {
     return { ok: false, message: 'Manzilda faqat sayt nomi bo\'lsin, yo\'l yoki parametrlar kerak emas.' };
   }
