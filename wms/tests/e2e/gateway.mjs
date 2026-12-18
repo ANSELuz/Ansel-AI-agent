@@ -13,7 +13,7 @@ export const JWT_SECRET = 'wms-e2e-only-secret-never-used-in-production';
 const TABLES_AND_VIEWS = new Set([
   'profiles', 'warehouses', 'locations', 'units', 'categories', 'products', 'partners',
   'stock_balances', 'stock_documents', 'stock_transactions', 'activity_log',
-  'v_stock', 'v_transactions', 'v_documents',
+  'v_stock', 'v_transactions', 'v_documents', 'product_photos', 'stock_snapshots',
 ]);
 const OPS = { eq: '=', neq: '<>', gt: '>', gte: '>=', lt: '<', lte: '<=', ilike: 'ilike', like: 'like' };
 const IDENT = /^[a-z_][a-z0-9_]*$/;
@@ -129,10 +129,18 @@ export async function startGateway({ dbConfig, appDir, headersFile, users, overr
     const params = [];
     const where = [];
     const order = [];
+    let selectCols = '*';
     let limit = null;
     let offset = null;
     for (const [k, v] of sp) {
-      if (k === 'select') { if (v !== '*') throw httpError(400, 'only select=* is supported'); continue; }
+      if (k === 'select') {
+        // select=* or a list of plain column names, as PostgREST takes them
+        if (v === '*') continue;
+        const cols = v.split(',').map((c) => c.trim());
+        if (!cols.length || !cols.every((c) => IDENT.test(c))) throw httpError(400, `bad select ${v}`);
+        selectCols = cols.map((c) => `"${c}"`).join(', ');
+        continue;
+      }
       if (k === 'order') {
         for (const part of v.split(',')) {
           const m = /^([a-z_][a-z0-9_]*)(?:\.(asc|desc))?$/.exec(part);
@@ -161,7 +169,7 @@ export async function startGateway({ dbConfig, appDir, headersFile, users, overr
       params.push(v.slice(dot + 1));
       where.push(`"${k}" ${op} $${params.length}`);
     }
-    const sql = `select coalesce(json_agg(t), '[]'::json) as data from (select * from public."${rel}"`
+    const sql = `select coalesce(json_agg(t), '[]'::json) as data from (select ${selectCols} from public."${rel}"`
       + (where.length ? ` where ${where.join(' and ')}` : '')
       + (order.length ? ` order by ${order.join(', ')}` : '')
       + (limit !== null ? ` limit ${limit}` : '')
@@ -211,6 +219,12 @@ export async function startGateway({ dbConfig, appDir, headersFile, users, overr
       const { sql, params } = buildSelect(name, url.searchParams);
       const result = await inCaller(caller, (c) => c.query(sql, params));
       return sendJson(res, 200, result.rows[0].data);
+    }
+    // HEAD with Prefer: count=exact is how the app counts rows; the count goes in Content-Range, as PostgREST does.
+    if (req.method === 'HEAD' && TABLES_AND_VIEWS.has(name)) {
+      const n = await inCaller(caller, (c) => c.query(`select count(*)::int as n from public.${name}`));
+      res.writeHead(200, { 'Content-Range': `*/${n.rows[0].n}`, 'Content-Type': 'application/json' });
+      return res.end();
     }
     if (req.method === 'POST' && name.startsWith('rpc/')) {
       return rpc(caller, name.slice(4), await readBody(req), res);

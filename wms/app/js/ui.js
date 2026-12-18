@@ -114,3 +114,12 @@ export function debounce(fn, ms = 250) {
   let timer;
   return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
 }
+
+// A dialog with ready content (the item card, a history): no form, the caller brings the buttons.
+export function showSheet({ content, actions = null, wide = false }) {
+  const dlg = document.getElementById('dlg');
+  dlg.style.width = wide ? 'min(980px, calc(100vw - 24px))' : '';
+  dlg.replaceChildren(el('div', { class: 'dlgcontent' }, content, actions));
+  if (!dlg.open) dlg.showModal();
+  return dlg;
+}

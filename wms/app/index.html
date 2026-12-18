@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ANSEL UZ — Ombor (WMS)</title>
-  <meta name="description" content="ANSEL UZ ombor boshqaruvi: qoldiq, kirim, chiqim, ko'chirish, tuzatish va hujjatlar tarixi.">
+  <meta name="description" content="ANSEL UZ ombor (sklad) boshqaruvi: skladlar, qatorlar, tovarlar, kirim-chiqim, ko'chirish, tarix, haftalik ostatka va zaxira.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: wss:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#1f4fa0">
+  <meta name="theme-color" content="#17448a">
   <link rel="icon" href="logo.png">
   <!-- iPhone and iPad: Safari "Add to Home Screen" opens the app full screen, with this icon and name. -->
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="ANSEL Ombor">
+  <meta name="apple-mobile-web-app-title" content="ANSEL UZ">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/app.css">
   <script src="vendor/supabase.umd.js"></script>
@@ -21,13 +21,14 @@
 
   <div id="app" hidden>
     <header class="topbar">
-      <button id="menuBtn" class="icon-btn" type="button" data-i18n-aria="Menyu" aria-label="Menyu" aria-expanded="false" aria-controls="nav">☰</button>
-      <div class="brand"><img src="logo.png" alt="" width="30" height="30"><span>ANSEL UZ</span></div>
+      <div class="brand"><img src="logo.png" alt="" width="42" height="42"><div><b>ANSEL UZ</b><small data-i18n="Ombor (sklad) boshqaruvi">Ombor (sklad) boshqaruvi</small></div></div>
       <div class="who">
-        <span id="whoName" class="who-name"></span>
+        <span id="whoName" class="nm"></span>
         <span id="whoRole" class="badge"></span>
+        <button id="themeBtn" class="btn sm ghost" type="button" data-i18n-aria="Kunduzgi / tungi rejim" aria-label="Kunduzgi / tungi rejim" title="Kunduzgi / tungi rejim">🌓</button>
+        <button id="menuBtn" class="btn sm ghost" type="button" data-i18n-aria="Boshqaruv" aria-label="Boshqaruv" aria-expanded="false" aria-controls="nav">☰ <span class="menu-label" data-i18n="Boshqaruv">Boshqaruv</span></button>
+        <button id="logoutBtn" class="btn sm" type="button" data-i18n="Chiqish">Chiqish</button>
       </div>
-      <button id="logoutBtn" class="btn ghost small" type="button" data-i18n="Chiqish">Chiqish</button>
     </header>
     <nav id="nav" class="nav" data-i18n-aria="Asosiy menyu" aria-label="Asosiy menyu"></nav>
     <main id="view" class="view" tabindex="-1"></main>

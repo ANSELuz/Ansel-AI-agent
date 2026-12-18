@@ -1,6 +1,6 @@
 {
   "name": "ansel-ombor-mobile",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "private": true,
   "description": "ANSEL Ombor: native shell (Android and iOS) around the web app in ../app",
   "type": "module",
@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@capacitor/app": "8.1.2",
-    "@capacitor/core": "8.7.1"
+    "@capacitor/core": "8.7.1",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3"
   },
   "devDependencies": {
     "@capacitor/android": "8.7.1",

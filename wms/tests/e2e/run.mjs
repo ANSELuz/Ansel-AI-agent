@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { startGateway, sign } from './gateway.mjs';
@@ -85,9 +86,34 @@ async function openAs(browser, email, password, opts = {}) {
   return { ctx, page, errors };
 }
 
+// Opens a page by its route and waits until the app has drawn it (the view carries the route it shows).
 async function go(page, route, heading) {
   await page.evaluate((r) => { location.hash = '#/' + r; }, route);
-  await page.waitForFunction((h) => (document.querySelector('#view h1')?.textContent || '').includes(h), heading, { timeout: 15000 });
+  await page.waitForFunction(([id, h]) => {
+    const v = document.getElementById('view');
+    return v?.dataset.route === id && (v.textContent || '').includes(h);
+  }, [route, heading], { timeout: 15000 });
+}
+
+// The side menu: opened by the ☰ button; closed it is hidden (not just moved off the screen).
+async function openMenu(page) {
+  if (!(await page.isVisible('#nav'))) await page.click('#menuBtn');
+  await page.waitForSelector('#nav.open');
+}
+
+// Submits the open dialog and waits for it to close; if it stays open, the message the app shows is the reason.
+async function finishDialog(page) {
+  await page.click('#dlg button[type=submit]');
+  try {
+    await page.waitForSelector('#dlg:not([open])', { state: 'attached', timeout: 8000 });
+  } catch (e) {
+    const msg = (await page.textContent('#dlg [role=alert]').catch(() => '')) || '';
+    throw new Error(`the dialog stayed open${msg ? `: ${msg}` : ''}`);
+  }
+}
+
+async function navHidden(page) {
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('nav')).visibility === 'hidden', null, { timeout: 5000 });
 }
 
 async function waitText(page, selector, re, timeout = 10000) {
@@ -392,45 +418,58 @@ async function main() {
     });
 
     await check('operator sees live quantities by location after the moves', async () => {
-      await go(O, 'stock', 'Qoldiq');
+      await go(O, 'stock', 'Ostatka');
       await O.fill('[data-test=stock-search]', 'TEST');
-      await O.waitForFunction(() => document.querySelectorAll('[data-test=qty]').length >= 2, null, { timeout: 8000 });
-      const texts = await O.locator('[data-test=qty]').allInnerTexts();
-      expect(texts.includes('7 dona') && texts.includes('2 dona'), `quantities shown: ${texts.join(' | ')}`);
+      await O.waitForFunction(() => document.querySelectorAll('[data-test=stock-row]').length >= 2, null, { timeout: 8000 });
+      const qty = async (place) => (await O.locator('[data-test=stock-row]', { hasText: place })
+        .locator('[data-test=stock-qty]').innerText()).trim();
+      expect(await qty('Qator A, 1-rafa') === '7', `A-01 quantity: ${await qty('Qator A, 1-rafa')}`);
+      expect(await qty('Qator A, 2-rafa') === '2', `A-02 quantity: ${await qty('Qator A, 2-rafa')}`);
     });
 
-    await check('menu: Chiqim is gone for the operator; the movement history is in the menu', async () => {
-      const nav = await O.textContent('#nav');
-      expect(!/Chiqim|Analitika/.test(nav), `operator still sees Chiqim or Analitika: ${nav}`);
-      expect(/Harakatlar tarixi/.test(nav), `movement history missing from menu: ${nav}`);
+    await check('rows tab: the warehouse is chosen, operator sees its rows and takes 1 out of TEST-1 in row A-01', async () => {
+      await go(O, 'rows', 'Qatorlar');
+      await O.waitForSelector('[data-test=row-card]');
+      expect(await O.locator('[data-test=wh-chip].on').count() === 1, 'the warehouse chip is not shown as chosen');
+      expect(await O.locator('[data-test=tab-ai], [data-test=tab-backup]').count() === 0, 'operator sees manager-only tabs');
+      expect(await O.locator('[data-test=viewer-banner]').count() === 0, 'operator must not see the viewer banner');
+      await O.waitForSelector('[data-test=row-card]', { timeout: 8000 }).catch(async (e) => {
+        const view = ((await O.textContent('#view')) || '').replace(/\s+/g, ' ').slice(0, 300);
+        throw new Error(`no row cards; #view: ${view} (${e.message.split('\n')[0]})`);
+      });
+      await O.locator('[data-test=row-card]', { hasText: 'Qator A, 1-rafa' }).locator('[data-test=open-row]').click();
+      const item = O.locator('[data-test=item-row]', { hasText: 'Test tovar' });
+      await item.waitFor({ timeout: 8000 });
+      expect((await item.locator('[data-test=row-qty]').innerText()).trim() === '7', 'row A-01 should hold 7');
+      await item.locator('[data-test=act-out]').click();
+      await O.waitForSelector('#dlg[open] [data-test=take-qty]');
+      await O.fill('#dlg [data-test=take-qty]', '1');
+      await clearToast(O);
+      await O.click('#dlg button[type=submit]');
+      await waitText(O, '#toast', /Saqlandi: CHQ-/);
+      await waitDb(() => dbStock('A-01'), 6, 'A-01 after the take-out from the rows tab');
     });
 
-    await check('history shows who took what and when: the row dispatch has the operator, -4 dona and row A-01', async () => {
-      await go(O, 'history', 'Harakatlar tarixi');
-      await O.fill('[data-test=history-product]', 'TEST-1');
-      await O.selectOption('[data-test=history-type]', 'dispatch');
-      await O.waitForFunction(() => document.querySelectorAll('[data-test=history-row]').length === 1, null, { timeout: 8000 });
-      const text = await O.locator('[data-test=history-row]').first().innerText();
+    await check('history shows who took what and from where: two dispatches by the operator, both from row A-01', async () => {
+      await go(O, 'history', 'Tarix');
+      await O.selectOption('[data-test=log-act]', 'dispatch');
+      await O.waitForFunction(() => document.querySelectorAll('[data-test=hist-row]').length === 2, null, { timeout: 8000 });
+      const rows = await O.locator('[data-test=hist-row]').allInnerTexts();
+      expect(rows.every((x) => x.includes('Operator Test') && x.includes('Chiqim') && x.includes('A-01')), `history rows: ${rows.join(' | ')}`);
       // The app writes the minus sign as U+2212, so both forms are accepted.
-      expect(text.includes('Operator Test') && text.includes("Olindi") && /[-\u2212]4 dona/.test(text) && text.includes('A-01'),
-        `history row: ${text}`);
+      expect(rows.some((x) => /[-\u2212]4 dona/.test(x)) && rows.some((x) => /[-\u2212]1 dona/.test(x)), `history quantities: ${rows.join(' | ')}`);
     });
 
-    await check('history filter by person: an unknown name shows no rows, the operator name shows rows again', async () => {
-      await O.fill('[data-test=history-person]', 'Nomalum Kishi');
-      await O.waitForFunction(() => /Harakat yo'q/.test(document.querySelector('#view')?.textContent || ''), null, { timeout: 8000 })
-        .catch(async (err) => {
-          const view = (await O.textContent('#view')).replace(/\s+/g, ' ').slice(0, 400);
-          throw new Error(`no empty-state text after the unknown-name filter (${err.message}); #view: ${view}`);
-        });
-      await O.fill('[data-test=history-person]', 'Operator Test');
-      await O.waitForFunction(() => document.querySelectorAll('[data-test=history-row]').length >= 1, null, { timeout: 8000 });
-    });
-
-    await check('operator cannot open adjustments or the activity log', async () => {
-      await go(O, 'adjust', 'Bosh sahifa');
+    await check('operator cannot open adjustments or the activity log; the menu lists only the admin screens', async () => {
+      await O.evaluate(() => { location.hash = '#/adjust'; });
       await waitText(O, '#toast', /ochiq emas/);
-      expect(!/Faollik jurnali|Foydalanuvchilar|Tuzatish/.test(await O.textContent('#nav')), 'operator sees manager-only menu items');
+      await O.waitForFunction(() => location.hash === '#/rows', null, { timeout: 8000 });
+      await openMenu(O);
+      const nav = await O.textContent('#nav');
+      expect(!/Faollik jurnali|Foydalanuvchilar|Tuzatish|Analitika|Chiqim/.test(nav), `operator sees manager-only menu items: ${nav}`);
+      expect(!/Tarix|Ostatka|Zaxira/.test(nav), `workspace tabs must not be in the menu: ${nav}`);
+      await O.click('.nav-scrim'); // the menu is open: its backdrop closes it
+      await navHidden(O);
     });
 
     // ---------- 4. manager: adjustment with a reason, edit conflict ----------
@@ -474,6 +513,7 @@ async function main() {
     await check('signed-in manager switches to Russian: menu, titles and role names change; the choice survives a reload', async () => {
       const ru = await openAs(browser, 'manager@test.local');
       const P = ru.page;
+      await openMenu(P);
       await P.click('.nav-lang button[data-lang=ru]');
       await P.waitForFunction(() => document.querySelector('#nav a[data-route=dashboard]')?.textContent === 'Главная');
       expect((await P.textContent('#whoRole')) === 'Менеджер', 'role name not translated');
@@ -482,6 +522,7 @@ async function main() {
       await P.waitForSelector('#app:not([hidden])', { timeout: 15000 });
       await go(P, 'locations', 'Склады');
       expect(await P.locator('button:has-text("Открыть")').count() > 0, 'warehouse buttons are not in Russian');
+      await openMenu(P);
       await P.click('.nav-lang button[data-lang=uz]');
       await waitText(P, '#view h1', /Skladlar/);
       await ru.ctx.close();
@@ -512,27 +553,101 @@ async function main() {
       await waitText(P, '[data-test=row-qty]', /^7 /);
     });
 
-    await check('analytics: TEST-1 shows its value at cost, how often it was taken out and how long it lasts', async () => {
-      await go(M, 'analytics', 'Analitika va prognoz');
-      await M.waitForSelector('[data-test=an-stats]');
-      const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    await check('manager: the rows tab stores a photo for TEST-1; a stock change needs a reason and then is ledgered', async () => {
+      await go(M, 'rows', 'Qatorlar');
+      await M.locator('[data-test=row-card]', { hasText: 'Qator A, 3-rafa' }).locator('[data-test=open-row]').click();
+      const item = M.locator('[data-test=item-row]', { hasText: 'Test tovar' });
+      await item.waitFor({ timeout: 8000 });
+      await item.locator('[data-test=act-edit]').click();
+      await M.waitForSelector('#dlg[open] [data-test=item-photo]');
+      const b64 = await M.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = 80; c.height = 60;
+        const x = c.getContext('2d');
+        x.fillStyle = '#17448a';
+        x.fillRect(0, 0, 80, 60);
+        return c.toDataURL('image/jpeg', 0.8).split(',')[1];
+      });
+      await M.setInputFiles('#dlg [data-test=item-photo]', { name: 'tovar.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') });
+      await finishDialog(M);
+      const photos = await db.query("select count(*)::int as n from product_photos pp join products p on p.id = pp.product_id where p.sku = 'TEST-1'");
+      expect(photos.rows[0].n === 1, `photos stored for TEST-1: ${photos.rows[0].n}`);
+      await M.waitForSelector('[data-test=item-row] img.th');
+      // A change of stock without a reason is refused; with a reason, +2 is posted as an adjustment.
+      await M.locator('[data-test=item-row]', { hasText: 'Test tovar' }).locator('[data-test=act-edit]').click();
+      await M.waitForSelector('#dlg[open] [data-test=item-delta]');
+      await M.fill('#dlg [data-test=item-delta]', '2');
+      await M.click('#dlg button[type=submit]');
+      await waitText(M, '#dlg [role=alert]', /sabab/);
+      await M.fill('#dlg [data-test=item-reason]', 'Inventarizatsiya');
+      await finishDialog(M);
+      await waitDb(() => dbStock('A-03'), 9, 'A-03 after the stock change');
+    });
+
+    await check('manager: the item card shows the photo, the figures and who did what', async () => {
+      await M.locator('[data-test=item-row]', { hasText: 'Test tovar' }).first().locator('[data-test=item-name]').click();
+      await waitText(M, '#dlg', /Harakatlar tarixi/);
+      expect(await M.locator('#dlg[open] img.photo-lg').count() === 1, 'the product photo is not on the item card');
+      await M.click('#dlg button[data-close]');
+      await M.waitForSelector('#dlg:not([open])', { state: 'attached', timeout: 8000 });
+    });
+
+    await check('AI tab: TEST-1 shows its value at cost, how much was taken out and how long it lasts', async () => {
+      await go(M, 'ai', 'AI yordamchi');
+      await M.waitForSelector('[data-test=ai-panel]');
       const led = await db.query(
         `select coalesce(sum(b.qty), 0) as q from stock_balances b join products p on p.id = b.product_id where p.sku = 'TEST-1'`);
       const onHand = Number(led.rows[0].q);
-      const cnt = await db.query(
-        `select count(distinct d.id)::int as n from stock_documents d
-           join stock_transactions t on t.document_id = d.id join products p on p.id = t.product_id
-          where d.doc_type = 'dispatch' and p.sku = 'TEST-1' and t.created_at >= now() - interval '30 days'`);
-      const row = M.locator('#view tr', { hasText: 'TEST-1' }).first();
-      await row.waitFor({ timeout: 8000 });
-      const cells = (await row.locator('td').allInnerTexts()).map((x) => x.trim());
-      expect(cells[1].startsWith(String(onHand)), `on hand cell "${cells[1]}" vs ledger ${onHand}`);
-      expect(cells[2] === fmt(onHand * 1000), `value cell "${cells[2]}", expected ${fmt(onHand * 1000)} (cost 1000)`);
-      expect(cells[3] === String(cnt.rows[0].n), `taken-out count "${cells[3]}" vs ledger ${cnt.rows[0].n}`);
-      expect(/kun|kam/.test(cells[6]), `days-left cell "${cells[6]}"`);
-      const insights = await M.textContent('[data-test=an-insights]');
-      expect(/Tarixda atigi/.test(insights), `new-database history note missing: ${insights}`);
-      expect(/Test tovar/.test(insights), `the most taken-out product is not named in the insights: ${insights}`);
+      const candidates = M.locator('[data-test=ai-panel] tr', { hasText: 'TEST-1' });
+      await candidates.first().waitFor({ timeout: 8000 });
+      const found = [];
+      for (let i = 0; i < await candidates.count(); i++) {
+        found.push((await candidates.nth(i).locator('td').allInnerTexts()).map((x) => x.replace(/\s/g, '')));
+      }
+      // The product table has seven columns; the risk and order tables have fewer.
+      const cells = found.find((c) => c.length === 7);
+      expect(cells, `no seven-column row for TEST-1: ${JSON.stringify(found)}`);
+      expect(cells[1].startsWith(String(onHand)), `on hand "${cells[1]}" vs ledger ${onHand}`);
+      expect(Number(cells[2]) >= 4, `taken out in the period "${cells[2]}", expected at least the 4 taken at the row`);
+      expect(cells[5] === String(onHand * 1000), `value "${cells[5]}", expected ${onHand * 1000} (cost 1000)`);
+      expect(/Test tovar/.test(await M.textContent('[data-test=ai-panel]')), 'the AI panel does not name the product');
+    });
+
+    await check('weekly report: the manager saves the week stock; the file is downloaded and the copy matches the balances', async () => {
+      await go(M, 'weekly', 'Haftalik hisobot');
+      const waitDownload = M.waitForEvent('download', { timeout: 15000 });
+      waitDownload.catch(() => {});
+      await M.click('[data-test=snap-save]');
+      const file = await waitDownload.catch(async (e) => {
+        const toast = (await M.textContent('#toast').catch(() => '')) || '';
+        throw new Error(`no file was offered; the page says "${toast}" (${e.message.split('\n')[0]})`);
+      });
+      expect(/^ANSEL-UZ_ostatka_\d{4}-\d{2}-\d{2}\.csv$/.test(file.suggestedFilename()), `file name ${file.suggestedFilename()}`);
+      const lines = await db.query('select count(*)::int as n from stock_balances');
+      const snap = await db.query('select line_count from stock_snapshots order by taken_at desc limit 1');
+      expect(snap.rows[0].line_count === lines.rows[0].n, `snapshot lines ${snap.rows[0].line_count} vs balance lines ${lines.rows[0].n}`);
+    });
+
+    await check('backup: the manager downloads one JSON file with every table and the product photo table', async () => {
+      await go(M, 'backup', 'Zaxira');
+      const [file] = await Promise.all([M.waitForEvent('download', { timeout: 30000 }), M.click('[data-test=backup]')]);
+      const json = JSON.parse(await readFile(await file.path(), 'utf8'));
+      expect(json.app === 'ANSEL UZ' && json.collections, 'not an ANSEL UZ backup');
+      for (const tbl of ['warehouses', 'locations', 'products', 'stock_balances', 'stock_transactions', 'stock_snapshots', 'product_photos']) {
+        expect(Array.isArray(json.collections[tbl]), `table missing from the backup: ${tbl}`);
+      }
+      expect(json.collections.products.some((x) => x.sku === 'TEST-1'), 'TEST-1 is missing from the backup');
+    });
+
+    await check('dark mode: the choice is kept after a reload, and it can be switched back', async () => {
+      await M.click('#themeBtn');
+      expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'the theme did not change');
+      await M.reload();
+      await M.waitForSelector('#app:not([hidden])', { timeout: 15000 });
+      expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'dark theme was not kept after a reload');
+      await M.screenshot({ path: path.join(shots, 'manager-rows-dark.png') });
+      await M.click('#themeBtn');
+      expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'light', 'the theme did not go back to light');
     });
 
     await check('stale edit is refused: second save of the same product shows the conflict message', async () => {
@@ -585,14 +700,23 @@ async function main() {
       expect(await V.locator('[data-test=take-from-row]').count() === 0, 'viewer sees take-out buttons');
     });
 
+    await check('viewer: the workspace shows the read-only banner, no write buttons and no manager tabs', async () => {
+      await go(V, 'rows', 'Qatorlar');
+      await V.waitForSelector('[data-test=viewer-banner]');
+      await V.locator('[data-test=row-card]', { hasText: 'Qator A, 1-rafa' }).locator('[data-test=open-row]').click();
+      await V.waitForSelector('[data-test=item-row]');
+      expect(await V.locator('[data-test=act-in], [data-test=act-out], [data-test=act-edit], [data-test=act-move], [data-test=add-item], [data-test=row-delete], [data-test=new-row], [data-test=wh-add]').count() === 0,
+        'viewer sees write buttons in the workspace');
+      expect(await V.locator('[data-test=tab-ai], [data-test=tab-backup]').count() === 0, 'viewer sees manager tabs');
+    });
+
     await check("viewer sees the movement history: the manager's row receipt of 7 with the person and the time", async () => {
-      await go(V, 'history', 'Harakatlar tarixi');
-      await V.fill('[data-test=history-product]', 'TEST-1');
-      await V.selectOption('[data-test=history-type]', 'receipt');
-      await V.waitForFunction(() => [...document.querySelectorAll('[data-test=history-row]')]
+      await go(V, 'history', 'Tarix');
+      await V.selectOption('[data-test=log-act]', 'receipt');
+      await V.waitForFunction(() => [...document.querySelectorAll('[data-test=hist-row]')]
         .some((r) => r.innerText.includes('Menejer Test')), null, { timeout: 8000 });
-      const rows = await V.locator('[data-test=history-row]').allInnerTexts();
-      expect(rows.some((x) => x.includes('Menejer Test') && x.includes("Qo'shildi") && x.includes('+7 dona') && x.includes('A-03')),
+      const rows = await V.locator('[data-test=hist-row]').allInnerTexts();
+      expect(rows.some((x) => x.includes('Menejer Test') && x.includes('+7 dona') && x.includes('A-03')),
         `history rows: ${rows.join(' | ')}`);
     });
 
@@ -633,50 +757,53 @@ async function main() {
     });
 
     // ---------- 7. layout on phone, tablet and desktop ----------
-    await check('phone: no sideways scrolling, menu is a drawer that opens and closes', async () => {
+    await check('phone: no sideways scrolling; the menu is a drawer that opens and closes', async () => {
       const ph = await openAs(browser, 'operator@test.local', null, { viewport: { width: 390, height: 844 }, isMobile: true, dsf: 2 });
       const P = ph.page;
-      await go(P, 'receive', 'Kirim — tovar');
-      const overflow = await P.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow <= 1, `page is ${overflow}px wider than the phone screen`);
-      expect(await P.isHidden('#nav'), 'nav should be hidden on phone until the menu is opened');
-      await P.screenshot({ path: path.join(shots, 'phone-receive.png') });
-      await P.click('#menuBtn');
-      expect(await P.isVisible('#nav'), 'menu did not open');
-      await P.click('#nav a[data-route="stock"]');
-      await go(P, 'stock', 'Qoldiq');
-      expect(await P.isHidden('#nav'), 'menu should close after choosing a page');
-      const o2 = await P.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const sideways = () => P.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      await go(P, 'rows', 'Qatorlar');
+      await P.waitForSelector('[data-test=row-card]');
+      const o1 = await sideways();
+      expect(o1 <= 1, `rows page is ${o1}px wider than the phone screen`);
+      await navHidden(P);
+      await P.screenshot({ path: path.join(shots, 'phone-rows.png') });
+      await openMenu(P);
+      await P.click('#nav a[data-route="documents"]');
+      await go(P, 'documents', 'Hujjatlar');
+      await navHidden(P);
+      await go(P, 'stock', 'Ostatka');
+      await P.waitForSelector('[data-test=stock-row]');
+      const o2 = await sideways();
       expect(o2 <= 1, `stock page is ${o2}px wider than the phone screen`);
       await P.screenshot({ path: path.join(shots, 'phone-stock.png') });
-      // The history table and a warehouse row with its take-out buttons are wider than a form: check them too.
-      await go(P, 'history', 'Harakatlar tarixi');
-      await P.waitForSelector('[data-test=history-row]');
-      const o3 = await P.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      await go(P, 'history', 'Tarix');
+      await P.waitForSelector('[data-test=hist-row]');
+      const o3 = await sideways();
       expect(o3 <= 1, `history page is ${o3}px wider than the phone screen`);
+      // An admin screen with a warehouse and its row panel, which are wider than a form.
       await go(P, 'locations', 'Skladlar');
       await P.locator('tr', { hasText: 'M1' }).locator('[data-test=open-warehouse]').click();
       await waitText(P, '#view h1', /Sklad: Asosiy sklad/);
       await P.locator('tr', { hasText: 'A-01' }).locator('[data-test=open-row]').click();
       await waitText(P, '[data-test=row-panel]', /TEST-1/);
-      const o4 = await P.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const o4 = await sideways();
       expect(o4 <= 1, `warehouse row panel is ${o4}px wider than the phone screen`);
       await P.screenshot({ path: path.join(shots, 'phone-row.png') });
       await ph.ctx.close();
     });
 
-    await check('phone: the analytics page (wide table) does not scroll sideways', async () => {
+    await check('phone: the AI page (wide tables) does not scroll sideways', async () => {
       const mph = await openAs(browser, 'manager@test.local', null, { viewport: { width: 390, height: 844 }, isMobile: true, dsf: 2 });
       const MP = mph.page;
-      await go(MP, 'analytics', 'Analitika va prognoz');
-      await MP.waitForSelector('[data-test=an-stats]');
+      await go(MP, 'ai', 'AI yordamchi');
+      await MP.waitForSelector('[data-test=ai-panel]');
       const over = await MP.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over <= 1, `analytics page is ${over}px wider than the phone screen`);
-      await MP.screenshot({ path: path.join(shots, 'phone-analytics.png') });
+      expect(over <= 1, `AI page is ${over}px wider than the phone screen`);
+      await MP.screenshot({ path: path.join(shots, 'phone-ai.png') });
       await mph.ctx.close();
     });
 
-    await check('native shell: the back button closes the menu, goes to the dashboard, then leaves the app', async () => {
+    await check('native shell: the back button closes the menu, goes to the rows tab, then leaves the app', async () => {
       // Imitates the Capacitor App plugin that the Android shell provides (window.Capacitor.Plugins.App).
       const nativeMock = () => {
         window.__backHandler = null;
@@ -690,30 +817,30 @@ async function main() {
         viewport: { width: 390, height: 844 }, isMobile: true, dsf: 1, initScript: nativeMock,
       });
       const N = nat.page;
-      await go(N, 'stock', 'Qoldiq');
-      await N.click('#menuBtn');
-      expect(await N.isVisible('#nav'), 'menu did not open');
+      await go(N, 'stock', 'Ostatka');
+      await openMenu(N);
       await N.evaluate(() => window.__backHandler());
-      expect(await N.isHidden('#nav'), 'back should close the open menu first');
+      await navHidden(N);
       expect(await N.evaluate(() => window.__exited) === false, 'the app must not close yet');
       await N.evaluate(() => window.__backHandler());
-      await N.waitForFunction(() => location.hash === '#/dashboard', null, { timeout: 10000 });
-      expect(await N.evaluate(() => window.__exited) === false, 'back from a page goes to the dashboard, not out of the app');
+      await N.waitForFunction(() => location.hash === '#/rows', null, { timeout: 10000 });
+      expect(await N.evaluate(() => window.__exited) === false, 'back from a page goes to the rows tab, not out of the app');
       await N.evaluate(() => window.__backHandler());
-      expect(await N.evaluate(() => window.__exited) === true, 'back on the dashboard leaves the app');
+      expect(await N.evaluate(() => window.__exited) === true, 'back on the rows tab leaves the app');
       await nat.ctx.close();
     });
 
-    await check('tablet and desktop: no sideways scrolling, desktop shows the side menu', async () => {
+    await check('tablet and desktop: no sideways scrolling; the menu button opens the drawer on desktop too', async () => {
       const tb = await openAs(browser, 'operator@test.local', null, { viewport: { width: 820, height: 1180 } });
-      await go(tb.page, 'stock', 'Qoldiq');
+      await go(tb.page, 'stock', 'Ostatka');
       const ov = await tb.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(ov <= 1, `tablet: ${ov}px sideways scroll`);
       await tb.ctx.close();
       const dk = await openAs(browser, 'operator@test.local', null, { viewport: { width: 1366, height: 800 } });
-      await go(dk.page, 'stock', 'Qoldiq');
-      expect(await dk.page.isVisible('#nav'), 'desktop should show the side menu');
-      expect(await dk.page.isHidden('#menuBtn'), 'desktop should not show the menu button');
+      await go(dk.page, 'stock', 'Ostatka');
+      expect(await dk.page.isVisible('#menuBtn'), 'the menu button should be on desktop too');
+      await navHidden(dk.page);
+      await openMenu(dk.page);
       await dk.page.screenshot({ path: path.join(shots, 'desktop-stock.png') });
       await dk.ctx.close();
     });
@@ -830,9 +957,9 @@ async function main() {
       const total = Number((await db.query(
         `select coalesce(sum(b.qty), 0) as q from stock_balances b join products p on p.id = b.product_id
           where p.sku = 'TEST-1'`)).rows[0].q);
-      // UI flows: +10 -4 +3 -2 (moves stay in the total) -1 = 8; the API receipt adds 1 once = 9;
-      // the row receipt in warehouse M1 (row A-03) adds 7 = 16
-      expect(total === 16, `total ${total}, expected 16`);
+      // Movements between places keep the total. Receipts +10 +3 +7 (row A-03) +1 (API); dispatches -4 (row)
+      // -1 (rows tab); adjustments -1 (count) +2 (stock change in A-03 with a reason) = 17.
+      expect(total === 17, `total ${total}, expected 17`);
       // The integrity check is admin-only, so it runs through the API as the admin, the way the app calls it.
       const integrity = await rpc('check_stock_integrity', {}, adT);
       expect(integrity.status === 200 && Array.isArray(integrity.json) && integrity.json.length === 0,

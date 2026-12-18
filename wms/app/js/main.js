@@ -2,12 +2,17 @@
 import { CONFIG } from './config.js';
 import { readStored, saveConnection } from './connection.js';
 import { sb, query, describeError, AppError } from './api.js';
-import { ROUTES, can, roleLabel } from './views.js';
+import { ROUTES } from './views.js';
+import { can, roleLabel } from './roles.js';
 import { el, field, errorBox, toast, busy, debounce } from './ui.js';
 import { t, setLang, getLang, applyStatic, LANGS } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
-const LIVE_ROUTES = ['dashboard', 'stock', 'documents'];
+// The first screen is the warehouse workspace (rows); the drawer lists only the administration screens.
+const HOME = 'rows';
+// Read-only screens refresh themselves when stock changes.
+const LIVE_ROUTES = ['dashboard', 'rows', 'stock', 'history', 'ai', 'documents'];
+const THEME_KEY = 'wms.theme';
 
 const state = {
   user: null,
@@ -201,7 +206,7 @@ sb.auth?.onAuthStateChange?.((event, session) => {
 // ---------- navigation ----------
 function buildNav() {
   const role = state.profile.role;
-  const links = ROUTES.filter((r) => can(role, r.min)).map((r) =>
+  const links = ROUTES.filter((r) => !r.workspace && can(role, r.min)).map((r) =>
     el('a', { href: '#/' + r.id, 'data-route': r.id, onclick: closeNav }, r.title));
   $('nav').replaceChildren(...links, el('div', { class: 'nav-lang' }, langSwitch()));
 }
@@ -223,10 +228,10 @@ function closeNav() {
 async function route() {
   if (!state.profile) return;
   const token = ++state.renderToken;
-  const wanted = location.hash.replace(/^#\/?/, '') || 'dashboard';
-  let r = ROUTES.find((x) => x.id === wanted) || ROUTES[0];
+  const wanted = location.hash.replace(/^#\/?/, '') || HOME;
+  let r = ROUTES.find((x) => x.id === wanted) || ROUTES.find((x) => x.id === HOME);
   if (!can(state.profile.role, r.min)) {
-    r = ROUTES[0];
+    r = ROUTES.find((x) => x.id === HOME);
     toast(t("Bu bo'lim sizning rolingizga ochiq emas."), true);
   }
   if (location.hash !== '#/' + r.id) history.replaceState(null, '', '#/' + r.id);
@@ -236,12 +241,14 @@ async function route() {
     else a.removeAttribute('aria-current');
   }
   document.title = `${r.title} — ANSEL UZ`;
+  delete $('view').dataset.route;
   $('view').replaceChildren(el('p', { class: 'muted', role: 'status' }, t('Yuklanmoqda…')));
   const c = { role: state.profile.role, user: state.user, reload: () => route() };
   try {
     const node = await r.render(c);
     if (token !== state.renderToken) return;
     $('view').replaceChildren(node);
+    $('view').dataset.route = r.id; // tells tests and tools which page is on show
   } catch (e) {
     if (token !== state.renderToken) return;
     if (e.code === 'not_signed_in') { await signOut(); return; }
@@ -271,8 +278,25 @@ function unsubscribe() {
   }
 }
 
+// ---------- theme ----------
+// Light is the default; the choice is kept on this device. The CSS reads html[data-theme].
+function applyTheme(mode) {
+  document.documentElement.dataset.theme = mode === 'dark' ? 'dark' : 'light';
+  $('themeBtn')?.setAttribute('aria-pressed', String(mode === 'dark'));
+}
+
+function storedTheme() {
+  try { return localStorage.getItem(THEME_KEY); } catch { return null; }
+}
+
 // ---------- boot ----------
 applyStatic(); // the static text in index.html follows the saved language
+applyTheme(storedTheme());
+$('themeBtn').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch { /* private mode: the choice lasts this visit only */ }
+});
 $('logoutBtn').addEventListener('click', signOut);
 $('menuBtn').addEventListener('click', () => ($('nav').classList.contains('open') ? closeNav() : openNav()));
 window.addEventListener('hashchange', route);
@@ -280,12 +304,12 @@ window.addEventListener('unhandledrejection', (e) => toast(describeError(e.reaso
 window.addEventListener('error', (e) => toast(describeError(e.error || e.message), true));
 
 // Android hardware back button, through the Capacitor App plugin. In a browser the plugin is absent and nothing
-// changes. Order: close an open dialog, close the menu, go to the dashboard; only then leave the app.
+// changes. Order: close an open dialog, close the menu, go to the first screen; only then leave the app.
 const NativeApp = window.Capacitor?.Plugins?.App;
 NativeApp?.addListener?.('backButton', () => {
   if (document.querySelector('dialog[open]')) { document.querySelector('dialog[open]').close(); return; }
   if ($('nav').classList.contains('open')) { closeNav(); return; }
-  if (state.route && state.route !== 'dashboard') { location.hash = '#/dashboard'; return; }
+  if (state.route && state.route !== HOME) { location.hash = '#/' + HOME; return; }
   NativeApp.exitApp?.();
 });
 
