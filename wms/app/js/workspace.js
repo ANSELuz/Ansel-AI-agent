@@ -8,6 +8,7 @@ import { t } from './i18n.js';
 import { can } from './roles.js';
 import { takeFromRowDialog, warehouseDialog, locationDialog, stockPoster } from './dialogs.js';
 import { saveFile, csvText } from './files.js';
+import { xlsxBytes, XLSX_MIME } from './xlsx.js';
 import { PERIODS, loadAnalysis, analysisBody, saveAnalysisReport } from './analysis.js';
 
 // Screen state kept while the app is open (the same filters come back after switching tabs).
@@ -605,19 +606,21 @@ const TABS = {
         ? el('span', {}, badge(t('✓ Saqlangan'), 'ok'), ' ', el('span', { class: 'muted' }, `${cur.taken_by_name || '—'} · ${fmtDate(cur.taken_at)}`))
         : badge(t('Hali saqlanmagan'), 'warn');
       const save = ctx.canEdit ? el('button', { type: 'button', class: 'btn pri', 'data-test': 'snap-save',
-        onclick: () => snapshot(ctx, wk) }, cur ? t('📥 Qayta saqlash va yuklab olish') : t('📥 Ostatkani saqlash va telefonga yuklab olish')) : null;
+        onclick: () => snapshot(ctx, wk) }, cur ? t('📥 Qayta saqlash va Excel yuklab olish') : t('📥 Ostatkani saqlash va Excel yuklab olish')) : null;
       return el('div', {},
         el('div', { class: 'panel' },
           el('div', { class: 'bar' }, el('div', {}, el('h3', {}, t('Bu hafta: {range}', { range: weekRange(wk) })),
             el('div', { class: 'mt' }, t('Holat: '), status)), save),
-          el('p', { class: 'muted' }, t("Bu tugma barcha skladlardagi tovarlar qoldig'ini (ostatka) shu hafta sanasi bilan saqlaydi va CSV faylni telefoningizga yuklab beradi (Excel yoki Google Sheets'da ochiladi). Har hafta bir marta bosish kifoya. Saqlangan hisobotlar pastda turadi."))),
+          el('p', { class: 'muted' }, t("Bu tugma barcha skladlardagi tovarlar qoldig'ini (ostatka) shu hafta sanasi bilan saqlaydi va Excel (.xlsx) faylni telefoningizga yuklab beradi. Har hafta bir marta bosish kifoya. Saqlangan haftalar pastda turadi; menejer va admin uchun sklad ostatkasini shu haftaga qaytarish ham mumkin."))),
         el('div', { class: 'bar mt' }, el('h3', {}, t('Saqlangan haftalar'))),
         saved.length ? grid([{ label: t('Hafta') }, { label: t('Saqlagan') }, { label: t('Tovar turlari'), cls: 'r' }, { label: '' }],
           saved.map((s) => el('tr', { 'data-test': 'snap-row' },
             el('td', {}, el('b', {}, s.week_key), el('br'), el('small', {}, weekRange(s.week_key))),
             el('td', {}, who(s.taken_by_name, s.taken_at)),
             el('td', { class: 'r' }, String(s.line_count)),
-            el('td', {}, el('button', { type: 'button', class: 'btn sm', 'data-test': 'snap-dl', onclick: () => snapshotCsv(s.week_key) }, t('⬇ CSV')))))) : empty(t("Hali saqlangan hafta yo'q")));
+            el('td', { class: 'acts' },
+              el('button', { type: 'button', class: 'btn sm', 'data-test': 'snap-dl', onclick: () => snapshotXlsx(s.week_key) }, t('⬇ Excel')),
+              ctx.canEdit ? el('button', { type: 'button', class: 'btn sm', 'data-test': 'snap-restore', onclick: () => restoreDialog(ctx, s.week_key) }, t('↺ Tiklash')) : null)))) : empty(t("Hali saqlangan hafta yo'q")));
     },
   },
 
@@ -722,26 +725,115 @@ function stockCsv(list, title, ctx) {
   ]);
 }
 
-function snapCsv(items, wk, by, at) {
-  return csvText([
-    ['ANSEL UZ — haftalik ostatka', weekRange(wk), t('Saqlagan: {name}', { name: by || '—' }), fmtDate(at)], [],
-    [t('Sklad'), t('Qator'), t('Tovar'), t('Kod'), t('Birlik'), t('Qoldiq'), t('Minimal qoldiq'), t('Holat')],
-    ...items.map((x) => [x.warehouse, x.location_name || x.location, x.product, x.sku, x.unit, num(x.qty), Number(x.min) ? num(x.min) : '',
-      Number(x.qty) <= 0 ? t('Tugagan') : Number(x.min) > 0 && Number(x.qty) <= Number(x.min) ? t('Kam') : t('Yetarli')]),
+// Level of one saved line: empty, low (at or below the minimum) or enough.
+function snapLevel(x) {
+  if (Number(x.qty) <= 0) return 'zero';
+  return Number(x.min) > 0 && Number(x.qty) <= Number(x.min) ? 'low' : 'ok';
+}
+
+// The weekly stock as an Excel file: a sheet with every line, and a sheet with the count of lines per warehouse.
+function snapXlsx(items, wk, by, at) {
+  const level = () => ({ zero: t('Tugagan'), low: t('Kam'), ok: t('Yetarli') });
+  const head = [t('Sklad'), t('Qator'), t('Tovar'), t('Kod'), t('Birlik'), t('Qoldiq'), t('Minimal qoldiq'), t('Holat')];
+  const top = [['ANSEL UZ — haftalik ostatka'], [weekRange(wk)], [t('Saqlagan: {name}', { name: by || '—' })], [fmtDate(at)], []];
+  const lines = items.map((x) => [x.warehouse, x.location_name || x.location, x.product, x.sku, x.unit,
+    Number(x.qty) || 0, Number(x.min) > 0 ? Number(x.min) : null, level()[snapLevel(x)]]);
+  const perWarehouse = new Map();
+  for (const x of items) {
+    const c = perWarehouse.get(x.warehouse) || { n: 0, zero: 0, low: 0, ok: 0 };
+    c.n += 1;
+    c[snapLevel(x)] += 1;
+    perWarehouse.set(x.warehouse, c);
+  }
+  const summary = [...perWarehouse].sort(([a], [b]) => byText(a, b)).map(([wh, c]) => [wh, c.n, c.zero, c.low, c.ok]);
+  return xlsxBytes([
+    { name: t('Ostatka'), rows: [...top, head, ...lines], widths: [18, 26, 40, 14, 10, 12, 16, 12], headerRow: top.length + 1 },
+    { name: t('Xulosa'), rows: [['ANSEL UZ — haftalik ostatka xulosasi'], [weekRange(wk)], [],
+      [t('Sklad'), t('Tovar qatorlari'), t('Tugagan'), t('Kam'), t('Yetarli')], ...summary],
+    widths: [24, 16, 12, 12, 12], headerRow: 4 },
   ]);
 }
 
 async function snapshot(ctx, wk) {
   const res = await rpc('save_stock_snapshot', { p_week_key: wk });
   toast(t('Ostatka saqlandi: {n} ta qator', { n: res.line_count }));
-  await saveFile(`ANSEL-UZ_ostatka_${wk}.csv`, snapCsv(res.items || [], wk, res.taken_by_name, res.taken_at));
+  await saveFile(`ANSEL-UZ_ostatka_${wk}.xlsx`, snapXlsx(res.items || [], wk, res.taken_by_name, res.taken_at), XLSX_MIME);
   await ctx.c.reload();
 }
 
-async function snapshotCsv(week) {
+async function snapshotXlsx(week) {
   const { data, error } = await sb.from('stock_snapshots').select('items,taken_by_name,taken_at').eq('week_key', week).single();
   if (error) throw toAppError(error);
-  await saveFile(`ANSEL-UZ_ostatka_${week}.csv`, snapCsv(data.items || [], week, data.taken_by_name, data.taken_at));
+  await saveFile(`ANSEL-UZ_ostatka_${week}.xlsx`, snapXlsx(data.items || [], week, data.taken_by_name, data.taken_at), XLSX_MIME);
+}
+
+// Puts one warehouse's stock back to a saved week. Only the lines that differ from that week change, each as an
+// adjustment in the history; goods that are not in the saved week are not touched. The server checks the role and
+// does the work. This dialog shows the preview first and collects the warehouse and the reason.
+async function restoreDialog(ctx, week) {
+  const { data, error } = await sb.from('stock_snapshots').select('items').eq('week_key', week).single();
+  if (error) throw toAppError(error);
+  const items = data.items || [];
+  const legacy = items.length > 0 && !items.some((x) => x.warehouse_id);
+  const LEGACY = t("Bu hafta ostatkasi eski usulda saqlangan (tovar ID'lari yo'q), shuning uchun tiklab bo'lmaydi. Shu haftani qayta saqlang.");
+  const box = el('div', { 'data-test': 'restore-preview' });
+  const reason = el('input', { class: 'input', name: 'reason', maxlength: 200, 'data-test': 'restore-reason' });
+  let changed = 0;
+  let seq = 0;
+  let key = crypto.randomUUID();
+  let last = null;
+
+  const render = (rows) => {
+    const changes = rows.filter((r) => r.status === 'change');
+    const skipped = rows.filter((r) => r.status === 'inactive');
+    const same = rows.filter((r) => r.status === 'same').length;
+    changed = changes.length;
+    if (!rows.length) return legacy ? errorBox(LEGACY) : empty(t("Bu zaxirada tanlangan sklad uchun qator yo'q"));
+    return el('div', {},
+      el('p', { class: 'muted', 'data-test': 'restore-summary' }, t("Tiklanadi: {a} ta qator. O'zgarmaydi: {b} ta. O'tkazib yuboriladi (tovar yoki qator o'chirilgan): {c} ta.",
+        { a: changes.length, b: same, c: skipped.length })),
+      changes.length || skipped.length ? grid([{ label: t('Qator') }, { label: t('Tovar') }, { label: t('Hozir'), cls: 'r' },
+        { label: t('Zaxirada'), cls: 'r' }, { label: t("O'zgarish"), cls: 'r' }, { label: t('Holat') }],
+      [...changes, ...skipped].map((r) => el('tr', { 'data-test': 'restore-row' }, el('td', {}, r.location_code),
+        el('td', {}, r.product_name), el('td', { class: 'r' }, fmtQty(r.current_qty)), el('td', { class: 'r' }, fmtQty(r.snapshot_qty)),
+        el('td', { class: 'r' }, r.status === 'change' ? signed(r.delta, r.unit_code) : '—'),
+        el('td', {}, r.status === 'change' ? t('Tiklanadi') : t("O'tkazib yuboriladi"))))) : null);
+  };
+
+  let whSelect;
+  const show = async () => {
+    const my = ++seq;
+    const rows = await rpc('preview_stock_restore', { p_week_key: week, p_warehouse: whSelect.value });
+    if (my === seq) box.replaceChildren(render(rows || []));
+  };
+  whSelect = selectEl('warehouse', ctx.warehouses.map((w) => [w.id, w.name]), ctx.wh?.id || '',
+    { 'data-test': 'restore-wh', onchange: () => show().catch((e) => box.replaceChildren(errorBox(e))) });
+
+  openDialog({
+    title: t('Ostatkani tiklash — {range}', { range: weekRange(week) }),
+    submitLabel: t('Tiklash'),
+    wide: true,
+    body: el('div', {},
+      el('p', { class: 'muted' }, t("Tanlangan sklad ostatkasi shu haftadagi holatga qaytariladi. Har bir o'zgarish tarixda tuzatish hujjati sifatida yoziladi. Ro'yxatda bo'lmagan tovarlarga tegilmaydi.")),
+      field(t('Sklad'), whSelect),
+      field(t('Sabab (kamida 3 ta belgi)'), reason),
+      box),
+    onSubmit: async (fd) => {
+      if (legacy) throw new Error(LEGACY);
+      const wh = whSelect.value;
+      const why = String(fd.get('reason') || '').trim();
+      if (!wh) throw new Error(t('Skladni tanlang'));
+      if (why.length < 3) throw new Error(t('Sabab kamida 3 ta belgi bo‘lsin'));
+      if (!changed) throw new Error(t("Bu skladda tiklanadigan o'zgarish yo'q"));
+      // The same content after a failed try keeps its key, so the stock is never restored twice.
+      const payload = JSON.stringify([week, wh, why]);
+      if (payload !== last) { last = payload; key = crypto.randomUUID(); }
+      const res = await rpc('restore_stock_snapshot', { p_week_key: week, p_warehouse: wh, p_idempotency_key: key, p_reason: why });
+      toast(res.status === 'duplicate' ? t('Bu tiklash avval bajarilgan') : t('Tiklandi: {n} ta qator ({doc})', { n: res.line_count, doc: res.doc_no }));
+      await ctx.c.reload();
+    },
+  });
+  show().catch((e) => box.replaceChildren(errorBox(e)));
 }
 
 // The whole database as one JSON file: every table, read in pages. Used as the backup before any change.

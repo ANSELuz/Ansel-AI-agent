@@ -1,6 +1,6 @@
 {
   "name": "ansel-ombor-mobile",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "private": true,
   "description": "ANSEL Ombor: native shell (Android and iOS) around the web app in ../app",
   "type": "module",

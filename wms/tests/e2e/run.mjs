@@ -161,6 +161,24 @@ async function waitDb(fn, expected, label, timeout = 10000) {
   throw new Error(`${label}: expected ${expected}, got ${last}`);
 }
 
+// Reads the entries of a zip written without compression (the app writes .xlsx this way) and returns them by name.
+function readStoredZip(buf) {
+  const out = {};
+  let i = 0;
+  while (i + 30 <= buf.length && buf.readUInt32LE(i) === 0x04034b50) {
+    const method = buf.readUInt16LE(i + 8);
+    const size = buf.readUInt32LE(i + 18);
+    const nameLen = buf.readUInt16LE(i + 26);
+    const extraLen = buf.readUInt16LE(i + 28);
+    const name = buf.toString('utf8', i + 30, i + 30 + nameLen);
+    const start = i + 30 + nameLen + extraLen;
+    if (method !== 0) throw new Error(`entry ${name} is compressed (method ${method})`);
+    out[name] = buf.subarray(start, start + size);
+    i = start + size;
+  }
+  return out;
+}
+
 async function main() {
   const { name, dbConfig } = await createTestDb(wmsRoot);
   db = new pg.Pool({ ...dbConfig, max: 2 });
@@ -622,10 +640,55 @@ async function main() {
         const toast = (await M.textContent('#toast').catch(() => '')) || '';
         throw new Error(`no file was offered; the page says "${toast}" (${e.message.split('\n')[0]})`);
       });
-      expect(/^ANSEL-UZ_ostatka_\d{4}-\d{2}-\d{2}\.csv$/.test(file.suggestedFilename()), `file name ${file.suggestedFilename()}`);
+      expect(/^ANSEL-UZ_ostatka_\d{4}-\d{2}-\d{2}\.xlsx$/.test(file.suggestedFilename()), `file name ${file.suggestedFilename()}`);
       const lines = await db.query('select count(*)::int as n from stock_balances');
       const snap = await db.query('select line_count from stock_snapshots order by taken_at desc limit 1');
       expect(snap.rows[0].line_count === lines.rows[0].n, `snapshot lines ${snap.rows[0].line_count} vs balance lines ${lines.rows[0].n}`);
+      // The file is a real .xlsx: a package with the workbook, and the stock sheet has one row per balance line
+      // after the five title rows and the header row.
+      const xlsx = readStoredZip(await readFile(await file.path()));
+      expect(xlsx['[Content_Types].xml'] && xlsx['xl/workbook.xml'], `not an xlsx package: ${Object.keys(xlsx).join(', ')}`);
+      const stockSheet = xlsx['xl/worksheets/sheet1.xml'].toString('utf8');
+      const rowCount = (stockSheet.match(/<row r="/g) || []).length;
+      expect(rowCount - 6 === lines.rows[0].n, `xlsx stock rows ${rowCount - 6} vs balance lines ${lines.rows[0].n}`);
+      expect(stockSheet.includes('TEST-1'), 'the stock sheet does not list TEST-1');
+    });
+
+    await check('restore: a count change after the weekly save is put back to the saved stock, with a history document; a second try has nothing to restore', async () => {
+      const saved = await dbStock('A-02');
+      await go(M, 'adjust', 'Tuzatish — inventarizatsiya');
+      await scan(M, '4600000000011');
+      await M.selectOption('select[aria-label="1-qator joy"]', { index: 2 });
+      await M.selectOption('select[name=dir]', '-');
+      await M.fill('[data-test=line-qty]', '1');
+      await clearToast(M);
+      await M.click('[data-test=submit-doc]');
+      await waitText(M, '.docform [role=alert]', /sabab/);
+      await M.fill('[data-test=note]', 'Restore testi uchun 1 dona chiqarildi');
+      await submitDoc(M, /Saqlandi: TZT-/);
+      await waitDb(() => dbStock('A-02'), saved - 1, 'A-02 after the count change');
+
+      await go(M, 'weekly', 'Haftalik hisobot');
+      await M.locator('[data-test=snap-restore]').first().click();
+      await M.waitForSelector('#dlg[open] [data-test=restore-summary]');
+      await M.selectOption('[data-test=restore-wh]', { label: 'Asosiy sklad' });
+      await waitText(M, '[data-test=restore-summary]', /Tiklanadi: 1 ta qator/);
+      await M.fill('[data-test=restore-reason]', 'E2E: sanoq tuzatildi');
+      await clearToast(M);
+      await M.click('#dlg button[type=submit]');
+      await waitText(M, '#toast', /Tiklandi: 1 ta qator/);
+      await waitDb(() => dbStock('A-02'), saved, 'A-02 back to the saved count');
+      const doc = await db.query("select count(*)::int as n from stock_documents where reference like 'ZAXIRA-%'");
+      expect(doc.rows[0].n >= 1, 'no restore document (reference ZAXIRA-...) was written');
+
+      await M.locator('[data-test=snap-restore]').first().click();
+      await M.waitForSelector('#dlg[open] [data-test=restore-summary]');
+      await waitText(M, '[data-test=restore-summary]', /Tiklanadi: 0 ta qator/);
+      await M.fill('[data-test=restore-reason]', 'E2E: qayta urinish');
+      await M.click('#dlg button[type=submit]');
+      await waitText(M, '#dlg [role=alert]', /tiklanadigan o'zgarish yo'q/);
+      await M.click('#dlg .btn.ghost');
+      expect(await dbStock('A-02') === saved, 'the second try changed the stock');
     });
 
     await check('backup: the manager downloads one JSON file with every table and the product photo table', async () => {
@@ -686,6 +749,14 @@ async function main() {
       await V.waitForSelector('#dlg[open]');
       await waitText(V, '#dlg', /TEST-1/);
       await V.click('#dlg button[type=submit]');
+    });
+
+    await check('viewer: the weekly report downloads as Excel; there is no restore button', async () => {
+      await go(V, 'weekly', 'Haftalik hisobot');
+      await V.waitForSelector('[data-test=snap-row]');
+      expect(await V.locator('[data-test=snap-restore]').count() === 0, 'viewer sees the restore button');
+      const [file] = await Promise.all([V.waitForEvent('download', { timeout: 15000 }), V.click('[data-test=snap-dl]')]);
+      expect(/\.xlsx$/.test(file.suggestedFilename()), `viewer file name ${file.suggestedFilename()}`);
     });
 
     await check('viewer opens a warehouse and sees its rows, without add or take-out buttons', async () => {
