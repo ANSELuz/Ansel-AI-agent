@@ -122,6 +122,28 @@ function setupScreen({ canCancel = false } = {}) {
     langSwitch());
 }
 
+// Says why the sign-in failed. Only a wrong password or unknown e-mail is blamed on the password: an unconfirmed
+// e-mail, a wrong app key, rate limits and network failures each get their own text.
+function loginErrorText(error) {
+  const code = error.code || '';
+  const msg = String(error.message || '');
+  if (/Failed to fetch|network/i.test(msg)) {
+    // A network failure usually means the phone is offline, a VPN or security app blocks the server, or the server address is wrong.
+    return `${describeError(error)} ${t('Server: {url}. Internet, manzil va Supabase loyihasi yoqilganini tekshiring.', { url: CONFIG.supabaseUrl })}`;
+  }
+  if (/Invalid API key/i.test(msg)) {
+    return t("Ilova kaliti noto'g'ri. «Server sozlamalari» bo'limida Supabase'dagi publishable (anon) kalitni qayta kiriting.");
+  }
+  if (code === 'email_not_confirmed') {
+    return t("Email hali tasdiqlanmagan. Administrator Supabase'da hisobni tasdiqlashi kerak.");
+  }
+  if (error.status === 429 || /rate limit|too many/i.test(code + ' ' + msg)) {
+    return t("Juda ko'p urinish bo'ldi. Bir necha daqiqa kutib, qayta urining.");
+  }
+  if (code === 'invalid_credentials') return t("Email yoki parol noto'g'ri.");
+  return t('Kirishda xatolik: {raw}', { raw: msg });
+}
+
 function loginScreen(message = '') {
   const email = el('input', { class: 'input', type: 'email', name: 'email', autocomplete: 'username', required: true, 'data-test': 'email', inputmode: 'email' });
   const pass = el('input', { class: 'input', type: 'password', name: 'password', autocomplete: 'current-password', required: true, 'data-test': 'password' });
@@ -133,13 +155,7 @@ function loginScreen(message = '') {
       msgBox.replaceChildren();
       busy(btn, async () => {
         const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pass.value });
-        if (error) {
-          const network = /Failed to fetch|network/i.test(error.message || '');
-          // A network failure usually means the server address is wrong, the project is paused, or the phone is offline.
-          msgBox.replaceChildren(errorBox(network
-            ? `${describeError(error)} ${t('Server: {url}. Internet, manzil va Supabase loyihasi yoqilganini tekshiring.', { url: CONFIG.supabaseUrl })}`
-            : t("Email yoki parol noto'g'ri.")));
-        }
+        if (error) msgBox.replaceChildren(errorBox(loginErrorText(error)));
       });
     } },
     field('Email', email), field(t('Parol'), pass), msgBox,

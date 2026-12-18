@@ -561,4 +561,9 @@ export const RU = {
   "Kursni o‘zingiz kiriting. Dollardagi qiymat shu kurs bo‘yicha hisoblanadi.": "Введите курс сами. Стоимость в долларах считается по этому курсу.",
   "Kurs saqlandi": "Курс сохранён",
   "Asosiy bo'limlar": "Основные разделы",
+  // 1.0.11: sign-in messages that say why the sign-in failed
+  "Ilova kaliti noto'g'ri. «Server sozlamalari» bo'limida Supabase'dagi publishable (anon) kalitni qayta kiriting.": "Неверный ключ приложения. В разделе «Настройки сервера» введите заново публикуемый (anon) ключ из Supabase.",
+  "Email hali tasdiqlanmagan. Administrator Supabase'da hisobni tasdiqlashi kerak.": "Email ещё не подтверждён. Администратор должен подтвердить учётную запись в Supabase.",
+  "Juda ko'p urinish bo'ldi. Bir necha daqiqa kutib, qayta urining.": "Слишком много попыток. Подождите несколько минут и попробуйте снова.",
+  "Kirishda xatolik: {raw}": "Ошибка входа: {raw}",
 };
