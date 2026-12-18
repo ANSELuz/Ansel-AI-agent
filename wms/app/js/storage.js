@@ -64,7 +64,7 @@ function statusText(u) {
   return t('Joy yetarli: {p}% band.', { p: u.percent });
 }
 
-// The card on the settings page: the size against the limit, the plan, what still fits, and the largest tables.
+// The card on the "Server hajmi" menu page: the size against the limit, the plan, what still fits, and the largest tables.
 // Administrators can change the plan.
 export function storageCard(c, u) {
   const level = u.status === 'full' ? 'bad' : u.status === 'warn' ? 'warn' : '';
@@ -132,5 +132,5 @@ export function storageBanner(u) {
     el('span', {}, full
       ? t('Server to‘lib qoldi ({p}% band). Yangi yozuvlar saqlanmasligi mumkin.', { p: u.percent })
       : t('Server to‘lishiga yaqin ({p}% band). Tarifni ko‘rib chiqing.', { p: u.percent })),
-    el('a', { class: 'btn small', href: '#/settings' }, t('Sozlamalar')));
+    el('a', { class: 'btn small', href: '#/server' }, t('Server hajmi')));
 }

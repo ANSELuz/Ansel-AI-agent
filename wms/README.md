@@ -401,6 +401,7 @@ transparency) from `app/logo.png`. Run `python3 mobile/scripts/make-icons.py` af
   "Sklad 2" (code SKLAD-2) to a project whose warehouses table is empty, as the two old artifacts were two
   warehouses. A project that already has a warehouse is left as it is. Nothing is deleted.
 - **Stock restore (version 1.0.7):** `supabase/migrations/0009_stock_restore.sql` adds the functions `preview_stock_restore` and `restore_stock_snapshot`, and makes `save_stock_snapshot` keep the IDs. Run it once after `0008`; nothing existing is changed or deleted. Check with `select proname from pg_proc where proname in ('preview_stock_restore','restore_stock_snapshot');` (two rows).
+- **Server size in the menu, and rows without empty lines (version 1.0.17):** "Server hajmi" is a screen of its own in the menu (managers and administrators), with the size, the plan and what still fits; it left Sozlamalar, and the warning at the top of the rows tab links to it. A product whose goods are all taken out no longer appears in that row: not in the row's list, the row's count, the row search, the Ostatka or the combined Hammasi list. Its other rows keep their lines and balances. The balance line itself stays in the database with zero, so the history, the weekly snapshot and the restore work as before. The rows tab's "Tugagan" figure was removed, because products that ran out are no longer listed on any row; the Katalog ("Qoldig‘i yo‘q") and the AI tab still show them. Android versionCode 18, iOS build 18.
 - **AI summary (version 1.0.16):** the AI tab opens with a written summary, "AI xulosa", built by fixed rules from the same figures as the tables below it: the stock value and the number of products, the number of outflows in the period, what runs out within one and within three weeks, what to order and the estimated sum, products with no outflow in the period, the newest unusual movement and who made it, and products without a cost price. Two buttons copy it ("Nusxalash") or save it as a text file (`ANSEL-UZ_xulosa_<days>kun_<date>.txt`). No outside AI service is used, so no API key is needed; it works offline, costs nothing and writes nothing to the database. Android versionCode 17, iOS build 17.
 - **Hammasi (version 1.0.15):** a "Hammasi" chip sits next to the warehouse chips (when there are two or more warehouses). With Hammasi chosen, the rows tab shows every product once, with the total of all warehouses and how much is in each one ("Qayerda"); the stock tab lists the lines of every warehouse, each with its warehouse name; the stats count the products once. Choosing Sklad 1 or Sklad 2 again shows that warehouse's rows and balances as before. Nothing is written in Hammasi; the stock changes stay on a single warehouse.
 - **Server storage (version 1.0.15):** the "Hammasi / Sklad 1 / Sklad 2" buttons inside the stock value box on the rows tab were removed; the box shows the total, and the warehouse chips above the rows still choose the rows. Managers see how full the database is on Sozlamalar, and get a warning at the top of the rows tab when it is nearly full (section 17). `supabase/migrations/0011_server_storage.sql` adds `server_settings`, `server_usage` and `set_server_plan`; run `supabase/CATCH-UP-ALL.sql` once (it contains this migration). Check with `select proname from pg_proc where proname in ('server_usage','set_server_plan');` (two rows). Android versionCode 16, iOS build 16.
@@ -465,7 +466,7 @@ and, for managers, Tuzatish; then where the goods are (warehouse first, place by
 adjusted) and every movement with the balance after it.
 
 **Bottom bar:** Bosh sahifa (the warehouse rows, and the stock value for managers), Katalog, Skaner, Tarix and Menyu.
-**Side menu (☰ Menyu):** Hamkorlar, and by role Sozlamalar (managers and administrators) and Foydalanuvchilar
+**Side menu (☰ Menyu):** Hamkorlar, Server hajmi (managers and administrators), and by role Sozlamalar (managers and administrators) and Foydalanuvchilar
 (administrators). The forms Kirim, Chiqim, Ko'chirish and Tuzatish open from the rows and from the product page. The
 separate screens Hujjatlar, Skladlar va joylar, Tuzatish, Kirim, Ko'chirish and Faollik jurnali left the menu; old links
 to them open the nearest screen.
@@ -486,7 +487,7 @@ to them open the nearest screen.
    a form could silently overwrite a count, so it is not offered.
 9. **Row "Qo'shgan":** rows have no creator field, so the row shows its creation date only.
 10. **Administration screens:** warehouses and places are managed on the rows tab (the warehouse chips and "+ Qator
-    qo'shish"); the drawer keeps Hamkorlar, Sozlamalar and Foydalanuvchilar only.
+    qo'shish"); the drawer keeps Hamkorlar, Server hajmi, Sozlamalar and Foydalanuvchilar.
 11. **Russian texts:** the new texts are written by the developer (see section 11).
 
 **Open decisions for the owner:**
@@ -516,7 +517,7 @@ Rules and limits:
 
 ## 17. Server storage: size, plan, limit and warning (version 1.0.15)
 
-- **What is shown (Sozlamalar, managers and administrators):** the size of the whole database against the plan limit, the percentage used, roughly how many more stock movements and products fit, and the eight biggest tables. The size is the whole Supabase database, so it is a little larger than the WMS data alone.
+- **What is shown (Menyu → Server hajmi, managers and administrators):** the size of the whole database against the plan limit, the percentage used, roughly how many more stock movements and products fit, and the eight biggest tables. The size is the whole Supabase database, so it is a little larger than the WMS data alone.
 - **The plan is chosen in the app.** The Supabase plan cannot be read from inside the database, and the app must not hold a Supabase token, so an administrator sets it: Tekin (500 MB), Pulik (8 GB) or Boshqa, a custom limit in MB from 1 MB to 1 TB. The limits are Supabase's published figures for the Free and Pro plans; if Supabase changes them, set a custom limit until the app is updated.
 - **Automatic move to the paid plan:** when the database is bigger than the free limit, the plan becomes Pulik (8 GB) by itself, and the change is written to the activity log. A plan cannot be set below the size of the database; the change is refused and nothing changes.
 - **Warnings:** at 80 % used, a line appears at the top of the rows tab for managers and administrators; at 95 % it is red and says new records may not be saved. The figures are read when the page opens and kept for ten minutes.

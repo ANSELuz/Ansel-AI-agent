@@ -1248,9 +1248,20 @@ async function main() {
     });
 
     // ---------- 9. server storage: the size, the plan, the limits and the warning ----------
-    await check('storage: the manager sees the server size, the plan and what still fits on the settings page, but cannot change the plan', async () => {
-      await go(MQ, 'settings', 'Sozlamalar');
-      await MQ.waitForSelector('[data-test=storage-card]');
+    await check('storage: the manager finds "Server hajmi" in the menu and sees the size, the plan and what still fits, but cannot change the plan', async () => {
+      await go(MQ, 'rows', 'Qatorlar');
+      await openMenu(MQ);
+      expect((await MQ.locator('#nav a[data-route=server]').count()) === 1, 'the manager menu has no "Server hajmi" item');
+      await MQ.waitForTimeout(500); // the drawer finishes sliding in before the picture is taken
+      await MQ.screenshot({ path: path.join(shots, 'menu-manager.png') });
+      await MQ.click('#nav a[data-route=server]');
+      await MQ.waitForSelector('[data-test=server-view] [data-test=storage-card]');
+      await navHidden(MQ);
+      await MQ.waitForTimeout(300);
+      await MQ.screenshot({ path: path.join(shots, 'server-page.png') });
+      expect((await MQ.locator('#nav a[data-route=server]').count()) === 1, 'the menu item disappeared');
+      expect((await O.locator('#nav a[data-route=server]').count()) === 0, 'the operator sees "Server hajmi" in the menu');
+      expect((await O.locator('#nav a[data-route=settings]').count()) === 0, 'the operator sees the settings in the menu');
       const txt = await MQ.textContent('[data-test=storage-card]');
       expect(/\d+% band/.test(txt), `the storage card shows no percentage: ${txt.slice(0, 200)}`);
       expect(/Tarif: Tekin/.test(txt), `the plan is not shown as free: ${txt.slice(0, 200)}`);
@@ -1258,8 +1269,8 @@ async function main() {
       expect((await MQ.locator('[data-test=plan-btn]').count()) === 0, 'a manager can change the plan');
     });
 
-    await check('storage: the administrator changes the plan on the settings page (pro, then back to free)', async () => {
-      await go(A, 'settings', 'Sozlamalar');
+    await check('storage: the administrator changes the plan on the "Server hajmi" page (pro, then back to free)', async () => {
+      await go(A, 'server', 'Server hajmi');
       await A.waitForSelector('[data-test=plan-btn]');
       await A.click('[data-test=plan-btn]');
       await A.selectOption('#dlg [data-test=plan-select]', 'pro');
@@ -1294,7 +1305,7 @@ async function main() {
           await w.page.waitForSelector('[data-test=storage-banner]', { timeout: 15000 });
           return { text: await w.page.textContent('[data-test=storage-banner]'),
             role: await w.page.getAttribute('[data-test=storage-banner]', 'role'),
-            link: await w.page.locator('[data-test=storage-banner] a[href="#/settings"]').count() };
+            link: await w.page.locator('[data-test=storage-banner] a[href="#/server"]').count() };
         } catch (e) {
           throw new Error(`${label}: ${e.message}`);
         } finally {
@@ -1305,7 +1316,7 @@ async function main() {
       }
     };
 
-    await check('storage warning: at about 85 % of the limit the warehouse page shows a warning with a link to the settings', async () => {
+    await check('storage warning: at about 85 % of the limit the warehouse page shows a warning with a link to the "Server hajmi" page', async () => {
       const b = await storageBannerAt("ceil(pg_database_size(current_database()) / 0.85)", 'warn');
       expect(/Server to.lishiga yaqin/.test(b.text), `the warning says: ${b.text}`);
       expect(b.role === 'status' && b.link === 1, `warning role ${b.role}, link ${b.link}`);
@@ -1334,6 +1345,13 @@ async function main() {
     });
 
     // ---------- 10. "Hammasi": both warehouses together, then one warehouse again ----------
+    // The label's goods were written off from the second warehouse, which then holds nothing; a zero balance is not shown.
+    // So the two checks below get three units of TEST-1 back into its place (a receipt through the API).
+    const hammasiReceipt = await rpc('post_stock_document', { p_doc_type: 'receipt',
+      p_lines: [{ product_id: await productIdOf('TEST-1'), location_id: await placeIdOf('B-01'), qty: 3 }],
+      p_partner_id: null, p_reference: 'HAMMASI', p_note: '', p_idempotency_key: randomUUID() }, mgT);
+    expect(hammasiReceipt.status === 200, `receipt into B-01: ${hammasiReceipt.status} ${JSON.stringify(hammasiReceipt.json)}`);
+
     await check('Hammasi: the rows tab shows each product once with the total of both warehouses; a warehouse chip brings back its rows', async () => {
       await go(MQ, 'rows', 'Qatorlar');
       await MQ.locator('[data-test=wh-chip-all]').click();
@@ -1362,15 +1380,50 @@ async function main() {
       const lines = await MQ.locator('[data-test=stock-row]').allTextContents();
       expect(lines.some((x) => x.includes('Asosiy sklad')), 'no line of Asosiy sklad in the combined stock');
       expect(lines.some((x) => x.includes('Ikkinchi sklad')), 'no line of Ikkinchi sklad in the combined stock');
-      // The stock lines in the database: all active warehouses together, and the second warehouse alone.
+      // The stock lines with goods in the database: all active warehouses together, and the second warehouse alone.
       const all = Number((await db.query(
-        'select count(*)::int as n from v_stock s join warehouses w on w.id = s.warehouse_id where s.product_active = true and w.active')).rows[0].n);
+        'select count(*)::int as n from v_stock s join warehouses w on w.id = s.warehouse_id where s.product_active = true and w.active and s.qty > 0')).rows[0].n);
       const n2 = Number((await db.query(
-        'select count(*)::int as n from v_stock where product_active = true and warehouse_name = $1', ['Ikkinchi sklad'])).rows[0].n);
+        'select count(*)::int as n from v_stock where product_active = true and warehouse_name = $1 and qty > 0', ['Ikkinchi sklad'])).rows[0].n);
       expect(lines.length === all, `combined stock shows ${lines.length} lines, the database has ${all} in all active warehouses`);
       await MQ.locator('[data-test=wh-chip]', { hasText: 'Ikkinchi sklad' }).click();
       await MQ.waitForFunction((n) => document.querySelectorAll('[data-test=stock-row]').length === n, n2, { timeout: 10000 });
       expect((await MQ.locator('[data-test=wh-chip-all].on').count()) === 0, 'Hammasi is still chosen on the stock tab');
+    });
+
+    // ---------- 11. a product taken out of a row leaves that row; the other rows keep it ----------
+    await check('a product taken out of one row leaves that row; its lines in the other rows stay on the Ostatka and the product page', async () => {
+      // Row A-02 holds TEST-1 from the transfer; the operator takes all of it out of that row.
+      const before = await dbStock('A-02');
+      expect(before > 0, `row A-02 has no TEST-1 to take out: ${before}`);
+      await openRow(O, 'Qator A, 2-rafa');
+      await O.locator('[data-test=item-row]', { hasText: 'Test tovar' }).locator('[data-test=act-out]').click();
+      await O.waitForSelector('#dlg[open] [data-test=mv-qty]');
+      await O.fill('#dlg [data-test=mv-qty]', String(before));
+      await clearToast(O);
+      await finishDialog(O);
+      await waitText(O, '#toast', /Saqlandi: CHQ-/);
+      await waitDb(() => dbStock('A-02'), 0, 'A-02 after taking all TEST-1 out');
+      // The row no longer lists the product.
+      await openRow(O, 'Qator A, 2-rafa');
+      expect((await O.locator('[data-test=item-row]', { hasText: 'Test tovar' }).count()) === 0, 'row A-02 still lists TEST-1 at zero');
+      // The row that still holds the goods lists it with the database quantity.
+      await openRow(O, 'Qator A, 1-rafa');
+      const line = O.locator('[data-test=item-row]', { hasText: 'Test tovar' });
+      await line.first().waitFor({ timeout: 8000 });
+      const shown = (await line.locator('[data-test=row-qty]').innerText()).trim();
+      expect(shown === String(await dbStock('A-01')), `row A-01 shows ${shown}, the database has ${await dbStock('A-01')}`);
+      // The Ostatka keeps the line of row A-01 and has no line for row A-02.
+      await go(O, 'stock', 'Ostatka');
+      await O.fill('[data-test=stock-search]', 'TEST');
+      await O.waitForFunction(() => document.querySelectorAll('[data-test=stock-row]').length >= 1, null, { timeout: 8000 });
+      const lines = await O.locator('[data-test=stock-row]').allTextContents();
+      expect(lines.some((x) => x.includes('Qator A, 1-rafa')), `the Ostatka has no line for row A-01: ${lines.join(' | ')}`);
+      expect(!lines.some((x) => x.includes('Qator A, 2-rafa')), `the Ostatka still lists row A-02: ${lines.join(' | ')}`);
+      // The product page lists only the places that still hold goods.
+      await openProduct(O, 'TEST-1');
+      const where = await O.textContent('[data-test=product-where]');
+      expect(where.includes('Qator A, 1-rafa') && !where.includes('Qator A, 2-rafa'), `the product page lists: ${where.slice(0, 200)}`);
     });
 
     await q1.ctx.close();

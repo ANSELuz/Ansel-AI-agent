@@ -285,7 +285,7 @@ export const RU = {
   "+ Qator qo'shish": "+ Добавить ряд",
   "Hali qator yo'q. «+ Qator qo'shish» bilan boshlang, so'ng qator ichiga tovar qo'shasiz.": "Рядов пока нет. Начните с кнопки «+ Добавить ряд», затем добавьте в ряд товары.",
   "Tovar turlari:": "Видов товаров:",
-  "Kam/tugagan: {n}": "Мало/закончилось: {n}",
+  "Kam qolgan: {n}": "Осталось мало: {n}",
   "Yaratilgan: {date}": "Создан: {date}",
   "Ichiga kirish →": "Открыть →",
   "✎ Nomi": "✎ Название",
@@ -297,7 +297,7 @@ export const RU = {
   "Hali sklad yo'q. Yuqoridagi «+ Sklad qo'shish» tugmasi bilan birinchi skladni qo'shing.": "Складов пока нет. Добавьте первый склад кнопкой «+ Добавить склад» выше.",
   "Qidiruv natijalari ({n})": "Результаты поиска ({n})",
   "Hech narsa topilmadi": "Ничего не найдено",
-  "Faqat kam yoki tugagan": "Только мало или закончилось",
+  "Faqat kam qolgan": "Только: осталось мало",
   "⬇ Joriy sklad (CSV)": "⬇ Текущий склад (CSV)",
   "hamma skladlar": "все склады",
   "⬇ Barcha skladlar (CSV)": "⬇ Все склады (CSV)",
@@ -493,7 +493,8 @@ export const RU = {
   "Faollik jurnali ({n} ta yozuv)": "Журнал активности ({n} записей)",
   "Kim, qachon, nimani o'zgartirgani": "Кто, когда и что изменил",
   "Oxirgi 300 ta yozuv ko'rsatilgan.": "Показаны последние 300 записей.",
-  // ---- server storage (Sozlamalar, storage.js) ----
+  // ---- server storage (Menyu → Server hajmi, storage.js) ----
+  "Server hajmi": "Размер сервера",
   "Tekin": "Бесплатный",
   "Pulik": "Платный",
   "Boshqa (o‘zingiz belgilagan)": "Другой (задан вами)",

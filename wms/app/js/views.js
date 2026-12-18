@@ -93,13 +93,10 @@ async function usersView() {
 // ---------- settings: units, categories, integrity ----------
 async function settingsView(c) {
   const admin = can(c.role, 'admin');
-  // The server storage card (managers and administrators). If it cannot be read, only that card shows the error.
-  const storage = can(c.role, 'manager') ? serverUsage().then((u) => storageCard(c, u), (e) => errorBox(e)) : Promise.resolve(null);
-  const [categories, products, locations, storageNode] = await Promise.all([
+  const [categories, products, locations] = await Promise.all([
     query('categories', (q) => q.order('name', { ascending: true }).limit(500)),
     admin ? queryAll('products', (q) => q.order('id')) : Promise.resolve([]),
     admin ? queryAll('locations', (q) => q.order('id')) : Promise.resolve([]),
-    storage,
   ]);
 
   const unitForm = el('div', { class: 'grid2' },
@@ -161,7 +158,6 @@ async function settingsView(c) {
   }));
 
   return el('section', {}, title(t('Sozlamalar')),
-    storageNode,
     el('div', { class: 'panel' }, el('h2', {}, t('Birliklar')), unitBox,
       el('div', { class: 'toolbar' }, unitForm), saveUnit),
     el('div', { class: 'panel' }, el('h2', {}, t('Kategoriyalar')),
@@ -177,6 +173,19 @@ async function settingsView(c) {
       checkBtn, integrity) : null);
 }
 
+// ---------- server size (managers and administrators) ----------
+// The menu's own section: how full the database is, the plan and what still fits. The figures are read again each time
+// the screen opens. If they cannot be read, the screen shows the reason instead.
+async function serverView(c) {
+  let body;
+  try {
+    body = storageCard(c, await serverUsage({ fresh: true }));
+  } catch (e) {
+    body = errorBox(e);
+  }
+  return el('section', { 'data-test': 'server-view' }, title(t('Server hajmi')), body);
+}
+
 // ---------- routes ----------
 // Titles are getters, so the menu and the page title follow the language chosen at the moment they are read.
 export const ROUTES = [
@@ -186,6 +195,7 @@ export const ROUTES = [
   { id: 'scan', get title() { return t('Skaner'); }, min: 'viewer', render: scanView },
   { id: 'tag', get title() { return t('QR yorliq'); }, min: 'viewer', detail: true, render: tagView },
   { id: 'partners', get title() { return t('Hamkorlar'); }, min: 'viewer', render: partnersView },
+  { id: 'server', get title() { return t('Server hajmi'); }, min: 'manager', render: serverView },
   { id: 'settings', get title() { return t('Sozlamalar'); }, min: 'manager', render: settingsView },
   { id: 'users', get title() { return t('Foydalanuvchilar'); }, min: 'admin', render: usersView },
 ];

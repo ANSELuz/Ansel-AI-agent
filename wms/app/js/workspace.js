@@ -38,6 +38,8 @@ const locName = (l) => l.name || l.code;
 const locLabel = (s) => s.location_name || s.location_code;
 const isZero = (s) => Number(s.qty) <= 0;
 const isLow = (s) => Number(s.min_stock) > 0 && Number(s.qty) > 0 && Number(s.qty) <= Number(s.min_stock);
+// A place whose goods are all taken out does not list the product any more. Only the lines that still hold goods are shown.
+const hasGoods = (s) => Number(s.qty) > 0;
 const holatText = (s) => (isZero(s) ? t('Tugagan') : isLow(s) ? t('Kam') : t('Yetarli'));
 const holat = (s) => el('span', { class: 'badge ' + (isZero(s) ? 'bad' : isLow(s) ? 'warn' : 'ok') }, holatText(s));
 const badge = (text, cls) => el('span', { class: 'badge ' + cls }, text);
@@ -332,13 +334,13 @@ function productTotals(ctx) {
 }
 
 // "Hammasi" counts each product once (its total over the warehouses); a single warehouse counts its stock lines.
+// Products that have run out are not counted here: they are no longer listed on any place (see the Katalog for them).
 function statsBar(ctx) {
   const pool = ctx.all ? productTotals(ctx) : ctx.stock;
   const low = pool.filter(isLow).length;
-  const zero = pool.filter(isZero).length;
   return el('div', { class: 'stats' }, [
     [ctx.locs.length, t('Qatorlar'), ''], [pool.length, t('Tovar turlari'), ''],
-    [low, t('Kam qolgan'), low ? 'warn' : ''], [zero, t('Tugagan'), zero ? 'bad' : ''],
+    [low, t('Kam qolgan'), low ? 'warn' : ''],
   ].map(([v, l, cls]) => el('div', { class: 'stat ' + cls }, el('b', {}, String(v)), el('span', {}, l))));
 }
 
@@ -354,7 +356,10 @@ export async function renderTab(c, id) {
   const all = ws.wh === ALL_WH;
   const wh = all ? null : base.warehouses.find((w) => w.id === ws.wh) || null;
   const loaded = all ? await loadAllWarehouses(base.warehouses) : await loadWarehouse(wh?.id);
-  const ctx = { c, role: c.role, canStock: can(c.role, 'operator'), canEdit: can(c.role, 'manager'), wh, all, ...base, ...loaded };
+  // The product's balance of zero stays in the database (the history is kept); the screens show only the lines with goods.
+  // So a product taken out of one place leaves that place, while the other places that still hold it keep their lines.
+  const stock = loaded.stock.filter(hasGoods);
+  const ctx = { c, role: c.role, canStock: can(c.role, 'operator'), canEdit: can(c.role, 'manager'), wh, all, ...base, ...loaded, stock };
   const tab = TABS[id];
   const data = tab.load ? await tab.load(ctx) : null;
   const holder = el('div', { class: 'tab-body' });
@@ -425,11 +430,11 @@ function rowCards(ctx) {
   }
   return el('div', {}, head, el('div', { class: 'rows-grid' }, ctx.locs.map((r) => {
     const its = ctx.stock.filter((s) => s.location_id === r.id);
-    const attn = its.filter((s) => isLow(s) || isZero(s)).length;
+    const attn = its.filter(isLow).length;
     return el('div', { class: 'rc', 'data-test': 'row-card' },
       el('h4', {}, locName(r)),
       el('div', { class: 'muted' }, t('Tovar turlari:'), ' ', el('b', {}, String(its.length)),
-        attn ? [' · ', badge(t('Kam/tugagan: {n}', { n: attn }), 'warn')] : null),
+        attn ? [' · ', badge(t('Kam qolgan: {n}', { n: attn }), 'warn')] : null),
       el('div', { class: 'muted' }, el('small', {}, t('Yaratilgan: {date}', { date: fmtDate(r.created_at) }))),
       el('div', { class: 'acts' }, el('button', { type: 'button', class: 'btn pri sm', 'data-test': 'open-row',
         onclick: () => { ws.row = r.id; ws.q = ''; ctx.c.reload(); } }, t('Ichiga kirish →'))));
@@ -510,13 +515,13 @@ const TABS = {
         el('input', { class: 'input', type: 'search', autocomplete: 'off', value: ws.q, placeholder: t('Qidirish: tovar nomi yoki kodi…'),
           'data-test': 'stock-search', oninput: (e) => { ws.q = e.target.value; schedule(); } }),
         el('label', { class: 'chk' }, el('input', { type: 'checkbox', 'data-test': 'low-only', checked: ws.low,
-          onchange: (e) => { ws.low = e.target.checked; fill(); } }), ' ' + t('Faqat kam yoki tugagan')));
+          onchange: (e) => { ws.low = e.target.checked; fill(); } }), ' ' + t('Faqat kam qolgan')));
     },
     body(ctx) {
       if (!ctx.wh && !ctx.all) return empty(t("Hali sklad yo'q. Yuqoridagi «+ Sklad qo'shish» tugmasi bilan birinchi skladni qo'shing."));
       const term = ws.q.trim().toLowerCase();
       let list = ctx.stock;
-      if (ws.low) list = list.filter((s) => isLow(s) || isZero(s));
+      if (ws.low) list = list.filter(isLow);
       if (term) list = list.filter((s) => searchHit(s, term));
       // "Hammasi" lists the lines of every warehouse, the warehouse first.
       list = [...list].sort((a, b) => (ctx.all ? byText(a.warehouse_name, b.warehouse_name) : 0)
@@ -528,7 +533,7 @@ const TABS = {
         ctx.all ? null : el('button', { type: 'button', class: 'btn', 'data-test': 'csv-wh', onclick: () => saveFile(`ANSEL-UZ_${fname(ctx.wh.name)}_${ymd(new Date())}.csv`, stockCsv(ctx.stock, ctx.wh.name, ctx)) }, t('⬇ Joriy sklad (CSV)')),
         el('button', { type: 'button', class: 'btn', 'data-test': 'csv-all', onclick: async () => {
           const all = await queryAll('v_stock', (q) => q.eq('product_active', true).order('warehouse_name').order('location_id').order('product_id'));
-          await saveFile(`ANSEL-UZ_hamma-skladlar_${ymd(new Date())}.csv`, stockCsv(all, t('hamma skladlar'), ctx));
+          await saveFile(`ANSEL-UZ_hamma-skladlar_${ymd(new Date())}.csv`, stockCsv(all.filter(hasGoods), t('hamma skladlar'), ctx));
         } }, t('⬇ Barcha skladlar (CSV)')));
       return el('div', {},
         el('div', { class: 'bar' }, el('h3', {}, title), buttons),
