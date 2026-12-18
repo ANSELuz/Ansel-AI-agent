@@ -34,6 +34,7 @@ run "$HERE/11_analytics.sql"
 run "$HERE/12_workspace.sql"
 run "$HERE/13_starting_warehouses.sql"
 run "$HERE/14_stock_restore.sql"
+run "$HERE/15_qr_value.sql"
 
 echo "== concurrency"
 "$HERE/20_concurrency.sh" "$DB"

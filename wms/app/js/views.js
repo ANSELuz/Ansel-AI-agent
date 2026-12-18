@@ -6,155 +6,11 @@ import { t } from './i18n.js';
 import { ROLES, can, roleLabel } from './roles.js';
 import { addToLocationDialog, takeFromRowDialog, warehouseDialog, locationDialog } from './dialogs.js';
 import { WORKSPACE_ROUTES } from './workspace.js';
-
-function docLabel(type) {
-  switch (type) {
-    case 'receipt': return t('Kirim');
-    case 'dispatch': return t('Chiqim');
-    case 'transfer': return t("Ko'chirish");
-    case 'adjustment': return t('Tuzatish');
-    case 'opening': return t("Boshlang'ich qoldiq");
-    default: return type;
-  }
-}
-
-const memo = {}; // filter state kept across re-renders of the same screen
-
-const loading = () => el('p', { class: 'muted', role: 'status' }, t('Yuklanmoqda…'));
-const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
-const stat = (value, label, cls = '') => el('div', { class: 'stat ' + cls }, el('b', {}, String(value)), el('span', {}, label));
-const badge = (text, cls) => el('span', { class: 'badge ' + cls }, text);
-const activeBadge = (active) => (active ? badge(t('Faol'), 'ok') : badge(t('Nofaol'), 'gray'));
-const title = (text, ...actions) => el('div', { class: 'toolbar' }, el('h1', { class: 'grow' }, text), actions);
-
-// Searches text fields with ilike and, when the term looks like a barcode, also matches it exactly.
-async function searchRows(relation, o) {
-  const term = String(o.term || '').trim();
-  const jobs = [];
-  const exec = (filter) => query(relation, (q) => {
-    let x = o.build ? o.build(q) : q;
-    if (filter) x = filter(x);
-    return x.order(o.orderBy, { ascending: true }).limit(o.limit || 500);
-  });
-  if (!term) jobs.push(exec(null));
-  else {
-    for (const f of o.textFields) jobs.push(exec((x) => x.ilike(f, `%${term}%`)));
-    if (o.barcodeField && /^[0-9A-Za-z-]{4,}$/.test(term)) jobs.push(exec((x) => x.eq(o.barcodeField, term)));
-  }
-  const parts = await Promise.all(jobs);
-  const seen = new Map();
-  for (const list of parts) for (const r of list) seen.set(o.keyOf(r), r);
-  return [...seen.values()];
-}
-
-// ---------- dashboard ----------
-async function dashboard() {
-  const [products, stock, todayDocs, recent] = await Promise.all([
-    queryAll('products', (q) => q.eq('active', true).order('id')),
-    queryAll('v_stock', (q) => q.order('product_id').order('location_id')),
-    queryAll('v_documents', (q) => q.gte('created_at', startOfToday()).order('id')),
-    query('v_documents', (q) => q.order('created_at', { ascending: false }).limit(8)),
-  ]);
-  const totals = new Map();
-  for (const r of stock) totals.set(r.product_id, (totals.get(r.product_id) || 0) + Number(r.qty));
-  const low = products
-    .filter((p) => Number(p.min_stock) > 0 && (totals.get(p.id) || 0) <= Number(p.min_stock))
-    .map((p) => ({ ...p, total: totals.get(p.id) || 0 }));
-  return el('section', {},
-    title(t('Bosh sahifa')),
-    el('div', { class: 'stats' },
-      stat(products.length, t('Faol tovarlar')),
-      stat(todayDocs.length, t('Bugungi hujjatlar')),
-      stat(low.length, t('Kam qolgan tovarlar'), low.length ? 'warn' : ''),
-      stat(stock.filter((r) => Number(r.qty) > 0).length, t("Qoldig'i bor joylar"))),
-    el('h2', {}, t('Minimal qoldiqdan kam tovarlar')),
-    table([
-      { label: t('Tovar'), render: (r) => [r.name, el('span', { class: 'sub' }, r.sku)] },
-      { label: t('Jami qoldiq'), num: true, render: (r) => fmtQty(r.total) + ' ' + r.unit_code },
-      { label: t('Minimal'), num: true, render: (r) => fmtQty(r.min_stock) },
-      { label: t('Holat'), render: (r) => (r.total <= 0 ? badge(t('Tugagan'), 'bad') : badge(t('Kam'), 'warn')) },
-    ], low, { empty: t('Hammasi yetarli') }),
-    el('h2', { class: 'sec' }, t("So'nggi hujjatlar")),
-    table([
-      { label: t('Hujjat'), render: (r) => [r.doc_no, el('span', { class: 'sub' }, fmtDate(r.created_at))] },
-      { label: t('Turi'), render: (r) => docLabel(r.doc_type) },
-      { label: t('Hamkor / izoh'), render: (r) => r.partner_name || r.reference || '—' },
-      { label: t('Kim'), render: (r) => r.created_by_name },
-    ], recent, { empty: t("Hujjat yo'q") }));
-}
-
-// ---------- products ----------
-function productDialog(p, lookups, done) {
-  const v = (k, d = '') => (p && p[k] !== null && p[k] !== undefined ? p[k] : d);
-  const body = el('div', { class: 'grid2' },
-    field('SKU *', el('input', { class: 'input', name: 'sku', value: v('sku'), maxlength: 40, required: true, 'data-test': 'p-sku' })),
-    field(t('Shtrix-kod'), el('input', { class: 'input', name: 'barcode', value: v('barcode'), maxlength: 64, inputmode: 'numeric', 'data-test': 'p-barcode' })),
-    field(t('Nomi *'), el('input', { class: 'input span2', name: 'name', value: v('name'), maxlength: 200, required: true, 'data-test': 'p-name' })),
-    field(t('Birlik *'), selectEl('unit_code', lookups.units.map((u) => [u.code, u.name]), v('unit_code', 'dona'))),
-    field(t('Kategoriya'), selectEl('category_id', [['', '—'], ...lookups.categories.map((c) => [c.id, c.name])], v('category_id', ''))),
-    field(t('Minimal qoldiq'), el('input', { class: 'input', name: 'min_stock', type: 'number', step: 'any', min: '0', value: v('min_stock', 0) })),
-    field(t("Tan narxi (so'm)"), el('input', { class: 'input', name: 'cost_price', type: 'number', step: '0.01', min: '0', value: v('cost_price', 0) })),
-    field(t("Sotuv narxi (so'm)"), el('input', { class: 'input', name: 'sale_price', type: 'number', step: '0.01', min: '0', value: v('sale_price', 0) })),
-    field(t('Izoh'), el('textarea', { class: 'input span2', name: 'description', maxlength: 2000 }, v('description'))),
-    el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol')));
-  openDialog({
-    title: p ? t('Tovarni tahrirlash') : t('Yangi tovar'), body,
-    onSubmit: async (fd) => {
-      await rpc('save_product', {
-        p_id: p ? p.id : null,
-        p_expected_version: p ? p.version : null,
-        p_data: {
-          sku: fd.get('sku'), barcode: fd.get('barcode'), name: fd.get('name'), unit_code: fd.get('unit_code'),
-          category_id: fd.get('category_id') || null, min_stock: fd.get('min_stock') || '0',
-          cost_price: fd.get('cost_price') || '0', sale_price: fd.get('sale_price') || '0',
-          description: fd.get('description') || '', active: fd.has('active'),
-        },
-      });
-      toast(t('Tovar saqlandi'));
-      await done();
-    },
-  });
-}
-
-async function productsView(c) {
-  const st = memo.products ??= { term: '' };
-  const canEdit = can(c.role, 'manager');
-  const [units, categories] = await Promise.all([
-    query('units', (q) => q.eq('active', true).order('code', { ascending: true }).limit(200)),
-    query('categories', (q) => q.eq('active', true).order('name', { ascending: true }).limit(500)),
-  ]);
-  const catName = Object.fromEntries(categories.map((x) => [x.id, x.name]));
-  const lookups = { units, categories };
-  const list = el('div');
-  const load = async () => {
-    list.replaceChildren(loading());
-    try {
-      const rows = await searchRows('products', {
-        term: st.term, textFields: ['name', 'sku'], barcodeField: 'barcode', orderBy: 'sku', limit: 500, keyOf: (r) => r.id,
-      });
-      list.replaceChildren(table([
-        { label: 'SKU', render: (r) => el('b', {}, r.sku) },
-        { label: t('Shtrix-kod'), render: (r) => r.barcode || '—' },
-        { label: t('Nomi'), render: (r) => [r.name, el('span', { class: 'sub' }, catName[r.category_id] || '')] },
-        { label: t('Birlik'), render: (r) => r.unit_code },
-        { label: t('Minimal'), num: true, render: (r) => fmtQty(r.min_stock) },
-        { label: t('Tan narxi'), num: true, render: (r) => fmtMoney(r.cost_price) },
-        { label: t('Sotuv narxi'), num: true, render: (r) => fmtMoney(r.sale_price) },
-        { label: t('Holat'), render: (r) => activeBadge(r.active) },
-        { label: '', render: (r) => (canEdit ? el('button', { class: 'btn small', type: 'button', 'data-test': 'edit-product',
-          onclick: () => productDialog(r, lookups, load) }, t('Tahrirlash')) : '') },
-      ], rows, { empty: t('Tovar topilmadi') }));
-    } catch (e) { list.replaceChildren(errorBox(e)); }
-  };
-  const search = el('input', { class: 'input grow', type: 'search', placeholder: t('Nomi, SKU yoki shtrix-kod'), value: st.term, 'data-test': 'product-search',
-    oninput: debounce((e) => { st.term = e.target.value; load(); }, 250) });
-  load();
-  return el('section', {},
-    title(t('Tovarlar'), canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-product',
-      onclick: () => productDialog(null, lookups, load) }, t('+ Yangi tovar')) : null),
-    el('div', { class: 'toolbar' }, search), list);
-}
-
+import { docLabel, memo, loading, startOfToday, stat, badge, activeBadge, title, searchRows } from './common.js';
+import { homeView } from './home.js';
+import { productsView, productView } from './catalog.js';
+import { ledgerView } from './ledger.js';
+import { scanView, tagView } from './tags.js';
 
 // One warehouse: its places (rows), the products in each place, and the actions that change them.
 async function warehouseScreen(c, st, warehouses, canEdit) {
@@ -454,59 +310,6 @@ async function docForm(c, type) {
       el('div', { class: 'actions' }, submit)));
 }
 
-// ---------- documents (history) ----------
-async function showDocument(doc) {
-  const lines = await query('v_transactions', (q) => q.eq('document_id', doc.id).order('line_no', { ascending: true }).limit(500));
-  openDialog({
-    title: `${doc.doc_no} — ${docLabel(doc.doc_type)}`, wide: true, submitLabel: t('Yopish'),
-    body: el('div', {},
-      el('p', { class: 'muted' }, [fmtDate(doc.created_at), ' · ', doc.created_by_name, doc.partner_name ? ' · ' + doc.partner_name : '', doc.reference ? ' · ' + doc.reference : '']),
-      doc.note ? el('p', {}, doc.note) : null,
-      table([
-        { label: t('Tovar'), render: (r) => [r.product_name, el('span', { class: 'sub' }, r.sku)] },
-        { label: t('Joy'), render: (r) => `${r.warehouse_name} · ${r.location_code}` },
-        { label: t('Miqdor'), num: true, render: (r) => el('b', { class: Number(r.qty) < 0 ? 'minus' : 'plus' }, (Number(r.qty) > 0 ? '+' : '') + fmtQty(r.qty) + ' ' + r.unit_code) },
-        { label: t('Qoldiq (keyin)'), num: true, render: (r) => fmtQty(r.balance_after) },
-      ], lines, { empty: t('Qatorlar yo‘q') })),
-    onSubmit: () => {},
-  });
-}
-
-async function documentsView() {
-  const st = memo.docs ??= { type: '', term: '' };
-  const list = el('div');
-  const load = async () => {
-    list.replaceChildren(loading());
-    try {
-      const rows = await query('v_documents', (q) => {
-        let x = q;
-        if (st.type) x = x.eq('doc_type', st.type);
-        if (st.term.trim()) x = x.ilike('doc_no', `%${st.term.trim()}%`);
-        return x.order('created_at', { ascending: false }).limit(200);
-      });
-      list.replaceChildren(table([
-        { label: t('Hujjat'), render: (r) => [el('b', {}, r.doc_no), el('span', { class: 'sub' }, fmtDate(r.created_at))] },
-        { label: t('Turi'), render: (r) => docLabel(r.doc_type) },
-        { label: t('Hamkor / hujjat'), render: (r) => [r.partner_name || '—', el('span', { class: 'sub' }, r.reference || '')] },
-        { label: t('Izoh'), render: (r) => r.note || '—' },
-        { label: t('Kim'), render: (r) => r.created_by_name },
-        { label: t('Qatorlar'), num: true, render: (r) => String(r.line_count) },
-      ], rows, {
-        empty: t('Hujjat topilmadi'),
-        rowProps: (r) => ({ class: 'clickable', 'data-test': 'doc-row', onclick: () => showDocument(r) }),
-      }));
-    } catch (e) { list.replaceChildren(errorBox(e)); }
-  };
-  const types = [['', t('Barcha turlar')], ['receipt', t('Kirim')], ['dispatch', t('Chiqim')], ['transfer', t("Ko'chirish")], ['adjustment', t('Tuzatish')]];
-  load();
-  return el('section', {}, title(t('Hujjatlar')),
-    el('div', { class: 'toolbar' },
-      selectEl('type', types, st.type, { class: 'input fit', onchange: (e) => { st.type = e.target.value; load(); } }),
-      el('input', { class: 'input grow', type: 'search', placeholder: t('Hujjat raqami (masalan KIR-2026-000001)'), value: st.term,
-        oninput: debounce((e) => { st.term = e.target.value; load(); }, 300) })),
-    list);
-}
-
 // ---------- activity log (manager and admin) ----------
 async function activityView() {
   const st = memo.activity ??= { term: '' };
@@ -646,12 +449,15 @@ async function settingsView(c) {
 // Titles are getters, so the menu and the page title follow the language chosen at the moment they are read.
 export const ROUTES = [
   ...WORKSPACE_ROUTES, // the warehouse workspace: its tabs are listed in the page, not in the menu
-  { id: 'dashboard', get title() { return t('Bosh sahifa'); }, min: 'viewer', render: dashboard },
+  { id: 'dashboard', get title() { return t('Bosh sahifa'); }, min: 'viewer', render: homeView },
   { id: 'receive', get title() { return t('Kirim'); }, min: 'operator', render: (c) => docForm(c, 'receipt') },
   { id: 'transfer', get title() { return t("Ko'chirish"); }, min: 'operator', render: (c) => docForm(c, 'transfer') },
   { id: 'adjust', get title() { return t('Tuzatish'); }, min: 'manager', render: (c) => docForm(c, 'adjustment') },
-  { id: 'documents', get title() { return t('Hujjatlar'); }, min: 'viewer', render: documentsView },
+  { id: 'documents', get title() { return t('Hujjatlar'); }, min: 'viewer', render: ledgerView },
   { id: 'products', get title() { return t('Tovarlar'); }, min: 'viewer', render: productsView },
+  { id: 'product', get title() { return t('Tovar'); }, min: 'viewer', detail: true, render: productView },
+  { id: 'scan', get title() { return t('Skaner'); }, min: 'viewer', render: scanView },
+  { id: 'tag', get title() { return t('QR yorliq'); }, min: 'viewer', detail: true, render: tagView },
   { id: 'locations', get title() { return t('Skladlar va joylar'); }, min: 'viewer', render: locationsView },
   { id: 'partners', get title() { return t('Hamkorlar'); }, min: 'viewer', render: partnersView },
   { id: 'activity', get title() { return t('Faollik jurnali'); }, min: 'manager', render: activityView },

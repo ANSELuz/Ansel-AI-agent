@@ -358,7 +358,7 @@ async function main() {
     });
 
     await check('admin creates a product: SKU is stored in upper case, barcode kept', async () => {
-      await go(A, 'products', 'Tovarlar');
+      await go(A, 'products', 'Katalog');
       await A.click('button:has-text("+ Yangi tovar")');
       await A.waitForSelector('#dlg[open] input[name=sku]');
       await A.fill('#dlg input[name=sku]', 'test-1');
@@ -368,7 +368,7 @@ async function main() {
       await A.fill('#dlg input[name=cost_price]', '1000');
       await A.fill('#dlg input[name=sale_price]', '1500');
       await A.click('#dlg button[type=submit]');
-      await A.waitForSelector('#view td:has-text("TEST-1")');
+      await A.waitForSelector('#view [data-test=product-card]:has-text("TEST-1")');
       expect(/4600000000011/.test(await A.textContent('#view')), 'barcode not shown in list');
     });
 
@@ -396,7 +396,7 @@ async function main() {
     const op = await openAs(browser, 'operator@test.local');
     const O = op.page;
     await check('operator cannot create or edit products (no write controls)', async () => {
-      await go(O, 'products', 'Tovarlar');
+      await go(O, 'products', 'Katalog');
       expect(await O.locator('button:has-text("+ Yangi tovar")').count() === 0, 'new-product button visible to operator');
       expect(await O.locator('button:has-text("Tahrirlash")').count() === 0, 'edit buttons visible to operator');
     });
@@ -747,11 +747,13 @@ async function main() {
       await watch(p2, mg.errors, 'manager-tab2');
       await p2.goto(gw.url + '/');
       await p2.waitForSelector('#app:not([hidden])', { timeout: 15000 });
-      await go(p2, 'products', 'Tovarlar');
-      await p2.click('button:has-text("Tahrirlash")');
+      await go(p2, 'products', 'Katalog');
+      await p2.click('a[data-test=product-card]:has-text("TEST-1")');
+      await p2.click('[data-test=edit-product]');
       await p2.waitForSelector('#dlg[open] input[name=name]');
-      await go(M, 'products', 'Tovarlar');
-      await M.click('button:has-text("Tahrirlash")');
+      await go(M, 'products', 'Katalog');
+      await M.click('a[data-test=product-card]:has-text("TEST-1")');
+      await M.click('[data-test=edit-product]');
       await M.waitForSelector('#dlg[open] input[name=name]');
       await M.fill('#dlg input[name=name]', 'Test tovar A');
       await M.click('#dlg button[type=submit]');
@@ -768,10 +770,10 @@ async function main() {
     await check('viewer sees history and products, has no write controls', async () => {
       const nav = await V.textContent('#nav');
       expect(!/Kirish|Chiqim|Tuzatish|Analitika/.test(nav), `viewer sees write or manager menu items: ${nav}`);
-      await go(V, 'products', 'Tovarlar');
+      await go(V, 'products', 'Katalog');
       expect(await V.locator('button:has-text("+ Yangi tovar")').count() === 0, 'viewer sees new-product button');
       expect(await V.locator('button:has-text("Tahrirlash")').count() === 0, 'viewer sees edit buttons');
-      await go(V, 'documents', 'Hujjatlar');
+      await go(V, 'documents', 'Tranzaksiyalar');
       await V.waitForSelector('[data-test=doc-row]');
       expect(await V.locator('[data-test=doc-row]').count() >= 3, 'viewer should see the documents');
       await V.locator('[data-test=doc-row]').first().click();
@@ -848,7 +850,7 @@ async function main() {
     });
 
     await check('document history opens with its lines and balances after each line', async () => {
-      await go(A, 'documents', 'Hujjatlar');
+      await go(A, 'documents', 'Tranzaksiyalar');
       await A.waitForSelector('[data-test=doc-row]');
       await A.locator('[data-test=doc-row]').first().click();
       await A.waitForSelector('#dlg[open]');
@@ -869,7 +871,7 @@ async function main() {
       await P.screenshot({ path: path.join(shots, 'phone-rows.png') });
       await openMenu(P);
       await P.click('#nav a[data-route="documents"]');
-      await go(P, 'documents', 'Hujjatlar');
+      await go(P, 'documents', 'Tranzaksiyalar');
       await navHidden(P);
       await go(P, 'stock', 'Ostatka');
       await P.waitForSelector('[data-test=stock-row]');
@@ -1065,6 +1067,167 @@ async function main() {
       expect(integrity.status === 200 && Array.isArray(integrity.json) && integrity.json.length === 0,
         `integrity: ${integrity.status} ${JSON.stringify(integrity.json)}`);
     });
+
+    // ---------- 6. QR labels, the scanner, transfers between warehouses, the value in so'm and dollars ----------
+    // Runs after the stock totals above are checked: it adds a second warehouse and moves, writes off and deletes a label.
+    const wh2 = await db.query(`insert into warehouses (code, name) values ('M2', 'Ikkinchi sklad') returning id`);
+    const loc2 = await db.query(`insert into locations (warehouse_id, code, name) values ($1, 'B-01', 'Ikkinchi qator') returning id`, [wh2.rows[0].id]);
+    const placeIdOf = async (code) => (await db.query(`select id from locations where code = $1`, [code])).rows[0].id;
+    const productIdOf = async (sku) => (await db.query(`select id from products where sku = $1`, [sku])).rows[0].id;
+    const onTag = (page, code) => page.evaluate((c) => { location.hash = '#/tag/' + c; }, code);
+    const followsInPage = (page, a, b) => page.evaluate(([x, y]) => {
+      const e1 = document.querySelector(x);
+      const e2 = document.querySelector(y);
+      return !!e1 && !!e2 && (e1.compareDocumentPosition(e2) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    }, [a, b]);
+
+    const ph2 = await openAs(browser, 'operator@test.local', null, { viewport: { width: 390, height: 844 }, isMobile: true, dsf: 2 });
+    const PH = ph2.page;
+    await check('phone: the bottom bar has five tabs; the scanner is the middle one; the menu tab opens the drawer', async () => {
+      const tabs = await PH.$$eval('#tabbar > *', (els) => els.map((e) => e.dataset.route || e.dataset.tab));
+      expect(tabs.join(',') === 'dashboard,products,scan,documents,menu', `tabs are ${tabs.join(',')}`);
+      expect(await PH.isVisible('#tabbar a[data-route="scan"]'), 'the scanner tab is not visible');
+      await PH.click('#tabbar [data-tab=menu]');
+      await PH.waitForSelector('#nav.open');
+      await PH.screenshot({ path: path.join(shots, 'phone-tabs.png') });
+      await PH.evaluate(() => document.querySelector('.nav-scrim')?.click()); // the open drawer covers the backdrop's centre; its click closes the menu
+      await navHidden(PH);
+      await PH.click('#tabbar a[data-route="scan"]');
+      await go(PH, 'scan', 'Skaner');
+      expect(await PH.isVisible('[data-test=scan-camera]'), 'the camera button is not shown');
+    });
+
+    const q1 = await openAs(browser, 'operator@test.local');
+    const Q = q1.page;
+    let labelCode = '';
+    let shelfA03 = 0;
+    await check('scanner: the operator labels 2 units of TEST-1 on shelf A-03; the label page shows the warehouse and place first', async () => {
+      await go(Q, 'scan', 'Skaner');
+      await Q.click('[data-test=new-tag]');
+      await Q.waitForSelector('#dlg[open] [data-test=tag-qty]');
+      await Q.selectOption('#dlg [data-test=tag-product-select]', await productIdOf('TEST-1'));
+      await Q.selectOption('#dlg [data-test=tag-location-select]', await placeIdOf('A-03'));
+      await Q.fill('#dlg [data-test=tag-qty]', '2');
+      await Q.fill('#dlg [data-test=tag-info-input]', 'Qora rang, 2-qator');
+      shelfA03 = await dbStock('A-03');
+      await finishDialog(Q);
+      await Q.waitForSelector('[data-test=tag-where]');
+      labelCode = (await Q.textContent('[data-test=tag-code]')).trim();
+      expect(/^ANS-[0-9A-F]{10}$/.test(labelCode), `bad label code "${labelCode}"`);
+      expect(await followsInPage(Q, '[data-test=tag-where]', '[data-test=tag-product]'), 'the product is shown before the warehouse and place');
+      await waitText(Q, '[data-test=tag-warehouse]', /Asosiy sklad/);
+      expect((await Q.textContent('[data-test=tag-location]')).includes('A-03'), 'place A-03 is not shown');
+      expect((await dbStock('A-03')) === shelfA03, 'labelling changed the stock; a label must not move goods');
+    });
+
+    await check('scanner: a typed code opens its label; a wrong code is refused on the spot; an unknown code is not found', async () => {
+      await go(Q, 'scan', 'Skaner');
+      await Q.fill('[data-test=scan-code]', 'abc');
+      await Q.click('[data-test=scan-open]');
+      await waitText(Q, '[data-test=scan-status]', /Kod noto/);
+      await Q.fill('[data-test=scan-code]', labelCode.toLowerCase());
+      await Q.click('[data-test=scan-open]');
+      await waitText(Q, '#view [data-test=tag-code]', new RegExp(labelCode));
+      await onTag(Q, 'ANS-0000000000');
+      await Q.waitForSelector('#view [role=alert]');
+      expect((await Q.textContent('#view [role=alert]')).trim().length > 0, 'an unknown code shows no message');
+    });
+
+    await check('transfer between warehouses: the operator moves the label from A-03 (Asosiy sklad) to B-01 (Ikkinchi sklad); both places change; the history names the operator', async () => {
+      await onTag(Q, labelCode);
+      await Q.waitForSelector('[data-test=tag-code]');
+      await Q.locator('[data-test=tag-act]', { hasText: /Ko.chirish/ }).click();
+      await Q.waitForSelector('#dlg[open] [data-test=move-to]');
+      await Q.selectOption('#dlg [data-test=move-to]', loc2.rows[0].id);
+      await finishDialog(Q);
+      await waitText(Q, '[data-test=tag-warehouse]', /Ikkinchi sklad/);
+      await waitDb(() => dbStock('B-01'), 2, 'B-01 after the move');
+      await waitDb(() => dbStock('A-03'), shelfA03 - 2, 'A-03 after the move');
+      expect(/Ko.chirildi/.test(await Q.textContent('[data-test=tag-history]')), 'the history has no move line');
+      expect((await Q.textContent('[data-test=tag-history]')).includes('Operator Test'), 'the history does not name the operator');
+    });
+
+    await check('viewer sees the label page (where the goods are, the history) and no label actions', async () => {
+      const vq = await openAs(browser, 'viewer@test.local');
+      await onTag(vq.page, labelCode);
+      await vq.page.waitForSelector('[data-test=tag-code]');
+      expect(await vq.page.isVisible('[data-test=tag-where]'), 'where is not shown to the viewer');
+      expect((await vq.page.locator('[data-test=tag-act]').count()) === 0, 'the viewer sees label actions');
+      await vq.ctx.close();
+    });
+
+    const mq = await openAs(browser, 'manager@test.local');
+    const MQ = mq.page;
+    await check('write-off: the manager writes the label off; its 2 units leave the stock; the label stays in the history with who wrote it off', async () => {
+      await onTag(MQ, labelCode);
+      await MQ.waitForSelector('[data-test=tag-code]');
+      const before = await dbStock('B-01');
+      await MQ.locator('[data-test=tag-act]', { hasText: 'Spisanie' }).click();
+      await MQ.waitForSelector('#dlg[open] [data-test=writeoff-reason]');
+      await MQ.fill('#dlg [data-test=writeoff-reason]', 'Sinov: singan');
+      await finishDialog(MQ);
+      await waitText(MQ, '[data-test=tag-where]', /Spisanie qilingan/);
+      await waitDb(() => dbStock('B-01'), before - 2, 'B-01 after the write-off');
+      expect((await MQ.textContent('[data-test=tag-history]')).includes('Menejer Test'), 'the history does not name the manager');
+      expect(/Spisat qilindi/.test(await MQ.textContent('[data-test=tag-history]')), 'the history has no write-off line');
+    });
+
+    await check('transactions: the write-off is a document with the label code, under the Spisanie filter', async () => {
+      await go(MQ, 'documents', 'Tranzaksiyalar');
+      await MQ.locator('[data-kind=writeoff]').click();
+      await waitText(MQ, '[data-test=doc-days]', new RegExp(labelCode));
+    });
+
+    await check('delete: the manager deletes the label; it stays in the label log with who deleted it', async () => {
+      await onTag(MQ, labelCode);
+      await MQ.locator('[data-test=tag-act]', { hasText: /O.chirish/ }).click();
+      await MQ.waitForSelector('#dlg[open]');
+      await finishDialog(MQ);
+      await waitText(MQ, '[data-test=tag-where]', /O.chirilgan/);
+      expect((await MQ.textContent('[data-test=tag-where]')).includes('Menejer Test'), 'the deleting manager is not shown');
+      await go(MQ, 'documents', 'Tranzaksiyalar');
+      await MQ.locator('[data-kind=labels]').click();
+      await waitText(MQ, '[data-test=label-days]', new RegExp(labelCode));
+      expect((await MQ.textContent('[data-test=label-days]')).includes('Menejer Test'), 'the label log does not name who deleted the label');
+    });
+
+    await check('stock value: the manager sees the stock in so\'m and in dollars; the dollar rate is typed in and the dollar amount follows it', async () => {
+      await go(MQ, 'dashboard', 'Bosh sahifa');
+      await MQ.waitForSelector('[data-test=value-uzs]');
+      expect(/so.m/.test(await MQ.textContent('[data-test=value-uzs]')), 'the value is not shown in so\'m');
+      await MQ.click('[data-test=rate-btn]');
+      await MQ.fill('#dlg [data-test=rate-input]', '12000');
+      await finishDialog(MQ);
+      await waitText(MQ, '[data-test=value-usd]', /\$/);
+      const uzs = Number((await MQ.textContent('[data-test=value-uzs]')).replace(/[^0-9]/g, ''));
+      const usd = Number((await MQ.textContent('[data-test=value-usd]')).replace(/[^0-9.]/g, ''));
+      expect(Math.abs(usd - uzs / 12000) < 0.01, `dollars ${usd} do not match ${uzs} so'm at 12000`);
+      expect(/12\s?000/.test(await MQ.textContent('[data-test=rate-now]')) || /12 000/.test(await MQ.textContent('[data-test=rate-now]')), 'the rate is not shown');
+    });
+
+    await check('stock value is for managers and administrators: the operator and the viewer see no value card', async () => {
+      for (const page of [O, V]) {
+        await go(page, 'dashboard', 'Bosh sahifa');
+        expect((await page.locator('[data-test=value-card]').count()) === 0, 'a non-manager sees the stock value');
+      }
+    });
+
+    await check('catalog: the filter chips count the products; a product page shows the warehouse and place before the labels and details', async () => {
+      await go(MQ, 'products', 'Katalog');
+      await MQ.waitForSelector('[data-test=product-card]');
+      expect((await MQ.locator('.chip').count()) === 4, 'the catalog does not show four filters');
+      await MQ.locator('.chip[data-filter=zero]').click();
+      await MQ.locator('.chip[data-filter=all]').click();
+      await MQ.locator('[data-test=product-card]', { hasText: 'TEST-1' }).click();
+      await MQ.waitForSelector('[data-test=product-where]');
+      expect(await followsInPage(MQ, '[data-test=product-where]', '[data-test=product-labels]'), 'the labels come before the place');
+      expect(await followsInPage(MQ, '[data-test=product-labels]', '[data-test=product-details]'), 'the details come before the labels');
+      expect((await MQ.textContent('[data-test=product-where]')).includes('A-03'), 'the place A-03 is not shown on the product page');
+    });
+
+    await q1.ctx.close();
+    await mq.ctx.close();
+    await ph2.ctx.close();
 
     await check('no uncaught errors, no failed app files and no console errors in any session', async () => {
       const all = sessions.flatMap((s) => s.errors);

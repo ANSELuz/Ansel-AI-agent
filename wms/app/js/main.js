@@ -11,7 +11,17 @@ const $ = (id) => document.getElementById(id);
 // The first screen is the warehouse workspace (rows); the drawer lists only the administration screens.
 const HOME = 'rows';
 // Read-only screens refresh themselves when stock changes.
-const LIVE_ROUTES = ['dashboard', 'rows', 'stock', 'history', 'ai', 'documents'];
+const LIVE_ROUTES = ['dashboard', 'rows', 'stock', 'history', 'ai', 'documents', 'products', 'product', 'tag'];
+// The bottom tab bar. The scanner is the centre button; the last tab opens the menu (the drawer with every screen).
+const TABS = [
+  { route: 'dashboard', icon: '⌂', label: () => t('Bosh sahifa') },
+  { route: 'products', icon: '▦', label: () => t('Katalog') },
+  { route: 'scan', icon: '⌗', label: () => t('Skaner'), center: true },
+  { route: 'documents', icon: '⇄', label: () => t('Tranzaksiya') },
+  { menu: true, icon: '☰', label: () => t('Menyu') },
+];
+// A detail screen is shown under the tab it belongs to.
+const TAB_OF = { product: 'products', tag: 'scan' };
 const THEME_KEY = 'wms.theme';
 
 const state = {
@@ -65,6 +75,14 @@ function setWho() {
   if (!p) return;
   $('whoName').textContent = p.full_name;
   $('whoRole').textContent = roleLabel(p.role);
+  $('avatar').textContent = initials(p.full_name);
+}
+
+// "Xolmat Nazarov" -> "XN"
+function initials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  return (parts[0][0] + (parts.length > 1 ? parts[1][0] : '')).toUpperCase();
 }
 
 // ---------- screens shown before the app ----------
@@ -230,9 +248,21 @@ sb.auth?.onAuthStateChange?.((event, session) => {
 // ---------- navigation ----------
 function buildNav() {
   const role = state.profile.role;
-  const links = ROUTES.filter((r) => !r.workspace && can(role, r.min)).map((r) =>
+  const links = ROUTES.filter((r) => !r.workspace && !r.detail && can(role, r.min)).map((r) =>
     el('a', { href: '#/' + r.id, 'data-route': r.id, onclick: closeNav }, r.title));
   $('nav').replaceChildren(...links, el('div', { class: 'nav-lang' }, langSwitch()));
+  buildTabs();
+}
+
+function buildTabs() {
+  const role = state.profile.role;
+  const items = TABS.filter((x) => x.menu || ROUTES.some((r) => r.id === x.route && can(role, r.min))).map((x) => (x.menu
+    ? el('button', { class: 'tab', type: 'button', 'data-tab': 'menu', 'data-test': 'tab-menu',
+        onclick: () => ($('nav').classList.contains('open') ? closeNav() : openNav()) },
+        el('span', { class: 'ti', 'aria-hidden': 'true' }, x.icon), el('span', { class: 'tl' }, x.label()))
+    : el('a', { class: 'tab' + (x.center ? ' center' : ''), href: '#/' + x.route, 'data-route': x.route, 'data-test': 'tab-' + x.route },
+        el('span', { class: 'ti', 'aria-hidden': 'true' }, x.icon), el('span', { class: 'tl' }, x.label()))));
+  $('tabbar').replaceChildren(...items);
 }
 
 function openNav() {
@@ -252,22 +282,32 @@ function closeNav() {
 async function route() {
   if (!state.profile) return;
   const token = ++state.renderToken;
+  // "#/tag/ANS-…" is the screen "tag" with the argument "ANS-…"; a screen without an argument is "#/products".
   const wanted = location.hash.replace(/^#\/?/, '') || HOME;
-  let r = ROUTES.find((x) => x.id === wanted) || ROUTES.find((x) => x.id === HOME);
+  const cut = wanted.indexOf('/');
+  const id = cut < 0 ? wanted : wanted.slice(0, cut);
+  let arg = '';
+  try { arg = cut < 0 ? '' : decodeURIComponent(wanted.slice(cut + 1)); } catch { arg = ''; }
+  let r = ROUTES.find((x) => x.id === id) || ROUTES.find((x) => x.id === HOME);
   if (!can(state.profile.role, r.min)) {
     r = ROUTES.find((x) => x.id === HOME);
     toast(t("Bu bo'lim sizning rolingizga ochiq emas."), true);
   }
-  if (location.hash !== '#/' + r.id) history.replaceState(null, '', '#/' + r.id);
+  const here = r.id === id ? '#/' + wanted : '#/' + r.id;
+  if (location.hash !== here) history.replaceState(null, '', here);
   state.route = r.id;
-  for (const a of $('nav').querySelectorAll('a')) {
+  const tabFor = TAB_OF[r.id] || r.id;
+  for (const a of [...$('nav').querySelectorAll('a'), ...$('tabbar').querySelectorAll('a')]) {
     if (a.dataset.route === r.id) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
+  }
+  for (const b of $('tabbar').querySelectorAll('a')) {
+    if (b.dataset.route === tabFor) b.setAttribute('aria-current', 'page');
   }
   document.title = `${r.title} — ANSEL UZ`;
   delete $('view').dataset.route;
   $('view').replaceChildren(el('p', { class: 'muted', role: 'status' }, t('Yuklanmoqda…')));
-  const c = { role: state.profile.role, user: state.user, reload: () => route() };
+  const c = { role: state.profile.role, user: state.user, reload: () => route(), arg };
   try {
     const node = await r.render(c);
     if (token !== state.renderToken) return;
@@ -323,6 +363,7 @@ $('themeBtn').addEventListener('click', () => {
 });
 $('logoutBtn').addEventListener('click', signOut);
 $('menuBtn').addEventListener('click', () => ($('nav').classList.contains('open') ? closeNav() : openNav()));
+$('tabbar').addEventListener('click', (e) => { if (e.target.closest('a')) closeNav(); });
 window.addEventListener('hashchange', route);
 window.addEventListener('unhandledrejection', (e) => toast(describeError(e.reason), true));
 window.addEventListener('error', (e) => toast(describeError(e.error || e.message), true));

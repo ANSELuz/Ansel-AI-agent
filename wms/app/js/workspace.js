@@ -78,7 +78,7 @@ const loadImg = (src) => new Promise((res, rej) => {
   im.onerror = () => rej(new AppError('invalid_input', t('Rasm ochilmadi — JPG yoki PNG rasm tanlang')));
   im.src = src;
 });
-async function photoToDataUrl(file) {
+export async function photoToDataUrl(file) {
   const img = await loadImg(await readAsDataUrl(file));
   const w = img.naturalWidth;
   const h = img.naturalHeight;
@@ -95,7 +95,7 @@ async function photoToDataUrl(file) {
   throw new AppError('invalid_input', t('Rasm juda katta — boshqa rasm tanlang'));
 }
 // Photos of the products on the page, read in small groups so the address stays short.
-async function photosFor(ids) {
+export async function photosFor(ids) {
   const map = new Map();
   const unique = [...new Set(ids)];
   for (let i = 0; i < unique.length; i += 100) {

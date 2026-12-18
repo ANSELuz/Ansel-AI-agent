@@ -1,0 +1,197 @@
+// Catalog: the products with filters and pictures, and the product page. On the product page the warehouse and the
+// place come first; the labels, the details and the history come after.
+import { rpc, query, queryAll } from './api.js';
+import { el, field, selectEl, table, openDialog, toast, errorBox, fmtQty, fmtDate, debounce } from './ui.js';
+import { t } from './i18n.js';
+import { can } from './roles.js';
+import { memo, loading, title, badge, activeBadge, docLabel } from './common.js';
+import { latestRate, moneyPair } from './value.js';
+import { photosFor } from './workspace.js';
+
+// "warehouse · code" for every place, by place id.
+export async function placeMap() {
+  const [warehouses, locations] = await Promise.all([
+    query('warehouses', (q) => q.order('name').limit(200)),
+    queryAll('locations', (q) => q.order('code').order('id')),
+  ]);
+  const wh = new Map(warehouses.map((w) => [w.id, w.name]));
+  return new Map(locations.map((l) => [l.id, `${wh.get(l.warehouse_id) || '—'} · ${l.code}`]));
+}
+
+function productDialog(p, lookups, done) {
+  const v = (k, d = '') => (p && p[k] !== null && p[k] !== undefined ? p[k] : d);
+  const body = el('div', { class: 'grid2' },
+    field('SKU *', el('input', { class: 'input', name: 'sku', value: v('sku'), maxlength: 40, required: true, 'data-test': 'p-sku' })),
+    field(t('Shtrix-kod'), el('input', { class: 'input', name: 'barcode', value: v('barcode'), maxlength: 64, inputmode: 'numeric', 'data-test': 'p-barcode' })),
+    field(t('Nomi *'), el('input', { class: 'input span2', name: 'name', value: v('name'), maxlength: 200, required: true, 'data-test': 'p-name' })),
+    field(t('Birlik *'), selectEl('unit_code', lookups.units.map((u) => [u.code, u.name]), v('unit_code', 'dona'))),
+    field(t('Kategoriya'), selectEl('category_id', [['', '—'], ...lookups.categories.map((c) => [c.id, c.name])], v('category_id', ''))),
+    field(t('Minimal qoldiq'), el('input', { class: 'input', name: 'min_stock', type: 'number', step: 'any', min: '0', value: v('min_stock', 0) })),
+    field(t("Tan narxi (so'm)"), el('input', { class: 'input', name: 'cost_price', type: 'number', step: '0.01', min: '0', value: v('cost_price', 0) })),
+    field(t("Sotuv narxi (so'm)"), el('input', { class: 'input', name: 'sale_price', type: 'number', step: '0.01', min: '0', value: v('sale_price', 0) })),
+    field(t('Izoh'), el('textarea', { class: 'input span2', name: 'description', maxlength: 2000 }, v('description'))),
+    el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol')));
+  openDialog({
+    title: p ? t('Tovarni tahrirlash') : t('Yangi tovar'), body,
+    onSubmit: async (fd) => {
+      await rpc('save_product', {
+        p_id: p ? p.id : null,
+        p_expected_version: p ? p.version : null,
+        p_data: {
+          sku: fd.get('sku'), barcode: fd.get('barcode'), name: fd.get('name'), unit_code: fd.get('unit_code'),
+          category_id: fd.get('category_id') || null, min_stock: fd.get('min_stock') || '0',
+          cost_price: fd.get('cost_price') || '0', sale_price: fd.get('sale_price') || '0',
+          description: fd.get('description') || '', active: fd.has('active'),
+        },
+      });
+      toast(t('Tovar saqlandi'));
+      await done();
+    },
+  });
+}
+
+function productCard(p, totals, catName, photos, rate) {
+  const total = totals.get(p.id) || 0;
+  const photo = photos.get(p.id);
+  return el('a', { class: 'pcard', href: '#/product/' + encodeURIComponent(p.id), 'data-test': 'product-card' },
+    photo ? el('img', { class: 'th-lg', src: photo, alt: '' }) : el('span', { class: 'th-lg ph', 'aria-hidden': 'true' }, '📦'),
+    el('span', { class: 'pc-main' },
+      el('b', {}, p.name),
+      el('span', { class: 'sub' }, [p.sku, p.barcode, catName[p.category_id]].filter(Boolean).join(' · ')),
+      p.active ? null : badge(t('Nofaol'), 'gray')),
+    el('span', { class: 'pc-right' },
+      el('b', { class: total <= 0 ? 'minus' : '' }, fmtQty(total) + ' ' + p.unit_code),
+      el('span', { class: 'pc-money' }, ...moneyPair(p.sale_price, rate))));
+}
+
+// ---------- catalog ----------
+export async function productsView(c) {
+  const st = memo.products ??= { term: '', filter: 'all' };
+  const canEdit = can(c.role, 'manager');
+  const [units, categories] = await Promise.all([
+    query('units', (q) => q.eq('active', true).order('code', { ascending: true }).limit(200)),
+    query('categories', (q) => q.eq('active', true).order('name', { ascending: true }).limit(500)),
+  ]);
+  const catName = Object.fromEntries(categories.map((x) => [x.id, x.name]));
+  const lookups = { units, categories };
+  const chipBox = el('div', { class: 'chips', role: 'group', 'aria-label': t('Filtr') });
+  const list = el('div');
+  const load = async () => {
+    list.replaceChildren(loading());
+    try {
+      const [products, stock] = await Promise.all([
+        queryAll('products', (q) => q.order('sku').order('id')),
+        queryAll('v_stock', (q) => q.order('product_id').order('location_id')),
+      ]);
+      const totals = new Map();
+      for (const r of stock) totals.set(r.product_id, (totals.get(r.product_id) || 0) + Number(r.qty));
+      const isLow = (p) => p.active && Number(p.min_stock) > 0 && (totals.get(p.id) || 0) <= Number(p.min_stock);
+      const isZero = (p) => p.active && !((totals.get(p.id) || 0) > 0);
+      const counts = { all: products.length, low: products.filter(isLow).length, zero: products.filter(isZero).length,
+        inactive: products.filter((p) => !p.active).length };
+      const pass = { all: () => true, low: isLow, zero: isZero, inactive: (p) => !p.active }[st.filter] || (() => true);
+      const term = st.term.trim().toLowerCase();
+      const match = (p) => !term || [p.name, p.sku, p.barcode].some((x) => String(x || '').toLowerCase().includes(term));
+      const rows = products.filter((p) => pass(p) && match(p));
+      const shown = rows.slice(0, 300);
+      const [photos, rate] = await Promise.all([photosFor(shown.map((r) => r.id)), latestRate()]);
+      chipBox.replaceChildren(...[['all', t('Hammasi'), counts.all], ['low', t('Kam qolgan'), counts.low],
+        ['zero', t('Qoldig‘i yo‘q'), counts.zero], ['inactive', t('Nofaol'), counts.inactive]].map(([key, label, n]) =>
+        el('button', { class: 'chip', type: 'button', 'aria-pressed': String(st.filter === key), 'data-filter': key,
+          onclick: () => { st.filter = key; load(); } }, `${label} (${n})`)));
+      list.replaceChildren(shown.length
+        ? el('div', { class: 'cards', 'data-test': 'product-list' }, shown.map((p) => productCard(p, totals, catName, photos, rate)),
+            rows.length > shown.length ? el('p', { class: 'muted' }, t('Yana {n} ta tovar bor — qidiruvni aniqlashtiring', { n: rows.length - shown.length })) : null)
+        : el('div', { class: 'empty' }, t('Tovar topilmadi')));
+    } catch (e) { list.replaceChildren(errorBox(e)); }
+  };
+  const search = el('input', { class: 'input grow', type: 'search', placeholder: t('Nomi, SKU yoki shtrix-kod'), value: st.term, 'data-test': 'product-search',
+    oninput: debounce((e) => { st.term = e.target.value; load(); }, 250) });
+  load();
+  return el('section', {},
+    title(t('Katalog'), canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-product',
+      onclick: () => productDialog(null, lookups, load) }, t('+ Yangi tovar')) : null),
+    el('div', { class: 'toolbar' }, search),
+    chipBox,
+    list);
+}
+
+// ---------- product page ----------
+export async function productView(c) {
+  const id = c.arg;
+  const canEdit = can(c.role, 'manager');
+  const [rows, stock, tags, places, rate, photos, history, units, categories] = await Promise.all([
+    query('products', (q) => q.eq('id', id).limit(1)),
+    query('v_stock', (q) => q.eq('product_id', id).order('warehouse_name').order('location_code').limit(500)),
+    query('qr_tags', (q) => q.eq('product_id', id).order('created_at', { ascending: false }).limit(200)),
+    placeMap(),
+    latestRate(),
+    photosFor([id]),
+    query('v_transactions', (q) => q.eq('product_id', id).order('created_at', { ascending: false }).limit(50)),
+    query('units', (q) => q.eq('active', true).order('code', { ascending: true }).limit(200)),
+    query('categories', (q) => q.eq('active', true).order('name', { ascending: true }).limit(500)),
+  ]);
+  const p = rows[0];
+  if (!p) return el('section', {}, title(t('Tovar')), errorBox(new Error(t('Tovar topilmadi'))));
+  const photo = photos.get(p.id);
+  const onShelf = stock.filter((r) => Number(r.qty) > 0);
+  const total = onShelf.reduce((s, r) => s + Number(r.qty), 0);
+  const unit = p.unit_code;
+
+  // First: where the goods are, warehouse and place by place.
+  const where = el('section', { class: 'card where', 'data-test': 'product-where' },
+    el('div', { class: 'eyebrow' }, t('Qayerda')),
+    onShelf.length
+      ? el('div', {},
+          table([
+            { label: t('Sklad'), render: (r) => r.warehouse_name },
+            { label: t('Joy'), render: (r) => [r.location_code, el('span', { class: 'sub' }, r.location_name || '')] },
+            { label: t('Qoldiq'), num: true, render: (r) => el('b', {}, fmtQty(r.qty) + ' ' + unit) },
+          ], onShelf),
+          el('p', { class: 'where-total', 'data-test': 'product-total' }, t('Jami qoldiq: {qty} {unit}', { qty: fmtQty(total), unit })))
+      : el('p', { class: 'muted' }, t('Qoldiq yo‘q')));
+
+  // Then: the labels on this product (a deleted label stays in the list, with who deleted it).
+  const labels = el('section', { class: 'card', 'data-test': 'product-labels' },
+    el('h2', {}, t('QR yorliqlar')),
+    table([
+      { label: t('Kod'), render: (r) => el('a', { href: '#/tag/' + encodeURIComponent(r.code), 'data-test': 'label-link' }, r.code) },
+      { label: t('Joy'), render: (r) => places.get(r.location_id) || '—' },
+      { label: t('Miqdor'), num: true, render: (r) => fmtQty(r.qty) + ' ' + unit },
+      { label: t('Holat'), render: (r) => (r.deleted_at ? badge(t('O‘chirilgan'), 'gray')
+        : r.status === 'written_off' ? badge(t('Spisanie'), 'bad') : badge(t('Faol'), 'ok')) },
+      { label: t('Kim qo‘shdi'), render: (r) => r.created_by_name || '—' },
+      { label: t('Kim o‘chirdi / spisdi'), render: (r) => r.deleted_by_name || r.written_off_by_name || '—' },
+    ], tags, { empty: t('QR yorliq yo‘q') }));
+
+  // Details: the picture, the codes, the prices in so'm and dollars.
+  const details = el('section', { class: 'card', 'data-test': 'product-details' },
+    el('div', { class: 'tag-prod' },
+      photo ? el('img', { class: 'photo-lg', src: photo, alt: '' }) : el('div', { class: 'photo-lg ph' }, '📦'),
+      el('div', {},
+        el('h2', { 'data-test': 'product-name' }, p.name),
+        el('p', { class: 'sub' }, `SKU ${p.sku}`),
+        el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Shtrix-kod')), el('b', {}, p.barcode || '—')),
+        el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Birlik')), el('b', {}, unit)),
+        el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Minimal qoldiq')), el('b', {}, fmtQty(p.min_stock))),
+        el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Tan narxi')), el('b', {}, ...moneyPair(p.cost_price, rate))),
+        el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Sotuv narxi')), el('b', {}, ...moneyPair(p.sale_price, rate))),
+        el('div', { class: 'row-wrap' }, activeBadge(p.active)))),
+    p.description ? el('p', { class: 'desc' }, p.description) : null,
+    canEdit ? el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', 'data-test': 'edit-product',
+      onclick: () => productDialog(p, { units, categories }, () => c.reload()) }, t('Tahrirlash'))) : null);
+
+  // Last: the movements of this product, with who made each one.
+  const movements = el('section', { class: 'card', 'data-test': 'product-history' },
+    el('h2', {}, t('Harakatlar tarixi')),
+    table([
+      { label: t('Vaqt'), render: (r) => fmtDate(r.created_at) },
+      { label: t('Hujjat'), render: (r) => [r.doc_no, el('span', { class: 'sub' }, docLabel(r.doc_type))] },
+      { label: t('Joy'), render: (r) => `${r.warehouse_name} · ${r.location_code}` },
+      { label: t('Miqdor'), num: true, render: (r) => el('b', { class: Number(r.qty) < 0 ? 'minus' : 'plus' },
+        (Number(r.qty) > 0 ? '+' : '') + fmtQty(r.qty) + ' ' + unit) },
+      { label: t('Kim'), render: (r) => r.created_by_name || '—' },
+    ], history, { empty: t('Harakat yo‘q') }));
+
+  return el('section', { class: 'product-page' }, title(p.name), where, labels, details, movements);
+}

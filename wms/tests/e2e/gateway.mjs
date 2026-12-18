@@ -14,6 +14,7 @@ const TABLES_AND_VIEWS = new Set([
   'profiles', 'warehouses', 'locations', 'units', 'categories', 'products', 'partners',
   'stock_balances', 'stock_documents', 'stock_transactions', 'activity_log',
   'v_stock', 'v_transactions', 'v_documents', 'product_photos', 'stock_snapshots',
+  'exchange_rates', 'qr_tags', 'qr_tag_events',
 ]);
 const OPS = { eq: '=', neq: '<>', gt: '>', gte: '>=', lt: '<', lte: '<=', ilike: 'ilike', like: 'like' };
 const IDENT = /^[a-z_][a-z0-9_]*$/;
