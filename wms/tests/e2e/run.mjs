@@ -671,6 +671,25 @@ async function main() {
       expect(/Test tovar/.test(await M.textContent('[data-test=ai-panel]')), 'the AI panel does not name the product');
     });
 
+    await check('AI tab: the written summary states the same stock value as the figures, has tips, and copies and saves as a text file', async () => {
+      await go(M, 'ai', 'AI yordamchi');
+      await M.waitForSelector('[data-test=ai-summary]');
+      const value = (await M.locator('[data-test=ai-panel] .stats .stat b').first().textContent()).trim();
+      const summary = await M.textContent('[data-test=ai-summary]');
+      expect(summary.includes(`Ombor qiymati ${value} so'm`), `the summary does not state the stock value ${value}: ${summary.slice(0, 160)}`);
+      const facts = await M.locator('[data-test=ai-summary] ul.ai-facts:not([data-test=ai-tips]) li').count();
+      expect(facts >= 4, `the summary has ${facts} sentences, expected at least 4`);
+      expect(await M.locator('[data-test=ai-tips] li').count() >= 1, 'the summary has no tip');
+      await M.click('[data-test=ai-copy]');
+      await M.waitForFunction(() => document.getElementById('toast')?.textContent === 'Nusxalandi', null, { timeout: 5000 });
+      const waitSave = M.waitForEvent('download', { timeout: 15000 });
+      await M.click('[data-test=ai-save]');
+      const file = await waitSave;
+      expect(/^ANSEL-UZ_xulosa_30kun_\d{4}-\d{2}-\d{2}\.txt$/.test(file.suggestedFilename()), `file name ${file.suggestedFilename()}`);
+      const saved = await readFile(await file.path(), 'utf8');
+      expect(saved.includes('Tavsiyalar') && saved.includes(`Ombor qiymati ${value} so'm`), 'the saved text lacks the tips or the stock value');
+    });
+
     await check('weekly report: the manager saves the week stock; the file is downloaded and the copy matches the balances', async () => {
       await go(M, 'weekly', 'Haftalik hisobot');
       const waitDownload = M.waitForEvent('download', { timeout: 15000 });

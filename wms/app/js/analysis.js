@@ -1,7 +1,8 @@
-// AI yordamchi: a rule-based analysis of the stock. No external service is used: the figures come from the server's
-// stock_analytics function and the recent movements from v_transactions; the rules below are the ones written in the
-// ANSEL UZ "Sklad" artifact (lead time 7 days, safety 3 days, cover 30 days, 3x the usual size is unusual).
-import { rpc, query } from './api.js';
+// AI yordamchi: the stock analysis and a written summary of it. The figures come from the server's stock_analytics
+// function and the recent movements from v_transactions; the rules are the ones written in the ANSEL UZ "Sklad" artifact
+// (lead time 7 days, safety 3 days, cover 30 days, 3x the usual size is unusual). The summary is written from those same
+// figures by fixed rules: no outside AI service is used, so it works offline and costs nothing.
+import { rpc, query, describeError } from './api.js';
 import { el, fmtQty, fmtMoney, fmtDate, toast } from './ui.js';
 import { t } from './i18n.js';
 import { saveFile, csvText } from './files.js';
@@ -88,12 +89,93 @@ export async function loadAnalysis(days) {
   return { days, rows, anomalies };
 }
 
+// The written summary: plain sentences built from the figures of the tables, by fixed rules. A sentence appears only when
+// the figures call for it. facts describe the period; tips are the next steps. Nothing here is a guess beyond these rules.
+export function summaryLines(A) {
+  const rows = A.rows;
+  if (!rows.length && !A.anomalies.length) {
+    return { facts: [t("Bu davrda qoldiq ham, chiqim ham yo'q: tahlil qilinadigan ma'lumot hali yo'q.")], tips: [] };
+  }
+  const pick = (pred) => rows.filter(pred);
+  const tugagan = pick((r) => r.risk === 'tugagan');
+  const xavfli = pick((r) => r.risk === 'xavfli').sort((x, y) => x.daysLeft - y.daysLeft);
+  const diqqat = pick((r) => r.risk === 'diqqat').sort((x, y) => x.daysLeft - y.daysLeft);
+  const harakatsiz = pick((r) => r.risk === 'harakatsiz');
+  const orders = pick((r) => r.needOrder).sort((x, y) => x.orderBy - y.orderBy);
+  const noCost = pick((r) => !(r.cost > 0));
+  const value = rows.reduce((a, r) => a + r.value, 0);
+  const outs = rows.reduce((a, r) => a + r.outCount, 0);
+  const orderSum = orders.reduce((a, r) => a + (r.cost > 0 ? r.orderQty * r.cost : 0), 0);
+  // The first few names, and how many more there are.
+  const names = (items, label, n = 5) => items.slice(0, n).map(label).join(', ')
+    + (items.length > n ? t(' va yana {n} ta', { n: items.length - n }) : '');
+  const plain = (r) => r.name;
+  const withDays = (r) => t('{name} ({d} kun)', { name: r.name, d: Math.max(0, Math.round(r.daysLeft)) });
+
+  const facts = [t("{days} kunlik sarfga asoslangan tahlil. Ombor qiymati {value} so'm; tovar turlari {n} ta; shu davrda {outs} ta chiqim bo'lgan.",
+    { days: A.days, value: fmtMoney(value), n: rows.length, outs })];
+  if (tugagan.length) facts.push(t('Tugagan tovarlar: {n} ta — {names}. Darhol buyurtma bering.', { n: tugagan.length, names: names(tugagan, plain) }));
+  if (xavfli.length) facts.push(t('1 haftada tugaydigan tovarlar: {n} ta — {names}.', { n: xavfli.length, names: names(xavfli, withDays) }));
+  if (diqqat.length) facts.push(t('3 haftada tugaydigan tovarlar: {n} ta — {names}.', { n: diqqat.length, names: names(diqqat, withDays) }));
+  if (!tugagan.length && !xavfli.length && !diqqat.length) facts.push(t("Tez tugaydigan tovar yo'q."));
+  facts.push(orders.length
+    ? t("Buyurtma kerak: {n} ta tovar. Tavsiya miqdorlarning taxminiy summasi: {sum} so'm.", { n: orders.length, sum: fmtMoney(orderSum) })
+    : t('Hozircha buyurtma kerak emas.'));
+  if (harakatsiz.length) facts.push(t("Shu davrda chiqimi yo'q tovarlar: {n} ta — {names}.", { n: harakatsiz.length, names: names(harakatsiz, plain) }));
+  if (A.anomalies.length) {
+    const x = A.anomalies[0]; // the newest one
+    facts.push(t("G'ayrioddiy harakat: {n} ta. Eng so'nggisi: {when}, {kind} — {name}, {sign}{q} {unit}, {by}.",
+      { n: A.anomalies.length, when: fmtDate(x.at), kind: x.kind, name: x.name, sign: x.sign, q: fmtQty(x.q), unit: x.unit || '', by: x.by || '—' }));
+  } else {
+    facts.push(t("G'ayrioddiy harakat topilmadi."));
+  }
+  if (noCost.length) facts.push(t("Tan narxi yo'q tovarlar: {n} ta. Ularning qiymati hisobga olinmagan; tovarni tahrirlab narx kiriting.", { n: noCost.length }));
+
+  const tips = [];
+  if (tugagan.length || xavfli.length) tips.push(t('Avval tugagan va 1 haftada tugaydigan tovarlarga buyurtma bering.'));
+  else if (orders.length) tips.push(t("Buyurtma tavsiyasi jadvalidagi miqdorlar bo'yicha yetkazib beruvchiga so'rov yuboring."));
+  if (A.anomalies.length) tips.push(t("G'ayrioddiy harakatlarni kim qilganini Tarix bo'limidagi Jurnal orqali tekshiring."));
+  if (noCost.length) tips.push(t("Tan narxi yo'q tovarlarga narx kiriting: shunda qiymat va buyurtma summasi to'liq hisoblanadi."));
+  if (!tips.length) tips.push(t('Ombor holati yaxshi: tavsiya talab qiladigan holat yo‘q.'));
+  return { facts, tips };
+}
+
 const stat = (value, label, cls = '') => el('div', { class: 'stat ' + cls }, el('b', {}, value), el('span', {}, label));
 const badge = (text, cls) => el('span', { class: 'badge ' + cls }, text);
 const wrap = (head, rows, empty) => (rows.length ? el('div', { class: 'tw' }, el('table', {}, el('thead', {}, el('tr', {}, head.map((h) => el('th', { class: h.cls || '' }, h.label)))),
   el('tbody', {}, rows))) : el('div', { class: 'empty' }, empty));
 
-// The page body: the figures, the lists and the report button. A plain function of the loaded data.
+// Copies the text. Where the clipboard API is not allowed, a hidden box is selected and copied instead.
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const box = el('textarea', { class: 'offscreen', readonly: true }, text);
+    document.body.append(box);
+    box.select();
+    document.execCommand('copy');
+    box.remove();
+  }
+  toast(t('Nusxalandi'));
+}
+
+// The summary card at the top of the AI page: the sentences, the tips, and the copy and save buttons.
+function summaryCard(A, sum) {
+  const text = [...sum.facts, '', t('Tavsiyalar'), ...sum.tips.map((x) => '- ' + x)].join('\n');
+  return el('div', { class: 'card', 'data-test': 'ai-summary' },
+    el('h3', {}, t('AI xulosa ({days} kun)', { days: A.days })),
+    el('ul', { class: 'ai-facts' }, sum.facts.map((x) => el('li', {}, x))),
+    el('h4', { class: 'sec' }, t('Tavsiyalar')),
+    el('ul', { class: 'ai-facts', 'data-test': 'ai-tips' }, sum.tips.map((x) => el('li', {}, x))),
+    el('p', { class: 'muted' }, t('Xulosa qoidalar asosida yoziladi: tashqi AI xizmati ishlatilmaydi. Raqamlar pastdagi jadvallardan olinadi.')),
+    el('div', { class: 'acts' },
+      el('button', { type: 'button', class: 'btn', 'data-test': 'ai-copy', onclick: () => copyText(text) }, t('📋 Nusxalash')),
+      el('button', { type: 'button', class: 'btn', 'data-test': 'ai-save',
+        onclick: () => saveFile(`ANSEL-UZ_xulosa_${A.days}kun_${ymd(new Date())}.txt`, text, 'text/plain;charset=utf-8')
+          .catch((e) => toast(describeError(e), true)) }, t('⬇ Matn sifatida saqlash'))));
+}
+
+// The page body: the summary, the figures, the lists and the report button. A plain function of the loaded data.
 export function analysisBody(A) {
   const rows = A.rows;
   const riskRows = rows.filter((r) => r.risk === 'tugagan' || r.risk === 'xavfli' || r.risk === 'diqqat')
@@ -144,20 +226,12 @@ export function analysisBody(A) {
     el('td', {}, badge(x.kind, 'warn')), el('td', {}, x.name, el('br'), el('small', {}, `${x.whName || ''}${x.note ? ' · ' + x.note : ''}`)),
     el('td', { class: 'r' }, `${x.sign}${fmtQty(x.q)} ${x.unit || ''}`))), t("G'ayrioddiy harakat topilmadi"));
 
-  const ask = el('button', { type: 'button', class: 'btn pri', 'data-test': 'ai-ask',
-    onclick: () => { note.textContent = t("AI xizmati bu ilovada yo'q. Yuqoridagi raqamlar asosida hisobotni o'zingiz yozishingiz mumkin."); note.hidden = false; toast(note.textContent, true); } },
-  t('✨ AI tahlil yozdirish'));
-  const note = el('div', { class: 'notice', hidden: true });
-
-  return el('div', { class: 'panel', 'data-test': 'ai-panel' }, cards,
+  return el('div', { class: 'panel', 'data-test': 'ai-panel' }, summaryCard(A, summaryLines(A)), cards,
     noCost ? el('p', { class: 'notice' }, t("Eslatma: {n} ta tovarda tan narxi yo'q. Qiymat hisobi uchun tovarni tahrirlab narx kiriting.", { n: noCost })) : null,
     el('h4', { class: 'sec' }, t('Tez tugaydigan tovarlar')), risky,
     el('h4', { class: 'sec' }, t('Buyurtma tavsiyasi')), buy,
     el('h4', { class: 'sec' }, t('Tovarlar bo\'yicha sarf va qiymat')), table,
-    el('h4', { class: 'sec' }, t("G'ayrioddiy harakatlar")), unusual,
-    el('h4', { class: 'sec' }, t('AI xulosa va rahbar hisoboti')),
-    el('p', { class: 'muted' }, t("Yuqoridagi raqamlar asosida qisqa hisobot yozish mumkin. Javobni tekshirib ishlating.")),
-    el('div', { class: 'acts' }, ask), note);
+    el('h4', { class: 'sec' }, t("G'ayrioddiy harakatlar")), unusual);
 }
 
 // The report file: the same columns as the artifact's analysis report.

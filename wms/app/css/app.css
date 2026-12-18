@@ -106,6 +106,9 @@ p { margin: 6px 0 12px; }
 .meter i { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
 .meter.warn i { background: var(--amber); }
 .meter.bad i { background: var(--red); }
+.ai-facts { margin: 6px 0 12px; padding-left: 20px; line-height: 1.55; }
+.ai-facts li { margin: 4px 0; }
+.offscreen { position: fixed; left: -9999px; top: 0; opacity: 0; }
 
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 a.tab { text-decoration: none; display: inline-block; }

@@ -295,7 +295,7 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
 - Import of the old history log (kept in the JSON file).
 - Stock counts (inventory sessions), draft documents, purchase orders, camera barcode scanning.
 - Multi-company use and warehouse-level user restrictions.
-- Text reports written by an AI service: the AI tab gives the numbers and a CSV report; no AI service is connected.
+- Text reports written by an AI service: no AI service is connected. The AI tab writes its summary by fixed rules from the same figures (section 18). A text written by a language model would need a server-side function and an API key.
 - Archive inside the app: not offered. Restoring a warehouse to a saved week is offered (see section 15).
 
 ## 13. Retired: `manga-inventory/` (ANSEL Skladi)
@@ -401,6 +401,7 @@ transparency) from `app/logo.png`. Run `python3 mobile/scripts/make-icons.py` af
   "Sklad 2" (code SKLAD-2) to a project whose warehouses table is empty, as the two old artifacts were two
   warehouses. A project that already has a warehouse is left as it is. Nothing is deleted.
 - **Stock restore (version 1.0.7):** `supabase/migrations/0009_stock_restore.sql` adds the functions `preview_stock_restore` and `restore_stock_snapshot`, and makes `save_stock_snapshot` keep the IDs. Run it once after `0008`; nothing existing is changed or deleted. Check with `select proname from pg_proc where proname in ('preview_stock_restore','restore_stock_snapshot');` (two rows).
+- **AI summary (version 1.0.16):** the AI tab opens with a written summary, "AI xulosa", built by fixed rules from the same figures as the tables below it: the stock value and the number of products, the number of outflows in the period, what runs out within one and within three weeks, what to order and the estimated sum, products with no outflow in the period, the newest unusual movement and who made it, and products without a cost price. Two buttons copy it ("Nusxalash") or save it as a text file (`ANSEL-UZ_xulosa_<days>kun_<date>.txt`). No outside AI service is used, so no API key is needed; it works offline, costs nothing and writes nothing to the database. Android versionCode 17, iOS build 17.
 - **Hammasi (version 1.0.15):** a "Hammasi" chip sits next to the warehouse chips (when there are two or more warehouses). With Hammasi chosen, the rows tab shows every product once, with the total of all warehouses and how much is in each one ("Qayerda"); the stock tab lists the lines of every warehouse, each with its warehouse name; the stats count the products once. Choosing Sklad 1 or Sklad 2 again shows that warehouse's rows and balances as before. Nothing is written in Hammasi; the stock changes stay on a single warehouse.
 - **Server storage (version 1.0.15):** the "Hammasi / Sklad 1 / Sklad 2" buttons inside the stock value box on the rows tab were removed; the box shows the total, and the warehouse chips above the rows still choose the rows. Managers see how full the database is on Sozlamalar, and get a warning at the top of the rows tab when it is nearly full (section 17). `supabase/migrations/0011_server_storage.sql` adds `server_settings`, `server_usage` and `set_server_plan`; run `supabase/CATCH-UP-ALL.sql` once (it contains this migration). Check with `select proname from pg_proc where proname in ('server_usage','set_server_plan');` (two rows). Android versionCode 16, iOS build 16.
 - **One set of screens (version 1.0.14):** the stock actions Kirim, Chiqim, Ko'chirish and Tuzatish are one dialog each,
@@ -476,7 +477,7 @@ to them open the nearest screen.
 3. **Profit and revenue:** not shown. The app keeps no selling price per movement. The AI tab shows the stock value at
    cost and counts the products without a cost price.
 4. **AI text report:** the artifact asked an AI service to write the text. No AI service is connected to the app, so the
-   button says so and the tab gives the numbers and a CSV report.
+   AI tab writes its summary by fixed rules from the same figures (section 18) and also gives the CSV report.
 5. **Archive and whole-database restore:** archive (hiding history) is not in the app, because it would break the rule that every
    change is kept in the ledger. Putting a warehouse back to a saved week is in the app, but only as ledger adjustments (see "Haftalik hisobot" above). Restoring the whole database is done with `scripts/restore.sh` (section 8).
 6. **Deleting:** a product is deactivated, not deleted, so its history stays. A row is removed only when it is empty.
@@ -522,3 +523,12 @@ Rules and limits:
 - **Capacity estimate:** the size of one movement and one product is measured from up to 5,000 existing rows (doubled for indexes), with minimums of 150 bytes per movement and 400 bytes per product. It is an estimate, not a promise.
 - **Who sees what:** managers and administrators read the usage (`server_usage`); only administrators change the plan (`set_server_plan`). The table `server_settings` cannot be read or written directly.
 - **Tests:** `tests/sql/16_server_usage.sql` (roles, status thresholds, the plan rules, the automatic move, the activity log) and the browser suite (the storage card, the plan dialog, the warning page, the API refusals). Not tested: the figures on the live Supabase project, which was not touched.
+
+## 18. AI summary: written by fixed rules (version 1.0.16)
+
+- **What it is:** the AI tab (managers and administrators) starts with a card "AI xulosa (N kun)". It holds plain sentences about the period: the stock value and the number of products, the outflows in the period, the products that run out within one week and within three weeks, the products to order and their estimated sum, products with no outflow, the newest unusual movement with the person who made it, and products without a cost price. Under them is a short list of "Tavsiyalar" (next steps).
+- **Where the numbers come from:** the same figures as the tables below the card, calculated by the rules in section 11. The period, stock value and order sentences always appear; the others appear only when the figures call for them. The card never guesses beyond the figures.
+- **No outside AI service:** the text is built in the browser by fixed rules (`app/js/analysis.js`, function `summaryLines`). Nothing is sent anywhere, no API key is needed, it works offline, it costs nothing, and it writes nothing to the database.
+- **Copy and save:** "📋 Nusxalash" copies the text (a hidden box is used where the clipboard is not allowed). "⬇ Matn sifatida saqlash" saves a text file named `ANSEL-UZ_xulosa_<days>kun_<date>.txt`; on the phone the file is offered through the share sheet.
+- **Limits:** the rules do not know the reasons behind the numbers (a delivery that is late, a seasonal drop). The text is a summary of the figures, not an analysis written by a language model.
+- **Tests:** the browser suite checks that the summary states the same stock value as the first card, that it has at least four sentences and tips, that copy shows its message, and that the saved file has the expected name and content. Not tested: the copy and share behaviour inside the Android app on a real phone, and the iOS build.
