@@ -16,6 +16,7 @@ and `manga-inventory/` (ANSEL Skladi) has been retired (see section 13).
 
 ```
 app/                  static frontend: index.html, js/, css/, vendor/supabase.umd.js, _headers (security headers)
+android/              Android app: a WebView around app/ (Gradle project, build-apk.sh), see section 14
 supabase/migrations/  database: 0001 schema, 0002 auth and row level security, 0003 functions,
                       0004 views and grants, 0005 seed data. Run them in this order.
 scripts/              backup.sh, restore.sh, import-artifact-backup.mjs, check-secrets.mjs, sql/integrity-check.sql
@@ -64,10 +65,21 @@ Check: `select count(*) from public.units;` returns **11**.
 
 ## 5. Configure and check the frontend
 
-1. Edit `app/js/config.js`: set `supabaseUrl` (Project URL) and `supabaseAnonKey` (anon public key).
-   Keep `realtime: true` (live stock updates; Supabase Realtime is on by default).
-2. Run `node scripts/check-secrets.mjs`. It must print `OK`. It fails on a server-only key, a database
-   password, a private key, or a token with a privileged role anywhere in `app/`.
+There are two ways to connect the app to your Supabase project:
+
+- **Asked on first open (web and Android):** leave the placeholders in `app/js/config.js`. The app shows a
+  setup screen and asks for the Project URL and the anon key. They are kept on that device only (in the
+  browser's or the app's local storage). Afterwards the sign-in screen has a "Server sozlamalari" button.
+- **Built in (web only):** set `supabaseUrl` (Project URL) and `supabaseAnonKey` (anon public key) in
+  `app/js/config.js`. Keep `realtime: true` (live stock updates; Supabase Realtime is on by default).
+
+The app accepts only the anon (public) key: a legacy `eyJ…` anon key or an `sb_publishable_…` key. It refuses a
+secret or `service_role` key when it is typed, and it ignores one found in storage. Never put a server-only key
+in the app; it bypasses row level security for everyone who has the app.
+
+Then run `node scripts/check-secrets.mjs`. It must print `OK`. It fails on a server-only key, a database
+password, a private key, or a token with a privileged role anywhere in `app/`. A line that names the server-only
+role in order to refuse it is marked `check-secrets:allow`; real key values are never allowed.
 
 ## 6. Host the static files (HTTPS required)
 
@@ -76,6 +88,9 @@ Check: `select count(*) from public.units;` returns **11**.
 - **Any other host:** it must send the same headers as `app/_headers`, at least the
   `Content-Security-Policy`. Check with `curl -I https://<your-address>/`.
 - Staff can open the address on phones and tablets and add it to the home screen (manifest included).
+- The `connect-src` directive allows `https:` and `wss:`, not only `*.supabase.co`, so a Supabase project on a
+  custom domain works. The server a user connects to is the one they type on the setup screen; the anon key
+  is sent only there.
 
 ## 7. Import the old artifact data (once)
 
@@ -135,7 +150,8 @@ administrators only) compares balances with the ledger.
 
 - [ ] Migrations 0001–0005 applied; `select count(*) from public.units` returns 11.
 - [ ] Sign-up is off; the administrator is created and active.
-- [ ] `app/js/config.js` has the project values; `node scripts/check-secrets.mjs` prints OK.
+- [ ] Connection set: either `app/js/config.js` has the project values (web), or each user enters them on first
+      open (web and Android). `node scripts/check-secrets.mjs` prints OK.
 - [ ] The app opens over HTTPS and the security headers are present (`curl -I`).
 - [ ] The anon key cannot read data: `curl -s -H "apikey: <anon key>" "https://<ref>.supabase.co/rest/v1/products?select=*"`
       returns a `permission denied` error, not rows.
@@ -150,7 +166,9 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 38 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && npm install && node run.mjs            # 45 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. the APK's assets/app
+cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
 cd tests/e2e && node import-test.mjs                   # 10 checks: artifact import, chunks, repeat safety
 cd tests/e2e && node backup-roundtrip.mjs              # 4 checks: backup.sh and restore.sh round trip
 node scripts/check-secrets.mjs                         # no secrets in app/
@@ -158,7 +176,8 @@ node scripts/check-secrets.mjs                         # no secrets in app/
 
 The database tests use `PGHOST`, `PGPORT` and `PGUSER` (defaults in the scripts). `tests/e2e` starts a fresh
 database and a **test-only** gateway that imitates the Supabase HTTP API for the parts the app uses. Never
-deploy the gateway; it is not part of the app.
+deploy the gateway; it is not part of the app. The first-launch connection checks run against a gateway that
+serves the app's own `config.js` (the test gateway otherwise replaces it).
 
 ## 11. What was tested, and what was not
 
@@ -172,7 +191,14 @@ deploy the gateway; it is not part of the app.
   guard, integrity check, document history, no sideways scrolling, no JavaScript errors.
 - API security: anonymous reads and posting denied, forged and expired tokens rejected, viewer and operator
   restrictions, repeated request with the same key posts once, detailed `insufficient_stock` error.
+- First launch: the setup screen asks for the URL and the anon key; plain http on a public host is refused; a
+  secret (`service_role`) key is refused and never stored, even when planted in storage; saved values reopen
+  in "Server sozlamalari"; the Realtime choice is kept.
+- The same 45 checks pass against the files packaged in the APK (`assets/app`), and with only the CSP inside
+  `index.html` (no server headers), which is the case inside the APK.
 - Artifact import and the backup round trip (see section 10).
+- Android: the release APK builds, is signed (APK signature v2 verified), and the manifest asks only for the
+  Internet permission. Its `assets/app` files are identical to `app/` (except `_headers`, which is not used there).
 
 **Not tested here (check these on your real project):**
 - A real Supabase project. The build environment cannot reach one. In particular: Supabase Auth itself
@@ -182,6 +208,11 @@ deploy the gateway; it is not part of the app.
 - Restore into a Supabase project (see section 8).
 - Real barcode scanners and the camera. A keyboard-type scanner types into the barcode field; this was not
   tested with a device.
+- The Android app on a real phone or emulator. The build machine has no hardware virtualisation, so the APK was
+  built and checked, but never started. Not tested: the back button, the status bar and navigation bar spacing
+  (the app pads itself for edge-to-edge screens), the keyboard, and the WebView on different Android versions.
+- The publishable key format (`sb_publishable_…`) with the bundled supabase-js 2.120.1. Use the legacy anon key
+  if the sign-in fails with a publishable key, and report it.
 - Load. The design targets thousands of products and documents; it was not benchmarked. The app reads lists
   in pages of 1000 rows (the Supabase API default limit) and shows a warning when a stock list is cut.
 
@@ -203,3 +234,48 @@ Before you switch off a running ANSEL Skladi server, check its data. Its databas
 file set in `DB_PATH`) lives on the host where it runs and is not in this repository. The WMS import reads only
 the artifact backup JSON, not that database. If that server holds live stock, export or copy the database first
 and ask for an importer for it before the server is stopped.
+
+## 14. Android app (APK) for the team
+
+`android/` wraps the web app in a WebView. The web files are packaged inside the APK, so one APK works with any
+Supabase project: each phone asks once for the project URL and the anon key (section 5).
+
+**Build** (needs JDK 17 or newer, the Android SDK with platform 35 and build-tools 35.0.0, internet access):
+
+```
+cd wms/android
+export ANDROID_HOME=/path/to/Android/Sdk      # or put sdk.dir=... in android/local.properties
+bash build-apk.sh                             # secret scan, then ./gradlew assembleRelease
+```
+
+Output: `android/app/build/outputs/apk/release/app-release.apk`. The build copies `app/` into the APK, so there is
+one copy of the code. Change the web app, then rebuild.
+
+**Signing key (create once, keep it safe).** Without a key the APK is unsigned and cannot be installed.
+Create the key outside git:
+
+```
+keytool -genkeypair -keystore ansel-release.jks -storetype PKCS12 -alias ansel-ombor \
+        -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Then set `ANSEL_KEYSTORE` (path to the .jks), `ANSEL_KEYSTORE_PASSWORD`, `ANSEL_KEY_ALIAS` and
+`ANSEL_KEY_PASSWORD` in the environment, or put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in
+`android/keystore.properties`. Both files are ignored by git. Keep the .jks and its password in a password manager
+and in one other safe place. If the key is lost, an update cannot be installed over the old app: each phone must
+uninstall it first, and the stock data (kept in Supabase) is not affected.
+
+**On each phone:** install the APK (allow installs from the app you open it with), open "ANSEL Ombor", enter the
+project URL (`https://<project-ref>.supabase.co`) and the anon key, then sign in with the account the
+administrator created. To change the server later, use "Server sozlamalari" on the sign-in screen.
+
+**Team of up to 10:** the administrator creates one account per person (Users screen) and gives each a role
+(admin, manager, operator or viewer). Supabase's free plan is enough for ten users. Free projects are paused after
+a week without activity; for a warehouse that works every day this is rarely a problem, but a paid plan keeps the
+project always on.
+
+**Updates:** raise `versionCode` and `versionName` in `android/app/build.gradle`, rebuild with the same key, and
+install over the old version.
+
+**Not in the APK yet:** camera barcode scanning (use a keyboard-type scanner or type the code), offline work
+(the app needs the internet to reach Supabase), push notifications, and publishing to Google Play.

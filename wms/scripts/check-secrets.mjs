@@ -10,12 +10,16 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(process.argv[2] || path.join(here, '..', 'app'));
 
+// The last field says whether a line marked "check-secrets:allow" may name the item. The app itself has to
+// name the server-only role to refuse such keys, so those lines carry the marker. Real key values, private
+// keys, database passwords and JWTs are never allowed.
+const ALLOW_MARK = 'check-secrets:allow';
 const PATTERNS = [
-  [/service_role/i, 'the server-only key role name'],
-  [/sb_secret_/, 'a Supabase secret key'],
-  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'],
-  [/postgres(?:ql)?:\/\/[^\s:/]+:[^\s@/]+@/i, 'a database URL with a password'],
-  [/(?:password|passwd|secret)\s*[:=]\s*['"][^'"\s]{6,}['"]/i, 'a hard-coded password or secret'],
+  [/service_role/i, 'the server-only key role name', true],
+  [/sb_secret_[A-Za-z0-9_-]{8,}/, 'a Supabase secret key value', false],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key', false],
+  [/postgres(?:ql)?:\/\/[^\s:/]+:[^\s@/]+@/i, 'a database URL with a password', false],
+  [/(?:password|passwd|secret)\s*[:=]\s*['"][^'"\s]{6,}['"]/i, 'a hard-coded password or secret', false],
 ];
 const SKIP_DIRS = new Set(['vendor']); // third-party code, checked by its version and hash instead
 const BINARY = /\.(png|jpe?g|webp|gif|ico|woff2?|ttf)$/i;
@@ -44,9 +48,14 @@ const problems = [];
 for (const file of walk(root, [])) {
   const text = readFileSync(file, 'utf8');
   const rel = path.relative(root, file);
-  for (const [re, what] of PATTERNS) {
-    if (re.test(text)) problems.push(`${rel}: ${what}`);
-  }
+  const lines = text.split('\n');
+  lines.forEach((line, i) => {
+    const allowed = line.includes(ALLOW_MARK);
+    for (const [re, what, allowable] of PATTERNS) {
+      if (allowed && allowable) continue;
+      if (re.test(line)) problems.push(`${rel}:${i + 1}: ${what}`);
+    }
+  });
   for (const m of text.matchAll(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g)) {
     const role = jwtRole(m[0]);
     if (role !== 'anon' && role !== 'authenticated') problems.push(`${rel}: a JWT with role "${role ?? 'unreadable'}"`);

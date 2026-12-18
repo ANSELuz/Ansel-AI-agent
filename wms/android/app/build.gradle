@@ -1,0 +1,87 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Signing is optional for a local build. For a release that the team installs and updates, provide the
+// keystore either in android/keystore.properties (gitignored) or in the environment variables below:
+//   storeFile=/path/to/ansel-release.jks   storePassword=...   keyAlias=...   keyPassword=...
+//   ANSEL_KEYSTORE, ANSEL_KEYSTORE_PASSWORD, ANSEL_KEY_ALIAS, ANSEL_KEY_PASSWORD
+// Keep the keystore safe: an update can only be installed over the same signing key.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystoreProps.load(it) }
+}
+def signingValue = { String key, String envName -> keystoreProps.getProperty(key) ?: System.getenv(envName) }
+
+// The web app lives in wms/app and is the single copy of the code. It is copied into the APK's assets when
+// the app is built. The copy goes under build/ and is never committed. _headers is for web hosts, not the APK.
+def generatedWeb = layout.buildDirectory.dir('generated/webapp')
+def copyWebApp = tasks.register('copyWebApp', Copy) {
+    from(rootProject.file('../app')) {
+        into 'app'
+        exclude '_headers'
+    }
+    into generatedWeb
+}
+
+android {
+    namespace 'uz.anseluz.ombor'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'uz.anseluz.ombor'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            def store = signingValue('storeFile', 'ANSEL_KEYSTORE')
+            if (store) {
+                storeFile rootProject.file(store)
+                storePassword signingValue('storePassword', 'ANSEL_KEYSTORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'ANSEL_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'ANSEL_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingValue('storeFile', 'ANSEL_KEYSTORE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDir(generatedWeb)
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn copyWebApp
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+// Older libraries still pull in kotlin-stdlib-jdk7/jdk8, which kotlin-stdlib (1.8+) already contains.
+// Leaving them in makes the release build fail with duplicate classes.
+configurations.all {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}

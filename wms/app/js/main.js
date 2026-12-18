@@ -1,5 +1,6 @@
 // App shell: boot, sign-in, role-aware navigation, hash router, live stock updates.
 import { CONFIG } from './config.js';
+import { readStored, saveConnection } from './connection.js';
 import { sb, query, describeError, AppError } from './api.js';
 import { ROUTES, can, roleLabel } from './views.js';
 import { el, field, errorBox, toast, busy, debounce } from './ui.js';
@@ -31,11 +32,39 @@ function showApp() {
 }
 
 // ---------- screens shown before the app ----------
-function setupScreen() {
-  return el('div', { class: 'login', role: 'alert' },
+// Asks for the Supabase project URL and anon key once; they are kept on this device.
+function setupScreen({ canCancel = false } = {}) {
+  const cur = readStored() || {};
+  const url = el('input', { class: 'input', type: 'url', name: 'url', required: true, 'data-test': 'setup-url',
+    value: cur.supabaseUrl || '', placeholder: 'https://abcdefgh.supabase.co',
+    autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', inputmode: 'url' });
+  const key = el('input', { class: 'input', type: 'text', name: 'key', required: true, 'data-test': 'setup-key',
+    value: cur.supabaseAnonKey || '', placeholder: 'eyJ… yoki sb_publishable_…',
+    autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  const realtime = el('input', { type: 'checkbox', name: 'realtime', 'data-test': 'setup-realtime', checked: cur.realtime !== false });
+  const msgBox = el('div', {});
+  const btn = el('button', { class: 'btn pri', type: 'submit', 'data-test': 'setup-save' }, 'Saqlash va ulanish');
+  const form = el('form', { class: 'dlgform', novalidate: true,
+    onsubmit: (e) => {
+      e.preventDefault();
+      msgBox.replaceChildren();
+      const r = saveConnection(url.value, key.value, realtime.checked);
+      if (!r.ok) { msgBox.replaceChildren(errorBox(r.message)); return; }
+      btn.disabled = true;
+      location.reload();
+    } },
+    field('Loyiha manzili (URL)', url, 'Supabase: Project Settings → API → Project URL'),
+    field('Anon (public) kalit', key, "Supabase: Project Settings → API → anon public yoki publishable kalit. Maxfiy (service_role / secret) kalitni kiritmang."), // check-secrets:allow
+    el('label', { class: 'field check' }, realtime, el('span', {}, 'Jonli yangilanish (Realtime) yoqilsin')),
+    msgBox,
+    el('div', { class: 'actions' },
+      canCancel ? el('button', { class: 'btn', type: 'button', onclick: () => showBoot(loginScreen()) }, 'Bekor qilish') : null,
+      btn));
+  return el('div', { class: 'login' },
     el('div', { class: 'brand-big' }, el('img', { src: 'logo.png', alt: '' }), el('span', {}, 'ANSEL UZ — Ombor')),
-    el('h1', { class: 'h-sm' }, 'Sozlash kerak'),
-    el('p', {}, "app/js/config.js faylida supabaseUrl va supabaseAnonKey qiymatlarini Supabase loyihangiz (Project Settings → API) bilan almashtiring. Batafsil: wms/README.md."));
+    el('h1', { class: 'h-sm' }, canCancel ? 'Server sozlamalari' : 'Birinchi sozlash'),
+    el('p', { class: 'muted' }, "Ilovani ulash uchun Supabase loyihangiz manzili va anon kalitini kiriting. Ma'lumotlar faqat shu qurilmada saqlanadi."),
+    form);
 }
 
 function loginScreen(message = '') {
@@ -60,7 +89,10 @@ function loginScreen(message = '') {
   return el('div', { class: 'login' },
     el('div', { class: 'brand-big' }, el('img', { src: 'logo.png', alt: '' }), el('span', {}, 'ANSEL UZ — Ombor')),
     el('p', { class: 'muted' }, "Hisob ma'muriyat tomonidan yaratiladi. O'z-o'zidan ro'yxatdan o'tish yopiq."),
-    form);
+    form,
+    el('div', { class: 'actions' },
+      el('button', { class: 'btn ghost small', type: 'button', 'data-test': 'server-settings',
+        onclick: () => showBoot(setupScreen({ canCancel: true })) }, 'Server sozlamalari')));
 }
 
 function blockedScreen(profile) {

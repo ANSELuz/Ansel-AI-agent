@@ -16,7 +16,10 @@ const { chromium } = require('playwright');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const wmsRoot = path.resolve(here, '..', '..');
-const appDir = path.join(wmsRoot, 'app');
+// APP_DIR tests another copy of the app, e.g. the files extracted from the APK's assets/app folder.
+const appDir = process.env.APP_DIR ? path.resolve(process.env.APP_DIR) : path.join(wmsRoot, 'app');
+// HEADERS_FILE lets a run use no server headers, so only the CSP inside index.html applies (as in the APK).
+const headersFile = process.env.HEADERS_FILE ? path.resolve(process.env.HEADERS_FILE) : path.join(wmsRoot, 'app', '_headers');
 const shots = process.env.SHOTS || path.join(here, '.shots');
 mkdirSync(shots, { recursive: true });
 
@@ -42,6 +45,7 @@ function expect(cond, message) {
 
 const sessions = [];
 let gw;
+let gwSetup;
 let db;
 
 async function watch(page, errors, label) {
@@ -134,7 +138,8 @@ async function main() {
   db = new pg.Pool({ ...dbConfig, max: 2 });
   let browser;
   try {
-    gw = await startGateway({ dbConfig, appDir, headersFile: path.join(appDir, '_headers'), users: TEST_USERS });
+    gw = await startGateway({ dbConfig, appDir, headersFile, users: TEST_USERS });
+    // gwSetup is started in section 1b (served without the test config).
     console.log(`database ${name}, gateway ${gw.url}\n`);
     browser = await chromium.launch();
 
@@ -161,6 +166,84 @@ async function main() {
       await page.fill('[data-test=password]', 'wrong-password');
       await page.click('[data-test=login]');
       await waitText(page, '#boot [role=alert]', /noto/);
+      await ctx.close();
+    });
+
+    // ---------- 1b. first launch: the app asks for the project URL and anon key (no test config here) ----------
+    gwSetup = await startGateway({ dbConfig, appDir, headersFile, users: TEST_USERS, overrideConfig: false });
+    const setupErrors = [];
+    sessions.push({ email: 'setup-screen', errors: setupErrors });
+    const nowSec = Math.floor(Date.now() / 1000);
+    const serviceKey = sign({ role: 'service_role', iss: 'wms-e2e', iat: nowSec, exp: nowSec + 3600 });
+    const setupUrl = (page) => page.fill('[data-test=setup-url]', gwSetup.url);
+    const stored = (page) => page.evaluate(() => localStorage.getItem('wms.connection'));
+
+    const setupCtx = await browser.newContext({ locale: 'uz-UZ' });
+    const setupPage = await setupCtx.newPage();
+    await watch(setupPage, setupErrors, 'setup-screen');
+
+    await check('first launch shows the setup form, not the sign-in form', async () => {
+      await setupPage.goto(gwSetup.url + '/');
+      await setupPage.waitForSelector('[data-test=setup-url]');
+      expect(await setupPage.locator('[data-test=email]').count() === 0, 'sign-in must not be shown before the settings are saved');
+    });
+
+    await check('a plain http address on a public host is refused, nothing is stored', async () => {
+      await setupPage.fill('[data-test=setup-url]', 'http://example.com');
+      await setupPage.fill('[data-test=setup-key]', gwSetup.anonKey);
+      await setupPage.click('[data-test=setup-save]');
+      await waitText(setupPage, 'form.dlgform', /https:\/\/ bilan/);
+      expect(await stored(setupPage) === null, 'a refused address must not be stored');
+    });
+
+    await check('a server-only (service_role) key is refused, the message says so, nothing is stored', async () => {
+      await setupUrl(setupPage);
+      await setupPage.fill('[data-test=setup-key]', serviceKey);
+      await setupPage.click('[data-test=setup-save]');
+      await waitText(setupPage, 'form.dlgform', /maxfiy/);
+      expect(await stored(setupPage) === null, 'a secret key must never be stored on the device');
+    });
+
+    await check('valid project URL and anon key are saved; the app restarts at sign-in; Realtime off as chosen', async () => {
+      await setupUrl(setupPage);
+      await setupPage.fill('[data-test=setup-key]', gwSetup.anonKey);
+      await setupPage.uncheck('[data-test=setup-realtime]');
+      await setupPage.click('[data-test=setup-save]');
+      await setupPage.waitForSelector('[data-test=email]', { timeout: 15000 });
+      const saved = JSON.parse(await stored(setupPage));
+      expect(saved.supabaseUrl === gwSetup.url && saved.supabaseAnonKey === gwSetup.anonKey && saved.realtime === false,
+        `unexpected stored settings: ${JSON.stringify(saved)}`);
+    });
+
+    await check('server settings reopen with the saved values and can be cancelled', async () => {
+      await setupPage.click('[data-test=server-settings]');
+      await setupPage.waitForSelector('[data-test=setup-url]');
+      expect(await setupPage.inputValue('[data-test=setup-url]') === gwSetup.url, 'the saved address must be shown');
+      expect(await setupPage.isChecked('[data-test=setup-realtime]') === false, 'the Realtime choice must be shown');
+      await setupPage.click('text=Bekor qilish');
+      await setupPage.waitForSelector('[data-test=email]');
+    });
+
+    await check('admin signs in through the saved connection', async () => {
+      await setupPage.fill('[data-test=email]', 'admin@test.local');
+      await setupPage.fill('[data-test=password]', userByEmail('admin@test.local').password);
+      await setupPage.click('[data-test=login]');
+      await setupPage.waitForSelector('#app:not([hidden])', { timeout: 15000 });
+      await waitText(setupPage, '#whoRole', /Administrator/);
+    });
+    await setupCtx.close();
+
+    await check('a service_role key planted in storage is ignored: the setup form is shown and does not reveal it', async () => {
+      const ctx = await browser.newContext({ locale: 'uz-UZ' });
+      const page = await ctx.newPage();
+      await watch(page, setupErrors, 'setup-tampered');
+      await page.goto(gwSetup.url + '/');
+      await page.evaluate(([k, v]) => localStorage.setItem(k, v),
+        ['wms.connection', JSON.stringify({ supabaseUrl: gwSetup.url, supabaseAnonKey: serviceKey, realtime: true })]);
+      await page.reload();
+      await page.waitForSelector('[data-test=setup-url]');
+      expect(await page.locator('[data-test=email]').count() === 0, 'sign-in must not be shown for a refused stored key');
+      expect(await page.inputValue('[data-test=setup-key]') === '', 'the stored secret key must not be shown in the form');
       await ctx.close();
     });
 
@@ -554,6 +637,7 @@ async function main() {
   } finally {
     if (browser) await browser.close();
     if (gw) await gw.close();
+    if (gwSetup) await gwSetup.close();
     await db.end();
     if (!process.env.KEEP_DB) await dropTestDb(name);
     else console.log(`\nkept database ${name}`);

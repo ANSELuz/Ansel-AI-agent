@@ -59,7 +59,8 @@ function parseHeaders(text) {
 }
 
 // users: [{ id, email, password, full_name }]. The rows must already exist in auth.users (see setup-db.mjs).
-export async function startGateway({ dbConfig, appDir, headersFile, users }) {
+// overrideConfig: serve test settings at /js/config.js (default). Turn it off to test the app's own setup screen.
+export async function startGateway({ dbConfig, appDir, headersFile, users, overrideConfig = true }) {
   const pool = new pg.Pool({ ...dbConfig, max: 8 });
   const refreshTokens = new Map();
   const securityHeaders = parseHeaders(readFileSync(headersFile, 'utf8'));
@@ -251,7 +252,7 @@ export async function startGateway({ dbConfig, appDir, headersFile, users }) {
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, origin || 'http://127.0.0.1');
-      if (url.pathname === '/js/config.js') {
+      if (overrideConfig && url.pathname === '/js/config.js') {
         // Points the app at this gateway. Realtime is off: the gateway has no websocket.
         const cfg = { supabaseUrl: origin, supabaseAnonKey: anonKey, realtime: false };
         res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
