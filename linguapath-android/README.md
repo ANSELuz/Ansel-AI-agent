@@ -1,6 +1,6 @@
 # LinguaPath — Android til o'rganish ilovasi
 
-Ingliz va nemis tillarini **A1 → C2** darajasigacha bosqichma-bosqich o'rgatadigan Android ilovasi.
+Ingliz, nemis va rus tillarini **A1 → C2** darajasigacha bosqichma-bosqich o'rgatadigan Android ilovasi.
 Dizayn o'quv yo'li (learning path), pastki navigatsiya va "AI o'qituvchi" g'oyasiga asoslangan, lekin
 barcha nom, logotip, belgi va matnlar original.
 
@@ -110,6 +110,8 @@ so'zlar tartibi va dars ID lari. Xato bo'lsa testlar qizaradi.
 
 - Ovozni tanish va matnni o'qish Android qurilmasidagi xizmatlarga bog'liq. Qurilmada
   ular bo'lmasa, gapirish mashqlari matnli javobga o'tadi.
-- Hozir kontent ingliz va nemis tillarida, har bir darajada 2 ta unit. Keyingi bosqichda
-  kontentni ko'paytirish va UI tarjimalarini (uz/ru) to'ldirish kerak. Mashq ko'rsatmalari ingliz tilida.
+- Hozir kontent ingliz, nemis va rus tillarida (`courses/en`, `courses/de`, `courses/ru`), har bir
+  darajada 2 ta unit. Yangi til qo'shish uchun papka yarating va `courseLanguages` ro'yxatiga qo'shing
+  (`Locales.kt`); `localeFor` va `languageNameFor` ga ham yozuv kerak, aks holda testlar xato beradi.
+  Keyingi bosqichda kontentni ko'paytirish va UI tarjimalarini (uz/ru) to'ldirish kerak. Mashq ko'rsatmalari ingliz tilida.
 - Ilova ishga tushirilgan emulyatorda sinovdan o'tkazilmagan. Build va unit-testlar muvaffaqiyatli.

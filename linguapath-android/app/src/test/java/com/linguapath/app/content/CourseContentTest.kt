@@ -2,6 +2,9 @@ package com.linguapath.app.content
 
 import com.linguapath.app.data.model.CourseMeta
 import com.linguapath.app.data.model.FillBlank
+import com.linguapath.app.data.model.courseLanguages
+import com.linguapath.app.data.model.languageNameFor
+import com.linguapath.app.data.model.localeFor
 import com.linguapath.app.data.model.Listen
 import com.linguapath.app.data.model.LevelDef
 import com.linguapath.app.data.model.LinguaJson
@@ -30,7 +33,7 @@ class CourseContentTest {
 
     @Test
     fun everyCourseHasMetaAndAllSixLevels() {
-        for (language in listOf("en", "de")) {
+        for (language in courseLanguages) {
             val dir = File(coursesDir, language)
             assertTrue("missing course folder $language", dir.isDirectory)
             val meta = LinguaJson.decodeFromString(CourseMeta.serializer(), File(dir, "meta.json").readText())
@@ -43,7 +46,7 @@ class CourseContentTest {
 
     @Test
     fun levelsAreOrderedAndLessonIdsAreUnique() {
-        for (language in listOf("en", "de")) {
+        for (language in courseLanguages) {
             val ids = mutableListOf<String>()
             for (cefr in cefrLevels) {
                 val level = readLevel(language, cefr)
@@ -60,7 +63,7 @@ class CourseContentTest {
 
     @Test
     fun everyExerciseIsWellFormed() {
-        for (language in listOf("en", "de")) {
+        for (language in courseLanguages) {
             for (cefr in cefrLevels) {
                 readLevel(language, cefr).units.forEach { unit ->
                     unit.lessons.forEach { lesson ->
@@ -111,7 +114,7 @@ class CourseContentTest {
 
     @Test
     fun storiesReferenceValidLevelsAndAnswers() {
-        for (language in listOf("en", "de")) {
+        for (language in courseLanguages) {
             val file = File(coursesDir, "$language/stories.json")
             assertTrue("stories.json missing for $language", file.exists())
             val stories = LinguaJson.decodeFromString(ListSerializer(Story.serializer()), file.readText())
@@ -127,6 +130,14 @@ class CourseContentTest {
                 }
                 assertFalse("empty text in ${story.id}", story.text.isBlank())
             }
+        }
+    }
+
+    @Test
+    fun everyCourseLanguageHasSpeechLocaleAndName() {
+        for (language in courseLanguages) {
+            assertTrue("no speech locale mapped for $language", localeFor(language).matches(Regex("[a-z]{2}-[A-Z]{2}")))
+            assertFalse("no tutor name mapped for $language", languageNameFor(language) == "English" && language != "en")
         }
     }
 

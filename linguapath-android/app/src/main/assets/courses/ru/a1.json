@@ -1,0 +1,74 @@
+{
+  "cefr": "A1",
+  "title": "Beginner",
+  "units": [
+    {
+      "id": "ru-a1-u1",
+      "title": "Greetings and introductions",
+      "theme": "people",
+      "lessons": [
+        {
+          "id": "ru-a1-u1-l1",
+          "title": "Greetings",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Доброе утро! ___ дела?", "options": ["Как", "Что", "Где"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Salom, mening ismim Ali.", "accepted": ["Привет, меня зовут Али", "Здравствуй, меня зовут Али", "Здравствуйте, меня зовут Али"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Здравствуйте, очень приятно познакомиться.", "translation": "Salom, tanishganimdan xursandman." },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "Привет", "right": "Salom" },
+              { "left": "До свидания", "right": "Xayr" },
+              { "left": "Спасибо", "right": "Rahmat" },
+              { "left": "Пожалуйста", "right": "Iltimos" }
+            ] },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Добрый вечер, как дела?", "accepted": ["Добрый вечер, как дела"] }
+          ]
+        },
+        {
+          "id": "ru-a1-u1-l2",
+          "title": "About me",
+          "exercises": [
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Меня ___ Саша.", "options": ["зовут", "зовёт", "зову"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["Ташкенте", "в", "живу", "Я"], "answer": "Я живу в Ташкенте" },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Мы ___ русский язык.", "options": ["изучаем", "изучаю", "изучает"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men talabaman.", "accepted": ["Я студент", "Я студентка"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Я изучаю русский язык.", "translation": "Men rus tilini o'rganyapman." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-a1-u2",
+      "title": "Everyday life",
+      "theme": "daily",
+      "lessons": [
+        {
+          "id": "ru-a1-u2-l1",
+          "title": "Family",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Это моя мама. ___ врач.", "options": ["Она", "Он", "Оно"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Mening akam bor.", "accepted": ["У меня есть старший брат", "У меня есть брат"] },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "мама", "right": "ona" },
+              { "left": "папа", "right": "ota" },
+              { "left": "сестра", "right": "singil" },
+              { "left": "брат", "right": "aka" }
+            ] },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "У меня два брата и одна сестра.", "accepted": ["У меня два брата и одна сестра"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Это моя семья.", "translation": "Bu mening oilam." }
+          ]
+        },
+        {
+          "id": "ru-a1-u2-l2",
+          "title": "Daily routine",
+          "exercises": [
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Я ___ в семь часов.", "options": ["встаю", "встаёшь", "встают"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["часов", "завтракаю", "Я", "в восемь"], "answer": "Я завтракаю в восемь часов" },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Она ___ на работу на автобусе.", "options": ["ездит", "ездишь", "ездим"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men har kuni kitob o'qiyman.", "accepted": ["Я каждый день читаю книгу", "Я каждый день читаю книги"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Я ложусь спать в десять часов.", "translation": "Men soat o'nda uxlayman." }
+          ]
+        }
+      ]
+    }
+  ]
+}

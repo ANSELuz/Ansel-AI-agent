@@ -38,7 +38,7 @@ import com.linguapath.app.ui.components.SectionTitle
 import com.linguapath.app.ui.theme.LinguaColors
 import kotlinx.coroutines.launch
 
-private val LANGUAGES = listOf("en" to "English", "de" to "Deutsch")
+private val LANGUAGES = listOf("en" to "English", "de" to "Deutsch", "ru" to "Русский")
 private val LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private val GOALS = listOf(5, 10, 15, 30)
 

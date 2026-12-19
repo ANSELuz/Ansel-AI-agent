@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import com.linguapath.app.data.model.languageNameFor
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -59,7 +60,7 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
     var busy by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val hasKey = remember { container.tutor.hasKey() }
-    val languageName = languageName(settings.language)
+    val languageName = languageNameFor(settings.language)
 
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
@@ -193,11 +194,4 @@ private fun MessageBubble(bubble: Bubble) {
             )
         }
     }
-}
-
-private fun languageName(code: String): String = when (code) {
-    "en" -> "English"
-    "de" -> "German"
-    "es" -> "Spanish"
-    else -> "English"
 }

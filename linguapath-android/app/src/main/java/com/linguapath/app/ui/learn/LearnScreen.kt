@@ -247,6 +247,7 @@ private fun zigzag(index: Int): Int = listOf(0, -48, -72, -48, 0, 48, 72, 48)[in
 fun flagFor(language: String): String = when (language) {
     "en" -> "🇺🇸"
     "de" -> "🇩🇪"
+    "ru" -> "🇷🇺"
     "es" -> "🇪🇸"
     else -> "🌐"
 }

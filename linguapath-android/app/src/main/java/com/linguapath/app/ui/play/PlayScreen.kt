@@ -43,6 +43,7 @@ import com.linguapath.app.R
 import com.linguapath.app.data.db.VocabCardEntity
 import com.linguapath.app.data.model.Exercise
 import com.linguapath.app.data.model.Listen
+import com.linguapath.app.data.model.languageNameFor
 import com.linguapath.app.data.model.localeFor
 import com.linguapath.app.data.settings.Settings
 import com.linguapath.app.domain.Answer
@@ -259,10 +260,7 @@ private fun AiPracticeMode(container: AppContainer, settings: Settings) {
     var exercises by remember { mutableStateOf<List<Exercise>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val hasKey = remember { container.tutor.hasKey() }
-    val languageName = when (settings.language) {
-        "de" -> "German"
-        else -> "English"
-    }
+    val languageName = languageNameFor(settings.language)
 
     LaunchedEffect(topic, settings.language, settings.targetCefr) {
         if (!hasKey) return@LaunchedEffect
