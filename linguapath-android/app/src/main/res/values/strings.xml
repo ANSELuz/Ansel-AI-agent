@@ -58,6 +58,18 @@
     <string name="clips_empty">No clips yet. Import an .srt file and the matching video or audio.</string>
     <string name="clips_practice">Practice this line</string>
     <string name="clips_imported">Imported %1$d lines</string>
+    <string name="clips_catalog_title">Ready-made list: cartoons and movies</string>
+    <string name="clips_catalog_note">Text and speaking practice works without any video. To watch the real scene, import its subtitles (.srt) and your own video file below.</string>
+    <string name="clips_no_catalog">There is no ready-made list for this language yet. Import your own subtitles and media below.</string>
+    <string name="clips_mine_title">My imported clips</string>
+    <string name="clips_filter_all">All</string>
+    <string name="clips_filter_cartoon">Cartoons</string>
+    <string name="clips_filter_movie">Movies</string>
+    <string name="clips_kind_cartoon">Cartoon</string>
+    <string name="clips_kind_movie">Movie</string>
+    <string name="clips_parts">%1$d parts</string>
+    <string name="clips_lines_count">%1$d lines to practice</string>
+    <string name="clips_listen">Listen</string>
 
     <string name="tutor_title">AI Tutor</string>
     <string name="tutor_hint">Ask anything about grammar, words or speaking…</string>

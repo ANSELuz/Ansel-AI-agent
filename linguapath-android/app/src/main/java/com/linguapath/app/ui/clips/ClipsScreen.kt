@@ -1,6 +1,9 @@
 package com.linguapath.app.ui.clips
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -27,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -36,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -50,12 +55,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import android.Manifest
-import android.content.pm.PackageManager
 import com.linguapath.app.AppContainer
 import com.linguapath.app.R
 import com.linguapath.app.data.db.ClipEntity
+import com.linguapath.app.data.model.CatalogEpisode
+import com.linguapath.app.data.model.CatalogTitle
 import com.linguapath.app.data.model.localeFor
+import com.linguapath.app.data.model.loadClipCatalog
 import com.linguapath.app.data.settings.Settings
 import com.linguapath.app.domain.Grading
 import com.linguapath.app.domain.SrtParser
@@ -67,7 +73,6 @@ import com.linguapath.app.ui.components.EmptyState
 import com.linguapath.app.ui.components.PrimaryButton
 import com.linguapath.app.ui.theme.LinguaColors
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -83,9 +88,16 @@ fun ClipsScreen(
     val clips by container.database.clips()
         .observeForLanguage(settings.language)
         .collectAsState(initial = emptyList())
-    var selected by remember { mutableStateOf<ClipEntity?>(null) }
+    // Read the bundled list off the main thread; null means "still loading".
+    val catalog by produceState<CatalogLoad?>(initialValue = null, settings.language) {
+        value = CatalogLoad(withContext(Dispatchers.IO) { loadClipCatalog(context, settings.language) })
+    }
+    var practice by remember { mutableStateOf<PracticeItem?>(null) }
+    var openTitle by remember { mutableStateOf<CatalogTitle?>(null) }
+    var openEpisode by remember { mutableStateOf<CatalogEpisode?>(null) }
+    var filter by remember { mutableStateOf(CatalogFilter.ALL) }
     var status by remember { mutableStateOf<String?>(null) }
-    var pendingSrt by remember { mutableStateOf<android.net.Uri?>(null) }
+    var pendingSrt by remember { mutableStateOf<Uri?>(null) }
 
     val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { mediaUri ->
         val srtUri = pendingSrt
@@ -106,57 +118,104 @@ fun ClipsScreen(
         pickMedia.launch(arrayOf("video/*", "audio/*"))
     }
 
-    val selectedClip = selected
-    if (selectedClip != null) {
+    val opened = practice
+    if (opened != null) {
         ClipPractice(
-            clip = selectedClip,
+            clip = opened.clip,
+            translation = opened.translation,
             language = settings.language,
             speechRate = settings.speechRate,
             container = container,
-            onBack = { selected = null },
+            onBack = { practice = null },
+        )
+        return
+    }
+    val title = openTitle
+    val episode = openEpisode
+    if (title != null && episode != null) {
+        CatalogLines(
+            title = title,
+            episode = episode,
+            language = settings.language,
+            onOpen = { practice = it },
+            onBack = { openEpisode = null },
+        )
+        return
+    }
+    if (title != null) {
+        CatalogEpisodes(
+            title = title,
+            onOpen = { openEpisode = it },
+            onBack = { openTitle = null },
         )
         return
     }
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(LinguaColors.Background)
             .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Filled.ArrowBack, contentDescription = null)
-            }
-            Text(stringResource(R.string.clips_title), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
-        }
-        Text(stringResource(R.string.clips_import_help), color = LinguaColors.Muted, fontSize = 13.sp)
-        Spacer(Modifier.height(12.dp))
-        PrimaryButton(
-            text = stringResource(R.string.clips_import),
-            onClick = { pickSrt.launch(arrayOf("application/x-subrip", "text/plain", "*/*")) },
-            color = LinguaColors.Orange,
-        )
-        status?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(it, color = LinguaColors.GreenDark, fontWeight = FontWeight.SemiBold)
-        }
-        Spacer(Modifier.height(12.dp))
-
-        if (clips.isEmpty()) {
-            EmptyState(stringResource(R.string.clips_empty))
-        } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(clips, key = { it.id }) { clip ->
-                    ClipRow(clip = clip, onClick = { selected = clip })
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.Filled.ArrowBack, contentDescription = null)
                 }
+                Text(stringResource(R.string.clips_title), fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+            }
+        }
+        item { Text(stringResource(R.string.clips_import_help), color = LinguaColors.Muted, fontSize = 13.sp) }
+        item {
+            PrimaryButton(
+                text = stringResource(R.string.clips_import),
+                onClick = { pickSrt.launch(arrayOf("application/x-subrip", "text/plain", "*/*")) },
+                color = LinguaColors.Orange,
+            )
+        }
+        status?.let { message ->
+            item { Text(message, color = LinguaColors.GreenDark, fontWeight = FontWeight.SemiBold) }
+        }
+
+        item { SectionTitle(stringResource(R.string.clips_catalog_title)) }
+        val loaded = catalog
+        if (loaded != null) {
+            val list = loaded.catalog
+            if (list == null) {
+                item { Text(stringResource(R.string.clips_no_catalog), color = LinguaColors.Muted, fontSize = 13.sp) }
+            } else {
+                item { Text(stringResource(R.string.clips_catalog_note), color = LinguaColors.Muted, fontSize = 13.sp) }
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CatalogFilter.entries.forEach { option ->
+                            FilterChip(
+                                selected = filter == option,
+                                onClick = { filter = option },
+                                label = { Text(stringResource(option.labelRes)) },
+                            )
+                        }
+                    }
+                }
+                items(list.titles.filter { filter.matches(it) }, key = { it.id }) { catalogTitle ->
+                    CatalogTitleCard(title = catalogTitle, onClick = { openTitle = catalogTitle })
+                }
+            }
+        }
+
+        item { SectionTitle(stringResource(R.string.clips_mine_title)) }
+        if (clips.isEmpty()) {
+            item { EmptyState(stringResource(R.string.clips_empty)) }
+        } else {
+            items(clips, key = { it.id }) { clip ->
+                ClipRow(clip = clip, onClick = { practice = PracticeItem(clip = clip, translation = null) })
             }
         }
     }
 }
 
 @Composable
-private fun ClipRow(clip: ClipEntity, onClick: () -> Unit) {
+internal fun ClipRow(clip: ClipEntity, subtitle: String? = null, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -169,12 +228,17 @@ private fun ClipRow(clip: ClipEntity, onClick: () -> Unit) {
         Text(clip.sourceTitle, color = LinguaColors.Orange, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         Spacer(Modifier.height(4.dp))
         Text(clip.text, fontSize = 16.sp)
+        if (subtitle != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(subtitle, color = LinguaColors.Muted, fontSize = 14.sp)
+        }
     }
 }
 
 @Composable
-private fun ClipPractice(
+internal fun ClipPractice(
     clip: ClipEntity,
+    translation: String?,
     language: String,
     speechRate: Float,
     container: AppContainer,
@@ -184,11 +248,13 @@ private fun ClipPractice(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val locale = localeFor(language)
-    var playToken by remember(clip.id) { mutableStateOf(0) }
-    var revealed by remember(clip.id) { mutableStateOf(false) }
-    var listening by remember(clip.id) { mutableStateOf(false) }
-    var heard by remember(clip.id) { mutableStateOf("") }
-    var verdict by remember(clip.id) { mutableStateOf<Boolean?>(null) }
+    // Key on the text as well: catalog lines all have id 0.
+    val key = "${clip.id}:${clip.text}"
+    var playToken by remember(key) { mutableStateOf(0) }
+    var revealed by remember(key) { mutableStateOf(false) }
+    var listening by remember(key) { mutableStateOf(false) }
+    var heard by remember(key) { mutableStateOf("") }
+    var verdict by remember(key) { mutableStateOf<Boolean?>(null) }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) listening = true
@@ -216,21 +282,30 @@ private fun ClipPractice(
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(clip.sourceTitle, color = LinguaColors.Orange, fontWeight = FontWeight.Bold)
+        Text(clip.sourceTitle, color = LinguaColors.Orange, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
-        ClipPlayer(
-            mediaUri = clip.mediaUri,
-            isVideo = clip.isVideo,
-            startMs = clip.startMs,
-            endMs = clip.endMs,
-            playToken = playToken,
-        )
-        Spacer(Modifier.height(16.dp))
-        PrimaryButton(
-            text = stringResource(R.string.lesson_play_audio),
-            onClick = { playToken++ },
-            color = LinguaColors.Blue,
-        )
+        if (clip.mediaUri.isNotBlank()) {
+            ClipPlayer(
+                mediaUri = clip.mediaUri,
+                isVideo = clip.isVideo,
+                startMs = clip.startMs,
+                endMs = clip.endMs,
+                playToken = playToken,
+            )
+            Spacer(Modifier.height(16.dp))
+            PrimaryButton(
+                text = stringResource(R.string.lesson_play_audio),
+                onClick = { playToken++ },
+                color = LinguaColors.Blue,
+            )
+        } else {
+            // Built-in lines have no media file: listen with the text-to-speech voice instead.
+            PrimaryButton(
+                text = stringResource(R.string.clips_listen),
+                onClick = { scope.launch { container.tts.speak(clip.text, locale, speechRate) } },
+                color = LinguaColors.Blue,
+            )
+        }
         Spacer(Modifier.height(16.dp))
 
         Box(
@@ -249,6 +324,10 @@ private fun ClipPractice(
                 textAlign = TextAlign.Center,
                 color = if (revealed) LinguaColors.Ink else LinguaColors.Muted,
             )
+        }
+        if (revealed && translation != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(translation, color = LinguaColors.Muted, textAlign = TextAlign.Center)
         }
 
         Spacer(Modifier.height(20.dp))
@@ -293,8 +372,8 @@ private suspend fun importClips(
     context: android.content.Context,
     container: AppContainer,
     language: String,
-    srtUri: android.net.Uri,
-    mediaUri: android.net.Uri,
+    srtUri: Uri,
+    mediaUri: Uri,
 ): Int = withContext(Dispatchers.IO) {
     runCatching {
         context.contentResolver.takePersistableUriPermission(srtUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -324,7 +403,7 @@ private suspend fun importClips(
     clips.size
 }
 
-private fun displayName(context: android.content.Context, uri: android.net.Uri): String =
+private fun displayName(context: android.content.Context, uri: Uri): String =
     context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
         if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else ""
     }.orEmpty()

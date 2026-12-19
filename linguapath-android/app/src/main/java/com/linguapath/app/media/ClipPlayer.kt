@@ -49,9 +49,16 @@ fun ClipPlayer(
         if (playToken == 0) return@LaunchedEffect
         player.seekTo(startMs)
         player.play()
-        // Stop exactly at the end of the subtitle line.
+        // Stop exactly at the end of the subtitle line. The loop also ends on a playback
+        // error or after the line length plus a few seconds, so a broken or revoked file
+        // can never keep it running forever.
+        val deadline = System.currentTimeMillis() + (endMs - startMs).coerceAtLeast(0L) + 5_000L
         while (currentCoroutineContext().isActive) {
-            if (player.currentPosition >= endMs || player.playbackState == Player.STATE_ENDED) {
+            val finished = player.playerError != null ||
+                player.playbackState == Player.STATE_ENDED ||
+                player.currentPosition >= endMs ||
+                System.currentTimeMillis() > deadline
+            if (finished) {
                 player.pause()
                 break
             }

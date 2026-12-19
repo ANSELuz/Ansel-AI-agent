@@ -58,6 +58,18 @@
     <string name="clips_empty">Hali parcha yo\'q. .srt faylni va unga mos video yoki audioni import qiling.</string>
     <string name="clips_practice">Bu gapni mashq qilish</string>
     <string name="clips_imported">%1$d ta gap import qilindi</string>
+    <string name="clips_catalog_title">Tayyor ro‘yxat: multiklar va kinolar</string>
+    <string name="clips_catalog_note">Matn va gapirish mashqi videosiz ham ishlaydi. Haqiqiy sahnani ko‘rish uchun pastda uning subtitr (.srt) faylini va o‘zingizdagi video faylni import qiling.</string>
+    <string name="clips_no_catalog">Bu til uchun tayyor ro‘yxat hali yo‘q. Pastda o‘zingizning subtitr va media fayllaringizni import qiling.</string>
+    <string name="clips_mine_title">Import qilgan parchalarim</string>
+    <string name="clips_filter_all">Hammasi</string>
+    <string name="clips_filter_cartoon">Multiklar</string>
+    <string name="clips_filter_movie">Kinolar</string>
+    <string name="clips_kind_cartoon">Multik</string>
+    <string name="clips_kind_movie">Kino</string>
+    <string name="clips_parts">%1$d qism</string>
+    <string name="clips_lines_count">%1$d ta mashq gapi</string>
+    <string name="clips_listen">Eshitish</string>
 
     <string name="tutor_title">AI o\'qituvchi</string>
     <string name="tutor_hint">Grammatika, so\'zlar yoki nutq haqida so\'rang…</string>

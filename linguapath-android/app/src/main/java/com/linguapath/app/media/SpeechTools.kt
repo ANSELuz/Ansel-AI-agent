@@ -12,8 +12,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import java.util.UUID
+
+private const val TTS_START_TIMEOUT_MS = 5_000L
 
 /**
  * Text-to-speech for listening exercises. Works offline when the device has a
@@ -37,11 +40,15 @@ class TtsEngine(context: Context) {
     }
 
     suspend fun speak(text: String, languageTag: String, rate: Float) {
-        if (!ready.await()) return
-        locale = Locale.forLanguageTag(languageTag)
-        tts.language = locale
-        tts.setSpeechRate(rate)
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
+        // Never wait forever for the engine: if it failed to start, stay silent instead of hanging.
+        val engineReady = withTimeoutOrNull(TTS_START_TIMEOUT_MS) { ready.await() } == true
+        if (!engineReady) return
+        runCatching {
+            locale = Locale.forLanguageTag(languageTag)
+            tts.language = locale
+            tts.setSpeechRate(rate)
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
+        }
     }
 
     fun stop() {

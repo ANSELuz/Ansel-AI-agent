@@ -1,0 +1,545 @@
+{
+  "language": "en",
+  "titles": [
+    {
+      "id": "gravity-falls",
+      "kind": "cartoon",
+      "title": "Gravity Falls",
+      "year": 2012,
+      "summary": "Dipper va Mabel yozgi ta’tilni g‘alati Gravity Falls shaharchasida o‘tkazishadi. Bu yerda sirlar ko‘p.",
+      "episodes": [
+        {
+          "id": "gf-1",
+          "name": "1-qism: Oregonga yetib kelish",
+          "lines": [
+            { "text": "Welcome to Gravity Falls, the strangest town in America.", "tr": "Gravity Falls’ga xush kelibsiz, Amerikadagi eng g‘alati shaharga." },
+            { "text": "My uncle runs a shop with a giant wooden man outside.", "tr": "Amakim tashqarisida katta yog‘och odam turgan do‘kon yuritadi." },
+            { "text": "Something in the forest is watching us.", "tr": "O‘rmondagi biror narsa bizni kuzatyapti." }
+          ]
+        },
+        {
+          "id": "gf-2",
+          "name": "2-qism: Sirli kundalik",
+          "lines": [
+            { "text": "I found a journal full of secrets under the bed.", "tr": "Men karavot ostidan sirlarga to‘la kundalikni topdim." },
+            { "text": "Can you read the symbols on this page?", "tr": "Bu sahifadagi belgilarni o‘qiy olasizmi?" },
+            { "text": "We have to solve this mystery before summer ends.", "tr": "Yoz tugashidan oldin bu sirni yechishimiz kerak." }
+          ]
+        },
+        {
+          "id": "gf-3",
+          "name": "3-qism: Tungi ovoz",
+          "lines": [
+            { "text": "Did you hear that strange sound outside?", "tr": "Tashqarida o‘sha g‘alati ovozni eshitdingizmi?" },
+            { "text": "Let's take a flashlight and check the garden.", "tr": "Chiroq olib, bog‘ni tekshirib ko‘raylik." },
+            { "text": "Nobody believes us, but we know what we saw.", "tr": "Hech kim bizga ishonmaydi, lekin nimani ko‘rganimizni bilamiz." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adventure-time",
+      "kind": "cartoon",
+      "title": "Adventure Time",
+      "year": 2010,
+      "summary": "Finn va Jeyk Ooo mamlakatida do‘stlar bilan sarguzashtlarga chiqishadi.",
+      "episodes": [
+        {
+          "id": "at-1",
+          "name": "1-qism: Ooo mamlakati",
+          "lines": [
+            { "text": "Finn and Jake live in the Land of Ooo.", "tr": "Finn va Jeyk Ooo mamlakatida yashashadi." },
+            { "text": "Jake can stretch his body like rubber.", "tr": "Jeyk tanasini rezinkadek cho‘zishi mumkin." },
+            { "text": "Let's go on an adventure before lunch.", "tr": "Tushlikdan oldin sarguzashtga chiqaylik." }
+          ]
+        },
+        {
+          "id": "at-2",
+          "name": "2-qism: Malika",
+          "lines": [
+            { "text": "The Princess wants to see the new castle.", "tr": "Malika yangi qasrni ko‘rmoqchi." },
+            { "text": "Please be careful when you cross the bridge.", "tr": "Ko‘prikdan o‘tayotganda ehtiyot bo‘ling, iltimos." },
+            { "text": "The kingdom needs our help today.", "tr": "Qirollik bugun bizning yordamimizga muhtoj." }
+          ]
+        },
+        {
+          "id": "at-3",
+          "name": "3-qism: Qorli tog‘",
+          "lines": [
+            { "text": "The mountain is cold, so bring a warm jacket.", "tr": "Tog‘ sovuq, shuning uchun issiq kurtka olib keling." },
+            { "text": "I can see a dragon flying over the hill.", "tr": "Tepalik ustida uchib yurgan ajdarni ko‘ryapman." },
+            { "text": "Never give up when the adventure gets hard.", "tr": "Sarguzasht qiyinlashganda hech qachon taslim bo‘lmang." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phineas-and-ferb",
+      "kind": "cartoon",
+      "title": "Phineas and Ferb",
+      "year": 2007,
+      "summary": "Ikki aka-uka yoz kunlarining har birida hovlida katta va g‘alati loyiha quradi.",
+      "episodes": [
+        {
+          "id": "pf-1",
+          "name": "1-qism: Yozgi rejalar",
+          "lines": [
+            { "text": "Today is the first day of summer vacation.", "tr": "Bugun yozgi ta’tilning birinchi kuni." },
+            { "text": "Let's build a roller coaster in the backyard!", "tr": "Hovlida attraksion quraylik!" },
+            { "text": "We have only one day, so let's hurry.", "tr": "Bizda faqat bir kun bor, shuning uchun shoshaylik." }
+          ]
+        },
+        {
+          "id": "pf-2",
+          "name": "2-qism: Mukammal kun",
+          "lines": [
+            { "text": "Our sister wants to tell Mom about our plans.", "tr": "Opamiz onamizga rejalarimiz haqida aytmoqchi." },
+            { "text": "Don't worry, we will finish before dinner.", "tr": "Tashvishlanmang, kechki ovqatdan oldin tugatamiz." },
+            { "text": "This invention can make a whole city dance.", "tr": "Bu ixtiro butun shaharni raqsga tushirishi mumkin." }
+          ]
+        },
+        {
+          "id": "pf-3",
+          "name": "3-qism: Yakuniy natija",
+          "lines": [
+            { "text": "Look at our giant machine, it works perfectly!", "tr": "Katta mashinamizga qarang, u mukammal ishlayapti!" },
+            { "text": "Let's invite all the neighbors to see it.", "tr": "Barcha qo‘shnilarni taklif qilib ko‘rsataylik." },
+            { "text": "Summer is short, so we must enjoy every minute.", "tr": "Yoz qisqa, shuning uchun har daqiqadan zavqlanishimiz kerak." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bluey",
+      "kind": "cartoon",
+      "title": "Bluey",
+      "year": 2018,
+      "summary": "Ko‘k cho‘pon it bolasi Bluey va uning oilasi kundalik o‘yinlar hamda hazil bilan.",
+      "episodes": [
+        {
+          "id": "bl-1",
+          "name": "1-qism: Yashirinish o‘yini",
+          "lines": [
+            { "text": "Let's play hide and seek in the garden.", "tr": "Bog‘da yashirinish o‘yinini o‘ynaymiz." },
+            { "text": "I will count to ten, and then I'm coming to find you.", "tr": "Men o‘ngacha sanayman, keyin sizni topishga boraman." },
+            { "text": "Oh no, I can't find my favorite toy!", "tr": "Voy, sevimli o‘yinchog‘imni topa olmayapman!" }
+          ]
+        },
+        {
+          "id": "bl-2",
+          "name": "2-qism: Dadaning o‘yini",
+          "lines": [
+            { "text": "Daddy, can we play the new game together?", "tr": "Dada, yangi o‘yinni birga o‘ynasak bo‘ladimi?" },
+            { "text": "We need to take turns and be kind to each other.", "tr": "Navbatma-navbat o‘ynashimiz va bir-birimizga mehribon bo‘lishimiz kerak." },
+            { "text": "That was a funny idea, let's try it again!", "tr": "Bu kulgili fikr ekan, yana sinab ko‘raylik!" }
+          ]
+        },
+        {
+          "id": "bl-3",
+          "name": "3-qism: Dam olish kuni",
+          "lines": [
+            { "text": "Today we are staying home and resting.", "tr": "Bugun uyda qolib dam olamiz." },
+            { "text": "Let's make a big breakfast for the whole family.", "tr": "Butun oila uchun katta nonushta tayyorlaylik." },
+            { "text": "Thank you for helping me clean the room.", "tr": "Xonani tozalashda yordam berganing uchun rahmat." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steven-universe",
+      "kind": "cartoon",
+      "title": "Steven Universe",
+      "year": 2013,
+      "summary": "Stiven va Kristal Gemlar Yerni yovuz kuchlardan himoya qilishadi.",
+      "episodes": [
+        {
+          "id": "su-1",
+          "name": "1-qism: Yangi do‘st",
+          "lines": [
+            { "text": "Steven has a magic shield and a friendly heart.", "tr": "Stivenda sehrli qalqon va mehribon yurak bor." },
+            { "text": "The Crystal Gems protect the town from monsters.", "tr": "Kristal Gemlar shaharni yirtqich mavjudotlardan himoya qiladi." },
+            { "text": "Please keep your voice down, the monster is sleeping.", "tr": "Ovozingizni pasaytiring, iltimos, yirtqich uxlayapti." }
+          ]
+        },
+        {
+          "id": "su-2",
+          "name": "2-qism: Sirli toshlar",
+          "lines": [
+            { "text": "This gem is shining brighter than yesterday.", "tr": "Bu toshcha kechagidan yorqinroq porlayapti." },
+            { "text": "We should ask our friends what it means.", "tr": "Do‘stlarimizdan bu nimani anglatishini so‘rashimiz kerak." },
+            { "text": "Be honest with me, did you touch the crystal?", "tr": "Menga rostini ayting, kristalga tegdingizmi?" }
+          ]
+        },
+        {
+          "id": "su-3",
+          "name": "3-qism: Birga",
+          "lines": [
+            { "text": "Working together makes every problem easier.", "tr": "Birga ishlash har qanday muammoni osonlashtiradi." },
+            { "text": "I am sorry I forgot your birthday.", "tr": "Tug‘ilgan kuningizni unutganim uchun uzr." },
+            { "text": "Let's make peace and start again.", "tr": "Keling, sulh tuzib, qaytadan boshlaylik." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amphibia",
+      "kind": "cartoon",
+      "title": "Amphibia",
+      "year": 2019,
+      "summary": "Anne boshqa dunyoga, baqalar yurti Amfibiyaga tushib qoladi.",
+      "episodes": [
+        {
+          "id": "am-1",
+          "name": "1-qism: Boshqa dunyo",
+          "lines": [
+            { "text": "Anne is stuck in a strange world full of frogs.", "tr": "Anne baqalarga to‘la g‘alati dunyoda qolib ketdi." },
+            { "text": "Do you know how to get back home?", "tr": "Uyga qaytish yo‘lini bilasizmi?" },
+            { "text": "I want to go home right now!", "tr": "Men hozir uyga qaytmoqchiman!" }
+          ]
+        },
+        {
+          "id": "am-2",
+          "name": "2-qism: Yangi do‘st",
+          "lines": [
+            { "text": "Sasha is a loyal friend who helps Anne every day.", "tr": "Sasha har kuni Annega yordam beradigan sodiq do‘st." },
+            { "text": "We must find the path to the valley.", "tr": "Vodiyga boradigan yo‘lni topishimiz kerak." },
+            { "text": "Don't be afraid, I will walk with you.", "tr": "Qo‘rqmang, men siz bilan birga yuraman." }
+          ]
+        },
+        {
+          "id": "am-3",
+          "name": "3-qism: Hukmdor",
+          "lines": [
+            { "text": "The ruler has a big castle and many rules.", "tr": "Hukmdorning katta qasri va ko‘p qoidalari bor." },
+            { "text": "Rules are important, but kindness matters more.", "tr": "Qoidalar muhim, lekin mehr-shafqat undan ham muhimroq." },
+            { "text": "Tell the truth, even when it is hard.", "tr": "Qiyin bo‘lsa ham, haqiqatni ayting." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amazing-world-of-gumball",
+      "kind": "cartoon",
+      "title": "The Amazing World of Gumball",
+      "year": 2011,
+      "summary": "Gumball va uning oilasi Elmor shahrida g‘alati muammolarga duch kelishadi.",
+      "episodes": [
+        {
+          "id": "gb-1",
+          "name": "1-qism: Elmor shahri",
+          "lines": [
+            { "text": "Gumball lives in a town called Elmore with his family.", "tr": "Gumball oilasi bilan Elmor deb ataladigan shaharda yashaydi." },
+            { "text": "His brother Darwin is a goldfish who walks on legs.", "tr": "Uning ukasi Darvin — oyoqlari bilan yuradigan baliq." },
+            { "text": "Everyone in this town has a strange problem.", "tr": "Bu shahardagi har kimning g‘alati muammosi bor." }
+          ]
+        },
+        {
+          "id": "gb-2",
+          "name": "2-qism: Maktab kuni",
+          "lines": [
+            { "text": "I forgot my homework at home again.", "tr": "Uy vazifamni yana uyda unutibman." },
+            { "text": "The teacher said we have a test today.", "tr": "O‘qituvchi bugun bizda imtihon borligini aytdi." },
+            { "text": "Let's study together after school.", "tr": "Maktabdan keyin birga o‘qiylik." }
+          ]
+        },
+        {
+          "id": "gb-3",
+          "name": "3-qism: Yomg‘ir",
+          "lines": [
+            { "text": "It is raining, so we can't go outside.", "tr": "Yomg‘ir yog‘yapti, shuning uchun tashqariga chiqolmaymiz." },
+            { "text": "Let's make a plan for indoor games.", "tr": "Uyda o‘ynash uchun reja tuzaylik." },
+            { "text": "My brother always has the best ideas.", "tr": "Ukamning g‘oyalari doim eng zo‘r bo‘ladi." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regular-show",
+      "kind": "cartoon",
+      "title": "Regular Show",
+      "year": 2010,
+      "summary": "Mordekay va Rigbi bog‘da ishlaydigan ikki do‘st. Ularning kunlari hazil bilan to‘la.",
+      "episodes": [
+        {
+          "id": "rs-1",
+          "name": "1-qism: Ish kuni",
+          "lines": [
+            { "text": "Mordecai and Rigby work at a park every day.", "tr": "Mordekay va Rigbi har kuni bog‘da ishlashadi." },
+            { "text": "Our boss wants the park to be clean by noon.", "tr": "Boshliq bog‘ tushgacha toza bo‘lishini xohlaydi." },
+            { "text": "Stop playing video games and get to work!", "tr": "Video o‘yinlarni to‘xtating va ishga kirishing!" }
+          ]
+        },
+        {
+          "id": "rs-2",
+          "name": "2-qism: Tungi o‘yin",
+          "lines": [
+            { "text": "Let's play a game after the shift is over.", "tr": "Smena tugagach o‘yin o‘ynaylik." },
+            { "text": "I lost again, so I need a rematch.", "tr": "Yana yutqazdim, shuning uchun qayta o‘ynash kerak." },
+            { "text": "It is late, so we should go to sleep.", "tr": "Kech bo‘ldi, shuning uchun uxlashimiz kerak." }
+          ]
+        },
+        {
+          "id": "rs-3",
+          "name": "3-qism: Yangi loyiha",
+          "lines": [
+            { "text": "We have a new project, and it is very big.", "tr": "Bizda yangi loyiha bor, juda katta." },
+            { "text": "Can you help me carry this box?", "tr": "Bu qutini ko‘tarishda yordam bera olasizmi?" },
+            { "text": "Good job, everyone! The park looks amazing.", "tr": "Hammaga rahmat! Bog‘ juda chiroyli ko‘rinyapti." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avatar-the-last-airbender",
+      "kind": "cartoon",
+      "title": "Avatar: The Last Airbender",
+      "year": 2005,
+      "summary": "Aang — oxirgi havo ustasi. U dunyoni qutqarish uchun to‘rt elementni o‘rganishi kerak.",
+      "episodes": [
+        {
+          "id": "av-1",
+          "name": "1-qism: Oxirgi havo ustasi",
+          "lines": [
+            { "text": "Aang is the last airbender in the world.", "tr": "Aang dunyodagi oxirgi havo ustasi." },
+            { "text": "He must learn the other elements to save the world.", "tr": "Dunyoni qutqarish uchun u boshqa elementlarni o‘rganishi kerak." },
+            { "text": "The Fire Nation wants to take over the land.", "tr": "Olov xalqi yerni egallamoqchi." }
+          ]
+        },
+        {
+          "id": "av-2",
+          "name": "2-qism: Suv qabilasi",
+          "lines": [
+            { "text": "Katara and Sokka live near the South Pole.", "tr": "Katara va Sokka Janubiy qutb yaqinida yashashadi." },
+            { "text": "The ocean is calm today, so we can sail.", "tr": "Bugun okean tinch, shuning uchun suzib ketishimiz mumkin." },
+            { "text": "Please teach me how to bend water.", "tr": "Iltimos, menga suvni boshqarishni o‘rgating." }
+          ]
+        },
+        {
+          "id": "av-3",
+          "name": "3-qism: Yo‘l",
+          "lines": [
+            { "text": "A long journey needs patience and courage.", "tr": "Uzoq safar sabr va jasoratni talab qiladi." },
+            { "text": "Never forget why you started this trip.", "tr": "Bu safarni nima uchun boshlaganingizni hech qachon unutmang." },
+            { "text": "Friends make hard days easier.", "tr": "Do‘stlar qiyin kunlarni osonlashtiradi." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hilda",
+      "kind": "cartoon",
+      "title": "Hilda",
+      "year": 2018,
+      "summary": "Hilda sehrli o‘rmon va sirlarga to‘la dunyoda do‘stlari bilan sarguzasht qiladi.",
+      "episodes": [
+        {
+          "id": "hi-1",
+          "name": "1-qism: Sirli o‘rmon",
+          "lines": [
+            { "text": "Hilda discovers a strange creature in the forest.", "tr": "Hilda o‘rmonda g‘alati jonzotni kashf qiladi." },
+            { "text": "The forest is full of magic and secrets.", "tr": "O‘rmon sehr va sirlarga to‘la." },
+            { "text": "Do not go deeper into the woods alone.", "tr": "O‘rmonning ichkarisiga yolg‘iz kirmang." }
+          ]
+        },
+        {
+          "id": "hi-2",
+          "name": "2-qism: Do‘stlar",
+          "lines": [
+            { "text": "Her best friend Twig loves to explore.", "tr": "Eng yaxshi do‘sti Tvig sarguzashtni juda yaxshi ko‘radi." },
+            { "text": "Let's climb the tall tree and look around.", "tr": "Keling, baland daraxtga chiqib atrofga qaraylik." },
+            { "text": "I think we found a hidden path.", "tr": "Menimcha, yashirin yo‘lni topdik." }
+          ]
+        },
+        {
+          "id": "hi-3",
+          "name": "3-qism: Qaytish",
+          "lines": [
+            { "text": "It is getting dark, so we must return home.", "tr": "Qorong‘i tushyapti, shuning uchun uyga qaytishimiz kerak." },
+            { "text": "Thank you for taking care of my friend.", "tr": "Do‘stimga g‘amxo‘rlik qilganingiz uchun rahmat." },
+            { "text": "Tomorrow we can explore the forest again.", "tr": "Ertaga o‘rmonni yana o‘rganishimiz mumkin." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toy-story",
+      "kind": "movie",
+      "title": "Toy Story",
+      "year": 1995,
+      "summary": "O‘yinchoqlar Endining xonasida yashaydi. Yangi o‘yinchoq kelganda do‘stlik sinovdan o‘tadi.",
+      "episodes": [
+        {
+          "id": "ts-1",
+          "name": "1-qism: Yangi o‘yinchoq",
+          "lines": [
+            { "text": "Woody is Andy's favorite toy.", "tr": "Vudi Endining sevimli o‘yinchog‘i." },
+            { "text": "A new toy named Buzz thinks he is a real space ranger.", "tr": "Bazz ismli yangi o‘yinchoq o‘zini haqiqiy kosmik askar deb o‘ylaydi." },
+            { "text": "Please give my hat back, it belongs to me.", "tr": "Iltimos, shlyapamni qaytaring, u menga tegishli." }
+          ]
+        },
+        {
+          "id": "ts-2",
+          "name": "2-qism: Qochish",
+          "lines": [
+            { "text": "We must return to the house before the family moves.", "tr": "Oila ko‘chib ketishidan oldin uyga qaytishimiz kerak." },
+            { "text": "The car is leaving, so we need to run faster.", "tr": "Mashina ketyapti, shuning uchun tezroq yugurishimiz kerak." },
+            { "text": "Stay close to me and don't look back.", "tr": "Men yonimda bo‘ling va orqaga qaramang." }
+          ]
+        },
+        {
+          "id": "ts-3",
+          "name": "3-qism: Do‘stlik",
+          "lines": [
+            { "text": "Real friends help each other, even when they are jealous.", "tr": "Haqiqiy do‘stlar hatto hasad qilganda ham bir-biriga yordam beradi." },
+            { "text": "I'm sorry I said those mean things.", "tr": "Aytgan yomon gaplarim uchun uzr." },
+            { "text": "We are a team, and together we can do anything.", "tr": "Biz jamoamiz, birga har narsani qila olamiz." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "finding-nemo",
+      "kind": "movie",
+      "title": "Finding Nemo",
+      "year": 2003,
+      "summary": "Marlin o‘g‘li Nemoni okeandan topish uchun uzoq va xavfli safarga chiqadi.",
+      "episodes": [
+        {
+          "id": "fn-1",
+          "name": "1-qism: Qidiruv boshlanadi",
+          "lines": [
+            { "text": "Marlin lost his son in the big blue ocean.", "tr": "Marlin katta ko‘k okeanda o‘g‘lini yo‘qotib qo‘ydi." },
+            { "text": "Nemo is a small fish with one smaller fin.", "tr": "Nemo kichkina baliq, bitta kichikroq qanoti bor." },
+            { "text": "The ocean is huge, and we must be brave.", "tr": "Okean juda katta, biz jasur bo‘lishimiz kerak." }
+          ]
+        },
+        {
+          "id": "fn-2",
+          "name": "2-qism: Yangi do‘st",
+          "lines": [
+            { "text": "Dory has a very short memory, but a big heart.", "tr": "Dorining xotirasi juda qisqa, lekin yuragi katta." },
+            { "text": "Could you help me read this map, please?", "tr": "Iltimos, bu xaritani o‘qishda yordam bera olasizmi?" },
+            { "text": "Don't give up, we will find him soon.", "tr": "Taslim bo‘lmang, uni tez orada topamiz." }
+          ]
+        },
+        {
+          "id": "fn-3",
+          "name": "3-qism: Okeanda tun",
+          "lines": [
+            { "text": "The sharks are hungry, so be very quiet.", "tr": "Akulalar och, shuning uchun juda jim bo‘ling." },
+            { "text": "Look, there is a turtle swimming near the rock.", "tr": "Mana, toshning yonida toshbaqa suzib yuribdi." },
+            { "text": "We are almost at the aquarium now.", "tr": "Biz hozir akvariumga deyarli yetib keldik." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ratatouille",
+      "kind": "movie",
+      "title": "Ratatouille",
+      "year": 2007,
+      "summary": "Parijda kalamush Remi buyuk oshpaz bo‘lish orzusiga erishmoqchi.",
+      "episodes": [
+        {
+          "id": "rt-1",
+          "name": "1-qism: Oshxona orzusi",
+          "lines": [
+            { "text": "Remy dreams of becoming a great chef in Paris.", "tr": "Remi Parijda buyuk oshpaz bo‘lish orzusida." },
+            { "text": "Rats are not allowed in a famous restaurant kitchen.", "tr": "Mashhur restoran oshxonasiga kalamushlarga kirish taqiqlangan." },
+            { "text": "Cooking is an art, and every dish tells a story.", "tr": "Pishirish — san’at, har bir taom bir hikoya aytadi." }
+          ]
+        },
+        {
+          "id": "rt-2",
+          "name": "2-qism: Yashirin yordamchi",
+          "lines": [
+            { "text": "Linguini cannot cook, but he is willing to learn.", "tr": "Lingvini pishira olmaydi, lekin o‘rganishga tayyor." },
+            { "text": "Let's make the soup before the customers arrive.", "tr": "Mijozlar kelishidan oldin sho‘rvani tayyorlaylik." },
+            { "text": "Hide quickly, the chef is coming back!", "tr": "Tez yashiring, oshpaz qaytib kelyapti!" }
+          ]
+        },
+        {
+          "id": "rt-3",
+          "name": "3-qism: Katta tanqidchi",
+          "lines": [
+            { "text": "The critic will visit our restaurant tonight.", "tr": "Tanqidchi bu kech restoranimizga keladi." },
+            { "text": "A good meal can make anyone feel happy.", "tr": "Yaxshi taom har kimni xursand qila oladi." },
+            { "text": "Trust your talent and do your best.", "tr": "Iste’dodingizga ishoning va qo‘lingizdan kelganicha harakat qiling." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "up",
+      "kind": "movie",
+      "title": "Up",
+      "year": 2009,
+      "summary": "Karl uyini minglab sharlar yordamida uchirib, orzusidagi joyga yetib bormoqchi bo‘ladi.",
+      "episodes": [
+        {
+          "id": "up-1",
+          "name": "1-qism: Uy-orzu",
+          "lines": [
+            { "text": "Carl wants to fly his house to a faraway place.", "tr": "Karl uyini uzoq joyga uchirib bormoqchi." },
+            { "text": "He tied thousands of balloons to the roof.", "tr": "U tomga minglab sharlarni bog‘ladi." },
+            { "text": "Adventure is waiting for us outside the window.", "tr": "Sarguzasht derazadan tashqarida bizni kutmoqda." }
+          ]
+        },
+        {
+          "id": "up-2",
+          "name": "2-qism: Qush",
+          "lines": [
+            { "text": "A big bird is living on top of a tall waterfall.", "tr": "Baland sharsharaning tepasida katta qush yashaydi." },
+            { "text": "Russell is a boy scout who wants a badge.", "tr": "Rassel nishon olishni xohlaydigan skaut bola." },
+            { "text": "Be patient, friend, good things take time.", "tr": "Sabr qiling, do‘stim, yaxshi narsalar vaqt talab qiladi." }
+          ]
+        },
+        {
+          "id": "up-3",
+          "name": "3-qism: Oxirgi sarguzasht",
+          "lines": [
+            { "text": "Sometimes the best journey is the one with friends.", "tr": "Ba’zan eng yaxshi safar — do‘stlar bilan bo‘lgan safar." },
+            { "text": "Thank you for showing me that life is an adventure.", "tr": "Hayot sarguzasht ekanini ko‘rsatganingiz uchun rahmat." },
+            { "text": "Let's go home together.", "tr": "Keling, birga uyga qaytaylik." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kung-fu-panda",
+      "kind": "movie",
+      "title": "Kung Fu Panda",
+      "year": 2008,
+      "summary": "Po — lapshani hamma narsadan ko‘ra ko‘proq yaxshi ko‘radigan panda. U buyuk kung-fu jangchisi bo‘lishni orzu qiladi.",
+      "episodes": [
+        {
+          "id": "kf-1",
+          "name": "1-qism: Kutilmagan ustoz",
+          "lines": [
+            { "text": "Po is a panda who loves noodles more than anything.", "tr": "Po hamma narsadan ko‘ra lapshani ko‘proq yaxshi ko‘radigan panda." },
+            { "text": "He dreams of becoming a great kung fu warrior.", "tr": "U buyuk kung-fu jangchisi bo‘lish orzusida." },
+            { "text": "Sometimes the best teacher is the one you least expect.", "tr": "Ba’zan eng yaxshi ustoz kutmagan odamingiz bo‘ladi." }
+          ]
+        },
+        {
+          "id": "kf-2",
+          "name": "2-qism: Mashq",
+          "lines": [
+            { "text": "Training starts at dawn, so wake up early.", "tr": "Mashq tong paytida boshlanadi, shuning uchun erta turing." },
+            { "text": "You must believe in yourself to win.", "tr": "G‘alaba qozonish uchun o‘zingizga ishonishingiz kerak." },
+            { "text": "Focus on your breathing and stay calm.", "tr": "Nafasingizga e’tibor bering va tinch bo‘ling." }
+          ]
+        },
+        {
+          "id": "kf-3",
+          "name": "3-qism: Jang",
+          "lines": [
+            { "text": "The villain has a dangerous plan for the whole valley.", "tr": "Yovuz odamning butun vodiy uchun xavfli rejasi bor." },
+            { "text": "Peace is more powerful than anger.", "tr": "Tinchlik g‘azabdan kuchliroq." },
+            { "text": "Now, show them what you have learned!", "tr": "Endi ularga nimalarni o‘rganganingizni ko‘rsating!" }
+          ]
+        }
+      ]
+    }
+  ]
+}
