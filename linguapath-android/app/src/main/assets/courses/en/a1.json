@@ -1,0 +1,74 @@
+{
+  "cefr": "A1",
+  "title": "Beginner",
+  "units": [
+    {
+      "id": "en-a1-u1",
+      "title": "Hello and introductions",
+      "theme": "people",
+      "lessons": [
+        {
+          "id": "en-a1-u1-l1",
+          "title": "Greetings",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Good morning! ___ are you?", "options": ["How", "What", "Where"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Salom, mening ismim Ali.", "accepted": ["Hello, my name is Ali", "Hi, my name is Ali"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Hello, nice to meet you.", "translation": "Salom, tanishganimdan xursandman." },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "Hello", "right": "Salom" },
+              { "left": "Goodbye", "right": "Xayr" },
+              { "left": "Thank you", "right": "Rahmat" },
+              { "left": "Please", "right": "Iltimos" }
+            ] },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Good evening, how are you?", "accepted": ["Good evening, how are you?"] }
+          ]
+        },
+        {
+          "id": "en-a1-u1-l2",
+          "title": "About me",
+          "exercises": [
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "My ___ is Sara.", "options": ["name", "age", "city"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["am", "I", "student", "a"], "answer": "I am a student" },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "I ___ from Tashkent.", "options": ["am", "is", "are"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Men talabaman.", "accepted": ["I am a student"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "I am from Uzbekistan.", "translation": "Men O'zbekistondanman." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-a1-u2",
+      "title": "Daily life",
+      "theme": "daily",
+      "lessons": [
+        {
+          "id": "en-a1-u2-l1",
+          "title": "Family",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "___ is my mother.", "options": ["She", "He", "It"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Mening akam bor.", "accepted": ["I have a brother", "I have an older brother"] },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "mother", "right": "ona" },
+              { "left": "father", "right": "ota" },
+              { "left": "sister", "right": "singil" },
+              { "left": "brother", "right": "aka" }
+            ] },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "I have two brothers and one sister.", "accepted": ["I have two brothers and one sister"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "This is my family.", "translation": "Bu mening oilam." }
+          ]
+        },
+        {
+          "id": "en-a1-u2-l2",
+          "title": "Daily routine",
+          "exercises": [
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "I ___ up at seven o'clock.", "options": ["get", "gets", "getting"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["breakfast", "I", "eat", "at eight"], "answer": "I eat breakfast at eight" },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "She ___ to work by bus.", "options": ["go", "goes", "going"], "answer": 1 },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Men har kuni kitob o'qiyman.", "accepted": ["I read a book every day", "I read books every day"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "I go to bed at ten.", "translation": "Men soat o'nda uxlayman." }
+          ]
+        }
+      ]
+    }
+  ]
+}

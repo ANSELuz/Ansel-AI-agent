@@ -1,0 +1,74 @@
+{
+  "cefr": "B2",
+  "title": "Upper intermediate",
+  "units": [
+    {
+      "id": "en-b2-u1",
+      "title": "Opinions and debate",
+      "theme": "ideas",
+      "lessons": [
+        {
+          "id": "en-b2-u1-l1",
+          "title": "Arguments",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Despite ___ tired, she finished the marathon.", "options": ["being", "to be", "been"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Ularning dalillari ishonarli emas, chunki ma'lumotlar yetarli emas.", "accepted": ["Their arguments are not convincing because the data is insufficient", "Their arguments are unconvincing because the data is not sufficient", "Their arguments are not convincing, as the evidence is insufficient"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Not only ___ the exam, but he also got the highest score.", "options": ["did he pass", "he passed", "passed he"], "answer": 0 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "On the one hand, technology saves time; on the other hand, it creates new pressures.", "translation": "Bir tomondan, texnologiya vaqtni tejaydi; ikkinchi tomondan, yangi bosimlar paydo qiladi." },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["been", "has", "the issue", "widely", "debated"], "answer": "the issue has been widely debated" }
+          ]
+        },
+        {
+          "id": "en-b2-u1-l2",
+          "title": "Persuasion",
+          "exercises": [
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "persuade", "right": "ishontirmoq" },
+              { "left": "reluctant", "right": "ikkilanuvchan" },
+              { "left": "compromise", "right": "kelishuv" },
+              { "left": "concede", "right": "tan olmoq" }
+            ] },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "I wish you ___ me earlier; we could have avoided this.", "options": ["had told", "told", "would tell"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Although the plan seemed risky, the team agreed to proceed.", "accepted": ["Although the plan seemed risky, the team agreed to proceed"] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Men bu g'oyani qo'llab-quvvatlayman, lekin xarajatlarni hisobga olish kerak.", "accepted": ["I support this idea, but we must take the costs into account", "I support this idea but we need to consider the costs"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The manager ___ to reconsider the decision after the protest.", "options": ["was forced", "forced", "has force"], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-b2-u2",
+      "title": "Health and wellbeing",
+      "theme": "health",
+      "lessons": [
+        {
+          "id": "en-b2-u2-l1",
+          "title": "Doctor's visit",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "You should ___ the doctor if the pain gets worse.", "options": ["see", "to see", "seeing"], "answer": 0 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "I have been experiencing headaches for about two weeks.", "translation": "Taxminan ikki haftadan beri bosh og'rig'i bezovta qilyapti." },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Shifokor menga kuniga ikki marta dori ichishni tavsiya qildi.", "accepted": ["The doctor advised me to take the medicine twice a day", "The doctor recommended that I take the medication twice a day", "The doctor advised me to take medicine twice a day"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["rest", "you", "more", "should"], "answer": "you should rest more" },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "symptom", "right": "belgi" },
+              { "left": "diagnosis", "right": "tashxis" },
+              { "left": "prescription", "right": "retsept" },
+              { "left": "recovery", "right": "tiklanish" }
+            ] }
+          ]
+        },
+        {
+          "id": "en-b2-u2-l2",
+          "title": "Habits",
+          "exercises": [
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Regular exercise ___ improve your mood significantly.", "options": ["can", "could have to", "must of"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Sleep is essential for both physical and mental health.", "accepted": ["Sleep is essential for both physical and mental health"] },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "By next year, I ___ working here for ten years.", "options": ["will have been", "will be", "have been"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Men har kuni sport bilan shug'ullanishni odat qilganman.", "accepted": ["I have made it a habit to exercise every day", "I have got into the habit of exercising daily", "I've made a habit of exercising every day"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Small changes in daily routine can make a big difference over time.", "translation": "Kundalik odatlardagi kichik o'zgarishlar vaqt o'tishi bilan katta farq qiladi." }
+          ]
+        }
+      ]
+    }
+  ]
+}

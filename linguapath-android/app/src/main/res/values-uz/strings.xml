@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinguaPath</string>
+
+    <string name="nav_learn">O\'rganish</string>
+    <string name="nav_read">O\'qish</string>
+    <string name="nav_play">O\'yin</string>
+    <string name="nav_tutor">AI o\'qituvchi</string>
+    <string name="nav_profile">Profil</string>
+
+    <string name="stat_xp">XP</string>
+    <string name="stat_streak">Ketma-ketlik</string>
+    <string name="stat_gems">Tangalar</string>
+    <string name="stat_level">Daraja</string>
+
+    <string name="learn_unit_locked">Ochish uchun oldingi darsni tugating</string>
+    <string name="learn_continue">Davom etish</string>
+    <string name="learn_level_progress">%2$d tadan %1$d tasi tugallandi</string>
+
+    <string name="lesson_check">Tekshirish</string>
+    <string name="lesson_continue">Davom etish</string>
+    <string name="lesson_finish">Yakunlash</string>
+    <string name="lesson_correct">To\'g\'ri!</string>
+    <string name="lesson_wrong">Deyarli</string>
+    <string name="lesson_correct_answer">To\'g\'ri javob: %1$s</string>
+    <string name="lesson_done_title">Dars tugallandi</string>
+    <string name="lesson_done_accuracy">Aniqlik: %1$d%%</string>
+    <string name="lesson_tap_speak">Bosing va gapiring</string>
+    <string name="lesson_listening">Eshitganingizni yozing</string>
+    <string name="lesson_play_audio">Tinglash</string>
+    <string name="lesson_speak_hint">Ovoz chiqarib ayting</string>
+    <string name="lesson_speech_unavailable">Bu qurilmada nutqni tanish mavjud emas</string>
+    <string name="lesson_heard">Siz aytdingiz: %1$s</string>
+    <string name="lesson_type_answer">Javobingizni yozing</string>
+    <string name="lesson_exit">Darsdan chiqilsinmi?</string>
+
+    <string name="read_title">O\'qish</string>
+    <string name="read_questions">Savollar</string>
+    <string name="read_tap_hint">Ma\'nosini ko\'rish uchun so\'zni bosing</string>
+
+    <string name="play_title">O\'yin</string>
+    <string name="play_review">Kartochkalar (takroriy)</string>
+    <string name="play_dictation">Tinglab yozish</string>
+    <string name="play_ai_practice">AI mashqlari (yangi topshiriqlar)</string>
+    <string name="play_clips">Kino va multfilm parchalari</string>
+    <string name="play_review_due">Bugun %1$d ta kartochka takrorlanadi</string>
+    <string name="play_show_answer">Javobni ko\'rish</string>
+    <string name="play_again">Qayta</string>
+    <string name="play_hard">Qiyin</string>
+    <string name="play_good">Yaxshi</string>
+    <string name="play_easy">Oson</string>
+    <string name="play_no_cards">Hali kartochka yo\'q. So\'zlar qo\'shish uchun dars tugallang.</string>
+    <string name="play_done">Bugungi takrorlash tugadi. Ertaga yana davom eting.</string>
+
+    <string name="clips_title">Parchalar</string>
+    <string name="clips_import">Subtitr (.srt) va media import qilish</string>
+    <string name="clips_import_help">Faqat o\'zingiz qonuniy olgan fayllardan foydalaning. Ilova mualliflik huquqi bilan himoyalangan videolarni yuklab bermaydi.</string>
+    <string name="clips_empty">Hali parcha yo\'q. .srt faylni va unga mos video yoki audioni import qiling.</string>
+    <string name="clips_practice">Bu gapni mashq qilish</string>
+    <string name="clips_imported">%1$d ta gap import qilindi</string>
+
+    <string name="tutor_title">AI o\'qituvchi</string>
+    <string name="tutor_hint">Grammatika, so\'zlar yoki nutq haqida so\'rang…</string>
+    <string name="tutor_send">Yuborish</string>
+    <string name="tutor_no_key">AI o\'qituvchi bilan suhbatlashish uchun Profil bo\'limida API kalitni kiriting.</string>
+    <string name="tutor_quick_correct">Gapimni to\'g\'rilang</string>
+    <string name="tutor_quick_explain">Grammatikani tushuntiring</string>
+    <string name="tutor_quick_roleplay">Suhbat o\'ynaymiz</string>
+    <string name="tutor_thinking">O\'ylayapman…</string>
+    <string name="tutor_error">O\'qituvchi bilan bog\'lanib bo\'lmadi: %1$s</string>
+
+    <string name="profile_title">Profil</string>
+    <string name="profile_language">O\'rganiladigan til</string>
+    <string name="profile_target">Maqsadli daraja</string>
+    <string name="profile_daily_goal">Kunlik maqsad: %1$d daqiqa</string>
+    <string name="profile_api_key">Anthropic API kaliti (qurilmada shifrlangan holda saqlanadi)</string>
+    <string name="profile_api_key_saved">Kalit saqlandi</string>
+    <string name="profile_api_key_clear">Kalitni o\'chirish</string>
+    <string name="profile_progress_to_target">%1$s darajasiga yo\'l</string>
+    <string name="profile_speech_rate">Nutq tezligi</string>
+    <string name="profile_save">Saqlash</string>
+</resources>

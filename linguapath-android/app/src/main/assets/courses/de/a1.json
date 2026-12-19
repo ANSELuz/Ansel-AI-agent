@@ -1,0 +1,74 @@
+{
+  "cefr": "A1",
+  "title": "Beginner",
+  "units": [
+    {
+      "id": "de-a1-u1",
+      "title": "Greetings and introductions",
+      "theme": "people",
+      "lessons": [
+        {
+          "id": "de-a1-u1-l1",
+          "title": "Greetings",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Guten Morgen! ___ geht es dir?", "options": ["Wie", "Was", "Wo"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Salom, mening ismim Anna.", "accepted": ["Hallo, mein Name ist Anna", "Hallo, ich heiße Anna"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Hallo, schön, dich kennenzulernen.", "translation": "Salom, tanishganimdan xursandman." },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "Hallo", "right": "Salom" },
+              { "left": "Tschüss", "right": "Xayr" },
+              { "left": "Danke", "right": "Rahmat" },
+              { "left": "Bitte", "right": "Iltimos" }
+            ] },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Guten Abend, wie geht es Ihnen?", "accepted": ["Guten Abend, wie geht es Ihnen"] }
+          ]
+        },
+        {
+          "id": "de-a1-u1-l2",
+          "title": "About me",
+          "exercises": [
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Ich ___ Student.", "options": ["bin", "bist", "ist"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["komme", "Ich", "aus", "Usbekistan"], "answer": "Ich komme aus Usbekistan" },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Er ___ Peter.", "options": ["heißt", "heiße", "heißen"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Men o'qituvchiman.", "accepted": ["Ich bin Lehrer", "Ich bin Lehrerin"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Ich wohne in Taschkent.", "translation": "Men Toshkentda yashayman." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-a1-u2",
+      "title": "Everyday life",
+      "theme": "daily",
+      "lessons": [
+        {
+          "id": "de-a1-u2-l1",
+          "title": "Family",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "___ ist meine Mutter.", "options": ["Sie", "Er", "Es"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "Mutter", "right": "ona" },
+              { "left": "Vater", "right": "ota" },
+              { "left": "Schwester", "right": "singil" },
+              { "left": "Bruder", "right": "aka" }
+            ] },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Ich habe zwei Brüder und eine Schwester.", "accepted": ["Ich habe zwei Brüder und eine Schwester"] },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Mening akam bor.", "accepted": ["Ich habe einen älteren Bruder", "Ich habe einen Bruder"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Das ist meine Familie.", "translation": "Bu mening oilam." }
+          ]
+        },
+        {
+          "id": "de-a1-u2-l2",
+          "title": "Daily routine",
+          "exercises": [
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Ich ___ um sieben Uhr auf.", "options": ["stehe", "stehst", "steht"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["Ich", "frühstücke", "um", "acht", "Uhr"], "answer": "Ich frühstücke um acht Uhr" },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Sie ___ mit dem Bus zur Arbeit.", "options": ["fährt", "fahre", "fahren"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Men har kuni kitob o'qiyman.", "accepted": ["Ich lese jeden Tag ein Buch", "Ich lese jeden Tag Bücher"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Ich gehe um zehn Uhr ins Bett.", "translation": "Men soat o'nda uxlayman." }
+          ]
+        }
+      ]
+    }
+  ]
+}

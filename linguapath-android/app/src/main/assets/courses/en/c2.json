@@ -1,0 +1,79 @@
+{
+  "cefr": "C2",
+  "title": "Mastery",
+  "units": [
+    {
+      "id": "en-c2-u1",
+      "title": "Subtlety and precision",
+      "theme": "precision",
+      "lessons": [
+        {
+          "id": "en-c2-u1-l1",
+          "title": "Nuanced vocabulary",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the best word", "prompt": "The senator's remarks were deliberately ___, leaving the press to interpret them.", "options": ["equivocal", "unequivocal", "candid"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "ephemeral", "right": "o'tkinchi" },
+              { "left": "lucid", "right": "aniq" },
+              { "left": "tenacious", "right": "qat'iyatli" },
+              { "left": "pragmatic", "right": "amaliy" }
+            ] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Uning yozuvlari nihoyatda ravshan, ammo chuqur falsafiy mazmunga ega.", "accepted": ["His writing is extremely lucid yet profoundly philosophical", "His writing is remarkably clear but philosophically profound"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The evidence was so ___ that the jury reached a verdict within an hour.", "options": ["compelling", "compelled", "compulsion"], "answer": 0 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Her argument was meticulous, yet its conclusions were, in a sense, foregone.", "translation": "Uning dalili puxta edi, ammo xulosalari bir ma'noda oldindan belgilangan edi." }
+          ]
+        },
+        {
+          "id": "en-c2-u1-l2",
+          "title": "Subjunctive and inversion",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "It is imperative that every member ___ the confidentiality agreement.", "options": ["sign", "signs", "signed"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["severe", "was", "the storm", "So", "that", "the town", "was evacuated"], "answer": "So severe was the storm that the town was evacuated" },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Were it not for her intervention, the project would have collapsed.", "accepted": ["Were it not for her intervention, the project would have collapsed"] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Agar siz bu yerda bo'lganingizda, biz muammoni allaqachon hal qilgan bo'lardik.", "accepted": ["Had you been here, we would have already solved the problem", "If you had been here, we would have solved the problem already"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Not until the final round ___ the true winner revealed.", "options": ["was", "were", "is"], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-c2-u2",
+      "title": "Mastery in discourse",
+      "theme": "discourse",
+      "lessons": [
+        {
+          "id": "en-c2-u2-l1",
+          "title": "Argumentation",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "The author's thesis is undermined by ___ contradictory evidence.", "options": ["its", "it's", "their"], "answer": 0 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Granted, the proposal has merit; nevertheless, its implementation would be prohibitively expensive.", "translation": "Rozi bo'laman, taklifda foyda bor; biroq uni amalga oshirish juda qimmatga tushadi." },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Garchi u tajribasiz bo'lsa-da, uning g'oyalari diqqatga sazovor.", "accepted": ["Although he lacks experience, his ideas are noteworthy", "Although he is inexperienced, his ideas are worth considering", "Despite his inexperience, his ideas are noteworthy"] },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "corroborate", "right": "tasdiqlamoq" },
+              { "left": "refute", "right": "rad etmoq" },
+              { "left": "substantiate", "right": "asoslamoq" },
+              { "left": "dismiss", "right": "e'tiborsiz qoldirmoq" }
+            ] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The findings, ___ at first glance, prove to be remarkably robust.", "options": ["dismissed", "dismissing", "dismiss"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "en-c2-u2-l2",
+          "title": "Native-level idioms",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct idiom", "prompt": "Their plan looked good on paper, but in practice it was a ___.", "options": ["white elephant", "red herring", "dark horse"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "She has a knack for turning a crisis into an opportunity.", "accepted": ["She has a knack for turning a crisis into an opportunity"] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "U bu ishga boshidanoq qiziqqan, ammo oxirigacha yetib bormadi.", "accepted": ["He was interested in this from the start but never saw it through", "He showed interest from the outset, but he never followed it through"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["the", "bottom", "line", "is", "that", "we", "need", "more", "funding"], "answer": "the bottom line is that we need more funding" },
+            { "type": "match", "instruction": "Match the idioms", "pairs": [
+              { "left": "a dime a dozen", "right": "arzon va ko'p" },
+              { "left": "under the weather", "right": "holsiz" },
+              { "left": "spill the beans", "right": "sirni oshkor qilmoq" },
+              { "left": "cut to the chase", "right": "gapning lo'ndasiga o'tmoq" }
+            ] }
+          ]
+        }
+      ]
+    }
+  ]
+}

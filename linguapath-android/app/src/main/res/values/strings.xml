@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LinguaPath</string>
+
+    <string name="nav_learn">Learn</string>
+    <string name="nav_read">Read</string>
+    <string name="nav_play">Play</string>
+    <string name="nav_tutor">AI Tutor</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="stat_xp">XP</string>
+    <string name="stat_streak">Streak</string>
+    <string name="stat_gems">Gems</string>
+    <string name="stat_level">Level</string>
+
+    <string name="learn_unit_locked">Finish the previous lesson to unlock</string>
+    <string name="learn_continue">Continue</string>
+    <string name="learn_level_progress">%1$d of %2$d lessons done</string>
+
+    <string name="lesson_check">Check</string>
+    <string name="lesson_continue">Continue</string>
+    <string name="lesson_finish">Finish</string>
+    <string name="lesson_correct">Correct!</string>
+    <string name="lesson_wrong">Not quite</string>
+    <string name="lesson_correct_answer">Correct answer: %1$s</string>
+    <string name="lesson_done_title">Lesson complete</string>
+    <string name="lesson_done_accuracy">Accuracy: %1$d%%</string>
+    <string name="lesson_tap_speak">Tap and speak</string>
+    <string name="lesson_listening">Listen and type what you hear</string>
+    <string name="lesson_play_audio">Play</string>
+    <string name="lesson_speak_hint">Say it out loud</string>
+    <string name="lesson_speech_unavailable">Speech recognition is not available on this device</string>
+    <string name="lesson_heard">You said: %1$s</string>
+    <string name="lesson_type_answer">Type your answer</string>
+    <string name="lesson_exit">Leave lesson?</string>
+
+    <string name="read_title">Read</string>
+    <string name="read_questions">Questions</string>
+    <string name="read_tap_hint">Tap a word to see its meaning</string>
+
+    <string name="play_title">Play</string>
+    <string name="play_review">Flashcards (spaced review)</string>
+    <string name="play_dictation">Listening dictation</string>
+    <string name="play_ai_practice">AI practice (new exercises)</string>
+    <string name="play_clips">Movie &amp; cartoon clips</string>
+    <string name="play_review_due">%1$d cards due today</string>
+    <string name="play_show_answer">Show answer</string>
+    <string name="play_again">Again</string>
+    <string name="play_hard">Hard</string>
+    <string name="play_good">Good</string>
+    <string name="play_easy">Easy</string>
+    <string name="play_no_cards">No cards yet. Complete a lesson to add vocabulary.</string>
+    <string name="play_done">Done for today. Come back tomorrow for more reviews.</string>
+
+    <string name="clips_title">Clips</string>
+    <string name="clips_import">Import subtitles (.srt) and media</string>
+    <string name="clips_import_help">Use your own legally obtained files. The app never downloads or ships copyrighted footage.</string>
+    <string name="clips_empty">No clips yet. Import an .srt file and the matching video or audio.</string>
+    <string name="clips_practice">Practice this line</string>
+    <string name="clips_imported">Imported %1$d lines</string>
+
+    <string name="tutor_title">AI Tutor</string>
+    <string name="tutor_hint">Ask anything about grammar, words or speaking…</string>
+    <string name="tutor_send">Send</string>
+    <string name="tutor_no_key">Add your API key in Profile to chat with the AI tutor.</string>
+    <string name="tutor_quick_correct">Correct my sentence</string>
+    <string name="tutor_quick_explain">Explain grammar</string>
+    <string name="tutor_quick_roleplay">Roleplay a dialogue</string>
+    <string name="tutor_thinking">Thinking…</string>
+    <string name="tutor_error">Could not reach the tutor: %1$s</string>
+
+    <string name="profile_title">Profile</string>
+    <string name="profile_language">Language to learn</string>
+    <string name="profile_target">Target level</string>
+    <string name="profile_daily_goal">Daily goal: %1$d min</string>
+    <string name="profile_api_key">Anthropic API key (stored encrypted on this device)</string>
+    <string name="profile_api_key_saved">Key saved</string>
+    <string name="profile_api_key_clear">Remove key</string>
+    <string name="profile_progress_to_target">Progress to %1$s</string>
+    <string name="profile_speech_rate">Speech speed</string>
+    <string name="profile_save">Save</string>
+</resources>
