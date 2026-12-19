@@ -1,0 +1,87 @@
+name: Publish web app (GitHub Pages)
+
+# Publishes wms/app as a web address for phones. It runs on pushes to the working branch that change the
+# web app, and can be started by hand. The site is built with scripts/copy-web.mjs, which refuses server-only
+# keys. No Supabase connection is built in: the first launch asks for the project address and public key,
+# and they stay on that device.
+on:
+  push:
+    branches: [claude/ansel-uz-warehouse-app-tnuh24]
+    paths:
+      - 'wms/app/**'
+      - 'wms/mobile/scripts/copy-web.mjs'
+      - 'wms/scripts/check-secrets.mjs'
+      - 'wms/tests/pages/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copy the web app (includes the secret check)
+        working-directory: wms/mobile
+        run: node scripts/copy-web.mjs
+      - name: Mark the folder as a plain static site
+        run: touch wms/mobile/www/.nojekyll
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: wms/mobile/www
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  iphone-check:
+    needs: deploy
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright with the WebKit engine (the engine inside Safari)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.49.1
+          ./node_modules/.bin/playwright install webkit
+      - name: Open the published site as an iPhone would
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.page_url }}
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node wms/tests/pages/iphone-webkit-smoke.cjs
+      - name: Keep the screenshot and the result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-webkit-check
+          path: ${{ runner.temp }}/pw-out
+          if-no-files-found: warn
