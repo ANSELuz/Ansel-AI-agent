@@ -1,5 +1,8 @@
-// Botlar va boshqa o'yinchilar uchun 3D personaj modeli (oddiy, lekin chiroyli).
+// Botlar va boshqa o'yinchilar uchun 3D personaj modeli.
+// Asosiy: animatsiyali Xbot (idle/walk/run). Model hali yuklanmagan bo'lsa — oddiy quti modeli (zaxira).
 import * as THREE from 'three';
+import { cloneXbot, xbotReady } from './assets.js';
+import { WALK_SPEED, SPRINT_SPEED } from './config.js';
 
 const TEAM_COLORS = [0x2f63b0, 0xb03434];
 const cache = { mats: null, geo: null };
@@ -34,9 +37,62 @@ function geometries() {
   return cache.geo;
 }
 
-// Qaytaradi: { root, pivot, legL, legR, armR }
+// Qaytaradi: { root, pivot, animate?, dispose? }
 // root — pozitsiya va yaw uchun; pivot — o'lganda yiqilish uchun.
+// animate bor bo'lsa (Xbot), o'yin uni har kadrda chaqiradi; yo'q bo'lsa legL/legR qo'lda aylantiriladi.
 export function buildCharacter(team, castShadow = true) {
+  if (xbotReady()) return buildXbot(team, castShadow);
+  return buildBoxCharacter(team, castShadow);
+}
+
+// Xbot: animatsiyali model. Model +Z ga qaraydi, o'yin botlari -Z ga qaraydi — shuning uchun 180° buriladi.
+function buildXbot(team, castShadow) {
+  const root = new THREE.Group();
+  const pivot = new THREE.Group();
+  root.add(pivot);
+
+  const { model, mixer, actions, mats } = cloneXbot(team, castShadow);
+  model.rotation.y = Math.PI;
+  pivot.add(model);
+
+  // Qurol: quti (o'yin uslubi bilan bir xil)
+  const g = geometries();
+  const gun = new THREE.Mesh(g.gun, materials().metal);
+  gun.position.set(0.12, 1.3, -0.42);
+  gun.castShadow = castShadow;
+  pivot.add(gun);
+
+  let current = null;
+  const play = (name) => {
+    if (name === current || !actions[name]) return;
+    actions[name].reset().fadeIn(0.2).play();
+    if (current && actions[current]) actions[current].fadeOut(0.2);
+    current = name;
+  };
+  play('idle');
+
+  const runAt = (WALK_SPEED + SPRINT_SPEED) / 2;
+  return {
+    root,
+    pivot,
+    animate(dt, speed, alive, deadT) {
+      mixer.update(dt);
+      if (!alive) {
+        pivot.rotation.z = (deadT || 0) * (Math.PI / 2);
+        return;
+      }
+      pivot.rotation.z = 0;
+      play(speed > runAt ? 'run' : speed > 0.5 ? 'walk' : 'idle');
+    },
+    dispose() {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(model);
+      for (const m of mats) m.dispose(); // klon materiallar (geometriya va skelet — umumiy, tegilmaydi)
+    },
+  };
+}
+
+function buildBoxCharacter(team, castShadow) {
   const m = materials();
   const g = geometries();
   const root = new THREE.Group();

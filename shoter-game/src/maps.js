@@ -1,8 +1,8 @@
 // Xaritalar: ikki xil xarita — "Shahar" (shahar) va "Cho'l" (cho'l).
 // Har bir to'siq: min/max (AABB), pos (markaz), size, color, kind.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { noiseTexture, pavementTexture, sandTexture, buildingTexture, skyTexture } from './textures.js';
+import { skyTexture } from './textures.js';
+import { pbrMaterial, tiledBox, tiledPlane, windowMaterial, skyEnvironment, SETS } from './assets.js';
 import { QUALITY } from './config.js';
 
 const B = (cx, cz, sx, sy, sz, color, kind = 'wall') => ({
@@ -108,7 +108,8 @@ export function buildMap(scene, renderer, map, quality) {
   scene.fog = new THREE.Fog(map.fog, 60 * q.fogScale, 240 * q.fogScale);
 
   const hemi = new THREE.HemisphereLight(map.hemi[0], map.hemi[1], 1.3);
-  const sun = new THREE.DirectionalLight(map.sun, 2.4);
+  // PBR teksturalar (albedo) yorqinroq — quyosh kuchi shunga moslab pasaytirilgan
+  const sun = new THREE.DirectionalLight(map.sun, 1.7);
   sun.position.set(map.sunPos[0], map.sunPos[1], map.sunPos[2]);
   sun.target.position.set(0, 0, 0);
   sun.castShadow = q.shadows;
@@ -126,67 +127,93 @@ export function buildMap(scene, renderer, map, quality) {
   }
   root.add(hemi, sun, sun.target);
 
-  // Yer
-  const groundTex = map.style === 'city' ? pavementTexture() : sandTexture();
+  // Yer: asfalt (shahar) yoki qum (cho'l) — PBR teksturalar bilan
+  const groundSet = map.style === 'city' ? 'asphalt' : 'sand';
   const size = b * 2 + 60;
-  groundTex.repeat.set(size / 8, size / 8);
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(size, size),
-    new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95, metalness: 0 })
+    tiledPlane(size, size, SETS[groundSet][3]),
+    pbrMaterial(groundSet, { tint: map.style === 'city' ? 0x8a8c8f : 0xc9a86f, rough: 1, nScale: 0.5 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   root.add(floor);
 
-  // Materiallar (keshlanadi)
-  const matCache = new Map();
-  const matFor = (box) => {
-    const key = `${box.kind}:${box.color}`;
-    if (matCache.has(key)) return matCache.get(key);
-    let mat;
-    if (box.kind === 'container' || box.kind === 'car') {
-      mat = new THREE.MeshStandardMaterial({ color: box.color, roughness: 0.45, metalness: 0.35 });
-    } else {
-      mat = new THREE.MeshStandardMaterial({
-        color: box.color,
-        map: noiseTexture('#ffffff', 128),
-        roughness: 0.8,
-        metalness: 0.05,
-      });
-    }
-    matCache.set(key, mat);
-    return mat;
-  };
-
-  for (const box of map.boxes) {
-    if (box.kind === 'edge') continue; // chegara — faqat to'qnashuv uchun, ko'rinmaydi
+  // To'siqlar: har bir turi uchun PBR material (tint = xarita rangi). Materiallar keshlanadi.
+  const solid = map.boxes.filter((bx) => bx.kind !== 'edge'); // chegara — faqat to'qnashuv uchun, ko'rinmaydi
+  for (const box of solid) {
+    const s = surfaceFor(box);
     const [sx, sy, sz] = box.size;
-    const geo = new THREE.BoxGeometry(sx, sy, sz);
-    if (box.kind === 'building') {
-      // Har bino o'z teksturasiga ega (derazalar o'lchamga moslashadi)
-      const tex = buildingTexture('#' + box.color.toString(16).padStart(6, '0'));
-      tex.repeat.set(Math.max(1, sx / 4), Math.max(1, sy / 4));
-      const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0.02 });
-      placeBox(root, new THREE.Mesh(geo, mat), box);
-    } else {
-      placeBox(root, new THREE.Mesh(geo, matFor(box)), box);
-    }
+    const geo = tiledBox(sx, sy, sz, SETS[s.set][3]);
+    placeBox(root, new THREE.Mesh(geo, pbrMaterial(s.set, s)), box);
   }
+  addWindows(root, solid.filter((bx) => bx.kind === 'building'));
 
   // Dekorativ buyumlar (to'qnashuvsiz)
   addDecor(root, map);
 
-  // Muhit akslari (faqat yuqori sifat)
+  // Muhit akslari: osmon nurlanishidan (metall va shisha uchun); o'rta va yuqori sifatda
   if (q.envMap && renderer) {
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.35;
-    pmrem.dispose();
+    scene.environment = skyEnvironment(map.sunPos);
+    scene.environmentIntensity = 0.4;
   }
 
   scene.add(root);
   return { group: root, floor };
+}
+
+// To'siq turiga qarab PBR to'plam (assets.js SETS) va sirt xususiyatlari
+const SURFACE = {
+  building: { set: 'concrete', rough: 0.9, metal: 0 },
+  cover: { set: 'concrete', rough: 0.95, metal: 0 },
+  crate: { set: 'beige', rough: 0.9, metal: 0 },
+  container: { set: 'corrugated', rough: 0.5, metal: 0.35 },
+  car: { set: 'rust', rough: 0.4, metal: 0.45 },
+  rock: { set: 'rock', rough: 1, metal: 0 },
+};
+
+function surfaceFor(box) {
+  const s = SURFACE[box.kind] || SURFACE.cover;
+  return { set: s.set, tint: box.color, rough: s.rough, metal: s.metal, nScale: 0.8 };
+}
+
+// Binolar derazalari: bitta InstancedMesh (bitta chizish chaqiruvi). Har bir devorga to'r shaklida.
+function addWindows(root, buildings) {
+  const WIN_W = 1.6;
+  const WIN_H = 1.9;
+  const EPS = 0.03; // devordan biroz tashqarida, z-fighting bo'lmasligi uchun
+  const slots = []; // [x, y, z, rotY]
+  for (const bd of buildings) {
+    const [cx, , cz] = bd.pos;
+    const [sx, sy, sz] = bd.size;
+    const rows = Math.max(0, Math.floor((sy - 2.2) / 3.2));
+    for (let r = 0; r < rows; r++) {
+      const y = 2.2 + r * 3.2 + WIN_H / 2;
+      for (const side of [1, -1]) {
+        // z devorlari (old va orqa): x bo'ylab taqsimlanadi
+        const nx = Math.max(1, Math.floor(sx / 2.6));
+        for (let i = 0; i < nx; i++) {
+          const x = cx - sx / 2 + ((i + 0.5) * sx) / nx;
+          slots.push([x, y, cz + side * (sz / 2 + EPS), side < 0 ? Math.PI : 0]);
+        }
+        // x devorlari (yon): z bo'ylab taqsimlanadi
+        const nz = Math.max(1, Math.floor(sz / 2.6));
+        for (let i = 0; i < nz; i++) {
+          const z = cz - sz / 2 + ((i + 0.5) * sz) / nz;
+          slots.push([cx + side * (sx / 2 + EPS), y, z, side > 0 ? Math.PI / 2 : -Math.PI / 2]);
+        }
+      }
+    }
+  }
+  if (!slots.length) return;
+  const inst = new THREE.InstancedMesh(new THREE.PlaneGeometry(WIN_W, WIN_H), windowMaterial(), slots.length);
+  const dummy = new THREE.Object3D();
+  slots.forEach(([x, y, z, ry], i) => {
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(0, ry, 0);
+    dummy.updateMatrix();
+    inst.setMatrixAt(i, dummy.matrix);
+  });
+  root.add(inst);
 }
 
 function placeBox(root, mesh, box) {
@@ -253,6 +280,7 @@ export function disposeMap(scene, mapInfo) {
     if (o.material) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of mats) {
+        if (m.userData.shared) continue; // keshlangan materiallar (assets.js) — boshqa xaritalarda ham ishlatiladi
         if (m.map) m.map.dispose();
         m.dispose();
       }

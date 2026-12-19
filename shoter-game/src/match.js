@@ -455,6 +455,11 @@ export class Match {
       if (!v) continue;
       v.root.position.set(a.x, a.y, a.z);
       v.root.rotation.y = a.yaw;
+      if (v.animate) {
+        // Xbot: animatsiya mixer orqali (idle/walk/run) va o'lim tilt'i
+        v.animate(dt, a.alive ? Math.hypot(a.vx, a.vz) : 0, a.alive, a.deadT);
+        continue;
+      }
       if (a.alive) {
         const sp = Math.hypot(a.vx, a.vz);
         a.phase += dt * sp * 1.9;
@@ -492,7 +497,10 @@ export class Match {
   dispose() {
     this.effects.clear();
     for (const a of this.actors) {
-      if (a.view) this.scene.remove(a.view.root);
+      if (a.view) {
+        this.scene.remove(a.view.root);
+        a.view.dispose?.();
+      }
     }
     for (const pk of this.pickups) this.scene.remove(pk.mesh);
   }

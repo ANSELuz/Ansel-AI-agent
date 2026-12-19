@@ -8,6 +8,11 @@ import { HUD, UI } from './ui.js';
 import { loadProfile, saveProfile } from './storage.js';
 import { initAudio, resumeAudio, setSoundEnabled } from './audio.js';
 import { QUALITY, WEAPONS, MODES, EYE_HEIGHT, rankFor } from './config.js';
+import { initAssets, loadXbot } from './assets.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 const BASE_FOV = 75;
 const canvas = document.getElementById('c');
@@ -28,6 +33,9 @@ function boot() {
     fail("3D grafika (WebGL) ishga tushmadi. Qurilmangizda WebGL yoqilganini tekshiring.");
     return;
   }
+
+  initAssets(renderer);
+  loadXbot().catch((e) => console.warn('Xbot yuklanmadi, zaxira model ishlatiladi', e));
 
   const profile = loadProfile();
   setSoundEnabled(profile.settings.sound);
@@ -60,18 +68,38 @@ function boot() {
   let last = performance.now();
 
   // ---- Grafika / o'lcham ----
+  let composer = null; // yuqori sifatda: bloom + tone mapping (EffectComposer); boshqalarda to'g'ridan-to'g'ri chizish
+
   function resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
     renderer.setSize(w, h, false);
+    if (composer) {
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(w, h);
+    }
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+  }
+
+  function setupComposer(on) {
+    if (composer) {
+      composer.dispose?.();
+      composer = null;
+    }
+    if (!on) return;
+    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+    composer = new EffectComposer(renderer, rt);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), 0.18, 0.4, 0.95));
+    composer.addPass(new OutputPass());
   }
 
   function applyQuality() {
     const q = QUALITY[profile.settings.quality] || QUALITY.mid;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pixelRatio));
     renderer.shadowMap.enabled = q.shadows;
+    setupComposer(!!q.bloom);
     resize();
   }
 
@@ -135,7 +163,10 @@ function boot() {
         respawnTick: (s) => hud.showCenter(`Qayta tirilish: ${s}`, 0.2),
         respawned: () => hud.showCenter('', 0),
         heal: () => hud.showCenter('+35 jon', 1),
-        shot: (W) => viewmodel.kick(W.recoil),
+        shot: (W) => {
+          viewmodel.kick(W.recoil);
+          viewmodel.ejectCasing();
+        },
         end: (res) => onEnd(res),
       },
     });
@@ -359,7 +390,8 @@ function boot() {
     }
 
     hud.update(dt);
-    renderer.render(scene, camera);
+    if (composer) composer.render();
+    else renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
 

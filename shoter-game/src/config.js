@@ -75,6 +75,6 @@ export const MODES = {
 // Grafika sifati. Yuqori sifat — kuchli telefon/planshetlar uchun.
 export const QUALITY = {
   low: { name: 'Past', pixelRatio: 0.75, shadows: false, shadowMap: 512, envMap: false, fogScale: 0.8 },
-  mid: { name: "O'rta", pixelRatio: 1.25, shadows: true, shadowMap: 1024, envMap: false, fogScale: 1 },
-  high: { name: 'Yuqori', pixelRatio: 2.0, shadows: true, shadowMap: 2048, envMap: true, fogScale: 1.1 },
+  mid: { name: "O'rta", pixelRatio: 1.25, shadows: true, shadowMap: 1024, envMap: true, fogScale: 1 },
+  high: { name: 'Yuqori', pixelRatio: 2.0, shadows: true, shadowMap: 2048, envMap: true, fogScale: 1.1, bloom: true },
 };

@@ -37,6 +37,51 @@ export class ViewModel {
     };
     this.flashMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.95 });
     this.flashGeo = new THREE.SphereGeometry(0.07, 8, 6);
+    this.casings = [];
+    this.casingGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.022, 6);
+    this.casingMat = new THREE.MeshStandardMaterial({ color: 0xc9a53a, metalness: 0.9, roughness: 0.35 });
+  }
+
+  // Bo'sh gilza: qurol o'ng tomonidan uchib chiqadi, polga tushib sakraydi, keyin yo'qoladi
+  ejectCasing() {
+    const W = WEAPONS[this.weapon];
+    if (!W || W.melee || !this.camera.parent) return;
+    const p = this.root.localToWorld(new THREE.Vector3(0.07, 0.03, -0.14));
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(this.camera.quaternion);
+    const vel = right.multiplyScalar(1.8 + Math.random() * 0.8);
+    vel.y = 1.6 + Math.random() * 0.8;
+    const mesh = new THREE.Mesh(this.casingGeo, this.casingMat);
+    mesh.position.copy(p);
+    this.camera.parent.add(mesh);
+    const spin = new THREE.Vector3(Math.random() * 20, Math.random() * 20, Math.random() * 20);
+    this.casings.push({ mesh, vel, spin, t: 1.6 });
+    if (this.casings.length > 14) this.dropCasing(0);
+  }
+
+  updateCasings(dt) {
+    for (let i = this.casings.length - 1; i >= 0; i--) {
+      const c = this.casings[i];
+      c.t -= dt;
+      c.vel.y -= 9.8 * dt;
+      c.mesh.position.addScaledVector(c.vel, dt);
+      if (c.mesh.position.y < 0.012) {
+        c.mesh.position.y = 0.012;
+        c.vel.y = -c.vel.y * 0.35;
+        c.vel.x *= 0.6;
+        c.vel.z *= 0.6;
+        c.spin.multiplyScalar(0.5);
+      }
+      c.mesh.rotation.x += c.spin.x * dt;
+      c.mesh.rotation.y += c.spin.y * dt;
+      c.mesh.rotation.z += c.spin.z * dt;
+      if (c.t <= 0) this.dropCasing(i);
+    }
+  }
+
+  dropCasing(i) {
+    const c = this.casings[i];
+    c.mesh.parent?.remove(c.mesh);
+    this.casings.splice(i, 1);
   }
 
   setWeapon(key) {
@@ -89,7 +134,8 @@ export class ViewModel {
 
   // st: { ads, moving, sprint, reloadP (0..1 yoki -1), dt }
   update(dt, st) {
-    this.adsT += ((st.ads ? 1 : 0) - this.adsT) * Math.min(1, dt * 12);
+    this.updateCasings(dt);
+    this.adsT +=((st.ads ? 1 : 0) - this.adsT) * Math.min(1, dt * 12);
     const t = this.adsT;
     const W = WEAPONS[this.weapon] || {};
     const hipX = 0.2;
@@ -142,8 +188,7 @@ export class Effects {
   constructor(scene) {
     this.scene = scene;
     this.items = [];
-    this.impactGeo = new THREE.SphereGeometry(0.06, 6, 4);
-    this.impactMat = new THREE.MeshBasicMaterial({ color: 0x2a2620 });
+    this.puffGeo = new THREE.SphereGeometry(0.1, 7, 5); // zarba nuqtasidagi chang bulutchasi (umumiy geometriya)
     this.dustMat = new THREE.MeshBasicMaterial({ color: 0xd7c7a0, transparent: true, opacity: 0.6 });
   }
 
@@ -158,11 +203,13 @@ export class Effects {
     this.items.push({ obj: line, life: 0.07, t: 0.07, kind: 'line' });
   }
 
+  // Zarba nuqtasida chang bulutchasi: kengayadi va so'nadi
   impact(p) {
-    const mesh = new THREE.Mesh(this.impactGeo, this.impactMat);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xd7c7a0, transparent: true, opacity: 0.6, depthWrite: false });
+    const mesh = new THREE.Mesh(this.puffGeo, mat);
     mesh.position.set(p[0], p[1], p[2]);
     this.scene.add(mesh);
-    this.items.push({ obj: mesh, life: 0.4, t: 0.4, kind: 'dot' });
+    this.items.push({ obj: mesh, life: 0.45, t: 0.45, kind: 'puff' });
   }
 
   update(dt) {
@@ -170,26 +217,27 @@ export class Effects {
       const it = this.items[i];
       it.t -= dt;
       if (it.t <= 0) {
-        this.scene.remove(it.obj);
-        if (it.kind === 'line') {
-          it.obj.geometry.dispose();
-          it.obj.material.dispose();
-        }
+        this.drop(it);
         this.items.splice(i, 1);
       } else if (it.kind === 'line') {
         it.obj.material.opacity = (it.t / it.life) * 0.85;
+      } else if (it.kind === 'puff') {
+        const k = 1 - it.t / it.life;
+        it.obj.scale.setScalar(1 + k * 2.4);
+        it.obj.material.opacity = 0.6 * (1 - k);
       }
     }
   }
 
   clear() {
-    for (const it of this.items) {
-      this.scene.remove(it.obj);
-      if (it.kind === 'line') {
-        it.obj.geometry.dispose();
-        it.obj.material.dispose();
-      }
-    }
+    for (const it of this.items) this.drop(it);
     this.items = [];
+  }
+
+  // Effektni sahnadan olib tashlash va o'ziga xos materialini bo'shatish (umumiy geometriya tegilmaydi)
+  drop(it) {
+    this.scene.remove(it.obj);
+    if (it.kind === 'line') it.obj.geometry.dispose();
+    if (it.kind === 'line' || it.kind === 'puff') it.obj.material.dispose();
   }
 }

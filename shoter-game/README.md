@@ -71,7 +71,11 @@ shoter-game/
 │   ├── ui.js               HUD va menyular
 │   ├── audio.js            Protsedural ovoz effektlari (WebAudio)
 │   ├── storage.js          Profil: reyting, statistika, sozlamalar (localStorage)
-│   └── textures.js         Protsedural teksturalar (beton, qum, derazalar)
+│   ├── assets.js           PBR teksturalar (asfalt, g'isht, beton, qum, tosh...), osmon muhiti, Xbot modeli
+│   ├── assets/             Teksturalar (512px JPG) va Xbot.glb — APK ichiga kiritiladi (internetsiz)
+│   └── textures.js         Osmon gradienti (sahna foni)
+├── tools/
+│   └── fetch-assets.sh     Teksturalarni yuklab, 512px ga kichraytiradi (ImageMagick kerak)
 ├── www/                    Veb-o'yin fayllari (index.html, style.css, game.js)
 └── android/                Android (Gradle) loyihasi, MainActivity (WebView)
 ```
