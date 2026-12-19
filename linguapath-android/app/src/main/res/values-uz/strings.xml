@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LinguaPath</string>
+    <string name="app_name">Learn Language</string>
 
     <string name="nav_learn">O\'rganish</string>
     <string name="nav_read">O\'qish</string>

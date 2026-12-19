@@ -186,7 +186,7 @@ fun ProfileScreen(
         var versionTaps by remember { mutableStateOf(0) }
         Spacer(Modifier.height(24.dp))
         Text(
-            "LinguaPath ${BuildConfig.VERSION_NAME}",
+            "${stringResource(R.string.app_name)} ${BuildConfig.VERSION_NAME}",
             color = LinguaColors.Muted,
             fontSize = 12.sp,
             modifier = Modifier.clickable {
