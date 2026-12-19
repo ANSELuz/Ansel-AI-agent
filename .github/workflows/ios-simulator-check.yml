@@ -1,0 +1,68 @@
+name: iOS simulator check
+
+# Builds the iOS app for the iOS Simulator without signing, starts it in a simulator and saves a
+# screenshot. It does not produce a file that can be installed on an iPhone.
+on:
+  push:
+    branches: [claude/ansel-uz-warehouse-app-tnuh24]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install packages and copy the web app into the iOS project
+        working-directory: wms/mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npm run copy-web
+          npx cap sync ios
+
+      - name: Select the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
+          echo "Using $xcode"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+
+      - name: Build the App target for the iOS Simulator (no signing)
+        working-directory: wms/mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -target App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/products" \
+            build
+
+      - name: Start a simulator, install and launch the app
+        run: |
+          app="$RUNNER_TEMP/products/App.app"
+          test -d "$app"
+          udid="$(xcrun simctl list devices available | grep 'iPhone' | tail -n 1 | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')"
+          echo "Simulator: $udid"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$app"
+          line="$(xcrun simctl launch "$udid" uz.anseluz.ombor)"
+          echo "$line"
+          pid="${line##* }"
+          sleep 25
+          if kill -0 "$pid" 2>/dev/null; then echo "App is still running after 25 s"; else echo "App is not running"; fi
+          xcrun simctl io "$udid" screenshot "$RUNNER_TEMP/launch.png"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-launch
+          path: ${{ runner.temp }}/launch.png
+          if-no-files-found: warn
