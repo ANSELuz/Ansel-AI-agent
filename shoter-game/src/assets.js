@@ -57,11 +57,20 @@ export function initAssets(r) {
   aniso = Math.min(8, r.capabilities.getMaxAnisotropy());
 }
 
+const texPending = [];
+
+// Barcha teksturalar rasmi yuklanib bo'lguncha kutadi (oldindan ko'rinish uchun: qora kadr chiqmasin)
+export function texturesReady() {
+  return Promise.all(texPending).then(() => undefined);
+}
+
 function loadTex(url, srgb) {
   const key = `${url}|${srgb}`;
   let t = texCache.get(key);
   if (!t) {
-    t = texLoader.load(url);
+    let done;
+    texPending.push(new Promise((resolve) => { done = resolve; }));
+    t = texLoader.load(url, done, undefined, done);
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;

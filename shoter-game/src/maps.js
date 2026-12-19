@@ -2,7 +2,7 @@
 // Har bir to'siq: min/max (AABB), pos (markaz), size, color, kind.
 import * as THREE from 'three';
 import { skyTexture } from './textures.js';
-import { pbrMaterial, tiledBox, tiledPlane, windowMaterial, skyEnvironment, SETS } from './assets.js';
+import { pbrMaterial, tiledBox, tiledPlane, windowMaterial, skyEnvironment, texturesReady, SETS } from './assets.js';
 import { QUALITY } from './config.js';
 
 const B = (cx, cz, sx, sy, sz, color, kind = 'wall') => ({
@@ -98,7 +98,7 @@ export const MAPS = {
 };
 
 // Xaritani sahnaga quradi. Qaytaradi: {group, floor}
-export function buildMap(scene, renderer, map, quality) {
+export function buildMap(scene, renderer, map, quality, opts = {}) {
   const q = QUALITY[quality] || QUALITY.mid;
   const root = new THREE.Group();
   root.name = 'map';
@@ -152,7 +152,7 @@ export function buildMap(scene, renderer, map, quality) {
   addDecor(root, map);
 
   // Muhit akslari: osmon nurlanishidan (metall va shisha uchun); o'rta va yuqori sifatda
-  if (q.envMap && renderer) {
+  if (q.envMap && renderer && !opts.noEnv) {
     scene.environment = skyEnvironment(map.sunPos);
     scene.environmentIntensity = 0.4;
   }
@@ -287,4 +287,37 @@ export function disposeMap(scene, mapInfo) {
     }
   });
   scene.environment = null;
+  if (scene.background && scene.background.isTexture) scene.background.dispose();
+  scene.background = null;
+}
+
+// Xarita oldindan ko'rinishi (menyu kartochkasi uchun, bir marta): alohida WebGL kontekst,
+// shuning uchun o'yinning asosiy canvas'iga tegmaydi. Qaytaradi: JPEG data URL.
+export async function renderMapPreview(map, w = 640, h = 360) {
+  const canvas = document.createElement('canvas');
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1);
+  r.setSize(w, h, false);
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.05;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  r.shadowMap.enabled = true;
+  r.shadowMap.type = THREE.PCFShadowMap;
+
+  const scene = new THREE.Scene();
+  // Muhit akssiz (env xaritasi asosiy kontekstga tegishli); soyalar va materiallar — to'liq
+  const info = buildMap(scene, r, map, 'mid', { noEnv: true });
+  const cam = new THREE.PerspectiveCamera(50, w / h, 0.1, 300);
+  // Yuqoridan qiyshiq ko'rinish: xaritaning butun tuzilishi (to'siqlar, yo'llar) bitta kadrda
+  cam.position.set(map.style === 'city' ? 30 : -30, 34, 34);
+  cam.lookAt(0, 0, 0);
+  // Teksturalar dekodlanib bo'lishini kutamiz, aks holda kadr qora chiqadi
+  await texturesReady();
+  r.render(scene, cam);
+  const url = canvas.toDataURL('image/jpeg', 0.9);
+
+  disposeMap(scene, info);
+  r.dispose();
+  r.forceContextLoss();
+  return url;
 }

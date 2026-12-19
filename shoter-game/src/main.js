@@ -1,6 +1,7 @@
 // Shoter Game — kirish nuqtasi: sahna, asosiy sikl, menyu oqimi va o'yin holati.
 import * as THREE from 'three';
-import { MAPS, buildMap, disposeMap } from './maps.js';
+import { MAPS, buildMap, disposeMap, renderMapPreview } from './maps.js';
+import { Showcase } from './showcase.js';
 import { Match } from './match.js';
 import { ViewModel } from './weapons.js';
 import { Input } from './input.js';
@@ -51,6 +52,7 @@ function boot() {
   scene.add(camera);
   const viewmodel = new ViewModel(camera);
   viewmodel.root.visible = false;
+  const showcase = new Showcase(scene); // menyu foni: 3D jamoalar va uchqunlar
 
   const input = new Input();
   input.bindKeyboardMouse(canvas);
@@ -136,6 +138,7 @@ function boot() {
     resumeAudio();
     lastMode = mode;
     lastMap = mapId;
+    showcase.setActive(false);
     if (match) {
       match.dispose();
       match = null;
@@ -244,6 +247,10 @@ function boot() {
     hud.setVisible(false);
     hud.setTouch(false);
     hud.showBoard(false);
+    // Menyu foni: "Shahar" xaritasi va 3D jamoalar sahnasi
+    if (mapInfo) disposeMap(scene, mapInfo);
+    mapInfo = buildMap(scene, renderer, MAPS.shahar, profile.settings.quality);
+    showcase.setActive(true);
     ui.show('main', { profile });
   }
 
@@ -257,6 +264,7 @@ function boot() {
         break;
       case 'maps':
         ui.show('maps', { mode: d.mode });
+        renderPreviews();
         break;
       case 'play':
         startMatch(d.mode, d.map);
@@ -324,6 +332,18 @@ function boot() {
   };
 
   // ---- Har kadr ----
+  // Xarita kartochkalari uchun 3D oldindan ko'rinishlar: bir marta yaratiladi va keshlanadi
+  const previewCache = new Map();
+  function renderPreviews() {
+    // Avval menyu chizilsin, keyin renderlansin (interfeys qotib qolmasin)
+    setTimeout(async () => {
+      for (const id of Object.keys(MAPS)) {
+        if (!previewCache.has(id)) previewCache.set(id, renderMapPreview(MAPS[id]));
+        ui.setPreview(id, await previewCache.get(id));
+      }
+    }, 30);
+  }
+
   function boardRows() {
     return match.actors
       .map((a) => ({ name: a.name, team: a.team, kills: a.kills, deaths: a.deaths, me: a.isPlayer }))
@@ -383,10 +403,8 @@ function boot() {
       updateCamera(dt);
       if (state === 'playing' || state === 'paused' || state === 'ended') updateHud();
     } else {
-      // Menyu foni: xarita bo'ylab sekin aylanuvchi kamera
-      const t = now / 1000;
-      camera.position.set(Math.cos(t * 0.05) * 34, 13, Math.sin(t * 0.05) * 34);
-      camera.lookAt(0, 2, 0);
+      // Menyu foni: 3D jamoalar sahnasi va aylanuvchi kamera
+      showcase.update(dt, now / 1000, camera);
     }
 
     hud.update(dt);

@@ -73,6 +73,7 @@ shoter-game/
 │   ├── storage.js          Profil: reyting, statistika, sozlamalar (localStorage)
 │   ├── assets.js           PBR teksturalar (asfalt, g'isht, beton, qum, tosh...), osmon muhiti, Xbot modeli
 │   ├── assets/             Teksturalar (512px JPG) va Xbot.glb — APK ichiga kiritiladi (internetsiz)
+│   ├── showcase.js         Menyu foni: 3D jamoalar sahnasi, uchqunlar, aylanuvchi kamera
 │   └── textures.js         Osmon gradienti (sahna foni)
 ├── tools/
 │   └── fetch-assets.sh     Teksturalarni yuklab, 512px ga kichraytiradi (ImageMagick kerak)

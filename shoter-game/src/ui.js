@@ -174,6 +174,16 @@ export class UI {
       e.preventDefault();
       this.handler(b.dataset.act, b.dataset);
     });
+    // Sichqoncha bilan bosh menyu paneli 3D'da og'adi (sensorli qurilmada o'zgarmaydi)
+    this.el.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const panel = this.el.querySelector('.panel.main');
+      if (!panel) return;
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      panel.style.setProperty('--ry', (nx * 10).toFixed(2) + 'deg');
+      panel.style.setProperty('--rx', (-ny * 7).toFixed(2) + 'deg');
+    });
     this.el.addEventListener('input', (e) => {
       if (e.target.dataset && e.target.dataset.act === 'sens') this.handler('sens', { value: e.target.value });
     });
@@ -247,13 +257,19 @@ export class UI {
         <div class="maps">
           ${maps.map((x) => `
             <button class="mapcard" data-act="play" data-mode="${mode}" data-map="${x.id}" style="--c:${x.color}">
-              <div class="mimg"></div>
+              <div class="mimg" data-mimg="${x.id}"></div>
               <b>${x.name}</b>
               <small>${x.desc}</small>
             </button>`).join('')}
         </div>
         <div class="row"><button class="btn" data-act="main">Orqaga</button></div>
       </div>`;
+  }
+
+  // Xarita kartochkasiga 3D oldindan ko'rinish (rasm URL)
+  setPreview(id, url) {
+    const el = this.el.querySelector(`[data-mimg="${id}"]`);
+    if (el) el.style.backgroundImage = `url(${url})`;
   }
 
   settingsHtml(p, from) {
