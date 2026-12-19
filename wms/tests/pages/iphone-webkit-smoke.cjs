@@ -40,11 +40,14 @@ const path = require('path');
     const r = await fetch(document.querySelector('link[rel=apple-touch-icon]').href);
     return { status: r.status };
   });
-  await page.screenshot({ path: path.join(outDir, 'iphone-first-screen.png') });
+  // Errors are read before the screenshot, so the test's own screenshot step cannot count as a page error.
+  const pageProblems = problems.slice();
+  await page.screenshot({ path: path.join(outDir, 'iphone-first-screen.png'), caret: 'initial' });
   await browser.close();
 
-  const ok = screen.setupUrlField && screen.setupKeyField && manifest.status === 200 && icon.status === 200 && problems.length === 0;
-  const report = { siteUrl, ok, screen, manifestStatus: manifest.status, iconStatus: icon.status, problems };
+  const ok = screen.setupUrlField && screen.setupKeyField && manifest.status === 200 && icon.status === 200 && pageProblems.length === 0;
+  const report = { siteUrl, ok, screen, manifestStatus: manifest.status, iconStatus: icon.status,
+    problems: pageProblems, afterScreenshot: problems.slice(pageProblems.length) };
   fs.writeFileSync(path.join(outDir, 'result.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
   if (!ok) process.exitCode = 1;
