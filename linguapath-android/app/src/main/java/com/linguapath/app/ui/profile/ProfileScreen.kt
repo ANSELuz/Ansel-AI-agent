@@ -39,7 +39,9 @@ import com.linguapath.app.ui.leaderboard.RankingSection
 import com.linguapath.app.ui.theme.LinguaColors
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.collectAsState
 import com.linguapath.app.BuildConfig
+import com.linguapath.app.ui.energy.EnergyLine
 
 private val LANGUAGES = listOf("en" to "English", "de" to "Deutsch", "ru" to "Русский")
 private val LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
@@ -163,6 +165,16 @@ fun ProfileScreen(
             }
         }
         keyMessage?.let { Text(it, color = LinguaColors.Red) }
+
+        Spacer(Modifier.height(16.dp))
+        SectionTitle(stringResource(R.string.energy_title))
+        val energy by container.economy.state.collectAsState(initial = null)
+        energy?.let { EnergyLine(it) }
+        if (BuildConfig.DEBUG && container.economy === container.localEnergy) {
+            TextButton(onClick = { scope.launch { container.localEnergy.grantVip(30) } }) {
+                Text(stringResource(R.string.energy_debug_vip))
+            }
+        }
 
         Spacer(Modifier.height(16.dp))
         RankingSection(container = container, onOpenLeaderboard = onOpenLeaderboard)

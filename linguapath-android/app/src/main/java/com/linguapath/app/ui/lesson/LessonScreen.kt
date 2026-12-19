@@ -93,7 +93,7 @@ class LessonViewModel(
                 val ref = path.firstOrNull { it.lesson.id == lessonId }
                     ?: error("Lesson not found: $lessonId")
                 // Starting a lesson costs energy; the server decides and charges it.
-                val gate = container.leaderboard.startLesson(ref.key)
+                val gate = container.economy.startLesson(ref.key)
                 if (gate !is EnergyGate.Allowed) {
                     _state.value = LessonUiState(loading = false, title = ref.lesson.title, gate = gate)
                     return@launch

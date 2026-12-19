@@ -48,7 +48,7 @@ import com.linguapath.app.ai.TutorPrompts
 import com.linguapath.app.data.repo.EnergyGate
 import com.linguapath.app.data.settings.Settings
 import com.linguapath.app.ui.components.EmptyState
-import com.linguapath.app.ui.leaderboard.EnergyLine
+import com.linguapath.app.ui.energy.EnergyLine
 import com.linguapath.app.ui.theme.LinguaColors
 import android.content.Context
 import androidx.compose.runtime.collectAsState
@@ -72,7 +72,7 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
     val listState = rememberLazyListState()
     val hasKey = remember { container.tutor.hasKey() }
     val languageName = languageNameFor(settings.language)
-    val account by container.leaderboard.account.collectAsState()
+    val energy by container.economy.state.collectAsState(initial = null)
 
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
@@ -86,7 +86,7 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
         busy = true
         scope.launch {
             // Each message costs energy; the server decides and charges it.
-            val gate = container.leaderboard.spendAiMessage()
+            val gate = container.economy.spendAiMessage()
             if (gate !is EnergyGate.Allowed) {
                 messages += Bubble(fromUser = false, text = gateMessage(context, gate))
                 busy = false
@@ -121,7 +121,7 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
             fontSize = 22.sp,
             modifier = Modifier.padding(vertical = 12.dp),
         )
-        account?.let { EnergyLine(it) }
+        energy?.let { EnergyLine(it) }
 
         if (!hasKey) {
             EmptyState(stringResource(R.string.tutor_no_key))

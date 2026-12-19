@@ -13,14 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Whether the server lets the learner start a lesson or send an AI tutor message. */
-sealed interface EnergyGate {
-    data object Allowed : EnergyGate
-    data class NoEnergy(val energy: Int, val cost: Int) : EnergyGate
-    /** The server could not be reached (or the device is not registered yet). */
-    data class Unavailable(val code: String) : EnergyGate
-}
-
 /**
  * This device's player on the server and the worldwide ranking.
  *

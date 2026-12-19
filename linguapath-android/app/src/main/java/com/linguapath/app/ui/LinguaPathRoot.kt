@@ -64,8 +64,8 @@ private enum class Tab(val route: String, val label: Int) {
 fun LinguaPathRoot(container: AppContainer) {
     LinguaTheme {
         val navController = rememberNavController()
-        // Every learner is a player from the first launch: create it (or refresh energy) now.
-        LaunchedEffect(Unit) { container.leaderboard.refreshAccount() }
+        // Load today's energy (with the daily refill) on launch. With a server this also creates the player.
+        LaunchedEffect(Unit) { container.economy.refresh() }
         val settings by container.settings.settings.collectAsState(initial = Settings())
         val backStack by navController.currentBackStackEntryAsState()
         val currentDestination = backStack?.destination

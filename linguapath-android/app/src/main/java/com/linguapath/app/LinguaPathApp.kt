@@ -9,10 +9,14 @@ import com.linguapath.app.data.remote.AdminAuthApi
 import com.linguapath.app.data.remote.LeaderboardApi
 import com.linguapath.app.data.repo.AdminRepository
 import com.linguapath.app.data.repo.CourseRepository
+import com.linguapath.app.data.repo.Economy
 import com.linguapath.app.data.repo.LeaderboardRepository
+import com.linguapath.app.data.repo.LocalEconomy
 import com.linguapath.app.data.repo.ProgressRepository
+import com.linguapath.app.data.repo.ServerEconomy
 import com.linguapath.app.data.settings.AdminStore
 import com.linguapath.app.data.settings.ApiKeyStore
+import com.linguapath.app.data.settings.DataStoreEnergyStorage
 import com.linguapath.app.data.settings.AppSettings
 import com.linguapath.app.data.settings.PlayerStore
 import com.linguapath.app.media.TtsEngine
@@ -34,6 +38,12 @@ class AppContainer(app: Application) {
         api = remote?.let { AdminApi(it) },
         store = AdminStore(app),
     )
+
+    /** Energy on this device. Also the fallback when no backend is configured. */
+    val localEnergy = LocalEconomy(DataStoreEnergyStorage(app))
+
+    /** The energy rules the app uses: on the server once it is connected, otherwise on this device. */
+    val economy: Economy = if (backend != null) ServerEconomy(leaderboard) else localEnergy
     val tts: TtsEngine by lazy { TtsEngine(app) }
 }
 

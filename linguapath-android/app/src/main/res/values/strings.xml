@@ -127,7 +127,9 @@
     <string name="energy_label">⚡ Energy: %1$d / %2$d</string>
     <string name="energy_vip">⭐ VIP until %1$s: unlimited energy and AI tutor</string>
     <string name="energy_no_energy">Not enough energy: you have %1$d, this costs %2$d. Your energy refills to 45 tomorrow, or get VIP.</string>
-    <string name="energy_offline">Lessons and the AI tutor need an internet connection, because the server counts your energy. Check your connection and try again.</string>
+    <string name="energy_offline">No internet connection, so your energy cannot be checked. Check your connection and try again.</string>
+    <string name="energy_title">Energy</string>
+    <string name="energy_debug_vip">Test: VIP for 30 days (debug build only)</string>
     <string name="admin_title">Administrator</string>
     <string name="admin_not_configured">The backend is not set up in this build.</string>
     <string name="admin_sign_in_hint">Sign in with the administrator account. Only it can see players and grant VIP.</string>

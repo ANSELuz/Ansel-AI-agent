@@ -90,7 +90,6 @@ fun RankingSection(container: AppContainer, onOpenLeaderboard: () -> Unit) {
             stringResource(R.string.rank_your_stats, profile.rank.toString(), profile.xp),
             color = LinguaColors.Muted,
         )
-        EnergyLine(profile)
         PrimaryButton(
             text = stringResource(R.string.rank_open),
             onClick = onOpenLeaderboard,
@@ -145,23 +144,6 @@ fun RankingSection(container: AppContainer, onOpenLeaderboard: () -> Unit) {
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.rank_cancel)) }
             },
-        )
-    }
-}
-
-/** Energy and VIP status, as the server reports them. */
-@Composable
-fun EnergyLine(profile: PlayerProfile) {
-    if (profile.vip) {
-        Text(
-            stringResource(R.string.energy_vip, profile.vipUntil.orEmpty().take(10)),
-            color = LinguaColors.GreenDark,
-            fontWeight = FontWeight.SemiBold,
-        )
-    } else {
-        Text(
-            stringResource(R.string.energy_label, profile.energy, profile.energyMax),
-            fontWeight = FontWeight.SemiBold,
         )
     }
 }
