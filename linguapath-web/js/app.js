@@ -9,12 +9,22 @@ import { mountProfile } from './screens/profile.js';
 import { mountClips } from './screens/clips.js';
 import { mountSession, mountLessonRoute } from './screens/session.js';
 
+// Line icons (24px grid, stroked with currentColor) so the tab bar matches the theme.
+const svg = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const ICONS = {
+  learn: svg('<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v2a3.5 3.5 0 0 0 3.5 3.5h5a3.5 3.5 0 0 1 3.5 3.5"/>'),
+  read: svg('<path d="M3 5.5C5.5 4.3 8.5 4.3 12 6.2v13.3c-3.5-1.9-6.5-1.9-9-.7z"/><path d="M21 5.5c-2.5-1.2-5.5-1.2-9 .7v13.3c3.5-1.9 6.5-1.9 9-.7z"/>'),
+  play: svg('<circle cx="12" cy="12" r="9"/><path d="M10 8.8v6.4l5.2-3.2z"/>'),
+  tutor: svg('<path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'),
+  profile: svg('<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.6-3.8 4.4-5.7 7.5-5.7s5.9 1.9 7.5 5.7"/>'),
+};
+
 const TABS = [
-  { section: 'learn', icon: '🧭', label: 'nav_learn' },
-  { section: 'read', icon: '📖', label: 'nav_read' },
-  { section: 'play', icon: '🎮', label: 'nav_play' },
-  { section: 'tutor', icon: '🤖', label: 'nav_tutor' },
-  { section: 'profile', icon: '👤', label: 'nav_profile' },
+  { section: 'learn', icon: ICONS.learn, label: 'nav_learn' },
+  { section: 'read', icon: ICONS.read, label: 'nav_read' },
+  { section: 'play', icon: ICONS.play, label: 'nav_play' },
+  { section: 'tutor', icon: ICONS.tutor, label: 'nav_tutor' },
+  { section: 'profile', icon: ICONS.profile, label: 'nav_profile' },
 ];
 
 // Lessons and practice sessions take the whole screen, without the tab bar.
