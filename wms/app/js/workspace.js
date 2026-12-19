@@ -12,6 +12,7 @@ import { serverUsage, storageBanner } from './storage.js';
 import { saveFile, csvText } from './files.js';
 import { xlsxBytes, XLSX_MIME } from './xlsx.js';
 import { PERIODS, loadAnalysis, analysisBody, saveAnalysisReport } from './analysis.js';
+import { newId } from './ids.js';
 
 // Screen state kept while the app is open (the same filters come back after switching tabs).
 const ws = { tab: '', wh: '', row: '', q: '', low: false, logWh: '', logAct: '', logMode: 'moves', ana: { days: 30 } };
@@ -728,7 +729,7 @@ async function restoreDialog(ctx, week) {
   const reason = el('input', { class: 'input', name: 'reason', maxlength: 200, 'data-test': 'restore-reason' });
   let changed = 0;
   let seq = 0;
-  let key = crypto.randomUUID();
+  let key = newId();
   let last = null;
 
   const render = (rows) => {
@@ -775,7 +776,7 @@ async function restoreDialog(ctx, week) {
       if (!changed) throw new Error(t("Bu skladda tiklanadigan o'zgarish yo'q"));
       // The same content after a failed try keeps its key, so the stock is never restored twice.
       const payload = JSON.stringify([week, wh, why]);
-      if (payload !== last) { last = payload; key = crypto.randomUUID(); }
+      if (payload !== last) { last = payload; key = newId(); }
       const res = await rpc('restore_stock_snapshot', { p_week_key: week, p_warehouse: wh, p_idempotency_key: key, p_reason: why });
       toast(res.status === 'duplicate' ? t('Bu tiklash avval bajarilgan') : t('Tiklandi: {n} ta qator ({doc})', { n: res.line_count, doc: res.doc_no }));
       await ctx.c.reload();

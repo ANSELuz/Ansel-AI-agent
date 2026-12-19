@@ -3,6 +3,7 @@
 import { rpc, query, queryAll, AppError } from './api.js';
 import { el, field, selectEl, openDialog, toast, fmtQty } from './ui.js';
 import { t } from './i18n.js';
+import { newId } from './ids.js';
 
 export function warehouseDialog(w, done) {
   const v = (k, d = '') => (w && w[k] !== null && w[k] !== undefined ? w[k] : d);
@@ -42,11 +43,11 @@ export function locationDialog(l, warehouses, selectedWh, done) {
 
 // Posts a stock document. The same content after a failed try keeps its key, so goods are never moved twice.
 export function stockPoster() {
-  let key = crypto.randomUUID();
+  let key = newId();
   let last = null;
   return (body) => {
     const next = JSON.stringify(body);
-    if (next !== last) { last = next; key = crypto.randomUUID(); }
+    if (next !== last) { last = next; key = newId(); }
     return rpc('post_stock_document', { ...body, p_idempotency_key: key });
   };
 }

@@ -9,8 +9,9 @@ import { codeFrom, qrImage, qrSvgDocument, startScanner, CODE_HINT } from './qr.
 import { latestRate, moneyPair } from './value.js';
 import { photoToDataUrl, photosFor } from './workspace.js';
 import { saveFile } from './files.js';
+import { newId } from './ids.js';
 
-const newKey = () => crypto.randomUUID(); // one key per open dialog: a double tap cannot post the same action twice
+const newKey = () => newId(); // one key per open dialog: a double tap cannot post the same action twice
 const goTag = (code) => { location.hash = '#/tag/' + encodeURIComponent(code); };
 const kv = (label, value) => el('div', { class: 'kv' }, el('span', { class: 'sub' }, label), el('b', {}, value));
 
