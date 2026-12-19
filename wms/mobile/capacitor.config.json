@@ -5,6 +5,7 @@
   "backgroundColor": "#f4f6fa",
   "server": {
     "androidScheme": "https",
+    "iosScheme": "https",
     "cleartext": false
   },
   "android": {
