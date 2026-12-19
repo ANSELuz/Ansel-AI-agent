@@ -378,7 +378,8 @@ Ways to give the app to the team (choose one):
 - **Without an Apple account:** open the HTTPS address of the web app (section 6) in Safari, then Share → Add to Home
   Screen. This uses the same app and data, with an icon on the home screen, but it is not a store app.
 
-The app runs on iOS 15.0 or newer (the deployment target). Each upload needs a higher build number
+The app runs on iOS 15.4 or newer (the deployment target). The minimum is 15.4 because the dialogs use
+`<dialog>.showModal()`, which iOS 15.0 to 15.3 do not have. Each upload needs a higher build number
 (`CURRENT_PROJECT_VERSION`, 18 in the repository now). `MARKETING_VERSION` is the version users see (1.0.17 now) and
 must match the Android `versionName`. The QR scanner needs a real iPhone or iPad with a camera; the Simulator has no
 camera, so there the code can be typed in. If App Store Connect reports a missing privacy manifest, add a
