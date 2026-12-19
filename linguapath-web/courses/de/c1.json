@@ -1,0 +1,75 @@
+{
+  "cefr": "C1",
+  "title": "Advanced",
+  "units": [
+    {
+      "id": "de-c1-u1",
+      "title": "Nuance and idioms",
+      "theme": "language",
+      "lessons": [
+        {
+          "id": "de-c1-u1-l1",
+          "title": "Formal and informal",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Hätten Sie etwas ___, die Tür beim Gehen zu schließen?", "options": ["dagegen", "dafür", "davon"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "mildern", "right": "yumshatmoq" },
+              { "left": "mehrdeutig", "right": "noaniq" },
+              { "left": "gewissenhaft", "right": "puxta" },
+              { "left": "unvermeidlich", "right": "muqarrar" }
+            ] },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Bu ishning sifatiga hech qanday shubha yo'q.", "accepted": ["An der Qualität dieser Arbeit besteht kein Zweifel", "Die Qualität dieser Arbeit ist unzweifelhaft"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Hätte ich von der Verzögerung gewusst, ___ früher gegangen.", "options": ["wäre ich", "würde ich", "ich wäre"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "de-c1-u1-l2",
+          "title": "Idioms in context",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct idiom", "prompt": "Nach Monaten der Verhandlungen haben sie den Deal endlich ___.", "options": ["unter Dach und Fach gebracht", "unter Dach gebracht", "unter Fach gebracht"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Wir müssen in den sauren Apfel beißen und die Kosten senken.", "accepted": ["Wir müssen in den sauren Apfel beißen und die Kosten senken"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["Reden", "wir", "nicht", "um den heißen Brei", "herum"], "answer": "Reden wir nicht um den heißen Brei herum" },
+            { "type": "match", "instruction": "Match the idioms", "pairs": [
+              { "left": "das Eis brechen", "right": "muzni eritmoq" },
+              { "left": "an einem Strang ziehen", "right": "bir yo'nalishda harakat qilmoq" },
+              { "left": "ein Kinderspiel", "right": "juda oson" },
+              { "left": "den Nagel auf den Kopf treffen", "right": "aniq topmoq" }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-c1-u2",
+      "title": "Culture and society",
+      "theme": "culture",
+      "lessons": [
+        {
+          "id": "de-c1-u2-l1",
+          "title": "Film and storytelling",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Der Film, ___ letzte Woche Premiere hatte, hat schon Rekorde gebrochen.", "options": ["das", "die", "den"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Bu multfilm ham kattalar, ham bolalar uchun qiziq.", "accepted": ["Dieser Zeichentrickfilm ist sowohl für Erwachsene als auch für Kinder unterhaltsam", "Dieser Zeichentrickfilm ist unterhaltsam für Erwachsene wie für Kinder"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Die Handlung war so ___, dass ich das Ende nicht vorhersehen konnte.", "options": ["verwickelt", "verwickelter", "verwickeln"], "answer": 0 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Die Regisseurin setzt Stille bewusst ein, um Spannung aufzubauen.", "translation": "Rejissyor sukunatni ataylab qo'llab, keskinlik yaratadi." }
+          ]
+        },
+        {
+          "id": "de-c1-u2-l2",
+          "title": "Society",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Kaum ___ die Sitzung begonnen, fiel der Strom aus.", "options": ["hatte", "war", "hat"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "Vorurteil", "right": "tarafkashlik" },
+              { "left": "Empathie", "right": "hamdardlik" },
+              { "left": "Ungleichheit", "right": "tengsizlik" },
+              { "left": "nachhaltig", "right": "barqaror" }
+            ] },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Ta'lim imkoniyatlari teng bo'lmasa, jamiyat rivojlana olmaydi.", "accepted": ["Eine Gesellschaft kann sich nicht entwickeln, wenn die Bildungschancen nicht gleich sind", "Die Gesellschaft kann nicht vorankommen, solange Bildungschancen ungleich verteilt sind"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Kritiker argumentieren, dass die Politik, so gut gemeint sie auch sei, die Bedürfnisse ländlicher Gemeinden übersieht.", "translation": "Tanqidchilarning fikricha, siyosat yaxshi niyatda bo'lsa-da, qishloq jamoalarining ehtiyojlarini e'tibordan chetda qoldiradi." }
+          ]
+        }
+      ]
+    }
+  ]
+}

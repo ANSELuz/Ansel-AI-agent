@@ -1,0 +1,79 @@
+{
+  "cefr": "C1",
+  "title": "Advanced",
+  "units": [
+    {
+      "id": "en-c1-u1",
+      "title": "Nuance and register",
+      "theme": "language",
+      "lessons": [
+        {
+          "id": "en-c1-u1-l1",
+          "title": "Formal and informal",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Would you mind ___ the door when you leave?", "options": ["closing", "to close", "close"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "mitigate", "right": "yumshatmoq" },
+              { "left": "ambiguous", "right": "noaniq" },
+              { "left": "meticulous", "right": "puxta" },
+              { "left": "inevitable", "right": "muqarrar" }
+            ] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Bu ishning sifati hech qanday shubha tug'dirmaydi.", "accepted": ["The quality of this work leaves no room for doubt", "The quality of this work is beyond doubt"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Although the outcome was disappointing, the lessons we learned were invaluable.", "translation": "Natija umidsizlantirgan bo'lsa-da, o'rgangan saboqlarimiz beqiyos edi." },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Had I known about the delay, I ___ earlier.", "options": ["would have left", "would leave", "left"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "en-c1-u1-l2",
+          "title": "Idioms in context",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "After months of negotiation, they finally ___ the deal.", "options": ["clinched", "clinch on", "clinching"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "We're going to have to bite the bullet and cut costs.", "accepted": ["We're going to have to bite the bullet and cut costs", "We are going to have to bite the bullet and cut costs"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["the bush", "around", "beat", "let's", "not"], "answer": "let's not beat around the bush" },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "U bizni ishontirish uchun juda ko'p vaqt sarfladi.", "accepted": ["He spent a lot of time trying to convince us", "He put a lot of effort into convincing us"] },
+            { "type": "match", "instruction": "Match the idioms", "pairs": [
+              { "left": "break the ice", "right": "muzni eritmoq" },
+              { "left": "on the same page", "right": "bir fikrda" },
+              { "left": "a piece of cake", "right": "juda oson" },
+              { "left": "hit the nail on the head", "right": "aniq topmoq" }
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-c1-u2",
+      "title": "Culture and media",
+      "theme": "culture",
+      "lessons": [
+        {
+          "id": "en-c1-u2-l1",
+          "title": "Film and storytelling",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "The film, ___ premiered last week, has already broken box-office records.", "options": ["which", "who", "whom"], "answer": 0 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "The director uses silence to build tension, which makes the ending even more powerful.", "translation": "Rejissyor keskin his uchun sukunatdan foydalanadi, bu esa finalni yanada kuchliroq qiladi." },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Bu multfilm kattalar uchun ham, bolalar uchun ham qiziqarli.", "accepted": ["This cartoon is entertaining for both adults and children", "This cartoon is enjoyable for adults as well as children"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The plot was so ___ that I couldn't predict the ending.", "options": ["intricate", "intricately", "intricacy"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "The character undergoes a profound transformation throughout the story.", "accepted": ["The character undergoes a profound transformation throughout the story"] }
+          ]
+        },
+        {
+          "id": "en-c1-u2-l2",
+          "title": "Debate: society",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Scarcely ___ the meeting started when the power went out.", "options": ["had", "did", "was"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "prejudice", "right": "tarafkashlik" },
+              { "left": "empathy", "right": "hamdardlik" },
+              { "left": "inequality", "right": "tengsizlik" },
+              { "left": "sustainable", "right": "barqaror" }
+            ] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Ta'lim imkoniyatlari teng bo'lmasa, jamiyat rivojlana olmaydi.", "accepted": ["Society cannot progress unless educational opportunities are equal", "Society cannot advance if educational opportunities are not equal"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["has", "fundamentally", "altered", "how", "we", "perceive", "privacy"], "answer": "has fundamentally altered how we perceive privacy" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Critics argue that the policy, though well-intentioned, overlooks the needs of rural communities.", "translation": "Tanqidchilarning fikricha, siyosat yaxshi niyatda bo'lsa-da, qishloq jamoalarining ehtiyojlarini e'tibordan chetda qoldiradi." }
+          ]
+        }
+      ]
+    }
+  ]
+}

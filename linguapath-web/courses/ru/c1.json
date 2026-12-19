@@ -1,0 +1,74 @@
+{
+  "cefr": "C1",
+  "title": "Advanced",
+  "units": [
+    {
+      "id": "ru-c1-u1",
+      "title": "Nuances of meaning",
+      "theme": "nuance",
+      "lessons": [
+        {
+          "id": "ru-c1-u1-l1",
+          "title": "Subtle meaning",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Его ответ был ___ уклончивым, и никто не понял, что он имел в виду.", "options": ["намеренно", "намеренный", "намерение"], "answer": 0 },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Он говорил спокойно, но его ___ лица выдавало раздражение.", "options": ["выражение", "выражения", "выражению"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men uning gapida yashirin ma'no borligini sezdim.", "accepted": ["Я почувствовал, что в его словах есть скрытый смысл", "Я почувствовал скрытый смысл в его словах", "Я почувствовал, что в его словах скрыт подтекст"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["словах", "намёк", "в", "его", "Я", "понял"], "answer": "Я понял намёк в его словах" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Смысл этой фразы зависит от интонации.", "translation": "Bu iboraning ma'nosi intonatsiyaga bog'liq." }
+          ]
+        },
+        {
+          "id": "ru-c1-u1-l2",
+          "title": "Formal writing",
+          "exercises": [
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "безусловно", "right": "albatta" },
+              { "left": "тем не менее", "right": "shunga qaramay" },
+              { "left": "следовательно", "right": "demak" },
+              { "left": "в частности", "right": "xususan" }
+            ] },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "___ многочисленных попыток, проблема так и не была решена.", "options": ["Несмотря на", "Благодаря", "Из-за"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men ushbu masalani batafsil o'rganishni taklif qilaman.", "accepted": ["Я предлагаю подробно изучить этот вопрос", "Я предлагаю детально изучить этот вопрос", "Я предлагаю тщательно изучить эту проблему"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Документ необходимо оформить ___ образом.", "options": ["надлежащим", "надлежащий", "надлежащей"], "answer": 0 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Таким образом, данные подтверждают нашу гипотезу.", "translation": "Shunday qilib, ma'lumotlar bizning gipotezamizni tasdiqlaydi." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-c1-u2",
+      "title": "Culture and media",
+      "theme": "culture",
+      "lessons": [
+        {
+          "id": "ru-c1-u2-l1",
+          "title": "Media and news",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Газета ___ статью о новом законе.", "options": ["опубликовала", "опубликовал", "опубликовали"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Новости распространяются быстрее, чем их успевают проверить.", "accepted": ["Новости распространяются быстрее, чем их успевают проверить"] },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "источник", "right": "manba" },
+              { "left": "достоверный", "right": "ishonchli" },
+              { "left": "сенсация", "right": "sensatsiya" },
+              { "left": "фейк", "right": "soxta xabar" }
+            ] },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu xabarning manbasini tekshirmasdan ishonmayman.", "accepted": ["Я не поверю этой новости, пока не проверю источник", "Я не верю этой новости, пока не проверю источник", "Я не буду верить этой новости, не проверив источник"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Средства массовой информации должны быть независимыми и объективными.", "translation": "Ommaviy axborot vositalari mustaqil va xolis bo'lishi kerak." }
+          ]
+        },
+        {
+          "id": "ru-c1-u2-l2",
+          "title": "Idioms in context",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Он умеет ___ острые углы, когда разговор становится напряжённым.", "options": ["обходить", "обходи", "обходят"], "answer": 0 },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Он весь день ___ баклуши, никому не помогая.", "options": ["бил", "бьёт", "бьют"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["воде", "в", "рыба", "как", "себя", "чувствовал", "Он"], "answer": "Он чувствовал себя как рыба в воде" },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Sabr va mehnat hamma narsani yengadi.", "accepted": ["Терпение и труд всё перетрут", "Терпение и труд всё превозмогут"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Он человек, который всегда говорит без обиняков.", "translation": "U doim gapni ochiq-oydin aytadigan odam." }
+          ]
+        }
+      ]
+    }
+  ]
+}

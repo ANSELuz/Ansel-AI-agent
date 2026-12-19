@@ -1,0 +1,118 @@
+[
+  {
+    "id": "de-story-a1",
+    "cefr": "A1",
+    "title": "Im Café",
+    "text": "Anna: Hallo, ich heiße Anna. Wie heißt du? Tom: Hallo, Anna. Ich heiße Tom. Anna: Möchtest du einen Kaffee? Tom: Ja, bitte. Einen kleinen Kaffee, bitte.",
+    "glossary": {
+      "hallo": "salom",
+      "heiße": "ismim",
+      "möchtest": "xohlaysanmi",
+      "kaffee": "qahva",
+      "ja": "ha",
+      "kleinen": "kichik",
+      "bitte": "iltimos"
+    },
+    "questions": [
+      { "prompt": "Wie heißt der Mann?", "options": ["Anna", "Tom", "Paul"], "answer": 1 },
+      { "prompt": "Was möchte Tom?", "options": ["Tee", "Kaffee", "Wasser"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "de-story-a2",
+    "cefr": "A2",
+    "title": "Samstag auf dem Markt",
+    "text": "Gestern bin ich mit meiner Freundin auf den Markt gegangen. Wir haben Äpfel, Brot und Milch gekauft. Der Laden war sehr voll, deshalb haben wir zehn Minuten gewartet. Dann sind wir in den Park gegangen und haben unter einem großen Baum Mittag gegessen.",
+    "glossary": {
+      "markt": "bozor",
+      "gekauft": "sotib oldi",
+      "laden": "do'kon",
+      "voll": "gavjum",
+      "gewartet": "kutdi",
+      "park": "park",
+      "mittag": "tushlik",
+      "baum": "daraxt"
+    },
+    "questions": [
+      { "prompt": "Wohin sind sie gegangen?", "options": ["in die Schule", "auf den Markt", "ins Krankenhaus"], "answer": 1 },
+      { "prompt": "Wie lange haben sie gewartet?", "options": ["fünf Minuten", "zehn Minuten", "eine Stunde"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "de-story-b1",
+    "cefr": "B1",
+    "title": "Das Vorstellungsgespräch",
+    "text": "Als die Personalchefin nach meiner letzten Stelle fragte, erklärte ich, dass ich zwei Jahre als Verkaufsassistent gearbeitet hatte. Ich war dafür verantwortlich, Kunden zu helfen und das Lager zu verwalten. Seitdem studiere ich Marketing online, weil ich in eine kreativere Position wechseln möchte.",
+    "glossary": {
+      "verantwortlich": "mas'ul",
+      "kunden": "mijozlar",
+      "lager": "ombor",
+      "seitdem": "o'shandan beri",
+      "kreativere": "ijodiyroq",
+      "position": "lavozim",
+      "verwalten": "boshqarmoq"
+    },
+    "questions": [
+      { "prompt": "Was war die letzte Stelle?", "options": ["Marketingleiter", "Verkaufsassistent", "Lehrer"], "answer": 1 },
+      { "prompt": "Was studiert die Person jetzt?", "options": ["Kochen", "Marketing", "Englische Grammatik"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "de-story-b2",
+    "cefr": "B2",
+    "title": "Home-Office",
+    "text": "Obwohl viele Menschen glauben, dass Remote-Arbeit der Teamarbeit schadet, zeigen neuere Studien etwas anderes. Teams, die klar kommunizieren und sich regelmäßig treffen, arbeiten oft genauso gut wie Teams im Büro. Dennoch, so die Autorin, müssen Arbeitgeber in Werkzeuge investieren, die Kollegen verbunden halten.",
+    "glossary": {
+      "studien": "tadqiqotlar",
+      "zeigen": "ko'rsatadi",
+      "dennoch": "shunga qaramay",
+      "investieren": "sarmoya kiritmoq",
+      "kollegen": "hamkasblar",
+      "autorin": "muallif",
+      "schadet": "zarar yetkazadi"
+    },
+    "questions": [
+      { "prompt": "Was zeigen neuere Studien?", "options": ["Remote-Arbeit ist schädlich", "Remote-Teams arbeiten genauso gut wie Teams im Büro", "Büros sind für alle besser"], "answer": 1 },
+      { "prompt": "Was müssen Arbeitgeber laut der Autorin tun?", "options": ["Büros schließen", "in Werkzeuge investieren, die Kollegen verbunden halten", "alle Meetings abschaffen"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "de-story-c1",
+    "cefr": "C1",
+    "title": "Die lange Nacht",
+    "text": "Der Sturm hatte die Landstraße unpassierbar gemacht, und die Dorfbewohner, längst an die Abgeschiedenheit gewöhnt, versammelten sich in der Schenke, als wäre es ein gewöhnlicher Abend. Niemand erwähnte den Stromausfall. Stattdessen tauschten sie Geschichten mit einer Offenheit aus, die selbst die Ältesten überraschte.",
+    "glossary": {
+      "unpassierbar": "o'tib bo'lmaydigan",
+      "abgeschiedenheit": "yakkalanish",
+      "schenke": "taverna",
+      "stromausfall": "elektr uzilishi",
+      "offenheit": "samimiylik",
+      "überraschte": "hayron qoldirdi",
+      "gewöhnt": "odatlangan"
+    },
+    "questions": [
+      { "prompt": "Warum versammelten sich die Dorfbewohner in der Schenke?", "options": ["um ein Fest zu feiern", "um so zu tun, als wäre es ein gewöhnlicher Abend", "um das Dorf zu verlassen"], "answer": 1 },
+      { "prompt": "Was machte die Geschichten überraschend?", "options": ["ihre Länge", "ihre Offenheit", "ihr Schweigen"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "de-story-c2",
+    "cefr": "C2",
+    "title": "Über das Gedächtnis",
+    "text": "Das Gedächtnis, so erinnerte uns die Historikerin, ist weniger ein Archiv als vielmehr eine Verhandlung: Jede Erinnerung wird leise überarbeitet, jedes Mal, wenn wir sie abrufen. Was wir Erinnern nennen, ist oft ein Akt der Rekonstruktion, geprägt von der Gegenwart mehr als von der Vergangenheit, die sie zu beschreiben vorgibt.",
+    "glossary": {
+      "archiv": "arxiv",
+      "verhandlung": "muzokara",
+      "erinnerung": "xotira",
+      "überarbeitet": "qayta ishlangan",
+      "abrufen": "eslab olmoq",
+      "rekonstruktion": "qayta tiklash",
+      "vorgibt": "da'vo qiladi",
+      "geprägt": "shakllangan"
+    },
+    "questions": [
+      { "prompt": "Wie wird das Gedächtnis laut der Historikerin am besten beschrieben?", "options": ["als exaktes Archiv", "als Verhandlung", "als Liste von Fakten"], "answer": 1 },
+      { "prompt": "Was prägt unsere Erinnerungen?", "options": ["nur die Vergangenheit", "die Gegenwart mehr als die Vergangenheit", "die Bücher, die wir lesen"], "answer": 1 }
+    ]
+  }
+]

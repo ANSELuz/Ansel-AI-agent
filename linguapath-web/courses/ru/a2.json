@@ -1,0 +1,74 @@
+{
+  "cefr": "A2",
+  "title": "Elementary",
+  "units": [
+    {
+      "id": "ru-a2-u1",
+      "title": "Travel and places",
+      "theme": "travel",
+      "lessons": [
+        {
+          "id": "ru-a2-u1-l1",
+          "title": "At the airport",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Я хочу ___ билет в Москву.", "options": ["купить", "купил", "купит"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Chiptamni ko'rsata olasizmi?", "accepted": ["Можете показать мой билет", "Вы можете показать мой билет", "Можешь показать мой билет"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Мы ___ в Париж прошлым летом.", "options": ["ездили", "ездим", "поедем"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["посадку", "выход", "Где", "на"], "answer": "Где выход на посадку" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Можно счёт, пожалуйста?", "translation": "Hisobni olsam bo'ladimi, iltimos?" }
+          ]
+        },
+        {
+          "id": "ru-a2-u1-l2",
+          "title": "Hotel and directions",
+          "exercises": [
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "номер", "right": "xona" },
+              { "left": "ключ", "right": "kalit" },
+              { "left": "завтрак", "right": "nonushta" },
+              { "left": "лифт", "right": "lift" }
+            ] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Музей находится ___ вокзалом.", "options": ["рядом с", "рядом", "с"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Ресторан находится рядом с банком.", "accepted": ["Ресторан находится рядом с банком"] },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Bu yerda yaqin atrofda dorixona bormi?", "accepted": ["Здесь поблизости есть аптека", "Здесь рядом есть аптека", "Здесь неподалёку есть аптека"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Мы ___ в музей вчера.", "options": ["ходили", "ходим", "пойдём"], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-a2-u2",
+      "title": "Shopping and food",
+      "theme": "food",
+      "lessons": [
+        {
+          "id": "ru-a2-u2-l1",
+          "title": "At the café",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Дайте, пожалуйста, ___ кофе.", "options": ["мне", "я", "меня"], "answer": 0 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Мне, пожалуйста, чай с лимоном.", "translation": "Iltimos, limonli choy bering." },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["бутерброд", "большой", "хочу", "Я"], "answer": "Я хочу большой бутерброд" },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Menyuda sho'rva bormi?", "accepted": ["В меню есть суп", "Есть ли суп в меню", "В меню есть суп?"] },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "яблоко", "right": "olma" },
+              { "left": "хлеб", "right": "non" },
+              { "left": "молоко", "right": "sut" },
+              { "left": "сыр", "right": "pishloq" }
+            ] }
+          ]
+        },
+        {
+          "id": "ru-a2-u2-l2",
+          "title": "Shopping",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Сколько ___ эта куртка?", "options": ["стоит", "стоят", "стою"], "answer": 0 },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Эти туфли мне ___.", "options": ["малы", "маленькие", "малые"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Можно её примерить?", "accepted": ["Можно её примерить"] },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Boshqa rangini ko'rsata olasizmi?", "accepted": ["Можете показать другой цвет", "Покажите, пожалуйста, другой цвет", "Можете показать другой цвет?"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Сколько это стоит?", "translation": "Bu necha pul turadi?" }
+          ]
+        }
+      ]
+    }
+  ]
+}

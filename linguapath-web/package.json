@@ -1,0 +1,11 @@
+{
+  "name": "linguapath-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LinguaPath web app (installable PWA) for iPhone, iPad and Android browsers",
+  "scripts": {
+    "test": "node --test tests/unit.test.mjs",
+    "e2e": "node tests/e2e.mjs"
+  }
+}

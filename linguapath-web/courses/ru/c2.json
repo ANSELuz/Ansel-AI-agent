@@ -1,0 +1,74 @@
+{
+  "cefr": "C2",
+  "title": "Mastery",
+  "units": [
+    {
+      "id": "ru-c2-u1",
+      "title": "Register and precision",
+      "theme": "precision",
+      "lessons": [
+        {
+          "id": "ru-c2-u1-l1",
+          "title": "Register and nuance",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Этот термин ___ в профессиональной среде, но для широкой публики он непонятен.", "options": ["употребляется", "употребляю", "употребил"], "answer": 0 },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Говоря ___, это решение было правильным.", "options": ["откровенно", "откровенный", "откровенностью"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu so'zning ma'nosi kontekstga qarab o'zgarishini tushunaman.", "accepted": ["Я понимаю, что значение этого слова меняется в зависимости от контекста", "Я понимаю, что смысл этого слова зависит от контекста", "Я понимаю, что значение этого слова зависит от контекста"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["скрытую", "нейтральной", "формулировка", "оценку", "казалась", "содержала", "но"], "answer": "Формулировка казалась нейтральной, но содержала скрытую оценку" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Точность формулировки важнее её эффектности.", "translation": "Ifodaning aniqligi uning jozibadorligidan muhimroq." }
+          ]
+        },
+        {
+          "id": "ru-c2-u1-l2",
+          "title": "Precise expression",
+          "exercises": [
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "неоднозначный", "right": "noaniq" },
+              { "left": "безупречный", "right": "nuqsonsiz" },
+              { "left": "лаконичный", "right": "ixcham" },
+              { "left": "витиеватый", "right": "bezakli" }
+            ] },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Его объяснение было настолько ___, что я ничего не понял.", "options": ["туманным", "туманное", "туман"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Формулировка должна быть точной и недвусмысленной.", "accepted": ["Формулировка должна быть точной и недвусмысленной"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Этот термин употребляется в ___ значении, чем в повседневной речи.", "options": ["более узком", "более узкое", "узком"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men buni aniqroq qilib tushuntirishga urinib ko'raman.", "accepted": ["Я постараюсь объяснить это более точно", "Я попробую объяснить это точнее", "Я постараюсь выразиться точнее"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-c2-u2",
+      "title": "Discourse and idioms",
+      "theme": "discourse",
+      "lessons": [
+        {
+          "id": "ru-c2-u2-l1",
+          "title": "Argumentation",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Ваш довод ___ убедителен, однако он опирается на устаревшие данные.", "options": ["вполне", "вполнее", "вполнить"], "answer": 0 },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Не ___ спорить с фактами.", "options": ["стоит", "стою", "стоят"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu dalilni rad etish qiyin deb hisoblayman.", "accepted": ["Я считаю, что этот довод трудно опровергнуть", "Я считаю, что этот аргумент трудно опровергнуть", "Мне кажется, что этот довод трудно опровергнуть"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["игнорировать", "нельзя", "соображение", "менее", "не", "тем", "это"], "answer": "Тем не менее, это соображение нельзя игнорировать" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Признаю, что вы правы лишь отчасти.", "translation": "Tan olaman, siz faqat qisman haqsiz." }
+          ]
+        },
+        {
+          "id": "ru-c2-u2-l2",
+          "title": "Literary idioms",
+          "exercises": [
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "на широкую ногу", "right": "hashamat bilan" },
+              { "left": "ни пуха ни пера", "right": "omad tilash" },
+              { "left": "вилами на воде писано", "right": "noaniq kelajak" },
+              { "left": "семь пятниц на неделе", "right": "o'z gapida turmaslik" }
+            ] },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Этот роман написан ___ языком, полным метафор.", "options": ["витиеватым", "витиеватый", "витиеватого"], "answer": 0 },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "На бумаге всё гладко, да забыли про ___.", "options": ["овраги", "овраг", "оврагах"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men uning gaplarini qanchalik nozik ekanligini his qildim.", "accepted": ["Я почувствовал, насколько тонко он выражается", "Я ощутил, насколько тонко он выражается"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Его речь пестрила цитатами из классической литературы.", "translation": "Uning nutqi klassik adabiyotdan keltirilgan iqtiboslarga to'la edi." }
+          ]
+        }
+      ]
+    }
+  ]
+}

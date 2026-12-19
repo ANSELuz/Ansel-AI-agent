@@ -1,0 +1,71 @@
+{
+  "cefr": "B2",
+  "title": "Upper intermediate",
+  "units": [
+    {
+      "id": "de-b2-u1",
+      "title": "Opinions and debate",
+      "theme": "ideas",
+      "lessons": [
+        {
+          "id": "de-b2-u1-l1",
+          "title": "Arguments",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Trotz ___ Müdigkeit beendete sie den Marathon.", "options": ["der", "die", "den"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Ularning dalillari ishonarli emas, chunki ma'lumotlar yetarli emas.", "accepted": ["Ihre Argumente sind nicht überzeugend, weil die Daten nicht ausreichen", "Ihre Argumente sind nicht überzeugend, denn die Datenlage ist unzureichend"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["wurde", "das Thema", "intensiv", "diskutiert"], "answer": "das Thema wurde intensiv diskutiert" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Einerseits spart Technik Zeit, andererseits erzeugt sie neuen Druck.", "translation": "Bir tomondan, texnologiya vaqt tejaydi; ikkinchi tomondan, yangi bosim yaratadi." }
+          ]
+        },
+        {
+          "id": "de-b2-u1-l2",
+          "title": "Persuasion",
+          "exercises": [
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "überzeugen", "right": "ishontirmoq" },
+              { "left": "zögerlich", "right": "ikkilanuvchan" },
+              { "left": "Kompromiss", "right": "kelishuv" },
+              { "left": "zugeben", "right": "tan olmoq" }
+            ] },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Ich wünschte, du ___ mir früher davon erzählt.", "options": ["hättest", "hast", "würdest"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Obwohl der Plan riskant schien, stimmte das Team zu.", "accepted": ["Obwohl der Plan riskant schien, stimmte das Team zu"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Der Chef ___, die Entscheidung nach dem Protest zu überdenken.", "options": ["wurde gezwungen", "zwang", "hat Zwang"], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-b2-u2",
+      "title": "Health and habits",
+      "theme": "health",
+      "lessons": [
+        {
+          "id": "de-b2-u2-l1",
+          "title": "At the doctor's",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Du solltest den Arzt ___, wenn die Schmerzen schlimmer werden.", "options": ["aufsuchen", "aufsuchst", "aufgesucht"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Shifokor menga kuniga ikki marta dori ichishni tavsiya qildi.", "accepted": ["Der Arzt hat mir empfohlen, zweimal täglich das Medikament zu nehmen", "Der Arzt riet mir, das Medikament zweimal am Tag einzunehmen"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Ich habe seit etwa zwei Wochen Kopfschmerzen.", "translation": "Taxminan ikki haftadan beri bosh og'rig'i bezovta qilyapti." },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "Symptom", "right": "belgi" },
+              { "left": "Diagnose", "right": "tashxis" },
+              { "left": "Rezept", "right": "retsept" },
+              { "left": "Genesung", "right": "tiklanish" }
+            ] }
+          ]
+        },
+        {
+          "id": "de-b2-u2-l2",
+          "title": "Daily habits",
+          "exercises": [
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Regelmäßiger Sport ___ deine Stimmung deutlich verbessern.", "options": ["kann", "könnte haben", "muss von"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Schlaf ist sowohl für die körperliche als auch für die geistige Gesundheit wichtig.", "accepted": ["Schlaf ist sowohl für die körperliche als auch für die geistige Gesundheit wichtig"] },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Der Brief ___ gestern geschrieben.", "options": ["wurde", "ist", "hat"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Men har kuni sport bilan shug'ullanishni odatga aylantirganman.", "accepted": ["Ich habe es mir zur Gewohnheit gemacht, jeden Tag Sport zu treiben", "Ich habe mir angewöhnt, jeden Tag Sport zu machen"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Kleine Veränderungen im Alltag können auf lange Sicht einen großen Unterschied machen.", "translation": "Kundalik odatlardagi kichik o'zgarishlar uzoq muddatda katta farq qiladi." }
+          ]
+        }
+      ]
+    }
+  ]
+}

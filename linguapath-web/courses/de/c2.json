@@ -1,0 +1,70 @@
+{
+  "cefr": "C2",
+  "title": "Mastery",
+  "units": [
+    {
+      "id": "de-c2-u1",
+      "title": "Subtlety and precision",
+      "theme": "precision",
+      "lessons": [
+        {
+          "id": "de-c2-u1-l1",
+          "title": "Precise language",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the best word", "prompt": "Die Äußerungen des Senators waren absichtlich ___, sodass die Presse sie deuten musste.", "options": ["zweideutig", "eindeutig", "offen"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "flüchtig", "right": "o'tkinchi" },
+              { "left": "klar", "right": "aniq" },
+              { "left": "hartnäckig", "right": "qat'iyatli" },
+              { "left": "pragmatisch", "right": "amaliy" }
+            ] },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "Uning yozuvlari juda ravshan, ammo falsafiy jihatdan chuqur.", "accepted": ["Seine Texte sind äußerst klar und dennoch philosophisch tiefgründig", "Seine Schriften sind außerordentlich klar, aber philosophisch tiefgründig"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Ihre Argumentation war sorgfältig, doch ihre Schlussfolgerungen standen im Grunde schon fest.", "translation": "Uning dalili puxta edi, ammo xulosalari aslida oldindan belgilangan edi." }
+          ]
+        },
+        {
+          "id": "de-c2-u1-l2",
+          "title": "Subjunctive and inversion",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Es ist unerlässlich, dass jedes Mitglied die Vereinbarung ___.", "options": ["unterzeichnet", "unterzeichnen", "unterzeichnete"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["So", "heftig", "war", "der Sturm", "dass", "die Stadt", "evakuiert wurde"], "answer": "So heftig war der Sturm, dass die Stadt evakuiert wurde" },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Wäre sie nicht eingeschritten, wäre das Projekt gescheitert.", "accepted": ["Wäre sie nicht eingeschritten, wäre das Projekt gescheitert"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Erst in der letzten Runde ___ der wahre Sieger bekannt gegeben.", "options": ["wurde", "wird", "wurden"], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "de-c2-u2",
+      "title": "Discourse and idioms",
+      "theme": "discourse",
+      "lessons": [
+        {
+          "id": "de-c2-u2-l1",
+          "title": "Argumentation",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Die These des Autors wird durch ___ widersprüchlichen Belege untergraben.", "options": ["seine", "seiner", "ihre"], "answer": 0 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Zugegeben, der Vorschlag hat Vorzüge; dennoch wäre seine Umsetzung unverhältnismäßig teuer.", "translation": "Rozi bo'laman, taklifda foyda bor; biroq uni amalga oshirish juda qimmatga tushadi." },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "bestätigen", "right": "tasdiqlamoq" },
+              { "left": "widerlegen", "right": "rad etmoq" },
+              { "left": "belegen", "right": "asoslamoq" },
+              { "left": "verwerfen", "right": "e'tiborsiz qoldirmoq" }
+            ] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Die Ergebnisse, ___, erweisen sich als erstaunlich stabil.", "options": ["zunächst verworfen", "zunächst verwerfend", "zunächst verwirft"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "de-c2-u2-l2",
+          "title": "Native-level idioms",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct idiom", "prompt": "Der Plan sah auf dem Papier gut aus, war in der Praxis aber ein ___.", "options": ["Rohrkrepierer", "Dunkelpferd", "Sündenbock"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Sie hat ein Talent dafür, aus einer Krise eine Chance zu machen.", "accepted": ["Sie hat ein Talent dafür, aus einer Krise eine Chance zu machen"] },
+            { "type": "translate", "instruction": "Translate into German", "prompt": "U bu ishga boshidanoq qiziqdi, lekin uni oxirigacha olib bormadi.", "accepted": ["Er war von Anfang an daran interessiert, hat es aber nie zu Ende geführt", "Er zeigte von Beginn an Interesse, verfolgte es aber nicht weiter"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["Der Knackpunkt ist", "dass", "wir", "mehr Finanzierung", "brauchen"], "answer": "Der Knackpunkt ist, dass wir mehr Finanzierung brauchen" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "en-story-a1",
+    "cefr": "A1",
+    "title": "At the Café",
+    "text": "Anna: Hi, I'm Anna. What's your name? Tom: Hello, Anna. My name is Tom. Nice to meet you. Anna: Nice to meet you too. Would you like a coffee? Tom: Yes, please. I'd like a small coffee.",
+    "glossary": {
+      "hi": "salom",
+      "name": "ism",
+      "meet": "uchrashmoq",
+      "nice": "yoqimli",
+      "coffee": "qahva",
+      "small": "kichik",
+      "yes": "ha"
+    },
+    "questions": [
+      { "prompt": "What is the man's name?", "options": ["Anna", "Tom", "Sara"], "answer": 1 },
+      { "prompt": "What does Tom want?", "options": ["tea", "coffee", "water"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "en-story-a2",
+    "cefr": "A2",
+    "title": "Saturday at the Market",
+    "text": "Yesterday I went to the market with my friend. We bought apples, bread and milk. The shop was very busy, so we waited for ten minutes. Then we walked to the park and had lunch under a big tree.",
+    "glossary": {
+      "market": "bozor",
+      "bought": "sotib oldi",
+      "busy": "gavjum",
+      "waited": "kutdi",
+      "park": "park",
+      "lunch": "tushlik",
+      "tree": "daraxt"
+    },
+    "questions": [
+      { "prompt": "Where did the speaker go?", "options": ["to school", "to the market", "to the hospital"], "answer": 1 },
+      { "prompt": "How long did they wait?", "options": ["five minutes", "ten minutes", "an hour"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "en-story-b1",
+    "cefr": "B1",
+    "title": "The Interview",
+    "text": "When the interviewer asked about my last job, I explained that I had worked as a sales assistant for two years. I was responsible for helping customers and managing the stock. Since then, I have been studying marketing online, because I want to move into a more creative role.",
+    "glossary": {
+      "responsible": "mas'ul",
+      "customers": "mijozlar",
+      "stock": "zaxira",
+      "studying": "o'qiyapti",
+      "creative": "ijodiy",
+      "role": "lavozim"
+    },
+    "questions": [
+      { "prompt": "What was the speaker's last job?", "options": ["marketing manager", "sales assistant", "teacher"], "answer": 1 },
+      { "prompt": "What is the speaker studying now?", "options": ["cooking", "marketing", "English grammar"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "en-story-b2",
+    "cefr": "B2",
+    "title": "Working From Home",
+    "text": "Although many people believe that remote work harms teamwork, recent research suggests otherwise. Teams that communicate clearly and meet regularly often perform just as well as teams in the office. Nevertheless, the author argues, employers must invest in tools that keep colleagues connected.",
+    "glossary": {
+      "research": "tadqiqot",
+      "suggests": "ko'rsatadi",
+      "otherwise": "aksincha",
+      "nevertheless": "shunga qaramay",
+      "invest": "sarmoya kiritmoq",
+      "colleagues": "hamkasblar",
+      "argues": "ta'kidlaydi"
+    },
+    "questions": [
+      { "prompt": "What does recent research suggest?", "options": ["Remote work is harmful", "Remote teams can perform as well as office teams", "Offices are better for everyone"], "answer": 1 },
+      { "prompt": "What must employers do, according to the author?", "options": ["close their offices", "invest in tools that keep colleagues connected", "reduce all meetings"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "en-story-c1",
+    "cefr": "C1",
+    "title": "The Long Night",
+    "text": "The storm had rendered the highway impassable, and the villagers, long accustomed to isolation, gathered in the tavern as if it were an ordinary evening. Nobody mentioned the power outage. Instead, they swapped stories with a candour that surprised even the oldest among them.",
+    "glossary": {
+      "impassable": "o'tib bo'lmaydigan",
+      "accustomed": "odatlangan",
+      "isolation": "yakkalanish",
+      "tavern": "taverna",
+      "outage": "uzilish",
+      "candour": "samimiylik",
+      "surprised": "hayron qoldirdi"
+    },
+    "questions": [
+      { "prompt": "Why did the villagers gather in the tavern?", "options": ["to celebrate a festival", "to pretend it was an ordinary evening", "to leave the village"], "answer": 1 },
+      { "prompt": "What made the stories surprising?", "options": ["their length", "their candour", "their silence"], "answer": 1 }
+    ]
+  },
+  {
+    "id": "en-story-c2",
+    "cefr": "C2",
+    "title": "On Memory",
+    "text": "Memory, the historian reminded us, is less an archive than a negotiation: each recollection is quietly revised every time we retrieve it. What we call remembering is often an act of reconstruction, shaped by the present more than by the past it purports to describe.",
+    "glossary": {
+      "archive": "arxiv",
+      "negotiation": "muzokara",
+      "recollection": "eslash",
+      "revised": "qayta ko'rib chiqilgan",
+      "retrieve": "qaytarib olmoq",
+      "reconstruction": "qayta tiklash",
+      "purports": "da'vo qiladi"
+    },
+    "questions": [
+      { "prompt": "According to the historian, memory is best described as:", "options": ["an exact archive", "a negotiation", "a list of facts"], "answer": 1 },
+      { "prompt": "What shapes our recollections?", "options": ["only the past", "the present more than the past", "the books we read"], "answer": 1 }
+    ]
+  }
+]

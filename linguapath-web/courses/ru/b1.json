@@ -1,0 +1,74 @@
+{
+  "cefr": "B1",
+  "title": "Intermediate",
+  "units": [
+    {
+      "id": "ru-b1-u1",
+      "title": "Work and career",
+      "theme": "work",
+      "lessons": [
+        {
+          "id": "ru-b1-u1-l1",
+          "title": "Job interview",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Я работаю в этой компании ___ трёх лет.", "options": ["в течение", "в", "на"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu lavozim uchun tajribam yetarli deb o'ylayman.", "accepted": ["Я думаю, что у меня достаточно опыта для этой должности", "Я считаю, что у меня достаточно опыта для этой должности"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["за", "Я", "отвечал", "маркетинг"], "answer": "Я отвечал за маркетинг" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Я ищу интересную работу, где могу развиваться.", "translation": "Men o'sishim mumkin bo'lgan qiziqarli ish qidiryapman." },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Если бы у меня было больше времени, я ___ русский.", "options": ["выучил бы", "выучил", "выучу бы"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "ru-b1-u1-l2",
+          "title": "Meetings and emails",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Не могли бы вы ___ мне отчёт до пятницы?", "options": ["отправить", "отправляю", "отправленный"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Давайте обсудим этот вопрос на следующем собрании.", "accepted": ["Давайте обсудим этот вопрос на следующем собрании"] },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "срок", "right": "muddat" },
+              { "left": "расписание", "right": "jadval" },
+              { "left": "повестка дня", "right": "kun tartibi" },
+              { "left": "коллега", "right": "hamkasb" }
+            ] },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Iltimos, ushbu hujjatni ko'rib chiqing.", "accepted": ["Пожалуйста, рассмотрите этот документ", "Пожалуйста, проверьте этот документ"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Извините за ___ в моём последнем письме.", "options": ["ошибку", "ошибка", "ошибки"], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-b1-u2",
+      "title": "Technology and environment",
+      "theme": "tech",
+      "lessons": [
+        {
+          "id": "ru-b1-u2-l1",
+          "title": "Technology in daily life",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "С января она ___ онлайн-курсы.", "options": ["проходит", "проходить", "прошла"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Ilova yangilanganidan keyin telefon sekinlashdi.", "accepted": ["После обновления приложения телефон стал работать медленнее", "Телефон стал медленнее после обновления приложения"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Технологии делают нашу жизнь проще, но они могут и отвлекать.", "translation": "Texnologiya hayotimizni osonlashtiradi, lekin chalg'itishi ham mumkin." },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["общение", "изменили", "Смартфоны", "наше"], "answer": "Смартфоны изменили наше общение" },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Новая программа работает ___, чем старая.", "options": ["быстрее", "быстро", "самый быстрый"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "ru-b1-u2-l2",
+          "title": "Environment",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Если бы мы ___ меньше энергии, мы бы экономили деньги.", "options": ["тратили", "тратим", "потратим"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "переработка", "right": "qayta ishlash" },
+              { "left": "загрязнение", "right": "ifloslanish" },
+              { "left": "возобновляемый", "right": "qayta tiklanadigan" },
+              { "left": "выброс", "right": "chiqindi gaz" }
+            ] },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Многие люди беспокоятся из-за изменения климата.", "accepted": ["Многие люди беспокоятся из-за изменения климата"] },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Biz plastik paketlardan foydalanishni kamaytirishimiz kerak.", "accepted": ["Нам нужно сократить использование пластиковых пакетов", "Мы должны уменьшить использование пластиковых пакетов"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Нам нужно действовать, пока не стало слишком поздно.", "translation": "Juda kech bo'lishidan oldin harakat qilishimiz kerak." }
+          ]
+        }
+      ]
+    }
+  ]
+}

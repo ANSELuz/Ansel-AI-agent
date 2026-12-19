@@ -1,0 +1,74 @@
+{
+  "cefr": "A2",
+  "title": "Elementary",
+  "units": [
+    {
+      "id": "en-a2-u1",
+      "title": "Travel and places",
+      "theme": "travel",
+      "lessons": [
+        {
+          "id": "en-a2-u1-l1",
+          "title": "At the airport",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "I would like a ___ ticket to London.", "options": ["return", "returned", "returning"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Chiptamni ko'rsata olasizmi?", "accepted": ["Can you show me my ticket", "Could you show me my ticket"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "We ___ to Paris last summer.", "options": ["went", "go", "goes"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["gate", "the", "is", "where"], "answer": "Where is the gate" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Could I have the bill, please?", "translation": "Hisobni olsam bo'ladimi, iltimos?" }
+          ]
+        },
+        {
+          "id": "en-a2-u1-l2",
+          "title": "Hotels and directions",
+          "exercises": [
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "room", "right": "xona" },
+              { "left": "key", "right": "kalit" },
+              { "left": "breakfast", "right": "nonushta" },
+              { "left": "elevator", "right": "lift" }
+            ] },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Turn ___ at the next street.", "options": ["left", "leftly", "lefts"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "The restaurant is next to the bank.", "accepted": ["The restaurant is next to the bank"] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Bu yerda yaqin atrofda dorixona bormi?", "accepted": ["Is there a pharmacy near here", "Is there a pharmacy nearby"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The museum is ___ the station.", "options": ["opposite", "under", "between"], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-a2-u2",
+      "title": "Shopping and food",
+      "theme": "food",
+      "lessons": [
+        {
+          "id": "en-a2-u2-l1",
+          "title": "At the café",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "I'd like ___ coffee, please.", "options": ["a", "an", "some"], "answer": 2 },
+            { "type": "speak", "instruction": "Say it out loud", "target": "I'd like a cup of tea, please.", "translation": "Iltimos, bir piyola choy istardim." },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["sandwich", "a", "like", "I'd"], "answer": "I'd like a sandwich" },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Menyuda sho'rva bormi?", "accepted": ["Is there soup on the menu", "Do you have soup on the menu"] },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "apple", "right": "olma" },
+              { "left": "bread", "right": "non" },
+              { "left": "milk", "right": "sut" },
+              { "left": "cheese", "right": "pishloq" }
+            ] }
+          ]
+        },
+        {
+          "id": "en-a2-u2-l2",
+          "title": "Shopping",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "How ___ is this jacket?", "options": ["much", "many", "long"], "answer": 0 },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "These shoes are too ___ for me.", "options": ["big", "bigly", "bigger than"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Can I try it on?", "accepted": ["Can I try it on"] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Boshqa rangini ko'rsata olasizmi?", "accepted": ["Could you show me another colour", "Could you show me another color", "Can you show me another color"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "How much does it cost?", "translation": "Bu necha pul turadi?" }
+          ]
+        }
+      ]
+    }
+  ]
+}

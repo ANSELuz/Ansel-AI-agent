@@ -1,0 +1,74 @@
+{
+  "cefr": "B1",
+  "title": "Intermediate",
+  "units": [
+    {
+      "id": "en-b1-u1",
+      "title": "Work and career",
+      "theme": "work",
+      "lessons": [
+        {
+          "id": "en-b1-u1-l1",
+          "title": "Job interviews",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "I have been working here ___ three years.", "options": ["with", "for", "since"], "answer": 1 },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Men bu lavozim uchun tajribam yetarli deb o'ylayman.", "accepted": ["I think I have enough experience for this position", "I believe I have enough experience for this position"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["for", "I", "was", "responsible", "marketing"], "answer": "I was responsible for marketing" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "I am looking for a challenging role where I can grow.", "translation": "Men o'sishim mumkin bo'lgan qiyin lavozim qidiryapman." },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "If I ___ more time, I would learn Spanish.", "options": ["had", "have", "will have"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "en-b1-u1-l2",
+          "title": "Meetings and emails",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Could you ___ me the report by Friday?", "options": ["send", "sending", "sent"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Let's discuss this issue at the next meeting.", "accepted": ["Let's discuss this issue at the next meeting", "Lets discuss this issue at the next meeting"] },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "deadline", "right": "muddat" },
+              { "left": "schedule", "right": "jadval" },
+              { "left": "agenda", "right": "kun tartibi" },
+              { "left": "colleague", "right": "hamkasb" }
+            ] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Iltimos, ushbu hujjatni ko'rib chiqing.", "accepted": ["Please review this document", "Please look over this document"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "I'm sorry for the ___ in my last email.", "options": ["mistake", "mistakes made", "mistaken"], "answer": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en-b1-u2",
+      "title": "Technology and society",
+      "theme": "tech",
+      "lessons": [
+        {
+          "id": "en-b1-u2-l1",
+          "title": "Using technology",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "She has been ___ online courses since January.", "options": ["taking", "took", "take"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Ilova yangilanishi o'rnatilgandan keyin telefon sekinlashdi.", "accepted": ["After the app update was installed, the phone became slow", "The phone became slow after the app update was installed", "After installing the update, the phone slowed down"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Technology makes our lives easier, but it can also distract us.", "translation": "Texnologiya hayotimizni osonlashtiradi, lekin chalg'itishi ham mumkin." },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["have", "changed", "the way", "people", "communicate", "smartphones"], "answer": "smartphones have changed the way people communicate" },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The new software is ___ than the old one.", "options": ["faster", "more fast", "fastest"], "answer": 0 }
+          ]
+        },
+        {
+          "id": "en-b1-u2-l2",
+          "title": "Environment",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "If we ___ less energy, we would save money.", "options": ["used", "use", "will use"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "recycle", "right": "qayta ishlamoq" },
+              { "left": "pollution", "right": "ifloslanish" },
+              { "left": "renewable", "right": "qayta tiklanadigan" },
+              { "left": "emission", "right": "chiqindi gaz" }
+            ] },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Many people are concerned about climate change.", "accepted": ["Many people are concerned about climate change"] },
+            { "type": "translate", "instruction": "Translate into English", "prompt": "Biz plastik paketlardan foydalanishni kamaytirishimiz kerak.", "accepted": ["We should reduce the use of plastic bags", "We need to reduce using plastic bags", "We should reduce our use of plastic bags"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "We should take action before it is too late.", "translation": "Juda kech bo'lishidan oldin harakat qilishimiz kerak." }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "cefr": "B2",
+  "title": "Upper intermediate",
+  "units": [
+    {
+      "id": "ru-b2-u1",
+      "title": "Opinions and discussions",
+      "theme": "opinions",
+      "lessons": [
+        {
+          "id": "ru-b2-u1-l1",
+          "title": "Expressing opinions",
+          "exercises": [
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "С одной стороны, это удобно, но ___ стороны, это дорого.", "options": ["с другой", "с другим", "с другого"], "answer": 0 },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu fikrga to'liq qo'shilmayman.", "accepted": ["Я не полностью согласен с этим мнением", "Я не совсем согласен с этим мнением", "Я не во всём согласен с этим мнением"] },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Несмотря на дождь, мы ___ пошли на прогулку.", "options": ["всё равно", "тоже", "поэтому"], "answer": 0 },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["мнение", "высказать", "Я", "хочу", "своё"], "answer": "Я хочу высказать своё мнение" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "По-моему, главная проблема — это нехватка времени.", "translation": "Menimcha, asosiy muammo — vaqt yetishmasligi." }
+          ]
+        },
+        {
+          "id": "ru-b2-u1-l2",
+          "title": "Debate and argument",
+          "exercises": [
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "аргумент", "right": "dalil" },
+              { "left": "контраргумент", "right": "qarshi dalil" },
+              { "left": "вывод", "right": "xulosa" },
+              { "left": "факт", "right": "fakt" }
+            ] },
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Это интересная точка зрения, ___ я с ней не согласен.", "options": ["однако", "поэтому", "итак"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Во-первых, это дорого, а во-вторых, это опасно.", "accepted": ["Во-первых, это дорого, а во-вторых, это опасно"] },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men sizning fikringizni tushunaman, lekin boshqacha o'ylayman.", "accepted": ["Я понимаю вашу точку зрения, но думаю иначе", "Я понимаю ваше мнение, но думаю иначе", "Я понимаю вашу позицию, но думаю иначе"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["убедительными", "были", "Его", "аргументы"], "answer": "Его аргументы были убедительными" },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Давайте спокойно разберёмся в этом вопросе без эмоций.", "translation": "Keling, bu masalani xotirjam va hissiyotsiz tushunib olaylik." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ru-b2-u2",
+      "title": "Health and habits",
+      "theme": "health",
+      "lessons": [
+        {
+          "id": "ru-b2-u2-l1",
+          "title": "Healthy habits",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Врачи советуют ___ больше воды каждый день.", "options": ["пить", "пьют", "пил"], "answer": 0 },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Если бы я ___ больше, я бы чувствовал себя лучше.", "options": ["спал", "спит", "спать"], "answer": 0 },
+            { "type": "match", "instruction": "Match the words", "pairs": [
+              { "left": "зарядка", "right": "ertalabki mashq" },
+              { "left": "аппетит", "right": "ishtaha" },
+              { "left": "бессонница", "right": "uyqusizlik" },
+              { "left": "стресс", "right": "stress" }
+            ] },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men har kuni ertalab yuguraman.", "accepted": ["Я каждое утро бегаю", "Я каждое утро занимаюсь бегом", "Я каждое утро бегаю трусцой"] },
+            { "type": "speak", "instruction": "Say it out loud", "target": "Я стараюсь каждый день гулять хотя бы полчаса.", "translation": "Men har kuni kamida yarim soat sayr qilishga harakat qilaman." }
+          ]
+        },
+        {
+          "id": "ru-b2-u2-l2",
+          "title": "At the doctor",
+          "exercises": [
+            { "type": "choice", "instruction": "Choose the correct word", "prompt": "У меня болит ___ уже третий день.", "options": ["голова", "голову", "головой"], "answer": 0 },
+            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Доктор посоветовал мне ___ отдыхать и пить тёплый чай.", "options": ["больше", "мало", "никогда"], "answer": 0 },
+            { "type": "listen", "instruction": "Type what you hear", "audio": "Вам нужно сдать анализы крови.", "accepted": ["Вам нужно сдать анализы крови"] },
+            { "type": "reorder", "instruction": "Put the words in order", "words": ["температура", "у", "Ребёнка", "высокая"], "answer": "У ребёнка высокая температура" },
+            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men shifokorga qaytib kelishim kerak.", "accepted": ["Мне нужно вернуться к врачу", "Мне нужно снова прийти к врачу", "Мне надо вернуться к врачу"] }
+          ]
+        }
+      ]
+    }
+  ]
+}
