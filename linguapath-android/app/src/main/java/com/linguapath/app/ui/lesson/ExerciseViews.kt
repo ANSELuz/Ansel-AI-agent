@@ -133,12 +133,12 @@ private enum class OptionState { NORMAL, SELECTED, CORRECT, WRONG }
 private fun OptionRow(text: String, state: OptionState, enabled: Boolean, onClick: () -> Unit) {
     val borderColor = when (state) {
         OptionState.NORMAL -> LinguaColors.Locked
-        OptionState.SELECTED -> LinguaColors.Blue
+        OptionState.SELECTED -> LinguaColors.Violet
         OptionState.CORRECT -> LinguaColors.Green
         OptionState.WRONG -> LinguaColors.Red
     }
     val background = when (state) {
-        OptionState.SELECTED -> Color(0xFFDDF4FF)
+        OptionState.SELECTED -> Color(0xFFEDE8FF)
         OptionState.CORRECT -> Color(0xFFD7FFB8)
         OptionState.WRONG -> Color(0xFFFFDFE0)
         else -> Color.White
@@ -247,7 +247,7 @@ private fun PlayCircle(onClick: () -> Unit) {
         modifier = Modifier
             .size(96.dp)
             .clip(CircleShape)
-            .background(LinguaColors.Blue)
+            .background(LinguaColors.Violet)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -297,8 +297,8 @@ private fun WordChip(text: String, filled: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
-            .border(2.dp, if (filled) LinguaColors.Blue else LinguaColors.Locked, RoundedCornerShape(12.dp))
-            .background(if (filled) Color(0xFFDDF4FF) else Color.White)
+            .border(2.dp, if (filled) LinguaColors.Violet else LinguaColors.Locked, RoundedCornerShape(12.dp))
+            .background(if (filled) Color(0xFFEDE8FF) else Color.White)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {

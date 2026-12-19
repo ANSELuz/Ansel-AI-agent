@@ -187,11 +187,11 @@ private fun QuickChip(text: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(20.dp))
-            .border(2.dp, LinguaColors.Blue, RoundedCornerShape(20.dp))
+            .border(2.dp, LinguaColors.Violet, RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Text(text, color = LinguaColors.Blue, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        Text(text, color = LinguaColors.Violet, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
     }
 }
 
@@ -204,7 +204,7 @@ private fun MessageBubble(bubble: Bubble) {
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(16.dp))
-                .background(if (bubble.fromUser) LinguaColors.Blue else Color.White)
+                .background(if (bubble.fromUser) LinguaColors.Violet else Color.White)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Text(

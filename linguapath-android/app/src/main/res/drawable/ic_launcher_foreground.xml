@@ -1,18 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Original mascot mark (sunny round friend with a violet sprout), scaled into the adaptive-icon safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Original mark: a rising path of three rounded nodes -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M30,70 Q44,70 48,56 T66,42 T82,30"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="6"
-        android:strokeLineCap="round"
-        android:fillType="evenOdd" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M30,70 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M48,56 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M82,30 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <group
+        android:pivotX="60"
+        android:pivotY="60"
+        android:scaleX="0.62"
+        android:scaleY="0.62">
+        <!-- Sprout stem -->
+        <path
+            android:pathData="M60,30 Q60,22 62,16"
+            android:strokeColor="#FF2D2540"
+            android:strokeWidth="4"
+            android:strokeLineCap="round" />
+        <!-- Leaves -->
+        <path
+            android:fillColor="#FF7A5AF8"
+            android:pathData="M60,24 C50,24 42,18 42,8 C52,8 60,14 60,24 Z"
+            android:strokeColor="#FF2D2540"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round" />
+        <path
+            android:fillColor="#FF7A5AF8"
+            android:pathData="M62,19 C64,9 72,3 80,4 C79,13 72,20 62,19 Z"
+            android:strokeColor="#FF2D2540"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round" />
+        <!-- Body -->
+        <path
+            android:fillColor="#FFFFC928"
+            android:pathData="M60,28 A40,40 0 1,0 60,108 A40,40 0 1,0 60,28 Z"
+            android:strokeColor="#FF2D2540"
+            android:strokeWidth="3" />
+        <!-- Eyes -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M34,64 A10,12 0 1,0 54,64 A10,12 0 1,0 34,64 Z"
+            android:strokeColor="#FF2D2540"
+            android:strokeWidth="3" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M66,64 A10,12 0 1,0 86,64 A10,12 0 1,0 66,64 Z"
+            android:strokeColor="#FF2D2540"
+            android:strokeWidth="3" />
+        <!-- Pupils and highlights -->
+        <path
+            android:fillColor="#FF2D2540"
+            android:pathData="M40.5,67 A5.5,5.5 0 1,0 51.5,67 A5.5,5.5 0 1,0 40.5,67 Z" />
+        <path
+            android:fillColor="#FF2D2540"
+            android:pathData="M72.5,67 A5.5,5.5 0 1,0 83.5,67 A5.5,5.5 0 1,0 72.5,67 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M46,64 A2,2 0 1,0 50,64 A2,2 0 1,0 46,64 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M78,64 A2,2 0 1,0 82,64 A2,2 0 1,0 78,64 Z" />
+        <!-- Smile -->
+        <path
+            android:pathData="M51,84 Q60,93 69,84"
+            android:strokeColor="#FF2D2540"
+            android:strokeWidth="3.5"
+            android:strokeLineCap="round" />
+        <!-- Cheeks -->
+        <path
+            android:fillColor="#FFFF8FA3"
+            android:fillAlpha="0.75"
+            android:pathData="M27,80 A6,6 0 1,0 39,80 A6,6 0 1,0 27,80 Z" />
+        <path
+            android:fillColor="#FFFF8FA3"
+            android:fillAlpha="0.75"
+            android:pathData="M81,80 A6,6 0 1,0 93,80 A6,6 0 1,0 81,80 Z" />
+    </group>
 </vector>

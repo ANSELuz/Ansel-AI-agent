@@ -174,7 +174,7 @@ private fun RankingList(
         if (me != null) {
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = LinguaColors.Blue.copy(alpha = 0.12f)),
+                    colors = CardDefaults.cardColors(containerColor = LinguaColors.Violet.copy(alpha = 0.12f)),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {

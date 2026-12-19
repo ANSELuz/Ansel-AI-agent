@@ -124,7 +124,7 @@ private fun StoryReader(story: Story, onBack: () -> Unit) {
                 Text(
                     raw,
                     fontSize = 18.sp,
-                    color = if (lookup == word && word.isNotEmpty()) LinguaColors.Blue else LinguaColors.Ink,
+                    color = if (lookup == word && word.isNotEmpty()) LinguaColors.Violet else LinguaColors.Ink,
                     fontWeight = if (gloss != null) FontWeight.SemiBold else FontWeight.Normal,
                     modifier = Modifier.clickable(enabled = word.isNotEmpty()) {
                         lookup = if (lookup == word) null else word
@@ -139,7 +139,7 @@ private fun StoryReader(story: Story, onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFDDF4FF))
+                    .background(Color(0xFFEDE8FF))
                     .padding(12.dp),
             ) {
                 Text(
@@ -168,7 +168,7 @@ private fun StoryReader(story: Story, onBack: () -> Unit) {
                             when {
                                 correct -> LinguaColors.Green
                                 wrong -> LinguaColors.Red
-                                selected -> LinguaColors.Blue
+                                selected -> LinguaColors.Violet
                                 else -> LinguaColors.Locked
                             },
                             RoundedCornerShape(12.dp),

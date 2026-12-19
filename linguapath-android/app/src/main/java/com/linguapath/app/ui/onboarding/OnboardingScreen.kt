@@ -1,10 +1,12 @@
 package com.linguapath.app.ui.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,6 +32,7 @@ import com.linguapath.app.data.model.courseLanguages
 import com.linguapath.app.data.model.languageSelfNames
 import com.linguapath.app.data.model.nativeOptionsFor
 import com.linguapath.app.data.settings.Settings
+import com.linguapath.app.ui.components.Mascot
 import com.linguapath.app.ui.components.PrimaryButton
 import com.linguapath.app.ui.findActivity
 import com.linguapath.app.ui.theme.LinguaColors
@@ -51,7 +55,11 @@ fun OnboardingScreen(container: AppContainer, initial: Settings) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(12.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Mascot(diameter = 150.dp)
+        }
+        Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.onboarding_title), fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text(stringResource(R.string.onboarding_subtitle), color = LinguaColors.Muted, fontSize = 14.sp)
 
@@ -82,7 +90,6 @@ fun OnboardingScreen(container: AppContainer, initial: Settings) {
         Spacer(Modifier.height(16.dp))
         PrimaryButton(
             text = stringResource(R.string.onboarding_start),
-            color = LinguaColors.Green,
             onClick = {
                 scope.launch {
                     container.settings.completeOnboarding(learning, native)

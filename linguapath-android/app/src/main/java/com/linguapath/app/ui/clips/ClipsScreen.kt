@@ -296,14 +296,14 @@ internal fun ClipPractice(
             PrimaryButton(
                 text = stringResource(R.string.lesson_play_audio),
                 onClick = { playToken++ },
-                color = LinguaColors.Blue,
+                color = LinguaColors.Violet,
             )
         } else {
             // Built-in lines have no media file: listen with the text-to-speech voice instead.
             PrimaryButton(
                 text = stringResource(R.string.clips_listen),
                 onClick = { scope.launch { container.tts.speak(clip.text, locale, speechRate) } },
-                color = LinguaColors.Blue,
+                color = LinguaColors.Violet,
             )
         }
         Spacer(Modifier.height(16.dp))

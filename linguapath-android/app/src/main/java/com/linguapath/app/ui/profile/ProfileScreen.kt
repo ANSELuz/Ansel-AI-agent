@@ -213,7 +213,7 @@ fun ProfileScreen(
         RankingSection(container = container, onOpenLeaderboard = onOpenLeaderboard)
 
         Spacer(Modifier.height(16.dp))
-        Text("⬢ ${settings.gems}", color = LinguaColors.Blue, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Text("⬢ ${settings.gems}", color = LinguaColors.Violet, fontWeight = FontWeight.Bold, fontSize = 18.sp)
 
         // Hidden entry to the administrator sign-in: seven taps on the version line.
         var versionTaps by remember { mutableStateOf(0) }

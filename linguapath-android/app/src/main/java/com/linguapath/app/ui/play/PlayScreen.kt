@@ -121,7 +121,7 @@ private fun PlayMenu(
         GameCard(
             title = stringResource(R.string.play_dictation),
             subtitle = "TTS",
-            color = LinguaColors.Blue,
+            color = LinguaColors.Violet,
             onClick = onDictation,
         )
         GameCard(
@@ -206,7 +206,7 @@ private fun FlashcardMode(container: AppContainer, language: String) {
                         Triple(R.string.play_again, LinguaColors.Red, ReviewGrade.AGAIN),
                         Triple(R.string.play_hard, LinguaColors.Orange, ReviewGrade.HARD),
                         Triple(R.string.play_good, LinguaColors.Green, ReviewGrade.GOOD),
-                        Triple(R.string.play_easy, LinguaColors.Blue, ReviewGrade.EASY),
+                        Triple(R.string.play_easy, LinguaColors.Violet, ReviewGrade.EASY),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         grades.forEach { (label, color, grade) ->

@@ -1,6 +1,7 @@
 package com.linguapath.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,14 +28,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linguapath.app.ui.theme.LinguaColors
 
-/** Header shown on the learning path: CEFR level badge, XP, streak and gems. */
+/** Header shown on the learning path: mascot, flag, CEFR level, XP, streak and gems. */
 @Composable
 fun StatsBar(
     flag: String,
@@ -48,28 +51,39 @@ fun StatsBar(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(flag, fontSize = 22.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Mascot(diameter = 36.dp)
+            Spacer(Modifier.width(6.dp))
+            Text(flag, fontSize = 20.sp)
+        }
         Stat(label = cefr, color = LinguaColors.Purple, icon = "◆")
         Stat(label = xp.toString(), color = LinguaColors.Gold, icon = "★")
         Stat(label = streak.toString(), color = LinguaColors.Orange, icon = "🔥")
-        Stat(label = gems.toString(), color = LinguaColors.Blue, icon = "⬢")
+        Stat(label = gems.toString(), color = LinguaColors.Violet, icon = "⬢")
     }
 }
 
+/** A white pill with a coloured icon and dark value, easy to read on the cream background. */
 @Composable
 private fun Stat(label: String, color: Color, icon: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(icon, color = color, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        Spacer(Modifier.width(4.dp))
-        Text(label, color = color, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(LinguaColors.Surface)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(icon, color = color, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Spacer(Modifier.width(3.dp))
+        Text(label, color = LinguaColors.Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     }
 }
 
-/** Round node on the learning path: filled, current, or locked. */
+/** Round node on the learning path: filled, current (gold ring), or locked. */
 @Composable
 fun LessonNode(
     label: String,
@@ -85,12 +99,15 @@ fun LessonNode(
         current -> color
         else -> color.copy(alpha = 0.85f)
     }
+    val ring = if (current) LinguaColors.Gold else Color.White
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
                 .size(76.dp)
+                .shadow(elevation = 6.dp, shape = CircleShape, clip = false)
                 .clip(CircleShape)
                 .background(fill)
+                .border(4.dp, ring, CircleShape)
                 .clickable(enabled = !locked, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
@@ -134,26 +151,37 @@ fun ProgressBar(progress: Float, color: Color = LinguaColors.Green, modifier: Mo
     )
 }
 
-/** Chunky call-to-action button in the style of the learning app. */
+/**
+ * Chunky call-to-action button. A darker strip under the face makes it look like a pressable key.
+ */
 @Composable
 fun PrimaryButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    color: Color = LinguaColors.Blue,
+    color: Color = LinguaColors.Violet,
 ) {
-    val background = if (enabled) color else LinguaColors.Locked
+    val face = if (enabled) color else LinguaColors.Locked
+    val edge = lerp(face, Color.Black, 0.22f)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(background)
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
+            .height(58.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(edge),
     ) {
-        Text(text, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(face)
+                .clickable(enabled = enabled, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(text, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        }
     }
 }
 

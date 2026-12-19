@@ -237,7 +237,7 @@ private fun UnitBanner(title: String, index: Int) {
 private fun unitColor(index: Int): Color = when (index % 4) {
     0 -> LinguaColors.Orange
     1 -> LinguaColors.Green
-    2 -> LinguaColors.Blue
+    2 -> LinguaColors.Violet
     else -> LinguaColors.Purple
 }
 
