@@ -136,6 +136,7 @@ class LessonViewModel(
                 minutes = minutes,
             )
             _state.value = _state.value.copy(finished = true, outcome = outcome)
+            viewModelScope.launch { container.leaderboard.syncIfJoined() }
         }
     }
 

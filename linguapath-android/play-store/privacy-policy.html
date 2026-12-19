@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinguaPath — Privacy Policy</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1d1d1f; }
+    h1 { font-size: 1.7rem; }
+    h2 { font-size: 1.2rem; margin-top: 1.8rem; }
+    .note { background: #fff7e0; border: 1px solid #e6c15c; padding: .75rem 1rem; border-radius: 8px; }
+    code { background: #f2f2f4; padding: 0 .25rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>LinguaPath — Privacy Policy</h1>
+  <p>Last updated: <strong>[DATE]</strong></p>
+
+  <p>This policy explains what the LinguaPath Android app (<code>com.linguapath.app</code>) does with information. The developer is <strong>[DEVELOPER NAME]</strong>, contact <strong>[CONTACT EMAIL]</strong>.</p>
+
+  <h2>1. Summary</h2>
+  <ul>
+    <li>LinguaPath does not require an account, email address or phone number.</li>
+    <li>Your lesson progress is stored on your device. A copy of your lesson scores is sent to our server only if you join the ranking.</li>
+    <li>The worldwide ranking is optional. If you join it, your chosen nickname and your lesson scores are sent to our server.</li>
+    <li>The AI tutor is optional. If you use it, your messages are sent to Anthropic with the API key you enter.</li>
+    <li>The app has no advertising and no analytics or crash-reporting SDKs.</li>
+  </ul>
+
+  <h2>2. Information stored on your device</h2>
+  <ul>
+    <li><strong>Lesson progress:</strong> stars, accuracy and completion dates, kept in the app's local database.</li>
+    <li><strong>Settings:</strong> language, study preferences and similar options.</li>
+    <li><strong>Your Anthropic API key</strong> (only if you enter one): stored encrypted with the Android Keystore through EncryptedSharedPreferences.</li>
+    <li><strong>Ranking token:</strong> a random value created on your device when you join the ranking. It is stored encrypted.</li>
+  </ul>
+
+  <h2>3. Worldwide ranking (optional)</h2>
+  <p>If you choose to join, the app sends the following to our server, hosted by Supabase (<strong>[REGION]</strong>):</p>
+  <ul>
+    <li>your <strong>nickname</strong>, which other players can see;</li>
+    <li>a <strong>random ranking token</strong>. The server stores only a one-way hash of it, so it cannot be used to recover the token;</li>
+    <li>your <strong>accuracy for each lesson</strong> (a percentage). The server calculates XP and totals from it.</li>
+  </ul>
+  <p>Nicknames and rankings are public to other players. We use this data only to run the ranking. We do not sell it or use it for advertising.</p>
+  <p>You can leave the ranking at any time in <em>Profile → Leave the ranking</em>. This deletes your server profile and the lesson scores stored with it. Uninstalling the app removes the data stored on your device.</p>
+  <p>Players can report another player for spam, offensive content or impersonation. A report stores the internal IDs of the two ranking profiles and the reason, so that we can review it. It does not store any device token.</p>
+
+  <h2>4. AI tutor (optional)</h2>
+  <p>When you use the AI tutor, the messages you write and the lesson content they refer to are sent directly from your device to Anthropic's API (<code>api.anthropic.com</code>), using the key you provided. We do not receive or store these messages. Anthropic processes them under its own terms and privacy policy.</p>
+
+  <h2>5. Microphone (speaking practice)</h2>
+  <p>The app asks for the microphone permission only to support speaking practice. Speech is converted to text by the Android speech recognition service on your device. The app does not record or store audio. Google or your device manufacturer may process speech under their own policies.</p>
+
+  <h2>6. Third parties</h2>
+  <ul>
+    <li><strong>Supabase</strong>: hosts the ranking database (only if you join the ranking).</li>
+    <li><strong>Anthropic</strong>: processes AI tutor requests (only if you use the AI tutor).</li>
+    <li><strong>Android speech recognition service</strong>: converts speech to text (only if you use speaking practice).</li>
+  </ul>
+
+  <h2>7. Security</h2>
+  <p>All network traffic uses HTTPS. Secrets on your device are encrypted. On the server, the ranking token is stored only as a hash and row-level security is enabled on every table.</p>
+
+  <h2>8. Children</h2>
+  <p>LinguaPath is a general learning app. The ranking shows nicknames to other players, so we recommend that users under 13 do not join it without a parent or guardian. Nicknames must not contain personal information.</p>
+
+  <h2>9. Your choices</h2>
+  <ul>
+    <li>Use the app without the ranking or the AI tutor.</li>
+    <li>Leave the ranking in the Profile screen at any time.</li>
+    <li>Remove the API key or all local data by clearing the app's storage or uninstalling it.</li>
+    <li>Contact us at <strong>[CONTACT EMAIL]</strong> to ask for deletion of your ranking data if you can no longer use the app to do it.</li>
+  </ul>
+
+  <h2>10. Changes</h2>
+  <p>We may update this policy. The date at the top shows the latest version. Material changes will be announced in the app or on the store listing.</p>
+
+  <div class="note">
+    <strong>Before publishing:</strong> replace every <code>[PLACEHOLDER]</code> (developer name, contact email, date, Supabase region). Confirm the sections about Anthropic and speech recognition still match the app's behaviour.
+  </div>
+</body>
+</html>

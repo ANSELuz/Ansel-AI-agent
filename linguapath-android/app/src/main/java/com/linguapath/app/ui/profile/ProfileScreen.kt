@@ -35,6 +35,7 @@ import com.linguapath.app.data.settings.Settings
 import com.linguapath.app.ui.components.PrimaryButton
 import com.linguapath.app.ui.components.ProgressBar
 import com.linguapath.app.ui.components.SectionTitle
+import com.linguapath.app.ui.leaderboard.RankingSection
 import com.linguapath.app.ui.theme.LinguaColors
 import kotlinx.coroutines.launch
 
@@ -43,7 +44,7 @@ private val LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private val GOALS = listOf(5, 10, 15, 30)
 
 @Composable
-fun ProfileScreen(container: AppContainer, settings: Settings) {
+fun ProfileScreen(container: AppContainer, settings: Settings, onOpenLeaderboard: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     var apiKeyInput by remember { mutableStateOf("") }
     var keySaved by remember { mutableStateOf(container.apiKeys.get() != null) }
@@ -155,6 +156,9 @@ fun ProfileScreen(container: AppContainer, settings: Settings) {
             }
         }
         keyMessage?.let { Text(it, color = LinguaColors.Red) }
+
+        Spacer(Modifier.height(16.dp))
+        RankingSection(container = container, onOpenLeaderboard = onOpenLeaderboard)
 
         Spacer(Modifier.height(16.dp))
         Text("⬢ ${settings.gems}", color = LinguaColors.Blue, fontWeight = FontWeight.Bold, fontSize = 18.sp)

@@ -15,6 +15,9 @@ interface LessonProgressDao {
     @Query("SELECT * FROM lesson_progress WHERE lessonKey = :key")
     suspend fun find(key: String): LessonProgressEntity?
 
+    @Query("SELECT * FROM lesson_progress")
+    suspend fun all(): List<LessonProgressEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: LessonProgressEntity)
 }

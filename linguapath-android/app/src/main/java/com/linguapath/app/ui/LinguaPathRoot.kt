@@ -27,6 +27,7 @@ import com.linguapath.app.AppContainer
 import com.linguapath.app.R
 import com.linguapath.app.data.settings.Settings
 import com.linguapath.app.ui.clips.ClipsScreen
+import com.linguapath.app.ui.leaderboard.LeaderboardScreen
 import com.linguapath.app.ui.learn.LearnScreen
 import com.linguapath.app.ui.lesson.LessonScreen
 import com.linguapath.app.ui.play.PlayScreen
@@ -42,6 +43,7 @@ object Routes {
     const val TUTOR = "tutor"
     const val PROFILE = "profile"
     const val CLIPS = "clips"
+    const val RANKING = "ranking"
     const val LESSON = "lesson/{language}/{lessonId}"
 
     fun lesson(language: String, lessonId: String) = "lesson/$language/$lessonId"
@@ -143,7 +145,14 @@ fun LinguaPathRoot(container: AppContainer) {
                     TutorScreen(container = container, settings = settings)
                 }
                 composable(Routes.PROFILE) {
-                    ProfileScreen(container = container, settings = settings)
+                    ProfileScreen(
+                        container = container,
+                        settings = settings,
+                        onOpenLeaderboard = { navController.navigate(Routes.RANKING) },
+                    )
+                }
+                composable(Routes.RANKING) {
+                    LeaderboardScreen(container = container, onBack = { navController.popBackStack() })
                 }
             }
         }

@@ -6,6 +6,22 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+import java.util.Properties
+
+/*
+ * Local settings that are never committed (see .gitignore):
+ *  - local.properties: supabase.url, supabase.anonKey  -> worldwide ranking backend
+ *  - keystore.properties: storeFile, storePassword, keyAlias, keyPassword -> signed release
+ * Both can also come from environment variables (SUPABASE_URL, SUPABASE_ANON_KEY).
+ */
+fun readProperties(file: File): Properties = Properties().apply {
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val localProps = readProperties(rootProject.file("local.properties"))
+val keystoreProps = readProperties(rootProject.file("keystore.properties"))
+fun localSetting(key: String, env: String): String =
+    (localProps.getProperty(key) ?: System.getenv(env) ?: "").trim()
+
 android {
     namespace = "com.linguapath.app"
     compileSdk = 35
@@ -18,10 +34,30 @@ android {
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += listOf("en", "uz", "ru")
+        buildConfigField("String", "SUPABASE_URL", "\"${localSetting("supabase.url", "SUPABASE_URL")}\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localSetting("supabase.anonKey", "SUPABASE_ANON_KEY")}\"")
+    }
+
+    signingConfigs {
+        create("release") {
+            val store = keystoreProps.getProperty("storeFile")
+            if (store != null) {
+                storeFile = rootProject.file(store)
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            // Without keystore.properties the release bundle is built unsigned (see play-store/RELEASE.md).
+            signingConfig = if (keystoreProps.getProperty("storeFile") != null) {
+                signingConfigs.getByName("release")
+            } else {
+                null
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -104,6 +140,8 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.13")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
+    // Mock HTTP server for the ranking API client tests
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-tooling")
