@@ -4,10 +4,14 @@ import android.app.Application
 import com.linguapath.app.BuildConfig
 import com.linguapath.app.ai.TutorApi
 import com.linguapath.app.data.db.AppDatabase
+import com.linguapath.app.data.remote.AdminApi
+import com.linguapath.app.data.remote.AdminAuthApi
 import com.linguapath.app.data.remote.LeaderboardApi
+import com.linguapath.app.data.repo.AdminRepository
 import com.linguapath.app.data.repo.CourseRepository
 import com.linguapath.app.data.repo.LeaderboardRepository
 import com.linguapath.app.data.repo.ProgressRepository
+import com.linguapath.app.data.settings.AdminStore
 import com.linguapath.app.data.settings.ApiKeyStore
 import com.linguapath.app.data.settings.AppSettings
 import com.linguapath.app.data.settings.PlayerStore
@@ -21,15 +25,25 @@ class AppContainer(app: Application) {
     val courses = CourseRepository(app)
     val progress = ProgressRepository(database, settings)
     val tutor = TutorApi(apiKeys)
-    val leaderboard = LeaderboardRepository(database, PlayerStore(app), remoteApi())
+
+    private val backend = backendConfig()
+    private val remote = backend?.let { LeaderboardApi(it.url, it.anonKey) }
+    val leaderboard = LeaderboardRepository(database, PlayerStore(app), remote)
+    val admin = AdminRepository(
+        auth = backend?.let { AdminAuthApi(it.url, it.anonKey) },
+        api = remote?.let { AdminApi(it) },
+        store = AdminStore(app),
+    )
     val tts: TtsEngine by lazy { TtsEngine(app) }
 }
 
-/** Null when the build has no ranking backend (see README: supabase.url / supabase.anonKey). */
-private fun remoteApi(): LeaderboardApi? {
+private data class Backend(val url: String, val anonKey: String)
+
+/** Null when the build has no backend (see README: supabase.url / supabase.anonKey). */
+private fun backendConfig(): Backend? {
     val url = BuildConfig.SUPABASE_URL.trimEnd('/')
     val key = BuildConfig.SUPABASE_ANON_KEY
-    return if (url.startsWith("https://") && key.isNotBlank()) LeaderboardApi(url, key) else null
+    return if (url.startsWith("https://") && key.isNotBlank()) Backend(url, key) else null
 }
 
 class LinguaPathApp : Application() {

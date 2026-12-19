@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,38 +30,37 @@ import com.linguapath.app.ui.components.SectionTitle
 import com.linguapath.app.ui.theme.LinguaColors
 import kotlinx.coroutines.launch
 
-/** The ranking part of the Profile screen: join with a nickname, change it, leave the ranking. */
+/**
+ * The ranking part of the Profile screen. Every learner already has a player; here they
+ * see their energy or VIP status, change the nickname, open the worldwide ranking, or
+ * delete their ranking data.
+ */
 @Composable
 fun RankingSection(container: AppContainer, onOpenLeaderboard: () -> Unit) {
     val scope = rememberCoroutineScope()
     val messages = rememberRankingMessages()
     val repo = container.leaderboard
+    val me by repo.account.collectAsState()
 
-    var joined by remember { mutableStateOf(repo.joinedNickname()) }
-    var me by remember { mutableStateOf<PlayerProfile?>(null) }
     var nicknameInput by remember { mutableStateOf("") }
     var notice by remember { mutableStateOf<String?>(null) }
     var noticeIsError by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
 
-    LaunchedEffect(joined) {
-        if (joined != null) {
-            (repo.profile() as? ApiResult.Ok)?.let { me = it.value }
-        }
+    LaunchedEffect(repo.isConfigured) {
+        if (repo.isConfigured) repo.refreshAccount()
     }
 
-    fun submitName() {
+    fun saveName() {
         val name = nicknameInput
         busy = true
         notice = null
         scope.launch {
-            val result = repo.join(name)
+            val result = repo.rename(name)
             busy = false
             when (result) {
                 is ApiResult.Ok -> {
-                    joined = result.value.nickname
-                    me = result.value
                     nicknameInput = ""
                     notice = messages.saved
                     noticeIsError = false
@@ -81,31 +81,33 @@ fun RankingSection(container: AppContainer, onOpenLeaderboard: () -> Unit) {
         return
     }
 
-    val name = joined
-    if (name == null) {
-        NicknameField(nicknameInput, enabled = !busy) { nicknameInput = it }
-        PrimaryButton(
-            text = stringResource(R.string.rank_join),
-            enabled = nicknameInput.isNotBlank() && !busy,
-            color = LinguaColors.Green,
-            onClick = ::submitName,
-        )
+    val profile = me
+    if (profile == null) {
+        Text(stringResource(R.string.rank_loading), color = LinguaColors.Muted)
     } else {
-        Text(stringResource(R.string.rank_you_are, name), fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.rank_you_are, profile.nickname), fontWeight = FontWeight.SemiBold)
         Text(
-            stringResource(R.string.rank_your_stats, me?.rank?.toString() ?: "–", me?.xp ?: 0),
+            stringResource(R.string.rank_your_stats, profile.rank.toString(), profile.xp),
             color = LinguaColors.Muted,
         )
+        EnergyLine(profile)
         PrimaryButton(
             text = stringResource(R.string.rank_open),
             onClick = onOpenLeaderboard,
         )
         Spacer(Modifier.height(4.dp))
-        NicknameField(nicknameInput, enabled = !busy) { nicknameInput = it }
+        OutlinedTextField(
+            value = nicknameInput,
+            onValueChange = { nicknameInput = it },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy,
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.rank_nickname_hint)) },
+        )
         PrimaryButton(
             text = stringResource(R.string.rank_save),
             enabled = nicknameInput.isNotBlank() && !busy,
-            onClick = ::submitName,
+            onClick = ::saveName,
         )
         TextButton(onClick = { confirmDelete = true }) {
             Text(stringResource(R.string.rank_delete), color = LinguaColors.Red)
@@ -127,8 +129,8 @@ fun RankingSection(container: AppContainer, onOpenLeaderboard: () -> Unit) {
                     scope.launch {
                         when (val result = repo.deleteProfile()) {
                             is ApiResult.Ok -> {
-                                joined = null
-                                me = null
+                                // A new, empty player for this device; lessons on the phone are kept.
+                                repo.refreshAccount()
                                 notice = messages.deleted
                                 noticeIsError = false
                             }
@@ -147,14 +149,19 @@ fun RankingSection(container: AppContainer, onOpenLeaderboard: () -> Unit) {
     }
 }
 
+/** Energy and VIP status, as the server reports them. */
 @Composable
-private fun NicknameField(value: String, enabled: Boolean, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        modifier = Modifier.fillMaxWidth(),
-        enabled = enabled,
-        singleLine = true,
-        placeholder = { Text(stringResource(R.string.rank_nickname_hint)) },
-    )
+fun EnergyLine(profile: PlayerProfile) {
+    if (profile.vip) {
+        Text(
+            stringResource(R.string.energy_vip, profile.vipUntil.orEmpty().take(10)),
+            color = LinguaColors.GreenDark,
+            fontWeight = FontWeight.SemiBold,
+        )
+    } else {
+        Text(
+            stringResource(R.string.energy_label, profile.energy, profile.energyMax),
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
 }

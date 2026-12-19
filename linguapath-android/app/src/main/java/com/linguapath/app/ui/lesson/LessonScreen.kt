@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -35,6 +36,7 @@ import com.linguapath.app.AppContainer
 import com.linguapath.app.data.model.Exercise
 import com.linguapath.app.data.model.Speak
 import com.linguapath.app.data.model.Translate
+import com.linguapath.app.data.repo.EnergyGate
 import com.linguapath.app.data.repo.LessonOutcome
 import com.linguapath.app.domain.Answer
 import com.linguapath.app.domain.Grading
@@ -66,6 +68,8 @@ data class LessonUiState(
     val correctCount: Int = 0,
     val finished: Boolean = false,
     val outcome: LessonOutcome? = null,
+    /** Set when the server did not let the learner start this lesson (no energy, or offline). */
+    val gate: EnergyGate? = null,
 ) {
     val current: Exercise? get() = exercises.getOrNull(index)
     val progress: Float get() = if (exercises.isEmpty()) 0f else index.toFloat() / exercises.size
@@ -88,6 +92,12 @@ class LessonViewModel(
                 val path = container.courses.learningPath(language)
                 val ref = path.firstOrNull { it.lesson.id == lessonId }
                     ?: error("Lesson not found: $lessonId")
+                // Starting a lesson costs energy; the server decides and charges it.
+                val gate = container.leaderboard.startLesson(ref.key)
+                if (gate !is EnergyGate.Allowed) {
+                    _state.value = LessonUiState(loading = false, title = ref.lesson.title, gate = gate)
+                    return@launch
+                }
                 _state.value = LessonUiState(
                     loading = false,
                     title = ref.lesson.title,
@@ -136,7 +146,7 @@ class LessonViewModel(
                 minutes = minutes,
             )
             _state.value = _state.value.copy(finished = true, outcome = outcome)
-            viewModelScope.launch { container.leaderboard.syncIfJoined() }
+            viewModelScope.launch { container.leaderboard.syncAfterLesson() }
         }
     }
 
@@ -172,6 +182,7 @@ fun LessonScreen(
         state.error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(state.error.orEmpty())
         }
+        state.gate != null && state.gate !is EnergyGate.Allowed -> EnergyBlocked(state.gate, onExit)
         state.finished -> LessonFinished(state.outcome, state.title, onExit)
         else -> LessonBody(
             state = state,
@@ -181,6 +192,28 @@ fun LessonScreen(
             onCheck = viewModel::check,
             onNext = viewModel::next,
         )
+    }
+}
+
+/** Shown instead of the lesson when the server refuses it: not enough energy, or no connection. */
+@Composable
+private fun EnergyBlocked(gate: EnergyGate?, onExit: () -> Unit) {
+    val message = when (gate) {
+        is EnergyGate.NoEnergy -> stringResource(R.string.energy_no_energy, gate.energy, gate.cost)
+        else -> stringResource(R.string.energy_offline)
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+            .background(LinguaColors.Surface)
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(message, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(16.dp))
+        PrimaryButton(text = stringResource(R.string.lesson_exit), onClick = onExit)
     }
 }
 

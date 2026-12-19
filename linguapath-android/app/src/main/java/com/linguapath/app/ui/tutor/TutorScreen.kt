@@ -45,22 +45,34 @@ import com.linguapath.app.AppContainer
 import com.linguapath.app.R
 import com.linguapath.app.ai.ChatTurn
 import com.linguapath.app.ai.TutorPrompts
+import com.linguapath.app.data.repo.EnergyGate
 import com.linguapath.app.data.settings.Settings
 import com.linguapath.app.ui.components.EmptyState
+import com.linguapath.app.ui.leaderboard.EnergyLine
 import com.linguapath.app.ui.theme.LinguaColors
+import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 
 private data class Bubble(val fromUser: Boolean, val text: String)
 
+private fun gateMessage(context: Context, gate: EnergyGate): String = when (gate) {
+    is EnergyGate.NoEnergy -> context.getString(R.string.energy_no_energy, gate.energy, gate.cost)
+    else -> context.getString(R.string.energy_offline)
+}
+
 @Composable
 fun TutorScreen(container: AppContainer, settings: Settings) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val messages = remember { mutableStateListOf<Bubble>() }
     var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val hasKey = remember { container.tutor.hasKey() }
     val languageName = languageNameFor(settings.language)
+    val account by container.leaderboard.account.collectAsState()
 
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size - 1)
@@ -73,6 +85,13 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
         input = ""
         busy = true
         scope.launch {
+            // Each message costs energy; the server decides and charges it.
+            val gate = container.leaderboard.spendAiMessage()
+            if (gate !is EnergyGate.Allowed) {
+                messages += Bubble(fromUser = false, text = gateMessage(context, gate))
+                busy = false
+                return@launch
+            }
             val turns = messages.map { ChatTurn(if (it.fromUser) "user" else "assistant", it.text) }
             val reply = runCatching {
                 container.tutor.chat(
@@ -102,6 +121,7 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
             fontSize = 22.sp,
             modifier = Modifier.padding(vertical = 12.dp),
         )
+        account?.let { EnergyLine(it) }
 
         if (!hasKey) {
             EmptyState(stringResource(R.string.tutor_no_key))

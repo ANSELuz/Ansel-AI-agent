@@ -102,4 +102,59 @@ class LeaderboardApiTest {
         val offline = LeaderboardApi("http://127.0.0.1:1", "anon-key")
         assertEquals(ApiResult.Failed("network"), offline.deletePlayer(token))
     }
+
+    @Test
+    fun ensurePlayerReturnsEnergyAndVipStatus() = runBlocking {
+        server.enqueue(
+            MockResponse().setBody(
+                """{"ok":true,"nickname":"user_abc","xp":0,"lessons_done":0,"rank":1,"energy":30,"energy_max":45,"vip":false,"vip_until":null,"lesson_cost":15,"ai_cost":5}""",
+            ),
+        )
+
+        val profile = (api.ensurePlayer(token) as ApiResult.Ok).value
+
+        assertEquals(30, profile.energy)
+        assertEquals(45, profile.energyMax)
+        assertEquals(false, profile.vip)
+        assertEquals(null, profile.vipUntil)
+        assertEquals(15, profile.lessonCost)
+        assertEquals("/rest/v1/rpc/ensure_player", server.takeRequest().path)
+    }
+
+    @Test
+    fun vipProfileKeepsTheEndDate() = runBlocking {
+        server.enqueue(
+            MockResponse().setBody(
+                """{"ok":true,"nickname":"Ali","xp":5,"lessons_done":1,"rank":1,"energy":45,"energy_max":45,"vip":true,"vip_until":"2027-01-18T00:00:00+00:00","lesson_cost":15,"ai_cost":5}""",
+            ),
+        )
+
+        val profile = (api.myProfile(token) as ApiResult.Ok).value
+
+        assertEquals(true, profile.vip)
+        assertEquals("2027-01-18T00:00:00+00:00", profile.vipUntil)
+    }
+
+    @Test
+    fun refusedLessonIsAnErrorCode() = runBlocking {
+        server.enqueue(MockResponse().setBody("""{"ok":false,"error":"not_enough_energy","energy":0,"cost":15}"""))
+
+        assertEquals(ApiResult.Failed("not_enough_energy"), api.startLesson(token, "en/en-a1-u1-l1"))
+        assertTrue(server.takeRequest().body.readUtf8().contains("\"p_lesson_key\":\"en/en-a1-u1-l1\""))
+    }
+
+    @Test
+    fun aiMessageReportsWhatWasCharged() = runBlocking {
+        server.enqueue(
+            MockResponse().setBody(
+                """{"ok":true,"nickname":"Ali","xp":0,"lessons_done":0,"rank":1,"energy":40,"energy_max":45,"vip":false,"vip_until":null,"lesson_cost":15,"ai_cost":5,"charged":5}""",
+            ),
+        )
+
+        val profile = (api.spendAiMessage(token) as ApiResult.Ok).value
+
+        assertEquals(40, profile.energy)
+        assertEquals(5, profile.charged)
+        assertEquals("/rest/v1/rpc/spend_ai_message", server.takeRequest().path)
+    }
 }

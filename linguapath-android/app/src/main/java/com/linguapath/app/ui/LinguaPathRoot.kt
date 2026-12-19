@@ -13,6 +13,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,6 +27,7 @@ import androidx.navigation.compose.rememberNavController
 import com.linguapath.app.AppContainer
 import com.linguapath.app.R
 import com.linguapath.app.data.settings.Settings
+import com.linguapath.app.ui.admin.AdminScreen
 import com.linguapath.app.ui.clips.ClipsScreen
 import com.linguapath.app.ui.leaderboard.LeaderboardScreen
 import com.linguapath.app.ui.learn.LearnScreen
@@ -44,6 +46,7 @@ object Routes {
     const val PROFILE = "profile"
     const val CLIPS = "clips"
     const val RANKING = "ranking"
+    const val ADMIN = "admin"
     const val LESSON = "lesson/{language}/{lessonId}"
 
     fun lesson(language: String, lessonId: String) = "lesson/$language/$lessonId"
@@ -61,6 +64,8 @@ private enum class Tab(val route: String, val label: Int) {
 fun LinguaPathRoot(container: AppContainer) {
     LinguaTheme {
         val navController = rememberNavController()
+        // Every learner is a player from the first launch: create it (or refresh energy) now.
+        LaunchedEffect(Unit) { container.leaderboard.refreshAccount() }
         val settings by container.settings.settings.collectAsState(initial = Settings())
         val backStack by navController.currentBackStackEntryAsState()
         val currentDestination = backStack?.destination
@@ -149,10 +154,14 @@ fun LinguaPathRoot(container: AppContainer) {
                         container = container,
                         settings = settings,
                         onOpenLeaderboard = { navController.navigate(Routes.RANKING) },
+                        onOpenAdmin = { navController.navigate(Routes.ADMIN) },
                     )
                 }
                 composable(Routes.RANKING) {
                     LeaderboardScreen(container = container, onBack = { navController.popBackStack() })
+                }
+                composable(Routes.ADMIN) {
+                    AdminScreen(container = container, onBack = { navController.popBackStack() })
                 }
             }
         }

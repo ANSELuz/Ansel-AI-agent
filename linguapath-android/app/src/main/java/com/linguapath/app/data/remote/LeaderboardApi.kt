@@ -27,16 +27,40 @@ sealed interface ApiResult<out T> {
     data class Failed(val code: String) : ApiResult<Nothing>
 }
 
-data class PlayerProfile(val nickname: String, val xp: Int, val lessonsDone: Int, val rank: Int)
+/**
+ * This device's player as the server reports it. Energy and VIP are decided on the server;
+ * the app only displays them. The defaults match the server's rules.
+ */
+data class PlayerProfile(
+    val nickname: String,
+    val xp: Int,
+    val lessonsDone: Int,
+    val rank: Int,
+    val energy: Int = ENERGY_MAX,
+    val energyMax: Int = ENERGY_MAX,
+    val vip: Boolean = false,
+    val vipUntil: String? = null,
+    val lessonCost: Int = LESSON_COST,
+    val aiCost: Int = AI_COST,
+    /** Energy taken by the call that returned this profile (0 for VIP or other calls). */
+    val charged: Int = 0,
+) {
+    companion object {
+        const val ENERGY_MAX = 45
+        const val LESSON_COST = 15
+        const val AI_COST = 5
+    }
+}
+
 data class SyncSummary(val xp: Int, val lessonsDone: Int, val rank: Int)
 data class LeaderboardRow(val rank: Int, val nickname: String, val xp: Int, val lessonsDone: Int)
 data class WorldStats(val players: Long, val totalXp: Long, val lessonsCompleted: Long)
 data class Leaderboard(val rows: List<LeaderboardRow>, val stats: WorldStats)
 
 /**
- * Client for the ranking backend. Every call is one POST to a database function
- * (PostgREST RPC) over HTTPS. The anon key only identifies the project; players are
- * identified by their own device secret, which is sent as a function argument.
+ * Client for the backend. Every call is one POST to a database function (PostgREST RPC)
+ * over HTTPS. Players are identified by their device secret, sent as a function argument.
+ * The administrator calls ([AdminApi]) pass a Supabase Auth session token instead.
  */
 class LeaderboardApi(
     private val baseUrl: String,
@@ -46,11 +70,23 @@ class LeaderboardApi(
         .readTimeout(30, TimeUnit.SECONDS)
         .build(),
 ) {
+    suspend fun ensurePlayer(token: String): ApiResult<PlayerProfile> =
+        call("ensure_player", buildJsonObject { put("p_token", token) }) { profile(it) }
+
     suspend fun upsertPlayer(token: String, nickname: String): ApiResult<PlayerProfile> =
         call("upsert_player", buildJsonObject {
             put("p_token", token)
             put("p_nickname", nickname)
         }) { profile(it) }
+
+    suspend fun startLesson(token: String, lessonKey: String): ApiResult<PlayerProfile> =
+        call("start_lesson", buildJsonObject {
+            put("p_token", token)
+            put("p_lesson_key", lessonKey)
+        }) { profile(it) }
+
+    suspend fun spendAiMessage(token: String): ApiResult<PlayerProfile> =
+        call("spend_ai_message", buildJsonObject { put("p_token", token) }) { profile(it) }
 
     suspend fun submitResults(token: String, results: JsonArray): ApiResult<SyncSummary> =
         call("submit_results", buildJsonObject {
@@ -86,15 +122,20 @@ class LeaderboardApi(
             put("p_reason", reason)
         }) { Unit }
 
-    private suspend fun <T> call(
+    /**
+     * One RPC call. [bearer] is the caller's credential: the anon key for players (default),
+     * or an administrator's session token.
+     */
+    internal suspend fun <T> call(
         function: String,
         body: JsonObject,
+        bearer: String = anonKey,
         parse: (JsonObject) -> T,
     ): ApiResult<T> = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url("$baseUrl/rest/v1/rpc/$function")
             .header("apikey", anonKey)
-            .header("Authorization", "Bearer $anonKey")
+            .header("Authorization", "Bearer $bearer")
             .post(body.toString().toRequestBody(JSON_MEDIA))
             .build()
         try {
@@ -125,10 +166,19 @@ private fun profile(obj: JsonObject) = PlayerProfile(
     xp = obj.int("xp"),
     lessonsDone = obj.int("lessons_done"),
     rank = obj.int("rank"),
+    energy = obj.intOr("energy", PlayerProfile.ENERGY_MAX),
+    energyMax = obj.intOr("energy_max", PlayerProfile.ENERGY_MAX),
+    vip = obj["vip"]?.jsonPrimitive?.booleanOrNull == true,
+    vipUntil = obj["vip_until"]?.jsonPrimitive?.contentOrNull,
+    lessonCost = obj.intOr("lesson_cost", PlayerProfile.LESSON_COST),
+    aiCost = obj.intOr("ai_cost", PlayerProfile.AI_COST),
+    charged = obj.intOr("charged", 0),
 )
 
 private fun JsonObject.text(key: String): String = this[key]?.jsonPrimitive?.contentOrNull.orEmpty()
 
 private fun JsonObject.int(key: String): Int = this[key]?.jsonPrimitive?.intOrNull ?: 0
+
+private fun JsonObject.intOr(key: String, default: Int): Int = this[key]?.jsonPrimitive?.intOrNull ?: default
 
 private fun JsonObject.long(key: String): Long = this[key]?.jsonPrimitive?.longOrNull ?: 0L

@@ -88,9 +88,9 @@ keep rules are already in `proguard-rules.pro`.
 |---|---|
 | Does the app collect or share user data? | Yes (optional ranking data and AI tutor requests). |
 | Data encrypted in transit? | Yes (HTTPS only; app sends to `api.anthropic.com` and the Supabase project). |
-| Users can request deletion? | Yes: "Leave the ranking" in Profile removes the server profile; uninstall removes local data. |
-| **Personal info → Name / User IDs** | Collected, **optional**: the chosen nickname (public) and a random device token (stored on the server only as a hash). Used for app functionality (ranking). Not shared with third parties for ads. |
-| **App activity → In-app actions** | Collected, optional: lesson accuracy and XP, sent only if the player joins the ranking. Used for app functionality. |
+| Users can request deletion? | Yes: "Delete my ranking data" in Profile removes the server player and its scores; uninstall removes local data. |
+| **Personal info → Name / User IDs** | Collected. A default nickname is created on first launch (changeable, public) and a random device token (stored on the server only as a hash). Used for app functionality (energy and ranking). Not shared with third parties for ads. |
+| **App activity → In-app actions** | Collected: lesson accuracy, XP, energy and VIP status. Used for app functionality. |
 | **Voice or sound** | The microphone is used for speaking practice through Android's speech recognizer. The app does not record or store audio itself. Declare it as processed by the system speech service, and verify this against the speech service your devices use. |
 | **Messages / AI tutor text** | Lesson text you type or speak to the AI tutor is sent to Anthropic using the API key you enter; declare it as shared with a processor for app functionality. |
 | Ads / analytics SDKs | None included. |
@@ -126,3 +126,5 @@ example GitHub Pages from this repo). Replace the `[CONTACT EMAIL]` and
 - [ ] Offline behaviour: app still works without the network; ranking shows
       "network" error only.
 - [ ] Privacy policy URL opens without login.
+- [ ] Supabase: public sign-up is off and the administrator account exists (see `linguapath-backend/README.md`).
+- [ ] No in-app purchase is sold yet: VIP is granted by the administrator. If you add Play Billing subscriptions, declare them in the Play Console and verify each purchase on the server before granting VIP.

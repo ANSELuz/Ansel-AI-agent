@@ -22,7 +22,7 @@
   <ul>
     <li>LinguaPath does not require an account, email address or phone number.</li>
     <li>Your lesson progress is stored on your device. A copy of your lesson scores is sent to our server only if you join the ranking.</li>
-    <li>The worldwide ranking is optional. If you join it, your chosen nickname and your lesson scores are sent to our server.</li>
+    <li>On first launch a player profile is created for you on our server. It holds a nickname, your lesson scores, your energy and VIP status, and appears in the public worldwide ranking.</li>
     <li>The AI tutor is optional. If you use it, your messages are sent to Anthropic with the API key you enter.</li>
     <li>The app has no advertising and no analytics or crash-reporting SDKs.</li>
   </ul>
@@ -32,18 +32,19 @@
     <li><strong>Lesson progress:</strong> stars, accuracy and completion dates, kept in the app's local database.</li>
     <li><strong>Settings:</strong> language, study preferences and similar options.</li>
     <li><strong>Your Anthropic API key</strong> (only if you enter one): stored encrypted with the Android Keystore through EncryptedSharedPreferences.</li>
-    <li><strong>Ranking token:</strong> a random value created on your device when you join the ranking. It is stored encrypted.</li>
+    <li><strong>Device token:</strong> a random value created on your device on first launch, used to identify your player profile. It is stored encrypted.</li>
   </ul>
 
-  <h2>3. Worldwide ranking (optional)</h2>
-  <p>If you choose to join, the app sends the following to our server, hosted by Supabase (<strong>[REGION]</strong>):</p>
+  <h2>3. Player profile, energy and the worldwide ranking</h2>
+  <p>The app sends the following to our server, hosted by Supabase (<strong>[REGION]</strong>):</p>
   <ul>
-    <li>your <strong>nickname</strong>, which other players can see;</li>
-    <li>a <strong>random ranking token</strong>. The server stores only a one-way hash of it, so it cannot be used to recover the token;</li>
-    <li>your <strong>accuracy for each lesson</strong> (a percentage). The server calculates XP and totals from it.</li>
+    <li>your <strong>nickname</strong>. It starts as a default name such as <code>user_…</code> and can be changed. Other players can see it;</li>
+    <li>your <strong>device token</strong>. The server stores only a one-way hash of it;</li>
+    <li>your <strong>accuracy for each lesson</strong> (a percentage). The server calculates XP, totals and energy from it;</li>
+    <li>your <strong>energy and VIP status</strong>. Starting a lesson or sending an AI tutor message uses energy; the server records this.</li>
   </ul>
-  <p>Nicknames and rankings are public to other players. We use this data only to run the ranking. We do not sell it or use it for advertising.</p>
-  <p>You can leave the ranking at any time in <em>Profile → Leave the ranking</em>. This deletes your server profile and the lesson scores stored with it. Uninstalling the app removes the data stored on your device.</p>
+  <p>Nicknames and rankings are public to other players. We use this data only to run the app's energy and ranking features. We do not sell it or use it for advertising.</p>
+  <p>You can delete your ranking data at any time in <em>Profile → Delete my ranking data</em>. This removes your player profile, your lesson scores and the reports made against you. Uninstalling the app removes the data stored on your device.</p>
   <p>Players can report another player for spam, offensive content or impersonation. A report stores the internal IDs of the two ranking profiles and the reason, so that we can review it. It does not store any device token.</p>
 
   <h2>4. AI tutor (optional)</h2>
@@ -67,8 +68,8 @@
 
   <h2>9. Your choices</h2>
   <ul>
-    <li>Use the app without the ranking or the AI tutor.</li>
-    <li>Leave the ranking in the Profile screen at any time.</li>
+    <li>Do not use the AI tutor. It is optional.</li>
+    <li>Delete your ranking data in the Profile screen at any time.</li>
     <li>Remove the API key or all local data by clearing the app's storage or uninstalling it.</li>
     <li>Contact us at <strong>[CONTACT EMAIL]</strong> to ask for deletion of your ranking data if you can no longer use the app to do it.</li>
   </ul>

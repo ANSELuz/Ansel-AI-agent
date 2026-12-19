@@ -38,13 +38,20 @@ import com.linguapath.app.ui.components.SectionTitle
 import com.linguapath.app.ui.leaderboard.RankingSection
 import com.linguapath.app.ui.theme.LinguaColors
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.clickable
+import com.linguapath.app.BuildConfig
 
 private val LANGUAGES = listOf("en" to "English", "de" to "Deutsch", "ru" to "Русский")
 private val LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private val GOALS = listOf(5, 10, 15, 30)
 
 @Composable
-fun ProfileScreen(container: AppContainer, settings: Settings, onOpenLeaderboard: () -> Unit = {}) {
+fun ProfileScreen(
+    container: AppContainer,
+    settings: Settings,
+    onOpenLeaderboard: () -> Unit = {},
+    onOpenAdmin: () -> Unit = {},
+) {
     val scope = rememberCoroutineScope()
     var apiKeyInput by remember { mutableStateOf("") }
     var keySaved by remember { mutableStateOf(container.apiKeys.get() != null) }
@@ -162,5 +169,23 @@ fun ProfileScreen(container: AppContainer, settings: Settings, onOpenLeaderboard
 
         Spacer(Modifier.height(16.dp))
         Text("⬢ ${settings.gems}", color = LinguaColors.Blue, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+
+        // Hidden entry to the administrator sign-in: seven taps on the version line.
+        var versionTaps by remember { mutableStateOf(0) }
+        Spacer(Modifier.height(24.dp))
+        Text(
+            "LinguaPath ${BuildConfig.VERSION_NAME}",
+            color = LinguaColors.Muted,
+            fontSize = 12.sp,
+            modifier = Modifier.clickable {
+                versionTaps++
+                if (versionTaps >= ADMIN_TAPS) {
+                    versionTaps = 0
+                    onOpenAdmin()
+                }
+            },
+        )
     }
 }
+
+private const val ADMIN_TAPS = 7

@@ -20,7 +20,8 @@ LinguaPath helps you learn English, German or Russian step by step, from beginne
 • Reading, listening and speaking practice, including clips from movies and cartoons with subtitles.
 • Spaced repetition: the words you find hard come back at the right time.
 • AI tutor (optional): add your own Anthropic API key, then ask questions and get explanations and feedback.
-• Worldwide ranking (optional): choose a nickname, earn XP from your lessons and see where you stand among players around the world. Nicknames are public. You can report any player, and you can leave the ranking at any time from your profile.
+• Worldwide ranking: earn XP from your lessons and see where you stand among players around the world. Choose a public nickname. You can report any player, and delete your ranking data at any time from your profile.
+• Energy: every day you get 45 energy. Each lesson costs 15 energy, and each AI tutor message costs 5. VIP members get unlimited energy and AI tutor.
 
 Lessons are stored on your device and do not need an internet connection. The AI tutor and the ranking do need one.
 
