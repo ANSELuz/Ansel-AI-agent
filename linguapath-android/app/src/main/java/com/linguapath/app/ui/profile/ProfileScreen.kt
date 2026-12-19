@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -31,10 +32,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linguapath.app.AppContainer
 import com.linguapath.app.R
+import com.linguapath.app.data.model.courseLanguages
+import com.linguapath.app.data.model.languageSelfNames
+import com.linguapath.app.data.model.nativeOptionsFor
 import com.linguapath.app.data.settings.Settings
 import com.linguapath.app.ui.components.PrimaryButton
 import com.linguapath.app.ui.components.ProgressBar
 import com.linguapath.app.ui.components.SectionTitle
+import com.linguapath.app.ui.findActivity
 import com.linguapath.app.ui.leaderboard.RankingSection
 import com.linguapath.app.ui.theme.LinguaColors
 import kotlinx.coroutines.launch
@@ -43,7 +48,6 @@ import androidx.compose.runtime.collectAsState
 import com.linguapath.app.BuildConfig
 import com.linguapath.app.ui.energy.EnergyLine
 
-private val LANGUAGES = listOf("en" to "English", "de" to "Deutsch", "ru" to "Русский")
 private val LEVELS = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private val GOALS = listOf(5, 10, 15, 30)
 
@@ -55,6 +59,7 @@ fun ProfileScreen(
     onOpenAdmin: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var apiKeyInput by remember { mutableStateOf("") }
     var keySaved by remember { mutableStateOf(container.apiKeys.get() != null) }
     var rate by remember(settings.speechRate) { mutableFloatStateOf(settings.speechRate) }
@@ -62,8 +67,8 @@ fun ProfileScreen(
     var keyMessage by remember { mutableStateOf<String?>(null) }
     val keyFailedText = stringResource(R.string.profile_api_key_failed)
 
-    LaunchedEffect(settings.language, settings.targetCefr) {
-        val path = container.courses.learningPath(settings.language)
+    LaunchedEffect(settings.language, settings.nativeLanguage, settings.targetCefr) {
+        val path = container.courses.learningPath(settings.language, settings.nativeLanguage)
         val levels = LEVELS.subList(0, LEVELS.indexOf(settings.targetCefr).coerceAtLeast(0) + 1)
         val scoped = path.filter { it.cefr in levels }
         val done = container.progress.observeLessonProgress(settings.language)
@@ -84,11 +89,39 @@ fun ProfileScreen(
 
         Text(stringResource(R.string.profile_language), fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LANGUAGES.forEach { (code, name) ->
+            courseLanguages.forEach { code ->
                 FilterChip(
                     selected = settings.language == code,
-                    onClick = { scope.launch { container.settings.setLanguage(code) } },
-                    label = { Text(name) },
+                    onClick = {
+                        scope.launch {
+                            container.settings.setLanguage(code)
+                            // A learner never studies in the language they already speak: move the other choice.
+                            if (settings.nativeLanguage == code) {
+                                container.settings.setNativeLanguage(nativeOptionsFor(code).first())
+                                context.findActivity()?.recreate()
+                            }
+                        }
+                    },
+                    label = { Text(languageSelfNames.getValue(code)) },
+                )
+            }
+        }
+
+        Text(stringResource(R.string.profile_native), fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            nativeOptionsFor(settings.language).forEach { code ->
+                FilterChip(
+                    selected = settings.nativeLanguage == code,
+                    onClick = {
+                        if (settings.nativeLanguage != code) {
+                            scope.launch {
+                                container.settings.setNativeLanguage(code)
+                                // The interface language follows this choice, so the activity is rebuilt.
+                                context.findActivity()?.recreate()
+                            }
+                        }
+                    },
+                    label = { Text(languageSelfNames.getValue(code)) },
                 )
             }
         }

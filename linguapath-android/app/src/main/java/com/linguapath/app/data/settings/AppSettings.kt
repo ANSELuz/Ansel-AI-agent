@@ -3,6 +3,7 @@ package com.linguapath.app.data.settings
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -14,12 +15,17 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 data class Settings(
+    /** Language the learner studies: en, de or ru. */
     val language: String = "en",
     val targetCefr: String = "C2",
     val dailyGoalMinutes: Int = 15,
     val speechRate: Float = 0.9f,
     val tutorModel: String = DEFAULT_TUTOR_MODEL,
     val gems: Int = 0,
+    /** The learner's own language: uz or ru. Drives the interface and every explanation. */
+    val nativeLanguage: String = "uz",
+    /** False until the welcome screen has been completed once. */
+    val onboarded: Boolean = false,
 )
 
 /** Model used by the AI tutor. Change here if you want a different Claude model. */
@@ -34,6 +40,8 @@ class AppSettings(private val context: Context) {
         val speechRate = floatPreferencesKey("speech_rate")
         val tutorModel = stringPreferencesKey("tutor_model")
         val gems = intPreferencesKey("gems")
+        val nativeLanguage = stringPreferencesKey("native_language")
+        val onboarded = booleanPreferencesKey("onboarded")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { prefs ->
@@ -44,10 +52,27 @@ class AppSettings(private val context: Context) {
             speechRate = prefs[Keys.speechRate] ?: 0.9f,
             tutorModel = prefs[Keys.tutorModel] ?: DEFAULT_TUTOR_MODEL,
             gems = prefs[Keys.gems] ?: 0,
+            nativeLanguage = prefs[Keys.nativeLanguage] ?: "uz",
+            onboarded = prefs[Keys.onboarded] ?: false,
         )
     }
 
     suspend fun setLanguage(code: String) = context.dataStore.edit { it[Keys.language] = code }
+
+    /** First run: stores the learner's choices and marks the welcome screen as done. */
+    suspend fun completeOnboarding(learning: String, native: String) {
+        context.dataStore.edit {
+            it[Keys.language] = learning
+            it[Keys.nativeLanguage] = native
+            it[Keys.onboarded] = true
+        }
+        UiLanguage.store(context, native)
+    }
+
+    suspend fun setNativeLanguage(native: String) {
+        context.dataStore.edit { it[Keys.nativeLanguage] = native }
+        UiLanguage.store(context, native)
+    }
 
     suspend fun setTargetCefr(level: String) = context.dataStore.edit { it[Keys.targetCefr] = level }
 

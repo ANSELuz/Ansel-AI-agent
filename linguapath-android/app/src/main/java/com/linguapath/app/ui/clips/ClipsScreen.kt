@@ -89,8 +89,8 @@ fun ClipsScreen(
         .observeForLanguage(settings.language)
         .collectAsState(initial = emptyList())
     // Read the bundled list off the main thread; null means "still loading".
-    val catalog by produceState<CatalogLoad?>(initialValue = null, settings.language) {
-        value = CatalogLoad(withContext(Dispatchers.IO) { loadClipCatalog(context, settings.language) })
+    val catalog by produceState<CatalogLoad?>(initialValue = null, settings.language, settings.nativeLanguage) {
+        value = CatalogLoad(withContext(Dispatchers.IO) { loadClipCatalog(context, settings.language, settings.nativeLanguage) })
     }
     var practice by remember { mutableStateOf<PracticeItem?>(null) }
     var openTitle by remember { mutableStateOf<CatalogTitle?>(null) }

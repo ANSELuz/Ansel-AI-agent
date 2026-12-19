@@ -6,8 +6,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import com.linguapath.app.LinguaPathApp
 import com.linguapath.app.MainActivity
 import com.linguapath.app.data.settings.ApiKeyStore
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +32,21 @@ class AppSmokeTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     @Test
+    fun firstLaunchShowsTheWelcomeScreen() {
+        rule.waitForIdle()
+        // The button may sit below the fold on a small screen, so check that the welcome screen is composed.
+        assertEquals(1, rule.onAllNodes(hasText("Start learning")).fetchSemanticsNodes().size)
+    }
+
+    @Test
     fun everyBottomTabOpensWithoutCrashing() {
+        rule.waitForIdle()
+        // Finish the welcome screen the way its button does, but without rebuilding the activity.
+        val app = ApplicationProvider.getApplicationContext<Application>() as LinguaPathApp
+        runBlocking { app.container.settings.completeOnboarding("en", "uz") }
+        rule.waitUntil(timeoutMillis = 10_000) {
+            rule.onAllNodes(hasText("Learn") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+        }
         rule.waitForIdle()
         listOf("Learn", "Read", "Play", "AI Tutor", "Profile").forEach { label ->
             rule.onNode(hasText(label) and hasClickAction()).performClick()

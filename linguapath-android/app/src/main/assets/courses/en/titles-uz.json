@@ -1,0 +1,43 @@
+{
+  "levels": { "A1": "Boshlang‘ich", "A2": "Elementar", "B1": "O‘rta", "B2": "O‘rtadan yuqori", "C1": "Ilg‘or", "C2": "Mukammal" },
+  "units": {
+    "en-a1-u1": "Salomlashish va tanishuv",
+    "en-a1-u2": "Kundalik hayot",
+    "en-a2-u1": "Sayohat va joylar",
+    "en-a2-u2": "Xarid va ovqat",
+    "en-b1-u1": "Ish va kasb",
+    "en-b1-u2": "Texnologiya va jamiyat",
+    "en-b2-u1": "Fikrlar va munozara",
+    "en-b2-u2": "Salomatlik va turmush tarzi",
+    "en-c1-u1": "Ma’no nozikligi va uslub",
+    "en-c1-u2": "Madaniyat va media",
+    "en-c2-u1": "Nozik farqlar va aniqlik",
+    "en-c2-u2": "Nutqda mukammallik"
+  },
+  "lessons": {
+    "en-a1-u1-l1": "Salomlashish",
+    "en-a1-u1-l2": "Men haqimda",
+    "en-a1-u2-l1": "Oila",
+    "en-a1-u2-l2": "Kundalik tartib",
+    "en-a2-u1-l1": "Aeroportda",
+    "en-a2-u1-l2": "Mehmonxona va yo‘nalish",
+    "en-a2-u2-l1": "Kafeda",
+    "en-a2-u2-l2": "Xarid",
+    "en-b1-u1-l1": "Ish suhbati",
+    "en-b1-u1-l2": "Uchrashuvlar va xatlar",
+    "en-b1-u2-l1": "Texnologiyadan foydalanish",
+    "en-b1-u2-l2": "Atrof-muhit",
+    "en-b2-u1-l1": "Dalillar",
+    "en-b2-u1-l2": "Ishontirish",
+    "en-b2-u2-l1": "Shifokor qabulida",
+    "en-b2-u2-l2": "Odatlar",
+    "en-c1-u1-l1": "Rasmiy va norasmiy uslub",
+    "en-c1-u1-l2": "Kontekstdagi iboralar",
+    "en-c1-u2-l1": "Kino va hikoya",
+    "en-c1-u2-l2": "Munozara: jamiyat",
+    "en-c2-u1-l1": "Nozik so‘z boyligi",
+    "en-c2-u1-l2": "Shart mayli va inversiya",
+    "en-c2-u2-l1": "Argumentatsiya",
+    "en-c2-u2-l2": "Ona tili darajasidagi iboralar"
+  }
+}

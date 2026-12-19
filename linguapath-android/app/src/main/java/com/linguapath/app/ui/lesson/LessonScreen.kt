@@ -79,6 +79,7 @@ class LessonViewModel(
     private val container: AppContainer,
     private val language: String,
     private val lessonId: String,
+    private val nativeLanguage: String,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LessonUiState())
@@ -88,8 +89,8 @@ class LessonViewModel(
     init {
         viewModelScope.launch {
             try {
-                val course = container.courses.course(language)
-                val path = container.courses.learningPath(language)
+                val course = container.courses.course(language, nativeLanguage)
+                val path = container.courses.learningPath(language, nativeLanguage)
                 val ref = path.firstOrNull { it.lesson.id == lessonId }
                     ?: error("Lesson not found: $lessonId")
                 // Starting a lesson costs energy; the server decides and charges it.
@@ -167,11 +168,12 @@ fun LessonScreen(
     container: AppContainer,
     language: String,
     lessonId: String,
+    nativeLanguage: String,
     onExit: () -> Unit,
 ) {
     val viewModel: LessonViewModel = viewModel(
-        key = "lesson-$language-$lessonId",
-        factory = vmFactory { LessonViewModel(container, language, lessonId) },
+        key = "lesson-$language-$lessonId-$nativeLanguage",
+        factory = vmFactory { LessonViewModel(container, language, lessonId, nativeLanguage) },
     )
     val state by viewModel.state.collectAsState()
 

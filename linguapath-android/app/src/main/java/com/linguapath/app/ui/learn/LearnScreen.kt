@@ -77,7 +77,7 @@ class LearnViewModel(private val container: AppContainer) : ViewModel() {
                     container.progress.observeLessonProgress(language),
                     container.progress.observeStats(),
                 ) { progress, stats ->
-                    val path = runCatching { container.courses.learningPath(language) }
+                    val path = runCatching { container.courses.learningPath(language, settings.nativeLanguage) }
                         .getOrElse { error ->
                             return@combine LearnUiState(
                                 loading = false,

@@ -48,8 +48,8 @@ import com.linguapath.app.ui.theme.LinguaColors
 
 @Composable
 fun ReadScreen(container: AppContainer, settings: Settings) {
-    val stories by produceState<List<Story>?>(initialValue = null, settings.language) {
-        value = container.courses.stories(settings.language, null)
+    val stories by produceState<List<Story>?>(initialValue = null, settings.language, settings.nativeLanguage) {
+        value = container.courses.stories(settings.language, settings.nativeLanguage, null)
     }
     var openStory by remember { mutableStateOf<Story?>(null) }
     BackHandler(enabled = openStory != null) { openStory = null }

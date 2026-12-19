@@ -96,7 +96,7 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
             val reply = runCatching {
                 container.tutor.chat(
                     model = settings.tutorModel,
-                    system = TutorPrompts.system(languageName, settings.targetCefr),
+                    system = TutorPrompts.system(languageName, languageNameFor(settings.nativeLanguage), settings.targetCefr),
                     turns = turns,
                 )
             }

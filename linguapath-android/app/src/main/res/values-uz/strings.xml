@@ -168,4 +168,11 @@
     <string name="admin_err_session">Sessiya tugadi. Qayta kiring.</string>
     <string name="admin_err_network">Internet yo\'q. Qayta urinib ko\'ring.</string>
     <string name="admin_err_generic">Xatolik yuz berdi. Qayta urinib ko\'ring.</string>
+    <string name="onboarding_title">Learn Language’ga xush kelibsiz</string>
+    <string name="onboarding_subtitle">O‘rganmoqchi bo‘lgan tilingizni va o‘zingiz yaxshi biladigan tilni tanlang. Keyinroq Profil bo‘limida o‘zgartirishingiz mumkin.</string>
+    <string name="onboarding_learn">Men o‘rganmoqchiman</string>
+    <string name="onboarding_native">Mening tilim</string>
+    <string name="onboarding_native_hint">Ilova va tushuntirishlar shu tilda ko‘rsatiladi.</string>
+    <string name="onboarding_start">O‘rganishni boshlash</string>
+    <string name="profile_native">Mening tilim (ilova va tushuntirishlar)</string>
 </resources>

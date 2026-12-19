@@ -43,6 +43,7 @@ import com.linguapath.app.R
 import com.linguapath.app.data.db.VocabCardEntity
 import com.linguapath.app.data.model.Exercise
 import com.linguapath.app.data.model.Listen
+import com.linguapath.app.data.model.NativeLocalizer
 import com.linguapath.app.data.model.languageNameFor
 import com.linguapath.app.data.model.localeFor
 import com.linguapath.app.data.settings.Settings
@@ -240,7 +241,7 @@ private fun GradeButton(text: String, color: Color, modifier: Modifier, onClick:
 @Composable
 private fun DictationMode(container: AppContainer, settings: Settings) {
     val exercises by produceState<List<Exercise>?>(initialValue = null, settings.language) {
-        val path = container.courses.learningPath(settings.language)
+        val path = container.courses.learningPath(settings.language, settings.nativeLanguage)
         value = path.flatMap { ref -> ref.lesson.exercises.filterIsInstance<Listen>() }
             .shuffled()
             .take(12)
@@ -262,16 +263,20 @@ private fun AiPracticeMode(container: AppContainer, settings: Settings) {
     val hasKey = remember { container.tutor.hasKey() }
     val languageName = languageNameFor(settings.language)
 
-    LaunchedEffect(topic, settings.language, settings.targetCefr) {
+    LaunchedEffect(topic, settings.language, settings.nativeLanguage, settings.targetCefr) {
         if (!hasKey) return@LaunchedEffect
         exercises = null
         error = null
         runCatching {
-            container.tutor.generateExercises(
+            val generated = container.tutor.generateExercises(
                 model = settings.tutorModel,
                 language = languageName,
                 cefr = settings.targetCefr,
                 topic = topic,
+            )
+            NativeLocalizer.localizeInstructions(
+                generated,
+                container.courses.instructions(settings.language, settings.nativeLanguage),
             )
         }.onSuccess { exercises = it }
             .onFailure { error = it.message ?: "unknown error" }

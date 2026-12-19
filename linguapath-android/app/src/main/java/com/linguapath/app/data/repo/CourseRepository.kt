@@ -6,7 +6,10 @@ import com.linguapath.app.data.model.CourseMeta
 import com.linguapath.app.data.model.LessonDef
 import com.linguapath.app.data.model.LevelDef
 import com.linguapath.app.data.model.LinguaJson
+import com.linguapath.app.data.model.NativeLocalizer
+import com.linguapath.app.data.model.NativeOverlay
 import com.linguapath.app.data.model.Story
+import com.linguapath.app.data.model.TitleOverlay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -31,27 +34,58 @@ class CourseRepository(private val context: Context) {
     private val cache = mutableMapOf<String, CourseFile>()
     private val mutex = Mutex()
 
-    suspend fun course(language: String): CourseFile = mutex.withLock {
-        cache.getOrPut(language) {
-            withContext(Dispatchers.IO) { loadCourse(language) }
+    /**
+     * The course as the learner sees it: lessons, stories and titles written in their own
+     * language [native]. Progress keys stay the same for every own language.
+     */
+    suspend fun course(language: String, native: String): CourseFile = mutex.withLock {
+        cache.getOrPut("$language|$native") {
+            withContext(Dispatchers.IO) { loadLocalized(language, native) }
         }
     }
 
-    private fun loadCourse(language: String): CourseFile {
-        fun read(path: String): String =
-            context.assets.open("courses/$language/$path").bufferedReader().use { it.readText() }
+    /** English instruction text -> the learner's language, for exercises created at runtime. */
+    suspend fun instructions(language: String, native: String): Map<String, String> =
+        withContext(Dispatchers.IO) { readOverlay(language, native)?.instructions.orEmpty() }
 
-        val meta = LinguaJson.decodeFromString(CourseMeta.serializer(), read("meta.json"))
+    private fun loadLocalized(language: String, native: String): CourseFile {
+        val base = loadCourse(language)
+        val translated = readOverlay(language, native)?.let { NativeLocalizer.localizeCourse(base, it) } ?: base
+        return readTitles(language, native)?.let { NativeLocalizer.localizeTitles(translated, it) } ?: translated
+    }
+
+    private fun assetsIn(language: String): List<String> =
+        context.assets.list("courses/$language").orEmpty().toList()
+
+    private fun readAsset(path: String): String = context.assets.open(path).bufferedReader().use { it.readText() }
+
+    /** courses/<language>/native-<native>.json, or null when this pair has no translation file. */
+    private fun readOverlay(language: String, native: String): NativeOverlay? {
+        val name = "native-$native.json"
+        if (name !in assetsIn(language)) return null
+        return LinguaJson.decodeFromString(NativeOverlay.serializer(), readAsset("courses/$language/$name"))
+    }
+
+    /** courses/<language>/titles-<native>.json, or null when this pair has no title file. */
+    private fun readTitles(language: String, native: String): TitleOverlay? {
+        val name = "titles-$native.json"
+        if (name !in assetsIn(language)) return null
+        return LinguaJson.decodeFromString(TitleOverlay.serializer(), readAsset("courses/$language/$name"))
+    }
+
+    private fun loadCourse(language: String): CourseFile {
+        val files = assetsIn(language)
+        val meta = LinguaJson.decodeFromString(CourseMeta.serializer(), readAsset("courses/$language/meta.json"))
         val levels = CEFR_LEVELS.mapNotNull { cefr ->
             val file = "${cefr.lowercase()}.json"
-            if (file in context.assets.list("courses/$language").orEmpty()) {
-                LinguaJson.decodeFromString(LevelDef.serializer(), read(file))
+            if (file in files) {
+                LinguaJson.decodeFromString(LevelDef.serializer(), readAsset("courses/$language/$file"))
             } else {
                 null
             }
         }
-        val stories = if ("stories.json" in context.assets.list("courses/$language").orEmpty()) {
-            LinguaJson.decodeFromString(ListSerializer(Story.serializer()), read("stories.json"))
+        val stories = if ("stories.json" in files) {
+            LinguaJson.decodeFromString(ListSerializer(Story.serializer()), readAsset("courses/$language/stories.json"))
         } else {
             emptyList()
         }
@@ -69,8 +103,8 @@ class CourseRepository(private val context: Context) {
     }
 
     /** Every lesson of the course in learning order (A1 unit 1 lesson 1 ... C2). */
-    suspend fun learningPath(language: String): List<LessonRef> {
-        val course = course(language)
+    suspend fun learningPath(language: String, native: String): List<LessonRef> {
+        val course = course(language, native)
         val result = mutableListOf<LessonRef>()
         for ((levelIndex, level) in course.levels.withIndex()) {
             for (unit in level.units) {
@@ -112,6 +146,6 @@ class CourseRepository(private val context: Context) {
     fun nextLesson(path: List<LessonRef>, completedKeys: Set<String>): LessonRef? =
         path.firstOrNull { it.key !in completedKeys }
 
-    suspend fun stories(language: String, cefr: String?): List<Story> =
-        course(language).stories.filter { cefr == null || it.cefr == cefr }
+    suspend fun stories(language: String, native: String, cefr: String?): List<Story> =
+        course(language, native).stories.filter { cefr == null || it.cefr == cefr }
 }

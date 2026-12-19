@@ -1,0 +1,43 @@
+{
+  "levels": { "A1": "Boshlang‘ich", "A2": "Elementar", "B1": "O‘rta", "B2": "O‘rtadan yuqori", "C1": "Ilg‘or", "C2": "Mukammal" },
+  "units": {
+    "de-a1-u1": "Salomlashish va tanishuv",
+    "de-a1-u2": "Kundalik hayot",
+    "de-a2-u1": "Sayohat va joylar",
+    "de-a2-u2": "Xarid va ovqat",
+    "de-b1-u1": "Ish va kasb",
+    "de-b1-u2": "Texnologiya va atrof-muhit",
+    "de-b2-u1": "Fikrlar va munozara",
+    "de-b2-u2": "Salomatlik va odatlar",
+    "de-c1-u1": "Ma’no nozikligi va iboralar",
+    "de-c1-u2": "Madaniyat va jamiyat",
+    "de-c2-u1": "Nozik farqlar va aniqlik",
+    "de-c2-u2": "Nutq va iboralar"
+  },
+  "lessons": {
+    "de-a1-u1-l1": "Salomlashish",
+    "de-a1-u1-l2": "Men haqimda",
+    "de-a1-u2-l1": "Oila",
+    "de-a1-u2-l2": "Kundalik tartib",
+    "de-a2-u1-l1": "Aeroportda",
+    "de-a2-u1-l2": "Mehmonxona va yo‘nalish",
+    "de-a2-u2-l1": "Kafeda",
+    "de-a2-u2-l2": "Xarid",
+    "de-b1-u1-l1": "Ish suhbati",
+    "de-b1-u1-l2": "Uchrashuvlar va xatlar",
+    "de-b1-u2-l1": "Kundalik hayotda texnologiya",
+    "de-b1-u2-l2": "Atrof-muhit",
+    "de-b2-u1-l1": "Dalillar",
+    "de-b2-u1-l2": "Ishontirish",
+    "de-b2-u2-l1": "Shifokorda",
+    "de-b2-u2-l2": "Kundalik odatlar",
+    "de-c1-u1-l1": "Rasmiy va norasmiy uslub",
+    "de-c1-u1-l2": "Kontekstdagi iboralar",
+    "de-c1-u2-l1": "Kino va hikoya",
+    "de-c1-u2-l2": "Jamiyat",
+    "de-c2-u1-l1": "Aniq til",
+    "de-c2-u1-l2": "Shart mayli va inversiya",
+    "de-c2-u2-l1": "Argumentatsiya",
+    "de-c2-u2-l2": "Ona tili darajasidagi iboralar"
+  }
+}

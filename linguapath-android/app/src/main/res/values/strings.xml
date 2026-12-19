@@ -168,4 +168,12 @@
     <string name="admin_err_session">Your session ended. Sign in again.</string>
     <string name="admin_err_network">No connection. Try again.</string>
     <string name="admin_err_generic">Something went wrong. Try again.</string>
+
+    <string name="onboarding_title">Welcome to Learn Language</string>
+    <string name="onboarding_subtitle">Choose the language you want to learn and the language you know best. You can change this later in Profile.</string>
+    <string name="onboarding_learn">I want to learn</string>
+    <string name="onboarding_native">My language</string>
+    <string name="onboarding_native_hint">The app and explanations will be shown in this language.</string>
+    <string name="onboarding_start">Start learning</string>
+    <string name="profile_native">My language (app and explanations)</string>
 </resources>
