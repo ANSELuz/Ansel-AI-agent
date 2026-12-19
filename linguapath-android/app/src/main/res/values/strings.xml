@@ -75,6 +75,7 @@
     <string name="profile_daily_goal">Daily goal: %1$d min</string>
     <string name="profile_api_key">Anthropic API key (stored encrypted on this device)</string>
     <string name="profile_api_key_saved">Key saved</string>
+    <string name="profile_api_key_failed">Could not save the key on this device. Please try again.</string>
     <string name="profile_api_key_clear">Remove key</string>
     <string name="profile_progress_to_target">Progress to %1$s</string>
     <string name="profile_speech_rate">Speech speed</string>

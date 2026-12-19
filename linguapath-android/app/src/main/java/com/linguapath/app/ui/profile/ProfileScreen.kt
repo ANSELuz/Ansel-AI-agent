@@ -50,6 +50,7 @@ fun ProfileScreen(container: AppContainer, settings: Settings) {
     var rate by remember(settings.speechRate) { mutableFloatStateOf(settings.speechRate) }
     var targetProgress by remember { mutableFloatStateOf(0f) }
     var keyMessage by remember { mutableStateOf<String?>(null) }
+    val keyFailedText = stringResource(R.string.profile_api_key_failed)
 
     LaunchedEffect(settings.language, settings.targetCefr) {
         val path = container.courses.learningPath(settings.language)
@@ -138,10 +139,10 @@ fun ProfileScreen(container: AppContainer, settings: Settings) {
             enabled = apiKeyInput.isNotBlank(),
             color = LinguaColors.Green,
             onClick = {
-                container.apiKeys.save(apiKeyInput)
-                apiKeyInput = ""
-                keySaved = true
-                keyMessage = null
+                val saved = container.apiKeys.save(apiKeyInput)
+                keySaved = saved
+                keyMessage = if (saved) null else keyFailedText
+                if (saved) apiKeyInput = ""
             },
         )
         if (keySaved) {

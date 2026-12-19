@@ -75,6 +75,7 @@
     <string name="profile_daily_goal">Kunlik maqsad: %1$d daqiqa</string>
     <string name="profile_api_key">Anthropic API kaliti (qurilmada shifrlangan holda saqlanadi)</string>
     <string name="profile_api_key_saved">Kalit saqlandi</string>
+    <string name="profile_api_key_failed">Kalitni bu qurilmada saqlab bo\'lmadi. Qayta urinib ko\'ring.</string>
     <string name="profile_api_key_clear">Kalitni o\'chirish</string>
     <string name="profile_progress_to_target">%1$s darajasiga yo\'l</string>
     <string name="profile_speech_rate">Nutq tezligi</string>
