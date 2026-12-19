@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ShoterGame" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/game_black</item>
+        <item name="android:colorBackground">@color/game_black</item>
+    </style>
+
+    <style name="Theme.ShoterGame.Fullscreen" parent="Theme.ShoterGame">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>

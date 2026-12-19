@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="Shoter Game — Android uchun 3D jang o'yini">
+  <title>Shoter Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="c"></canvas>
+    <div id="dmg"></div>
+
+    <div id="hud" class="hide">
+      <div id="top">
+        <div class="team blue"><small>KO'K</small><b id="sBlue">0</b></div>
+        <div class="mid">
+          <div id="timer">0:00</div>
+          <div id="target"></div>
+          <div id="mapName"></div>
+        </div>
+        <div class="team red"><b id="sRed">0</b><small>QIZIL</small></div>
+      </div>
+
+      <div id="feed"></div>
+
+      <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><u></u></div>
+      <div id="hit"></div>
+      <div id="scope" class="hide"></div>
+      <div id="center" class="hide"></div>
+      <div id="board" class="hide"></div>
+
+      <div id="hp">
+        <div id="hpBar"><div id="hpFill"></div></div>
+        <span id="hpText">100</span>
+      </div>
+
+      <div id="bottom">
+        <div id="weap">
+          <span id="wname">AK-47</span>
+          <span class="ammo"><b id="ammo">30</b><small id="res">/ 150</small></span>
+        </div>
+        <div id="slots"></div>
+      </div>
+    </div>
+
+    <div id="touch" class="hide">
+      <div id="joy"><div id="joyBase"><div id="knob"></div></div></div>
+      <div id="look"></div>
+      <button class="btn-t fire" data-btn="fire">OTISH</button>
+      <button class="btn-t aim" data-btn="aim">ZOOM</button>
+      <button class="btn-t jump" data-btn="jump">SAKRA</button>
+      <button class="btn-t reload" data-btn="reload">O'QLASH</button>
+      <button class="btn-t weapon" data-btn="weapon">QUROL</button>
+      <button class="btn-t pause" data-btn="pause">II</button>
+    </div>
+
+    <div id="screen" class="hide"></div>
+    <div id="error" class="hide"></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

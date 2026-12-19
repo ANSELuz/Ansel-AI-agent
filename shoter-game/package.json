@@ -1,0 +1,16 @@
+{
+  "name": "shoter-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shoter Game - Android uchun 3D FPS o'yin (Three.js + WebView)",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=www/game.js",
+    "build:dev": "esbuild src/main.js --bundle --format=iife --target=es2019 --sourcemap --outfile=www/game.js"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  }
+}
