@@ -37,6 +37,7 @@ import com.linguapath.app.data.model.Exercise
 import com.linguapath.app.data.model.Speak
 import com.linguapath.app.data.model.Translate
 import com.linguapath.app.data.repo.EnergyGate
+import com.linguapath.app.data.model.LessonKind
 import com.linguapath.app.data.repo.LessonOutcome
 import com.linguapath.app.domain.Answer
 import com.linguapath.app.domain.Grading
@@ -60,6 +61,8 @@ data class LessonUiState(
     val language: String = "",
     val localeTag: String = "en-US",
     val lessonKey: String = "",
+    val kind: LessonKind = LessonKind.LESSON,
+    val passPercent: Int = 70,
     val exercises: List<Exercise> = emptyList(),
     val index: Int = 0,
     val draft: Answer? = null,
@@ -106,6 +109,8 @@ class LessonViewModel(
                     localeTag = course.locale,
                     lessonKey = ref.key,
                     exercises = ref.lesson.exercises,
+                    kind = ref.lesson.kind,
+                    passPercent = ref.lesson.passPercent,
                 )
             } catch (error: Exception) {
                 _state.value = LessonUiState(loading = false, error = error.message)
@@ -145,6 +150,8 @@ class LessonViewModel(
                 correct = s.correctCount,
                 total = s.exercises.size,
                 minutes = minutes,
+                kind = s.kind,
+                passPercent = s.passPercent,
             )
             _state.value = _state.value.copy(finished = true, outcome = outcome)
             viewModelScope.launch { container.leaderboard.syncAfterLesson() }
@@ -330,6 +337,7 @@ private fun FeedbackBar(
 
 @Composable
 private fun LessonFinished(outcome: LessonOutcome?, title: String, onExit: () -> Unit) {
+    val failed = outcome != null && !outcome.passed
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -338,7 +346,11 @@ private fun LessonFinished(outcome: LessonOutcome?, title: String, onExit: () ->
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            stringResource(R.string.lesson_done_title),
+            when {
+                failed -> stringResource(R.string.lesson_test_failed_title)
+                outcome?.isTest == true -> stringResource(R.string.lesson_test_passed_title)
+                else -> stringResource(R.string.lesson_done_title)
+            },
             fontWeight = FontWeight.ExtraBold,
             fontSize = 26.sp,
             color = LinguaColors.Ink,
@@ -348,6 +360,16 @@ private fun LessonFinished(outcome: LessonOutcome?, title: String, onExit: () ->
         Spacer(Modifier.height(24.dp))
         StarRow(stars = outcome?.stars ?: 0, size = 44)
         Spacer(Modifier.height(20.dp))
+        if (outcome != null && !outcome.passed) {
+            Text(
+                stringResource(R.string.lesson_test_failed_body, outcome.accuracy, outcome.passPercent),
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(36.dp))
+            PrimaryButton(text = stringResource(R.string.lesson_back_to_path), onClick = onExit, color = LinguaColors.Violet)
+            return@Column
+        }
         Text(
             stringResource(R.string.lesson_done_accuracy, outcome?.accuracy ?: 0),
             fontWeight = FontWeight.Bold,
@@ -355,6 +377,10 @@ private fun LessonFinished(outcome: LessonOutcome?, title: String, onExit: () ->
         )
         Spacer(Modifier.height(6.dp))
         Text("+${outcome?.xp ?: 0} XP   +${outcome?.gems ?: 0} ⬢", color = LinguaColors.Gold, fontWeight = FontWeight.Bold)
+        if (outcome?.isExam == true) {
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.lesson_level_unlocked), color = LinguaColors.GreenDark, fontWeight = FontWeight.Bold)
+        }
         Spacer(Modifier.height(36.dp))
         PrimaryButton(text = stringResource(R.string.lesson_finish), onClick = onExit, color = LinguaColors.Green)
     }

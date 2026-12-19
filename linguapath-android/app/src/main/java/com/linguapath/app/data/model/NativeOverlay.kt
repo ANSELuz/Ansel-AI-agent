@@ -63,6 +63,7 @@ object NativeLocalizer {
                 units = level.units.map { unit ->
                     unit.copy(lessons = unit.lessons.map { lesson -> localizeLesson(lesson, overlay) })
                 },
+                exam = level.exam?.let { localizeLesson(it, overlay) },
             )
         },
         stories = course.stories.map { story -> localizeStory(story, overlay) },
@@ -72,6 +73,7 @@ object NativeLocalizer {
         levels = course.levels.map { level ->
             level.copy(
                 title = titles.levels[level.cefr] ?: level.title,
+                exam = level.exam?.let { exam -> exam.copy(title = titles.lessons[exam.id] ?: exam.title) },
                 units = level.units.map { unit ->
                     unit.copy(
                         title = titles.units[unit.id] ?: unit.title,

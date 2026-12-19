@@ -4,68 +4,1419 @@
   "units": [
     {
       "id": "de-b2-u1",
-      "title": "Opinions and debate",
-      "theme": "ideas",
+      "title": "Economy and money",
+      "theme": "economy",
       "lessons": [
         {
           "id": "de-b2-u1-l1",
-          "title": "Arguments",
+          "title": "Money matters",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Trotz ___ Müdigkeit beendete sie den Marathon.", "options": ["der", "die", "den"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Ularning dalillari ishonarli emas, chunki ma'lumotlar yetarli emas.", "accepted": ["Ihre Argumente sind nicht überzeugend, weil die Daten nicht ausreichen", "Ihre Argumente sind nicht überzeugend, denn die Datenlage ist unzureichend"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["wurde", "das Thema", "intensiv", "diskutiert"], "answer": "das Thema wurde intensiv diskutiert" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Einerseits spart Technik Zeit, andererseits erzeugt sie neuen Druck.", "translation": "Bir tomondan, texnologiya vaqt tejaydi; ikkinchi tomondan, yangi bosim yaratadi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Inflation ist in diesem Jahr deutlich ___.",
+              "options": [
+                "Garten",
+                "Brötchen",
+                "gestiegen"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ko‘p oilalar bugun xarajatlarini aniq nazorat qilishga majbur.",
+              "accepted": [
+                "Viele Familien müssen heute ihre Ausgaben genau kontrollieren."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "die",
+                "Kredit",
+                "steigen,",
+                "ein",
+                "Wenn",
+                "Zinsen",
+                "wird",
+                "teurer."
+              ],
+              "answer": "Wenn die Zinsen steigen, wird ein Kredit teurer."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Nachfrage nach Elektroautos ist in den letzten Jahren stark gewachsen.",
+              "accepted": [
+                "Die Nachfrage nach Elektroautos ist in den letzten Jahren stark gewachsen."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Obwohl das Gehalt gestiegen ist, sparen viele Menschen kaum etwas.",
+              "translation": "Maosh oshgan bo‘lsa-da, ko‘p odamlar deyarli pul tejamaydi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Wirtschaft",
+                  "right": "iqtisodiyot"
+                },
+                {
+                  "left": "die Inflation",
+                  "right": "inflyatsiya"
+                },
+                {
+                  "left": "das Einkommen",
+                  "right": "daromad"
+                },
+                {
+                  "left": "die Steuer",
+                  "right": "soliq"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-b2-u1-l2",
-          "title": "Persuasion",
+          "title": "Prices and markets",
           "exercises": [
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "überzeugen", "right": "ishontirmoq" },
-              { "left": "zögerlich", "right": "ikkilanuvchan" },
-              { "left": "Kompromiss", "right": "kelishuv" },
-              { "left": "zugeben", "right": "tan olmoq" }
-            ] },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Ich wünschte, du ___ mir früher davon erzählt.", "options": ["hättest", "hast", "würdest"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Obwohl der Plan riskant schien, stimmte das Team zu.", "accepted": ["Obwohl der Plan riskant schien, stimmte das Team zu"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Der Chef ___, die Entscheidung nach dem Protest zu überdenken.", "options": ["wurde gezwungen", "zwang", "hat Zwang"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Regierung hat die Steuern für kleine Unternehmen ___.",
+              "options": [
+                "Lampe",
+                "gesenkt",
+                "Hund"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Shaharda uy-joy taklifi yetarli emas.",
+              "accepted": [
+                "Das Angebot an Wohnungen reicht in der Stadt nicht aus."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "sollte",
+                "Einkommens",
+                "einen",
+                "des",
+                "Seite",
+                "Teil",
+                "Man",
+                "die",
+                "legen.",
+                "regelmäßig",
+                "auf"
+              ],
+              "answer": "Man sollte einen Teil des Einkommens regelmäßig auf die Seite legen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Wirtschaft wächst, aber die Arbeitslosigkeit bleibt hoch.",
+              "accepted": [
+                "Die Wirtschaft wächst, aber die Arbeitslosigkeit bleibt hoch."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ich hätte gern gewusst, welche Steuer man bei Gewinnen zahlen muss.",
+              "translation": "Foydadan qanday soliq to‘lanishini bilmoqchi edim."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Kredit",
+                  "right": "kredit"
+                },
+                {
+                  "left": "sparen",
+                  "right": "tejamoq"
+                },
+                {
+                  "left": "die Nachfrage",
+                  "right": "talab"
+                },
+                {
+                  "left": "das Angebot",
+                  "right": "taklif"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-b2-u1-cp",
+          "title": "Check: Economy and money",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Foiz stavkalari oshsa, kredit qimmatlashadi.",
+              "accepted": [
+                "Wenn die Zinsen steigen, wird ein Kredit teurer."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Das ___ an Wohnungen reicht in der Stadt nicht aus.",
+              "options": [
+                "Angebot",
+                "Garten",
+                "Musik"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Jahr",
+                "diesem",
+                "gestiegen.",
+                "Die",
+                "ist",
+                "in",
+                "Inflation",
+                "deutlich"
+              ],
+              "answer": "Die Inflation ist in diesem Jahr deutlich gestiegen."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Man sollte einen Teil des Einkommens regelmäßig auf die Seite legen.",
+              "translation": "Daromadning bir qismini muntazam ravishda jamg‘arib qo‘yish kerak."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ich hätte gern gewusst, welche Steuer man bei Gewinnen zahlen muss.",
+              "accepted": [
+                "Ich hätte gern gewusst, welche Steuer man bei Gewinnen zahlen muss."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Wirtschaft",
+                  "right": "iqtisodiyot"
+                },
+                {
+                  "left": "das Einkommen",
+                  "right": "daromad"
+                },
+                {
+                  "left": "der Kredit",
+                  "right": "kredit"
+                },
+                {
+                  "left": "sparen",
+                  "right": "tejamoq"
+                },
+                {
+                  "left": "die Nachfrage",
+                  "right": "talab"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "de-b2-u2",
-      "title": "Health and habits",
-      "theme": "health",
+      "title": "Technology and digital life",
+      "theme": "technology",
       "lessons": [
         {
           "id": "de-b2-u2-l1",
-          "title": "At the doctor's",
+          "title": "Digital tools",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Du solltest den Arzt ___, wenn die Schmerzen schlimmer werden.", "options": ["aufsuchen", "aufsuchst", "aufgesucht"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Shifokor menga kuniga ikki marta dori ichishni tavsiya qildi.", "accepted": ["Der Arzt hat mir empfohlen, zweimal täglich das Medikament zu nehmen", "Der Arzt riet mir, das Medikament zweimal am Tag einzunehmen"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Ich habe seit etwa zwei Wochen Kopfschmerzen.", "translation": "Taxminan ikki haftadan beri bosh og'rig'i bezovta qilyapti." },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "Symptom", "right": "belgi" },
-              { "left": "Diagnose", "right": "tashxis" },
-              { "left": "Rezept", "right": "retsept" },
-              { "left": "Genesung", "right": "tiklanish" }
-            ] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Du solltest dein Passwort regelmäßig ___.",
+              "options": [
+                "Garten",
+                "ändern",
+                "Brötchen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Fayl kecha serverga yuklangan.",
+              "accepted": [
+                "Die Datei wurde gestern auf den Server hochgeladen."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "App",
+                "Ohne",
+                "Verbindung",
+                "kann",
+                "nicht",
+                "man",
+                "stabile",
+                "diese",
+                "nutzen.",
+                "eine"
+              ],
+              "answer": "Ohne eine stabile Verbindung kann man diese App nicht nutzen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Viele Nutzer laden die neue Version sofort herunter.",
+              "accepted": [
+                "Viele Nutzer laden die neue Version sofort herunter."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Software ist leider schon ziemlich veraltet.",
+              "translation": "Bu dasturiy ta’minot afsuski ancha eskirgan."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Software",
+                  "right": "dasturiy ta’minot"
+                },
+                {
+                  "left": "das Passwort",
+                  "right": "parol"
+                },
+                {
+                  "left": "herunterladen",
+                  "right": "yuklab olmoq"
+                },
+                {
+                  "left": "der Datenschutz",
+                  "right": "maxfiylik"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-b2-u2-l2",
-          "title": "Daily habits",
+          "title": "Online safety",
           "exercises": [
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Regelmäßiger Sport ___ deine Stimmung deutlich verbessern.", "options": ["kann", "könnte haben", "muss von"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Schlaf ist sowohl für die körperliche als auch für die geistige Gesundheit wichtig.", "accepted": ["Schlaf ist sowohl für die körperliche als auch für die geistige Gesundheit wichtig"] },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Der Brief ___ gestern geschrieben.", "options": ["wurde", "ist", "hat"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Men har kuni sport bilan shug'ullanishni odatga aylantirganman.", "accepted": ["Ich habe es mir zur Gewohnheit gemacht, jeden Tag Sport zu treiben", "Ich habe mir angewöhnt, jeden Tag Sport zu machen"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Kleine Veränderungen im Alltag können auf lange Sicht einen großen Unterschied machen.", "translation": "Kundalik odatlardagi kichik o'zgarishlar uzoq muddatda katta farq qiladi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Du musst deine Daten ___, bevor du das Gerät zurückgibst.",
+              "options": [
+                "sichern",
+                "Hund",
+                "Tisch"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ijtimoiy tarmoqlardagi maxfiylik ko‘pincha past baholanadi.",
+              "accepted": [
+                "Der Datenschutz in sozialen Netzwerken wird oft unterschätzt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "zuerst",
+                "prüfe",
+                "bekommst,",
+                "eine",
+                "Benachrichtigung",
+                "Absender.",
+                "den",
+                "du",
+                "Wenn"
+              ],
+              "answer": "Wenn du eine Benachrichtigung bekommst, prüfe zuerst den Absender."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die App speichert Ihre Fotos automatisch in der Cloud.",
+              "accepted": [
+                "Die App speichert Ihre Fotos automatisch in der Cloud."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Es wäre besser gewesen, die Sicherheitseinstellungen früher zu prüfen.",
+              "translation": "Xavfsizlik sozlamalarini oldinroq tekshirganimiz ma’qul bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "speichern",
+                  "right": "saqlamoq"
+                },
+                {
+                  "left": "die Verbindung",
+                  "right": "ulanish"
+                },
+                {
+                  "left": "veraltet",
+                  "right": "eskirgan"
+                },
+                {
+                  "left": "die Benachrichtigung",
+                  "right": "xabarnoma"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-b2-u2-cp",
+          "title": "Check: Technology and digital life",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Barqaror ulanishsiz bu ilovadan foydalanib bo‘lmaydi.",
+              "accepted": [
+                "Ohne eine stabile Verbindung kann man diese App nicht nutzen."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Der Datenschutz in sozialen Netzwerken wird oft ___.",
+              "options": [
+                "Musik",
+                "Garten",
+                "unterschätzt"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "dein",
+                "ändern.",
+                "solltest",
+                "Passwort",
+                "Du",
+                "regelmäßig"
+              ],
+              "answer": "Du solltest dein Passwort regelmäßig ändern."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wenn du eine Benachrichtigung bekommst, prüfe zuerst den Absender.",
+              "translation": "Xabarnoma kelganda, avval jo‘natuvchini tekshiring."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Es wäre besser gewesen, die Sicherheitseinstellungen früher zu prüfen.",
+              "accepted": [
+                "Es wäre besser gewesen, die Sicherheitseinstellungen früher zu prüfen."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Software",
+                  "right": "dasturiy ta’minot"
+                },
+                {
+                  "left": "herunterladen",
+                  "right": "yuklab olmoq"
+                },
+                {
+                  "left": "speichern",
+                  "right": "saqlamoq"
+                },
+                {
+                  "left": "die Verbindung",
+                  "right": "ulanish"
+                },
+                {
+                  "left": "veraltet",
+                  "right": "eskirgan"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-b2-u3",
+      "title": "Society and politics",
+      "theme": "society",
+      "lessons": [
+        {
+          "id": "de-b2-u3-l1",
+          "title": "Society and rights",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "In einer ___ hat jede Person das Recht, ihre Meinung zu äußern.",
+              "options": [
+                "Brötchen",
+                "Garten",
+                "Demokratie"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ko‘plab munozaralarga qaramay, partiyalar kelishuvga erisha olmadi.",
+              "accepted": [
+                "Trotz vieler Debatten konnten die Parteien keinen Kompromiss finden."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Frauen",
+                "wichtiges",
+                "ist",
+                "Männern",
+                "Ziel.",
+                "und",
+                "Gleichberechtigung",
+                "ein",
+                "von",
+                "Die"
+              ],
+              "answer": "Die Gleichberechtigung von Männern und Frauen ist ein wichtiges Ziel."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Bei der Wahl haben über siebzig Prozent der Bürger abgestimmt.",
+              "accepted": [
+                "Bei der Wahl haben über siebzig Prozent der Bürger abgestimmt."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Regierung wurde nach der Wahl neu gebildet.",
+              "translation": "Saylovdan keyin hukumat qayta tuzildi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Gesellschaft",
+                  "right": "jamiyat"
+                },
+                {
+                  "left": "das Recht",
+                  "right": "huquq"
+                },
+                {
+                  "left": "die Demokratie",
+                  "right": "demokratiya"
+                },
+                {
+                  "left": "wählen",
+                  "right": "saylamoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b2-u3-l2",
+          "title": "Elections and debates",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Man muss die Freiheit der Presse ___, auch wenn Kritik unbequem ist.",
+              "options": [
+                "Tisch",
+                "schützen",
+                "Musik"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Deputatlar bugun yangi qonun haqida muhokama qilmoqdalar.",
+              "accepted": [
+                "Die Abgeordneten diskutieren heute über ein neues Gesetz."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Bildung",
+                "ist",
+                "kaum",
+                "Teilnahme",
+                "Ohne",
+                "Gesellschaft",
+                "möglich.",
+                "echte",
+                "eine",
+                "an",
+                "der"
+              ],
+              "answer": "Ohne Bildung ist eine echte Teilnahme an der Gesellschaft kaum möglich."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Demonstranten forderten mehr Mitsprache bei wichtigen Entscheidungen.",
+              "accepted": [
+                "Die Demonstranten forderten mehr Mitsprache bei wichtigen Entscheidungen."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hätten die Wähler das Programm genau gelesen, wären sie vielleicht anders entschieden.",
+              "translation": "Agar saylovchilar dasturni diqqat bilan o‘qiganlarida, ehtimol boshqacha qaror qilishardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Meinungsfreiheit",
+                  "right": "fikr erkinligi"
+                },
+                {
+                  "left": "die Debatte",
+                  "right": "munozara"
+                },
+                {
+                  "left": "der Kompromiss",
+                  "right": "kelishuv"
+                },
+                {
+                  "left": "die Gleichberechtigung",
+                  "right": "tenglik"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b2-u3-cp",
+          "title": "Check: Society and politics",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Erkaklar va ayollarning tengligi muhim maqsaddir.",
+              "accepted": [
+                "Die Gleichberechtigung von Männern und Frauen ist ein wichtiges Ziel."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Abgeordneten diskutieren heute über ein neues ___.",
+              "options": [
+                "Garten",
+                "Gesetz",
+                "Brötchen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "zu",
+                "jede",
+                "Recht,",
+                "Meinung",
+                "das",
+                "Demokratie",
+                "ihre",
+                "In",
+                "äußern.",
+                "Person",
+                "hat",
+                "einer"
+              ],
+              "answer": "In einer Demokratie hat jede Person das Recht, ihre Meinung zu äußern."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ohne Bildung ist eine echte Teilnahme an der Gesellschaft kaum möglich.",
+              "translation": "Ta’limsiz jamiyat hayotida haqiqiy ishtirok etish deyarli mumkin emas."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Hätten die Wähler das Programm genau gelesen, wären sie vielleicht anders entschieden.",
+              "accepted": [
+                "Hätten die Wähler das Programm genau gelesen, wären sie vielleicht anders entschieden."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Gesellschaft",
+                  "right": "jamiyat"
+                },
+                {
+                  "left": "die Demokratie",
+                  "right": "demokratiya"
+                },
+                {
+                  "left": "die Meinungsfreiheit",
+                  "right": "fikr erkinligi"
+                },
+                {
+                  "left": "die Debatte",
+                  "right": "munozara"
+                },
+                {
+                  "left": "der Kompromiss",
+                  "right": "kelishuv"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-b2-u4",
+      "title": "Science and research",
+      "theme": "science",
+      "lessons": [
+        {
+          "id": "de-b2-u4-l1",
+          "title": "Research methods",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Forscher haben das Experiment dreimal ___.",
+              "options": [
+                "Brötchen",
+                "Garten",
+                "wiederholt"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Gipoteza hozircha aniq isbotlanmadi.",
+              "accepted": [
+                "Die Hypothese konnte bisher nicht eindeutig bewiesen werden."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "glaubwürdig.",
+                "Ergebnisse",
+                "nicht",
+                "wären",
+                "Ohne",
+                "diese",
+                "Messungen",
+                "genaue"
+              ],
+              "answer": "Ohne genaue Messungen wären diese Ergebnisse nicht glaubwürdig."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Entdeckung des Penicillins veränderte die Medizin grundlegend.",
+              "accepted": [
+                "Die Entdeckung des Penicillins veränderte die Medizin grundlegend."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Forschung wird von der Universität und einer Firma finanziert.",
+              "translation": "Tadqiqot universitet va kompaniya tomonidan moliyalashtiriladi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Forschung",
+                  "right": "tadqiqot"
+                },
+                {
+                  "left": "das Experiment",
+                  "right": "tajriba"
+                },
+                {
+                  "left": "die Hypothese",
+                  "right": "gipoteza"
+                },
+                {
+                  "left": "beweisen",
+                  "right": "isbotlamoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b2-u4-l2",
+          "title": "Discoveries",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Der Wissenschaftler hat seine Methode in einer Fachzeitschrift ___.",
+              "options": [
+                "Fenster",
+                "Tisch",
+                "veröffentlicht"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Natija kutilmagan bo‘ldi, garchi hech kim bunga umid qilmagan bo‘lsa ham.",
+              "accepted": [
+                "Das Ergebnis war überraschend, obwohl niemand damit gerechnet hatte."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "die",
+                "müssen",
+                "des",
+                "Sie",
+                "während",
+                "Wassers",
+                "des",
+                "Versuchs",
+                "genau",
+                "Temperatur",
+                "messen."
+              ],
+              "answer": "Sie müssen die Temperatur des Wassers während des Versuchs genau messen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Studie stützt sich auf Daten aus den letzten zehn Jahren.",
+              "accepted": [
+                "Die Studie stützt sich auf Daten aus den letzten zehn Jahren."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hätte man früher geforscht, hätte man die Gefahr vielleicht erkannt.",
+              "translation": "Agar oldinroq tadqiqot qilinganida, xavfni ehtimol aniqlash mumkin bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Entdeckung",
+                  "right": "kashfiyot"
+                },
+                {
+                  "left": "die Methode",
+                  "right": "usul"
+                },
+                {
+                  "left": "messen",
+                  "right": "o‘lchamoq"
+                },
+                {
+                  "left": "das Ergebnis",
+                  "right": "natija"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b2-u4-cp",
+          "title": "Check: Science and research",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Aniq o‘lchovlarsiz bu natijalar ishonchli bo‘lmas edi.",
+              "accepted": [
+                "Ohne genaue Messungen wären diese Ergebnisse nicht glaubwürdig."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Das Ergebnis war ___, obwohl niemand damit gerechnet hatte.",
+              "options": [
+                "überraschend",
+                "Brötchen",
+                "Garten"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Forscher",
+                "Die",
+                "dreimal",
+                "wiederholt.",
+                "haben",
+                "das",
+                "Experiment"
+              ],
+              "answer": "Die Forscher haben das Experiment dreimal wiederholt."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Sie müssen die Temperatur des Wassers während des Versuchs genau messen.",
+              "translation": "Tajriba davomida suvning haroratini aniq o‘lchashingiz kerak."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Hätte man früher geforscht, hätte man die Gefahr vielleicht erkannt.",
+              "accepted": [
+                "Hätte man früher geforscht, hätte man die Gefahr vielleicht erkannt."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Forschung",
+                  "right": "tadqiqot"
+                },
+                {
+                  "left": "die Hypothese",
+                  "right": "gipoteza"
+                },
+                {
+                  "left": "die Entdeckung",
+                  "right": "kashfiyot"
+                },
+                {
+                  "left": "die Methode",
+                  "right": "usul"
+                },
+                {
+                  "left": "messen",
+                  "right": "o‘lchamoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-b2-u5",
+      "title": "Communication and relationships",
+      "theme": "communication",
+      "lessons": [
+        {
+          "id": "de-b2-u5-l1",
+          "title": "Expressing opinions",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich habe den ___, dass du mir nicht zuhörst.",
+              "options": [
+                "Garten",
+                "Eindruck",
+                "Brötchen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Biz kecha uy ishlari haqida janjallashdik.",
+              "accepted": [
+                "Wir haben uns gestern über die Hausarbeit gestritten."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "bereit",
+                "hat",
+                "nicht",
+                "verzeihen.",
+                "zu",
+                "aber",
+                "sie",
+                "Er",
+                "ihr",
+                "sich",
+                "war",
+                "entschuldigt,",
+                "noch",
+                "bei"
+              ],
+              "answer": "Er hat sich bei ihr entschuldigt, aber sie war noch nicht bereit zu verzeihen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Eine gute Beziehung braucht vor allem Vertrauen und Ehrlichkeit.",
+              "accepted": [
+                "Eine gute Beziehung braucht vor allem Vertrauen und Ehrlichkeit."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Könntest du bitte etwas verständlicher erklären, was du meinst?",
+              "translation": "Iltimos, nima demoqchi ekaningizni biroz tushunarliroq tushuntirib bera olasizmi?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Eindruck",
+                  "right": "taassurot"
+                },
+                {
+                  "left": "streiten",
+                  "right": "janjallashmoq"
+                },
+                {
+                  "left": "sich entschuldigen",
+                  "right": "uzr so‘ramoq"
+                },
+                {
+                  "left": "die Beziehung",
+                  "right": "munosabat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b2-u5-l2",
+          "title": "Conflicts and apologies",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Man sollte im Streit immer ___ auf die Gefühle des anderen nehmen.",
+              "options": [
+                "Tisch",
+                "Rücksicht",
+                "Hund"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Biz ochiq gaplashganimizdan beri do‘stligimiz yana samimiy bo‘ldi.",
+              "accepted": [
+                "Seitdem wir uns ausgesprochen haben, ist unsere Freundschaft wieder ehrlich."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "wirklich",
+                "sicher,",
+                "Ich",
+                "ob",
+                "verstanden",
+                "hat.",
+                "Situation",
+                "bin",
+                "nicht",
+                "er",
+                "die"
+              ],
+              "answer": "Ich bin nicht sicher, ob er die Situation wirklich verstanden hat."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Es fällt mir schwer, mich zu entschuldigen, wenn ich mich im Unrecht fühle.",
+              "accepted": [
+                "Es fällt mir schwer, mich zu entschuldigen, wenn ich mich im Unrecht fühle."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wenn du dich früher entschuldigt hättest, wäre der Streit nicht so eskaliert.",
+              "translation": "Agar sen oldinroq uzr so‘raganingda, janjal bunchalik kuchaymagan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "vertrauen",
+                  "right": "ishonmoq"
+                },
+                {
+                  "left": "verständlich",
+                  "right": "tushunarli"
+                },
+                {
+                  "left": "die Rücksicht",
+                  "right": "e’tibor"
+                },
+                {
+                  "left": "ehrlich",
+                  "right": "samimiy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b2-u5-cp",
+          "title": "Check: Communication and relationships",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "U undan uzr so‘radi, lekin qiz hali kechirishga tayyor emas edi.",
+              "accepted": [
+                "Er hat sich bei ihr entschuldigt, aber sie war noch nicht bereit zu verzeihen."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Seitdem wir uns ausgesprochen haben, ist unsere Freundschaft wieder ___.",
+              "options": [
+                "ehrlich",
+                "Brötchen",
+                "Garten"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "dass",
+                "nicht",
+                "mir",
+                "Eindruck,",
+                "Ich",
+                "zuhörst.",
+                "du",
+                "habe",
+                "den"
+              ],
+              "answer": "Ich habe den Eindruck, dass du mir nicht zuhörst."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ich bin nicht sicher, ob er die Situation wirklich verstanden hat.",
+              "translation": "Men uning vaziyatni haqiqatan tushunganiga ishonchim komil emas."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wenn du dich früher entschuldigt hättest, wäre der Streit nicht so eskaliert.",
+              "accepted": [
+                "Wenn du dich früher entschuldigt hättest, wäre der Streit nicht so eskaliert."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Eindruck",
+                  "right": "taassurot"
+                },
+                {
+                  "left": "sich entschuldigen",
+                  "right": "uzr so‘ramoq"
+                },
+                {
+                  "left": "vertrauen",
+                  "right": "ishonmoq"
+                },
+                {
+                  "left": "verständlich",
+                  "right": "tushunarli"
+                },
+                {
+                  "left": "die Rücksicht",
+                  "right": "e’tibor"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "de-b2-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Die Inflation ist in diesem Jahr deutlich ___.",
+        "options": [
+          "gestiegen",
+          "Brötchen",
+          "Garten"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "den",
+          "Elektroautos",
+          "gewachsen.",
+          "Jahren",
+          "stark",
+          "ist",
+          "letzten",
+          "nach",
+          "in",
+          "Die",
+          "Nachfrage"
+        ],
+        "answer": "Die Nachfrage nach Elektroautos ist in den letzten Jahren stark gewachsen."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Das Angebot an Wohnungen reicht in der Stadt nicht aus.",
+        "accepted": [
+          "Das Angebot an Wohnungen reicht in der Stadt nicht aus."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Barqaror ulanishsiz bu ilovadan foydalanib bo‘lmaydi.",
+        "accepted": [
+          "Ohne eine stabile Verbindung kann man diese App nicht nutzen."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Du musst deine Daten sichern, bevor du das Gerät zurückgibst.",
+        "translation": "Qurilmani qaytarishdan oldin ma’lumotlaringizni zaxiralashingiz kerak."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "das Passwort",
+            "right": "parol"
+          },
+          {
+            "left": "herunterladen",
+            "right": "yuklab olmoq"
+          },
+          {
+            "left": "der Datenschutz",
+            "right": "maxfiylik"
+          },
+          {
+            "left": "speichern",
+            "right": "saqlamoq"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Wahl",
+          "Regierung",
+          "wurde",
+          "nach",
+          "der",
+          "neu",
+          "Die",
+          "gebildet."
+        ],
+        "answer": "Die Regierung wurde nach der Wahl neu gebildet."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Ohne Bildung ist eine echte Teilnahme an der Gesellschaft kaum möglich.",
+        "accepted": [
+          "Ohne Bildung ist eine echte Teilnahme an der Gesellschaft kaum möglich."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "In einer ___ hat jede Person das Recht, ihre Meinung zu äußern.",
+        "options": [
+          "Demokratie",
+          "Garten",
+          "Brötchen"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Das Ergebnis war überraschend, obwohl niemand damit gerechnet hatte.",
+        "translation": "Natija kutilmagan bo‘ldi, garchi hech kim bunga umid qilmagan bo‘lsa ham."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "beweisen",
+            "right": "isbotlamoq"
+          },
+          {
+            "left": "die Entdeckung",
+            "right": "kashfiyot"
+          },
+          {
+            "left": "die Methode",
+            "right": "usul"
+          },
+          {
+            "left": "messen",
+            "right": "o‘lchamoq"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Aniq o‘lchovlarsiz bu natijalar ishonchli bo‘lmas edi.",
+        "accepted": [
+          "Ohne genaue Messungen wären diese Ergebnisse nicht glaubwürdig."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Es fällt mir schwer, mich zu entschuldigen, wenn ich mich im Unrecht fühle.",
+        "accepted": [
+          "Es fällt mir schwer, mich zu entschuldigen, wenn ich mich im Unrecht fühle."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Wir haben uns gestern über die Hausarbeit ___.",
+        "options": [
+          "Tisch",
+          "gestritten",
+          "Musik"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "du",
+          "du",
+          "verständlicher",
+          "meinst?",
+          "etwas",
+          "erklären,",
+          "Könntest",
+          "was",
+          "bitte"
+        ],
+        "answer": "Könntest du bitte etwas verständlicher erklären, was du meinst?"
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

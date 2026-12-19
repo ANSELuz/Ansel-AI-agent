@@ -4,71 +4,1396 @@
   "units": [
     {
       "id": "ru-c1-u1",
-      "title": "Nuances of meaning",
-      "theme": "nuance",
+      "title": "Globalization and trade",
+      "theme": "globalization",
       "lessons": [
         {
           "id": "ru-c1-u1-l1",
-          "title": "Subtle meaning",
+          "title": "Global markets",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Его ответ был ___ уклончивым, и никто не понял, что он имел в виду.", "options": ["намеренно", "намеренный", "намерение"], "answer": 0 },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Он говорил спокойно, но его ___ лица выдавало раздражение.", "options": ["выражение", "выражения", "выражению"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men uning gapida yashirin ma'no borligini sezdim.", "accepted": ["Я почувствовал, что в его словах есть скрытый смысл", "Я почувствовал скрытый смысл в его словах", "Я почувствовал, что в его словах скрыт подтекст"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["словах", "намёк", "в", "его", "Я", "понял"], "answer": "Я понял намёк в его словах" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Смысл этой фразы зависит от интонации.", "translation": "Bu iboraning ma'nosi intonatsiyaga bog'liq." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Глобализация заметно ___ взаимозависимость экономик.",
+              "options": [
+                "усилила",
+                "Кошка",
+                "Окно"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Kichik va yirik kompaniyalar ham kuchayib borayotgan raqobatni his qilmoqda.",
+              "accepted": [
+                "Как малые, так и крупные компании ощущают растущую конкуренцию."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "предприятия",
+                "поставил",
+                "положение.",
+                "Импорт",
+                "трудное",
+                "в",
+                "товаров",
+                "дешёвых",
+                "некоторые"
+              ],
+              "answer": "Импорт дешёвых товаров поставил некоторые предприятия в трудное положение."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Чем сильнее рынки связаны между собой, тем уязвимее они для кризисов.",
+              "accepted": [
+                "Чем сильнее рынки связаны между собой, тем уязвимее они для кризисов."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Новое торговое соглашение должно постепенно снизить пошлины.",
+              "translation": "Yangi savdo shartnomasi bojxona to‘lovlarini bosqichma-bosqich kamaytirishi kerak."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "глобализация",
+                  "right": "globallashuv"
+                },
+                {
+                  "left": "торговое соглашение",
+                  "right": "savdo shartnomasi"
+                },
+                {
+                  "left": "зависимость",
+                  "right": "qaramlik"
+                },
+                {
+                  "left": "закрепляться",
+                  "right": "o‘rnashmoq"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-c1-u1-l2",
-          "title": "Formal writing",
+          "title": "Dependence and competition",
           "exercises": [
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "безусловно", "right": "albatta" },
-              { "left": "тем не менее", "right": "shunga qaramay" },
-              { "left": "следовательно", "right": "demak" },
-              { "left": "в частности", "right": "xususan" }
-            ] },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "___ многочисленных попыток, проблема так и не была решена.", "options": ["Несмотря на", "Благодаря", "Из-за"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men ushbu masalani batafsil o'rganishni taklif qilaman.", "accepted": ["Я предлагаю подробно изучить этот вопрос", "Я предлагаю детально изучить этот вопрос", "Я предлагаю тщательно изучить эту проблему"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Документ необходимо оформить ___ образом.", "options": ["надлежащим", "надлежащий", "надлежащей"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Таким образом, данные подтверждают нашу гипотезу.", "translation": "Shunday qilib, ma'lumotlar bizning gipotezamizni tasdiqlaydi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Компания, которая хочет ___ на мировом рынке, должна оставаться гибкой.",
+              "options": [
+                "Сад",
+                "закрепиться",
+                "Окно"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Barqaror ishlab chiqarish iste’molchilar uchun tobora muhim ahamiyat kasb etmoqda.",
+              "accepted": [
+                "Устойчивое производство у потребителей становится всё важнее."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "справиться",
+                "в",
+                "экономика",
+                "одиночку.",
+                "с",
+                "не",
+                "политика,",
+                "ни",
+                "Ни",
+                "могут",
+                "последствиями"
+              ],
+              "answer": "Ни политика, ни экономика не могут справиться с последствиями в одиночку."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "В прошлом году экспорт станков был значительно увеличен.",
+              "accepted": [
+                "В прошлом году экспорт станков был значительно увеличен."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы правительство действовало раньше, ущерб, вероятно, был бы меньше.",
+              "translation": "Agar hukumat oldinroq harakat qilganida, zararlar ehtimol kamroq bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "конкуренция",
+                  "right": "raqobat"
+                },
+                {
+                  "left": "импорт",
+                  "right": "import"
+                },
+                {
+                  "left": "экспорт",
+                  "right": "eksport"
+                },
+                {
+                  "left": "устойчивый",
+                  "right": "barqaror"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-c1-u1-cp",
+          "title": "Check: Globalization and trade",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Arzon mahsulotlar importi ba’zi korxonalarni qiyin ahvolga solib qo‘ydi.",
+              "accepted": [
+                "Импорт дешёвых товаров поставил некоторые предприятия в трудное положение."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ производство у потребителей становится всё важнее.",
+              "options": [
+                "Собака",
+                "Хлеб",
+                "Устойчивое"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "экономик.",
+                "взаимозависимость",
+                "усилила",
+                "заметно",
+                "Глобализация"
+              ],
+              "answer": "Глобализация заметно усилила взаимозависимость экономик."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ни политика, ни экономика не могут справиться с последствиями в одиночку.",
+              "translation": "Na siyosat, na iqtisodiyot oqibatlarni yakka o‘zi hal qila oladi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы правительство действовало раньше, ущерб, вероятно, был бы меньше.",
+              "accepted": [
+                "Если бы правительство действовало раньше, ущерб, вероятно, был бы меньше."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "глобализация",
+                  "right": "globallashuv"
+                },
+                {
+                  "left": "зависимость",
+                  "right": "qaramlik"
+                },
+                {
+                  "left": "конкуренция",
+                  "right": "raqobat"
+                },
+                {
+                  "left": "импорт",
+                  "right": "import"
+                },
+                {
+                  "left": "экспорт",
+                  "right": "eksport"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "ru-c1-u2",
-      "title": "Culture and media",
-      "theme": "culture",
+      "title": "Law and justice",
+      "theme": "law",
       "lessons": [
         {
           "id": "ru-c1-u2-l1",
-          "title": "Media and news",
+          "title": "Rights and duties",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Газета ___ статью о новом законе.", "options": ["опубликовала", "опубликовал", "опубликовали"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Новости распространяются быстрее, чем их успевают проверить.", "accepted": ["Новости распространяются быстрее, чем их успевают проверить"] },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "источник", "right": "manba" },
-              { "left": "достоверный", "right": "ishonchli" },
-              { "left": "сенсация", "right": "sensatsiya" },
-              { "left": "фейк", "right": "soxta xabar" }
-            ] },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu xabarning manbasini tekshirmasdan ishonmayman.", "accepted": ["Я не поверю этой новости, пока не проверю источник", "Я не верю этой новости, пока не проверю источник", "Я не буду верить этой новости, не проверив источник"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Средства массовой информации должны быть независимыми и объективными.", "translation": "Ommaviy axborot vositalari mustaqil va xolis bo'lishi kerak." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Приговор был ___ судом после долгого разбирательства.",
+              "options": [
+                "Окно",
+                "Кошка",
+                "объявлен"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ayblanuvchining o‘zi tanlagan advokatga himoyani topshirish huquqi bor.",
+              "accepted": [
+                "Обвиняемый имеет право поручить защиту адвокату по своему выбору."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "недель.",
+                "в",
+                "приговор",
+                "течение",
+                "можно",
+                "На",
+                "четырёх",
+                "апелляцию",
+                "подать"
+              ],
+              "answer": "На приговор можно подать апелляцию в течение четырёх недель."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Свидетеля попросили подробно описать события.",
+              "accepted": [
+                "Свидетеля попросили подробно описать события."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Каждый гражданин обязан соблюдать действующие законы.",
+              "translation": "Har bir fuqaro amaldagi qonunlarni hurmat qilishi shart."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "закон",
+                  "right": "qonun"
+                },
+                {
+                  "left": "постановление",
+                  "right": "farmon"
+                },
+                {
+                  "left": "судья",
+                  "right": "sudya"
+                },
+                {
+                  "left": "приговор",
+                  "right": "hukm"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-c1-u2-l2",
-          "title": "Idioms in context",
+          "title": "Courts and verdicts",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Он умеет ___ острые углы, когда разговор становится напряжённым.", "options": ["обходить", "обходи", "обходят"], "answer": 0 },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Он весь день ___ баклуши, никому не помогая.", "options": ["бил", "бьёт", "бьют"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["воде", "в", "рыба", "как", "себя", "чувствовал", "Он"], "answer": "Он чувствовал себя как рыба в воде" },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Sabr va mehnat hamma narsani yengadi.", "accepted": ["Терпение и труд всё перетрут", "Терпение и труд всё превозмогут"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Он человек, который всегда говорит без обиняков.", "translation": "U doim gapni ochiq-oydin aytadigan odam." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ обвиняемого предполагается до тех пор, пока его вина не доказана.",
+              "options": [
+                "Невиновность",
+                "Собака",
+                "Сад"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Yangi farmon shaxsiy ma’lumotlar himoyasini yaxshilashi kerak.",
+              "accepted": [
+                "Новое постановление должно улучшить защиту персональных данных."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "дело",
+                "вышестоящий",
+                "передал",
+                "Судья",
+                "суд.",
+                "в"
+              ],
+              "answer": "Судья передал дело в вышестоящий суд."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Суд отклонил иск, поскольку доказательств было недостаточно.",
+              "accepted": [
+                "Суд отклонил иск, поскольку доказательств было недостаточно."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы свидетелей допросили раньше, дело, возможно, закончилось бы иначе.",
+              "translation": "Agar guvohlar oldinroq so‘roq qilinganida, ish ehtimol boshqacha tugagan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "апелляция",
+                  "right": "apellyatsiya"
+                },
+                {
+                  "left": "обязанный",
+                  "right": "majburiyatli"
+                },
+                {
+                  "left": "свидетель",
+                  "right": "guvoh"
+                },
+                {
+                  "left": "невиновность",
+                  "right": "aybsizlik"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-c1-u2-cp",
+          "title": "Check: Law and justice",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Hukmga to‘rt hafta ichida apellyatsiya berish mumkin.",
+              "accepted": [
+                "На приговор можно подать апелляцию в течение четырёх недель."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Новое ___ должно улучшить защиту персональных данных.",
+              "options": [
+                "постановление",
+                "Лампа",
+                "Хлеб"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "судом",
+                "объявлен",
+                "Приговор",
+                "разбирательства.",
+                "долгого",
+                "был",
+                "после"
+              ],
+              "answer": "Приговор был объявлен судом после долгого разбирательства."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Судья передал дело в вышестоящий суд.",
+              "translation": "Sudya ishni yuqori sudga yubordi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы свидетелей допросили раньше, дело, возможно, закончилось бы иначе.",
+              "accepted": [
+                "Если бы свидетелей допросили раньше, дело, возможно, закончилось бы иначе."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "закон",
+                  "right": "qonun"
+                },
+                {
+                  "left": "судья",
+                  "right": "sudya"
+                },
+                {
+                  "left": "апелляция",
+                  "right": "apellyatsiya"
+                },
+                {
+                  "left": "обязанный",
+                  "right": "majburiyatli"
+                },
+                {
+                  "left": "свидетель",
+                  "right": "guvoh"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-c1-u3",
+      "title": "Literature and art",
+      "theme": "arts",
+      "lessons": [
+        {
+          "id": "ru-c1-u3-l1",
+          "title": "Literature",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Этот роман считается ___ русской литературы XX века.",
+              "options": [
+                "Кошка",
+                "шедевром",
+                "Окно"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Muallif bosiq uslub qo‘llaydi, shu tufayli zo‘ravonlik yanada ta’sirli ko‘rinadi.",
+              "accepted": [
+                "Автор использует сдержанный стиль, благодаря которому насилие выглядит ещё более пронзительным."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "критики",
+                "памяти.",
+                "символ",
+                "мотив",
+                "как",
+                "воды",
+                "толкуют",
+                "Многие"
+              ],
+              "answer": "Многие критики толкуют мотив воды как символ памяти."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Эпоха экспрессионизма глубоко повлияла на лирику.",
+              "accepted": [
+                "Эпоха экспрессионизма глубоко повлияла на лирику."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Повесть перевели на несколько языков, и её читают по всему миру.",
+              "translation": "Hikoya bir necha tilga tarjima qilindi va butun dunyoda o‘qilmoqda."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "повесть",
+                  "right": "hikoya"
+                },
+                {
+                  "left": "лирика",
+                  "right": "lirika"
+                },
+                {
+                  "left": "стиль",
+                  "right": "uslub"
+                },
+                {
+                  "left": "интерпретировать",
+                  "right": "talqin qilmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c1-u3-l2",
+          "title": "Art and interpretation",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Стихи поэта пронизаны глубокой ___.",
+              "options": [
+                "меланхолией",
+                "Собака",
+                "Музыка"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Tarixiy kontekstsiz bu asarni tushunish qiyin.",
+              "accepted": [
+                "Без исторического контекста это произведение трудно понять."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "смелой.",
+                "выставку,",
+                "похвалила",
+                "которой",
+                "необычайно",
+                "Искусствовед",
+                "была",
+                "концепция"
+              ],
+              "answer": "Искусствовед похвалила выставку, концепция которой была необычайно смелой."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Эта картина считается вершиной живописи своей эпохи.",
+              "accepted": [
+                "Эта картина считается вершиной живописи своей эпохи."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы поэт выразил свои мысли яснее, стихотворение было бы доступнее.",
+              "translation": "Agar shoir fikrlarini aniqroq ifodalaganida, she’r yanada tushunarli bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "мотив",
+                  "right": "motiv"
+                },
+                {
+                  "left": "формировать",
+                  "right": "shakllantirmoq"
+                },
+                {
+                  "left": "эпоха",
+                  "right": "davr"
+                },
+                {
+                  "left": "шедевр",
+                  "right": "shoh asar"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c1-u3-cp",
+          "title": "Check: Literature and art",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ko‘plab tanqidchilar suv motivini xotira ramzi sifatida talqin qiladi.",
+              "accepted": [
+                "Многие критики толкуют мотив воды как символ памяти."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Без исторического ___ это произведение трудно понять.",
+              "options": [
+                "контекста",
+                "Хлеб",
+                "Лампа"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "роман",
+                "русской",
+                "шедевром",
+                "века.",
+                "литературы",
+                "XX",
+                "Этот",
+                "считается"
+              ],
+              "answer": "Этот роман считается шедевром русской литературы XX века."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Искусствовед похвалила выставку, концепция которой была необычайно смелой.",
+              "translation": "San’atshunos ko‘rgazmani maqtadi, uning konsepsiyasi g‘ayrioddiy jasur edi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы поэт выразил свои мысли яснее, стихотворение было бы доступнее.",
+              "accepted": [
+                "Если бы поэт выразил свои мысли яснее, стихотворение было бы доступнее."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "повесть",
+                  "right": "hikoya"
+                },
+                {
+                  "left": "стиль",
+                  "right": "uslub"
+                },
+                {
+                  "left": "мотив",
+                  "right": "motiv"
+                },
+                {
+                  "left": "формировать",
+                  "right": "shakllantirmoq"
+                },
+                {
+                  "left": "эпоха",
+                  "right": "davr"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-c1-u4",
+      "title": "Work and leadership",
+      "theme": "leadership",
+      "lessons": [
+        {
+          "id": "ru-c1-u4-l1",
+          "title": "Leadership",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Хороший руководитель ___ задачи, не теряя контроля.",
+              "options": [
+                "делегирует",
+                "Сад",
+                "Хлеб"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Muzokaralar kech tungacha davom etdi, shundan keyin tomonlar kelishib oldi.",
+              "accepted": [
+                "Переговоры продолжались до поздней ночи, прежде чем стороны договорились."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "получают",
+                "связь.",
+                "регулярно",
+                "конструктивную",
+                "работают",
+                "увлечённее,",
+                "если",
+                "Сотрудники",
+                "обратную"
+              ],
+              "answer": "Сотрудники работают увлечённее, если регулярно получают конструктивную обратную связь."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Успех проекта во многом зависел от стратегии.",
+              "accepted": [
+                "Успех проекта во многом зависел от стратегии."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Чёткая стратегия задаёт всей команде общее направление.",
+              "translation": "Aniq strategiya butun jamoaga umumiy yo‘nalish beradi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "руководство",
+                  "right": "rahbariyat"
+                },
+                {
+                  "left": "переговоры",
+                  "right": "muzokara"
+                },
+                {
+                  "left": "делегировать",
+                  "right": "vazifalarni topshirmoq"
+                },
+                {
+                  "left": "мотивация",
+                  "right": "motivatsiya"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c1-u4-l2",
+          "title": "Negotiation",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ сотрудников снижается, когда решения принимаются непрозрачно.",
+              "options": [
+                "Собака",
+                "Лампа",
+                "Мотивация"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Rahbariyat xodimlarga o‘zlarining gapi tinglanayotganini his qildirishi kerak.",
+              "accepted": [
+                "Руководство должно дать сотрудникам почувствовать, что их слушают."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "любая",
+                "поздно",
+                "или",
+                "Без",
+                "рано",
+                "команда",
+                "распадается.",
+                "цели",
+                "общей"
+              ],
+              "answer": "Без общей цели любая команда рано или поздно распадается."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Предложение после долгих обсуждений было принято единогласно.",
+              "accepted": [
+                "Предложение после долгих обсуждений было принято единогласно."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Начни мы переговоры раньше, вероятно, пришли бы к лучшему результату.",
+              "translation": "Agar muzokarani oldinroq boshlaganimizda, ehtimol yaxshiroq natijaga erishgan bo‘lardik."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "успех",
+                  "right": "muvaffaqiyat"
+                },
+                {
+                  "left": "стратегия",
+                  "right": "strategiya"
+                },
+                {
+                  "left": "решающий",
+                  "right": "hal qiluvchi"
+                },
+                {
+                  "left": "обратная связь",
+                  "right": "fikr-mulohaza"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c1-u4-cp",
+          "title": "Check: Work and leadership",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Xodimlar muntazam konstruktiv fikr-mulohaza olsalar, ko‘proq ishtiyoq bilan ishlaydi.",
+              "accepted": [
+                "Сотрудники работают увлечённее, если регулярно получают конструктивную обратную связь."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ должно дать сотрудникам почувствовать, что их слушают.",
+              "options": [
+                "Руководство",
+                "Хлеб",
+                "Окно"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Хороший",
+                "не",
+                "делегирует",
+                "руководитель",
+                "задачи,",
+                "теряя",
+                "контроля."
+              ],
+              "answer": "Хороший руководитель делегирует задачи, не теряя контроля."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Без общей цели любая команда рано или поздно распадается.",
+              "translation": "Umumiy maqsadsiz har qanday jamoa vaqt o‘tishi bilan parchalanadi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Начни мы переговоры раньше, вероятно, пришли бы к лучшему результату.",
+              "accepted": [
+                "Начни мы переговоры раньше, вероятно, пришли бы к лучшему результату."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "руководство",
+                  "right": "rahbariyat"
+                },
+                {
+                  "left": "делегировать",
+                  "right": "vazifalarni topshirmoq"
+                },
+                {
+                  "left": "успех",
+                  "right": "muvaffaqiyat"
+                },
+                {
+                  "left": "стратегия",
+                  "right": "strategiya"
+                },
+                {
+                  "left": "решающий",
+                  "right": "hal qiluvchi"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-c1-u5",
+      "title": "Ethics and responsibility",
+      "theme": "ethics",
+      "lessons": [
+        {
+          "id": "ru-c1-u5-l1",
+          "title": "Moral questions",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Вопрос о том, ответственно ли используется технология, сегодня ___.",
+              "options": [
+                "Окно",
+                "Кошка",
+                "спорен"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ma’lumotlardan mas’uliyat bilan foydalanish barcha ishtirokchilarning shaxsiy hayotini himoya qiladi.",
+              "accepted": [
+                "Ответственное обращение с данными защищает личную жизнь всех участников."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "в",
+                "морали.",
+                "спрашивают,",
+                "философы",
+                "Многие",
+                "чём",
+                "основа"
+              ],
+              "answer": "Многие философы спрашивают, в чём основа морали."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Совесть велит поступать правильно, даже когда никто не видит.",
+              "accepted": [
+                "Совесть велит поступать правильно, даже когда никто не видит."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Справедливость требует, чтобы все люди были равны перед законом.",
+              "translation": "Adolat barcha odamlarni qonun oldida teng ko‘rishni talab qiladi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "этика",
+                  "right": "etika"
+                },
+                {
+                  "left": "совесть",
+                  "right": "vijdon"
+                },
+                {
+                  "left": "ответственный",
+                  "right": "mas’uliyatli"
+                },
+                {
+                  "left": "справедливость",
+                  "right": "adolat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c1-u5-l2",
+          "title": "Responsibility",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Наш ___ — поддерживать самых уязвимых членов общества.",
+              "options": [
+                "Собака",
+                "долг",
+                "Стол"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Xolislik yo‘qligi haqidagi ayblov sud tomonidan rad etildi.",
+              "accepted": [
+                "Обвинение в предвзятости было отклонено судом."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "решениях",
+                "тщательно",
+                "последствия.",
+                "сложных",
+                "нужно",
+                "взвешивать",
+                "В"
+              ],
+              "answer": "В сложных решениях нужно тщательно взвешивать последствия."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Этические вопросы редко удаётся решить простым ответом.",
+              "accepted": [
+                "Этические вопросы редко удаётся решить простым ответом."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы последствия были известны заранее, решили бы иначе.",
+              "translation": "Agar oqibatlar oldindan ma’lum bo‘lganida, boshqacha qaror qilingan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "спорный",
+                  "right": "bahsli"
+                },
+                {
+                  "left": "долг",
+                  "right": "burch"
+                },
+                {
+                  "left": "упрёк",
+                  "right": "ayblov"
+                },
+                {
+                  "left": "взвешивать",
+                  "right": "tarozida tortmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c1-u5-cp",
+          "title": "Check: Ethics and responsibility",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ko‘plab faylasuflar axloqning asosi nimada ekanini so‘raydi.",
+              "accepted": [
+                "Многие философы спрашивают, в чём основа морали."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ в предвзятости было отклонено судом.",
+              "options": [
+                "Музыка",
+                "Лампа",
+                "Обвинение"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "том,",
+                "о",
+                "Вопрос",
+                "ответственно",
+                "технология,",
+                "сегодня",
+                "спорен.",
+                "ли",
+                "используется"
+              ],
+              "answer": "Вопрос о том, ответственно ли используется технология, сегодня спорен."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "В сложных решениях нужно тщательно взвешивать последствия.",
+              "translation": "Qiyin qarorlarda oqibatlarni puxta tarozida tortish kerak."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы последствия были известны заранее, решили бы иначе.",
+              "accepted": [
+                "Если бы последствия были известны заранее, решили бы иначе."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "этика",
+                  "right": "etika"
+                },
+                {
+                  "left": "ответственный",
+                  "right": "mas’uliyatli"
+                },
+                {
+                  "left": "спорный",
+                  "right": "bahsli"
+                },
+                {
+                  "left": "долг",
+                  "right": "burch"
+                },
+                {
+                  "left": "упрёк",
+                  "right": "ayblov"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "ru-c1-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Глобализация заметно ___ взаимозависимость экономик.",
+        "options": [
+          "усилила",
+          "Окно",
+          "Кошка"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "между",
+          "они",
+          "уязвимее",
+          "Чем",
+          "кризисов.",
+          "для",
+          "сильнее",
+          "тем",
+          "собой,",
+          "связаны",
+          "рынки"
+        ],
+        "answer": "Чем сильнее рынки связаны между собой, тем уязвимее они для кризисов."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Устойчивое производство у потребителей становится всё важнее.",
+        "accepted": [
+          "Устойчивое производство у потребителей становится всё важнее."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Hukmga to‘rt hafta ichida apellyatsiya berish mumkin.",
+        "accepted": [
+          "На приговор можно подать апелляцию в течение четырёх недель."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Невиновность обвиняемого предполагается до тех пор, пока его вина не доказана.",
+        "translation": "Ayblanuvchining aybi isbotlanmaguncha, uning aybsizligi tan olinadi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "постановление",
+            "right": "farmon"
+          },
+          {
+            "left": "судья",
+            "right": "sudya"
+          },
+          {
+            "left": "приговор",
+            "right": "hukm"
+          },
+          {
+            "left": "апелляция",
+            "right": "apellyatsiya"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "по",
+          "несколько",
+          "читают",
+          "Повесть",
+          "на",
+          "языков,",
+          "и",
+          "её",
+          "перевели",
+          "всему",
+          "миру."
+        ],
+        "answer": "Повесть перевели на несколько языков, и её читают по всему миру."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Искусствовед похвалила выставку, концепция которой была необычайно смелой.",
+        "accepted": [
+          "Искусствовед похвалила выставку, концепция которой была необычайно смелой."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Этот роман считается ___ русской литературы XX века.",
+        "options": [
+          "Кошка",
+          "шедевром",
+          "Окно"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Руководство должно дать сотрудникам почувствовать, что их слушают.",
+        "translation": "Rahbariyat xodimlarga o‘zlarining gapi tinglanayotganini his qildirishi kerak."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "мотивация",
+            "right": "motivatsiya"
+          },
+          {
+            "left": "успех",
+            "right": "muvaffaqiyat"
+          },
+          {
+            "left": "стратегия",
+            "right": "strategiya"
+          },
+          {
+            "left": "решающий",
+            "right": "hal qiluvchi"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Xodimlar muntazam konstruktiv fikr-mulohaza olsalar, ko‘proq ishtiyoq bilan ishlaydi.",
+        "accepted": [
+          "Сотрудники работают увлечённее, если регулярно получают конструктивную обратную связь."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Этические вопросы редко удаётся решить простым ответом.",
+        "accepted": [
+          "Этические вопросы редко удаётся решить простым ответом."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "___ обращение с данными защищает личную жизнь всех участников.",
+        "options": [
+          "Стол",
+          "Ответственное",
+          "Музыка"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "законом.",
+          "требует,",
+          "все",
+          "люди",
+          "перед",
+          "чтобы",
+          "были",
+          "равны",
+          "Справедливость"
+        ],
+        "answer": "Справедливость требует, чтобы все люди были равны перед законом."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

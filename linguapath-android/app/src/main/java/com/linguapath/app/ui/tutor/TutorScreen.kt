@@ -31,12 +31,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,9 +49,9 @@ import androidx.compose.ui.unit.sp
 import com.linguapath.app.AppContainer
 import com.linguapath.app.R
 import com.linguapath.app.ai.ChatTurn
+import com.linguapath.app.ai.TutorException
 import com.linguapath.app.ai.TutorPrompts
 import com.linguapath.app.data.model.languageNameFor
-import com.linguapath.app.data.repo.EnergyGate
 import com.linguapath.app.data.settings.Settings
 import com.linguapath.app.ui.components.EmptyState
 import com.linguapath.app.ui.components.Mascot
@@ -85,9 +85,13 @@ private val tutorTopics = listOf(
 
 private val heroTint = Color(0xFFEDE8FF)
 
-private fun gateMessage(context: Context, gate: EnergyGate): String = when (gate) {
-    is EnergyGate.NoEnergy -> context.getString(R.string.energy_no_energy, gate.energy, gate.cost)
-    else -> context.getString(R.string.energy_offline)
+private fun errorText(context: Context, error: Throwable): String {
+    val tutorError = error as? TutorException
+    return when (tutorError?.code) {
+        "not_enough_energy" -> context.getString(R.string.energy_no_energy, tutorError.energy, tutorError.cost)
+        "unavailable" -> context.getString(R.string.tutor_unavailable)
+        else -> "⚠ ${error.message ?: "Unknown error"}"
+    }
 }
 
 private fun topicPrompt(topic: TutorTopic, languageName: String): String =
@@ -101,7 +105,7 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
     var input by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val hasKey = remember { container.tutor.hasKey() }
+    val available = remember { container.tutor.available() }
     val languageName = languageNameFor(settings.language)
     val energy by container.economy.state.collectAsState(initial = null)
     // The home screen (plan and topics) shows until a conversation starts.
@@ -118,14 +122,8 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
         input = ""
         busy = true
         scope.launch {
-            // Each message costs energy; the server decides and charges it.
-            val gate = container.economy.spendAiMessage()
-            if (gate !is EnergyGate.Allowed) {
-                messages += Bubble(fromUser = false, text = gateMessage(context, gate))
-                busy = false
-                return@launch
-            }
             val turns = messages.map { ChatTurn(if (it.fromUser) "user" else "assistant", it.text) }
+            // The backend checks and charges the energy for each message, so nothing is charged here.
             val reply = runCatching {
                 container.tutor.chat(
                     model = settings.tutorModel,
@@ -133,10 +131,8 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
                     turns = turns,
                 )
             }
-            messages += Bubble(
-                fromUser = false,
-                text = reply.getOrElse { "⚠ ${it.message ?: "Unknown error"}" },
-            )
+            messages += Bubble(fromUser = false, text = reply.getOrElse { errorText(context, it) })
+            runCatching { container.economy.refresh() }
             busy = false
         }
     }
@@ -152,7 +148,7 @@ fun TutorScreen(container: AppContainer, settings: Settings) {
         }
 
         when {
-            !hasKey -> EmptyState(stringResource(R.string.tutor_no_key))
+            !available -> EmptyState(stringResource(R.string.tutor_unavailable))
             inChat -> {
                 Row(
                     modifier = Modifier

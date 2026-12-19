@@ -4,76 +4,1421 @@
   "units": [
     {
       "id": "en-c2-u1",
-      "title": "Subtlety and precision",
-      "theme": "precision",
+      "title": "Rhetoric and persuasion",
+      "theme": "rhetoric",
       "lessons": [
         {
           "id": "en-c2-u1-l1",
-          "title": "Nuanced vocabulary",
+          "title": "Persuasive speech",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the best word", "prompt": "The senator's remarks were deliberately ___, leaving the press to interpret them.", "options": ["equivocal", "unequivocal", "candid"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "ephemeral", "right": "o'tkinchi" },
-              { "left": "lucid", "right": "aniq" },
-              { "left": "tenacious", "right": "qat'iyatli" },
-              { "left": "pragmatic", "right": "amaliy" }
-            ] },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Uning yozuvlari nihoyatda ravshan, ammo chuqur falsafiy mazmunga ega.", "accepted": ["His writing is extremely lucid yet profoundly philosophical", "His writing is remarkably clear but philosophically profound"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The evidence was so ___ that the jury reached a verdict within an hour.", "options": ["compelling", "compelled", "compulsion"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Her argument was meticulous, yet its conclusions were, in a sense, foregone.", "translation": "Uning dalili puxta edi, ammo xulosalari bir ma'noda oldindan belgilangan edi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Her ___ speech swayed the entire audience.",
+              "options": [
+                "eloquent",
+                "eleven",
+                "elastic"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Siyosatchi faktlarga emas, ritorikaga tayandi.",
+              "accepted": [
+                "The politician relied on rhetoric rather than facts."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "that",
+                "sway",
+                "argument",
+                "it",
+                "opinion.",
+                "so",
+                "was",
+                "public",
+                "began",
+                "to",
+                "Her",
+                "compelling"
+              ],
+              "answer": "Her argument was so compelling that it began to sway public opinion."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "He opened his speech with a brief anecdote about his childhood.",
+              "accepted": [
+                "He opened his speech with a brief anecdote about his childhood."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Calling traffic a ‘river of steel’ is a vivid metaphor.",
+              "translation": "Yo‘lni ‘po‘latdan daryo’ deb atash — yorqin metafora."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "eloquent",
+                  "right": "notiq"
+                },
+                {
+                  "left": "rhetoric",
+                  "right": "ritorika"
+                },
+                {
+                  "left": "sway",
+                  "right": "ta’sir o‘tkazmoq"
+                },
+                {
+                  "left": "anecdote",
+                  "right": "hikoya"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "en-c2-u1-l2",
-          "title": "Subjunctive and inversion",
+          "title": "Figures of speech",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "It is imperative that every member ___ the confidentiality agreement.", "options": ["sign", "signs", "signed"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["severe", "was", "the storm", "So", "that", "the town", "was evacuated"], "answer": "So severe was the storm that the town was evacuated" },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Were it not for her intervention, the project would have collapsed.", "accepted": ["Were it not for her intervention, the project would have collapsed"] },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Agar siz bu yerda bo'lganingizda, biz muammoni allaqachon hal qilgan bo'lardik.", "accepted": ["Had you been here, we would have already solved the problem", "If you had been here, we would have solved the problem already"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Not until the final round ___ the true winner revealed.", "options": ["was", "were", "is"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Saying you have a million things to do is ___.",
+              "options": [
+                "hypothesis",
+                "hyperbole",
+                "hyena"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Ochig‘ini aytsam, menimcha, reja ishlamaydi.",
+              "accepted": [
+                "To be candid, I think the plan will not work."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "the",
+                "point.",
+                "they",
+                "Although",
+                "were",
+                "concede",
+                "angry,",
+                "the",
+                "critics",
+                "to",
+                "had"
+              ],
+              "answer": "Although the critics were angry, they had to concede the point."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The lecture was delivered with remarkable eloquence and wit.",
+              "accepted": [
+                "The lecture was delivered with remarkable eloquence and wit."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Rhetorical questions are used to make a point rather than to get an answer.",
+              "translation": "Ritorik savollar javob olish uchun emas, fikrni ta’kidlash uchun ishlatiladi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "metaphor",
+                  "right": "metafora"
+                },
+                {
+                  "left": "hyperbole",
+                  "right": "mubolag‘a"
+                },
+                {
+                  "left": "candid",
+                  "right": "samimiy"
+                },
+                {
+                  "left": "concede",
+                  "right": "tan olmoq"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "en-c2-u1-cp",
+          "title": "Check: Rhetoric and persuasion",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Uning dalillari shunchalik ishontiruvchi ediki, jamoatchilik fikriga ta’sir qila boshladi.",
+              "accepted": [
+                "Her argument was so compelling that it began to sway public opinion."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "To be ___, I think the plan will not work.",
+              "options": [
+                "candle",
+                "candid",
+                "candy"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "eloquent",
+                "the",
+                "entire",
+                "speech",
+                "swayed",
+                "audience.",
+                "Her"
+              ],
+              "answer": "Her eloquent speech swayed the entire audience."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Although the critics were angry, they had to concede the point.",
+              "translation": "Tanqidchilar g‘azablangan bo‘lsalar ham, bu fikrni tan olishga majbur bo‘ldilar."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Rhetorical questions are used to make a point rather than to get an answer.",
+              "accepted": [
+                "Rhetorical questions are used to make a point rather than to get an answer."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "eloquent",
+                  "right": "notiq"
+                },
+                {
+                  "left": "sway",
+                  "right": "ta’sir o‘tkazmoq"
+                },
+                {
+                  "left": "metaphor",
+                  "right": "metafora"
+                },
+                {
+                  "left": "hyperbole",
+                  "right": "mubolag‘a"
+                },
+                {
+                  "left": "candid",
+                  "right": "samimiy"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "en-c2-u2",
-      "title": "Mastery in discourse",
-      "theme": "discourse",
+      "title": "History and memory",
+      "theme": "history",
       "lessons": [
         {
           "id": "en-c2-u2-l1",
-          "title": "Argumentation",
+          "title": "Empires and collapse",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "The author's thesis is undermined by ___ contradictory evidence.", "options": ["its", "it's", "their"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Granted, the proposal has merit; nevertheless, its implementation would be prohibitively expensive.", "translation": "Rozi bo'laman, taklifda foyda bor; biroq uni amalga oshirish juda qimmatga tushadi." },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Garchi u tajribasiz bo'lsa-da, uning g'oyalari diqqatga sazovor.", "accepted": ["Although he lacks experience, his ideas are noteworthy", "Although he is inexperienced, his ideas are worth considering", "Despite his inexperience, his ideas are noteworthy"] },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "corroborate", "right": "tasdiqlamoq" },
-              { "left": "refute", "right": "rad etmoq" },
-              { "left": "substantiate", "right": "asoslamoq" },
-              { "left": "dismiss", "right": "e'tiborsiz qoldirmoq" }
-            ] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The findings, ___ at first glance, prove to be remarkably robust.", "options": ["dismissed", "dismissing", "dismiss"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The empire ___ under the weight of its own bureaucracy.",
+              "options": [
+                "collapsed",
+                "collected",
+                "collaborated"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Tarixchilar inqilob sabablari haqida hanuz bahslashmoqda.",
+              "accepted": [
+                "Historians still debate the causes of the revolution."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "centuries.",
+                "The",
+                "the",
+                "for",
+                "three",
+                "dynasty",
+                "region",
+                "almost",
+                "ruled"
+              ],
+              "answer": "The dynasty ruled the region for almost three centuries."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ancient chronicles describe the battle in great detail.",
+              "accepted": [
+                "Ancient chronicles describe the battle in great detail."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Much of the evidence is kept in the national archive.",
+              "translation": "Dalillarning ko‘p qismi milliy arxivda saqlanadi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "empire",
+                  "right": "imperiya"
+                },
+                {
+                  "left": "dynasty",
+                  "right": "sulola"
+                },
+                {
+                  "left": "chronicle",
+                  "right": "xronika"
+                },
+                {
+                  "left": "revolution",
+                  "right": "inqilob"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "en-c2-u2-l2",
-          "title": "Native-level idioms",
+          "title": "Remembering the past",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct idiom", "prompt": "Their plan looked good on paper, but in practice it was a ___.", "options": ["white elephant", "red herring", "dark horse"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "She has a knack for turning a crisis into an opportunity.", "accepted": ["She has a knack for turning a crisis into an opportunity"] },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "U bu ishga boshidanoq qiziqqan, ammo oxirigacha yetib bormadi.", "accepted": ["He was interested in this from the start but never saw it through", "He showed interest from the outset, but he never followed it through"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["the", "bottom", "line", "is", "that", "we", "need", "more", "funding"], "answer": "the bottom line is that we need more funding" },
-            { "type": "match", "instruction": "Match the idioms", "pairs": [
-              { "left": "a dime a dozen", "right": "arzon va ko'p" },
-              { "left": "under the weather", "right": "holsiz" },
-              { "left": "spill the beans", "right": "sirni oshkor qilmoq" },
-              { "left": "cut to the chase", "right": "gapning lo'ndasiga o'tmoq" }
-            ] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The city built a ___ to honour its founders.",
+              "options": [
+                "mongoose",
+                "monument",
+                "mushroom"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Har yili xalq halok bo‘lgan askarlarni xotirlash uchun yig‘iladi.",
+              "accepted": [
+                "Each year the nation gathers to commemorate the fallen soldiers."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "libraries.",
+                "a",
+                "of",
+                "lasting",
+                "series",
+                "most",
+                "His",
+                "is",
+                "public",
+                "legacy"
+              ],
+              "answer": "His most lasting legacy is a series of public libraries."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The treaty reshaped the political map of Europe.",
+              "accepted": [
+                "The treaty reshaped the political map of Europe."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Had the empire survived the crisis, the continent might look very different today.",
+              "translation": "Agar imperiya inqirozdan omon qolganida, qit’a bugun boshqacha ko‘rinardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "archive",
+                  "right": "arxiv"
+                },
+                {
+                  "left": "monument",
+                  "right": "yodgorlik"
+                },
+                {
+                  "left": "commemorate",
+                  "right": "xotirlamoq"
+                },
+                {
+                  "left": "legacy",
+                  "right": "meros"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "en-c2-u2-cp",
+          "title": "Check: History and memory",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Sulola mintaqani deyarli uch asr boshqardi.",
+              "accepted": [
+                "The dynasty ruled the region for almost three centuries."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Each year the nation gathers to ___ the fallen soldiers.",
+              "options": [
+                "commemorate",
+                "comet",
+                "comedy"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "bureaucracy.",
+                "The",
+                "its",
+                "empire",
+                "of",
+                "weight",
+                "own",
+                "under",
+                "collapsed",
+                "the"
+              ],
+              "answer": "The empire collapsed under the weight of its own bureaucracy."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "His most lasting legacy is a series of public libraries.",
+              "translation": "Uning eng uzoq davom etadigan merosi jamoat kutubxonalari qatoridir."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Had the empire survived the crisis, the continent might look very different today.",
+              "accepted": [
+                "Had the empire survived the crisis, the continent might look very different today."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "empire",
+                  "right": "imperiya"
+                },
+                {
+                  "left": "chronicle",
+                  "right": "xronika"
+                },
+                {
+                  "left": "archive",
+                  "right": "arxiv"
+                },
+                {
+                  "left": "monument",
+                  "right": "yodgorlik"
+                },
+                {
+                  "left": "commemorate",
+                  "right": "xotirlamoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "en-c2-u3",
+      "title": "Mind and cognition",
+      "theme": "mind",
+      "lessons": [
+        {
+          "id": "en-c2-u3-l1",
+          "title": "Cognition",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ biases shape the way we interpret evidence.",
+              "options": [
+                "Cognac",
+                "Coconut",
+                "Cognitive"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Neyronlar signallarni elektr va kimyoviy impulslar orqali uzatadi.",
+              "accepted": [
+                "Neurons transmit signals through electrical and chemical impulses."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "with",
+                "perception",
+                "our",
+                "time",
+                "emotional",
+                "changes",
+                "state.",
+                "Our",
+                "of"
+              ],
+              "answer": "Our perception of time changes with our emotional state."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Intuition is often faster than careful reasoning.",
+              "accepted": [
+                "Intuition is often faster than careful reasoning."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Scientists hypothesize that memories are stored across many regions of the brain.",
+              "translation": "Olimlar xotiralar miyaning ko‘p sohalarida saqlanadi deb faraz qilmoqda."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "cognitive",
+                  "right": "idrokiy"
+                },
+                {
+                  "left": "neuron",
+                  "right": "neyron"
+                },
+                {
+                  "left": "perception",
+                  "right": "idrok"
+                },
+                {
+                  "left": "bias",
+                  "right": "chetga og‘ish"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c2-u3-l2",
+          "title": "Emotions and memory",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ allows us to understand how others feel.",
+              "options": [
+                "Gravel",
+                "Empathy",
+                "Vinegar"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Uning birinchi refleksi telefonga qo‘l cho‘zish edi.",
+              "accepted": [
+                "His first reflex was to reach for the phone."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "evidence",
+                "contradicts",
+                "beliefs.",
+                "their",
+                "ignore",
+                "bias",
+                "leads",
+                "that",
+                "to",
+                "Confirmation",
+                "people"
+              ],
+              "answer": "Confirmation bias leads people to ignore evidence that contradicts their beliefs."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Memory is reconstructed each time we recall an event.",
+              "accepted": [
+                "Memory is reconstructed each time we recall an event."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Had the study included more participants, the results might have been clearer.",
+              "translation": "Agar tadqiqotda ko‘proq ishtirokchi bo‘lganida, natijalar aniqroq bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "intuition",
+                  "right": "sezgi"
+                },
+                {
+                  "left": "reflex",
+                  "right": "refleks"
+                },
+                {
+                  "left": "hypothesize",
+                  "right": "gipoteza qilmoq"
+                },
+                {
+                  "left": "empathy",
+                  "right": "hamdardlik"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c2-u3-cp",
+          "title": "Check: Mind and cognition",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Vaqt haqidagi idrokimiz hissiy holatimiz bilan o‘zgaradi.",
+              "accepted": [
+                "Our perception of time changes with our emotional state."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "His first ___ was to reach for the phone.",
+              "options": [
+                "reflected",
+                "reflect",
+                "reflex"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Cognitive",
+                "we",
+                "way",
+                "interpret",
+                "shape",
+                "the",
+                "evidence.",
+                "biases"
+              ],
+              "answer": "Cognitive biases shape the way we interpret evidence."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Confirmation bias leads people to ignore evidence that contradicts their beliefs.",
+              "translation": "Tasdiqlash chetga og‘ishi odamlarni e’tiqodiga zid dalillarni e’tiborsiz qoldirishga olib keladi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Had the study included more participants, the results might have been clearer.",
+              "accepted": [
+                "Had the study included more participants, the results might have been clearer."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "cognitive",
+                  "right": "idrokiy"
+                },
+                {
+                  "left": "perception",
+                  "right": "idrok"
+                },
+                {
+                  "left": "intuition",
+                  "right": "sezgi"
+                },
+                {
+                  "left": "reflex",
+                  "right": "refleks"
+                },
+                {
+                  "left": "hypothesize",
+                  "right": "gipoteza qilmoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "en-c2-u4",
+      "title": "Global challenges",
+      "theme": "global",
+      "lessons": [
+        {
+          "id": "en-c2-u4-l1",
+          "title": "Climate and policy",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Carbon ___ must be reduced dramatically within a decade.",
+              "options": [
+                "explosions",
+                "emissions",
+                "emotions"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Sokin diplomatiya ko‘pincha ochiq tahdiddan ko‘proq natija beradi.",
+              "accepted": [
+                "Quiet diplomacy often achieves more than public threats."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "country",
+                "its",
+                "should",
+                "the",
+                "No",
+                "neighbours.",
+                "sovereignty",
+                "violate",
+                "of"
+              ],
+              "answer": "No country should violate the sovereignty of its neighbours."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The conflict has displaced thousands of families.",
+              "accepted": [
+                "The conflict has displaced thousands of families."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Humanitarian aid reached the region after weeks of delay.",
+              "translation": "Gumanitar yordam hafta-o‘nlab kechikkanidan keyin mintaqaga yetib keldi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "emission",
+                  "right": "emissiya"
+                },
+                {
+                  "left": "diplomacy",
+                  "right": "diplomatiya"
+                },
+                {
+                  "left": "sovereignty",
+                  "right": "suverenitet"
+                },
+                {
+                  "left": "conflict",
+                  "right": "nizo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c2-u4-l2",
+          "title": "Migration and security",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Parliament must ___ the treaty before it can take effect.",
+              "options": [
+                "ratify",
+                "rattle",
+                "rotate"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Kuchli ijtimoiy aloqalarga ega jamoalar ajoyib chidamlilik ko‘rsatadi.",
+              "accepted": [
+                "Communities with strong social ties show remarkable resilience."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "of",
+                "crossed",
+                "week.",
+                "Thousands",
+                "in",
+                "single",
+                "refugees",
+                "border",
+                "a",
+                "the"
+              ],
+              "answer": "Thousands of refugees crossed the border in a single week."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Global cooperation is essential if we want to limit warming.",
+              "accepted": [
+                "Global cooperation is essential if we want to limit warming."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Had the summit reached an agreement, the crisis could have been prevented.",
+              "translation": "Agar sammit kelishuvga erishganida, inqirozning oldi olinishi mumkin edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "humanitarian",
+                  "right": "gumanitar"
+                },
+                {
+                  "left": "ratify",
+                  "right": "ratifikatsiya qilmoq"
+                },
+                {
+                  "left": "resilience",
+                  "right": "chidamlilik"
+                },
+                {
+                  "left": "refugee",
+                  "right": "qochqin"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c2-u4-cp",
+          "title": "Check: Global challenges",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Hech bir mamlakat qo‘shnilarining suverenitetini buzmasligi kerak.",
+              "accepted": [
+                "No country should violate the sovereignty of its neighbours."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Communities with strong social ties show remarkable ___.",
+              "options": [
+                "reference",
+                "resilience",
+                "ransom"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "emissions",
+                "reduced",
+                "decade.",
+                "within",
+                "must",
+                "be",
+                "a",
+                "dramatically",
+                "Carbon"
+              ],
+              "answer": "Carbon emissions must be reduced dramatically within a decade."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Thousands of refugees crossed the border in a single week.",
+              "translation": "Minglab qochqinlar bir hafta ichida chegarani kesib o‘tdi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Had the summit reached an agreement, the crisis could have been prevented.",
+              "accepted": [
+                "Had the summit reached an agreement, the crisis could have been prevented."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "emission",
+                  "right": "emissiya"
+                },
+                {
+                  "left": "sovereignty",
+                  "right": "suverenitet"
+                },
+                {
+                  "left": "humanitarian",
+                  "right": "gumanitar"
+                },
+                {
+                  "left": "ratify",
+                  "right": "ratifikatsiya qilmoq"
+                },
+                {
+                  "left": "resilience",
+                  "right": "chidamlilik"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "en-c2-u5",
+      "title": "Art, literature and beauty",
+      "theme": "arts",
+      "lessons": [
+        {
+          "id": "en-c2-u5-l1",
+          "title": "Literary styles",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The poet wrote a ___ about the fleeting nature of love.",
+              "options": [
+                "sonnet",
+                "sonar",
+                "soup"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Roman siyosiy hokimiyat korrupsiyasining allegoriyasidir.",
+              "accepted": [
+                "The novel is an allegory for the corruption of political power."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "her",
+                "palette",
+                "on",
+                "great",
+                "care.",
+                "mixed",
+                "colours",
+                "The",
+                "painter",
+                "with"
+              ],
+              "answer": "The painter mixed colours on her palette with great care."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The sculpture was carved from a single block of marble.",
+              "accepted": [
+                "The sculpture was carved from a single block of marble."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Critics praised the film for its aesthetic qualities.",
+              "translation": "Tanqidchilar filmni estetik fazilatlari uchun maqtadi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "sonnet",
+                  "right": "sonet"
+                },
+                {
+                  "left": "allegory",
+                  "right": "allegoriya"
+                },
+                {
+                  "left": "palette",
+                  "right": "palitra"
+                },
+                {
+                  "left": "sculpture",
+                  "right": "haykaltaroshlik"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c2-u5-l2",
+          "title": "Art criticism",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The author uses ___ to expose the hypocrisy of the elite.",
+              "options": [
+                "sateen",
+                "satire",
+                "saturate"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Bosh qahramon yakuniy bobda chuqur o‘zgarishga uchraydi.",
+              "accepted": [
+                "The protagonist undergoes a profound transformation in the final chapter."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "The",
+                "of",
+                "an",
+                "exhibition",
+                "collection",
+                "exquisite",
+                "showcased",
+                "porcelain."
+              ],
+              "answer": "The exhibition showcased an exquisite collection of porcelain."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Her later work is more fragmented and less conventional.",
+              "accepted": [
+                "Her later work is more fragmented and less conventional."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Few artists have ever achieved such a masterful blend of tradition and innovation.",
+              "translation": "Kam rassomlar an’ana va innovatsiyaning bunday mahoratli uyg‘unligiga erishgan."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "aesthetic",
+                  "right": "estetik"
+                },
+                {
+                  "left": "satire",
+                  "right": "satira"
+                },
+                {
+                  "left": "protagonist",
+                  "right": "bosh qahramon"
+                },
+                {
+                  "left": "exquisite",
+                  "right": "nafis"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c2-u5-cp",
+          "title": "Check: Art, literature and beauty",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Rassom palitrada ranglarni katta ehtiyotkorlik bilan aralashtirdi.",
+              "accepted": [
+                "The painter mixed colours on her palette with great care."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The ___ undergoes a profound transformation in the final chapter.",
+              "options": [
+                "protest",
+                "protagonist",
+                "prototype"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "the",
+                "The",
+                "wrote",
+                "sonnet",
+                "fleeting",
+                "love.",
+                "about",
+                "poet",
+                "nature",
+                "of",
+                "a"
+              ],
+              "answer": "The poet wrote a sonnet about the fleeting nature of love."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "The exhibition showcased an exquisite collection of porcelain.",
+              "translation": "Ko‘rgazmada chinni buyumlarining nafis to‘plami namoyish etildi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Few artists have ever achieved such a masterful blend of tradition and innovation.",
+              "accepted": [
+                "Few artists have ever achieved such a masterful blend of tradition and innovation."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "sonnet",
+                  "right": "sonet"
+                },
+                {
+                  "left": "palette",
+                  "right": "palitra"
+                },
+                {
+                  "left": "aesthetic",
+                  "right": "estetik"
+                },
+                {
+                  "left": "satire",
+                  "right": "satira"
+                },
+                {
+                  "left": "protagonist",
+                  "right": "bosh qahramon"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "en-c2-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Her ___ speech swayed the entire audience.",
+        "options": [
+          "eleven",
+          "elastic",
+          "eloquent"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "speech",
+          "brief",
+          "his",
+          "anecdote",
+          "about",
+          "his",
+          "with",
+          "opened",
+          "childhood.",
+          "He",
+          "a"
+        ],
+        "answer": "He opened his speech with a brief anecdote about his childhood."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "To be candid, I think the plan will not work.",
+        "accepted": [
+          "To be candid, I think the plan will not work."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into English",
+        "prompt": "Sulola mintaqani deyarli uch asr boshqardi.",
+        "accepted": [
+          "The dynasty ruled the region for almost three centuries."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "The city built a monument to honour its founders.",
+        "translation": "Shahar asoschilarini sharaflash uchun yodgorlik qurdi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "dynasty",
+            "right": "sulola"
+          },
+          {
+            "left": "chronicle",
+            "right": "xronika"
+          },
+          {
+            "left": "revolution",
+            "right": "inqilob"
+          },
+          {
+            "left": "archive",
+            "right": "arxiv"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "many",
+          "across",
+          "that",
+          "stored",
+          "of",
+          "hypothesize",
+          "Scientists",
+          "the",
+          "brain.",
+          "regions",
+          "are",
+          "memories"
+        ],
+        "answer": "Scientists hypothesize that memories are stored across many regions of the brain."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Confirmation bias leads people to ignore evidence that contradicts their beliefs.",
+        "accepted": [
+          "Confirmation bias leads people to ignore evidence that contradicts their beliefs."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "___ biases shape the way we interpret evidence.",
+        "options": [
+          "Cognac",
+          "Coconut",
+          "Cognitive"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Communities with strong social ties show remarkable resilience.",
+        "translation": "Kuchli ijtimoiy aloqalarga ega jamoalar ajoyib chidamlilik ko‘rsatadi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "conflict",
+            "right": "nizo"
+          },
+          {
+            "left": "humanitarian",
+            "right": "gumanitar"
+          },
+          {
+            "left": "ratify",
+            "right": "ratifikatsiya qilmoq"
+          },
+          {
+            "left": "resilience",
+            "right": "chidamlilik"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into English",
+        "prompt": "Hech bir mamlakat qo‘shnilarining suverenitetini buzmasligi kerak.",
+        "accepted": [
+          "No country should violate the sovereignty of its neighbours."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Her later work is more fragmented and less conventional.",
+        "accepted": [
+          "Her later work is more fragmented and less conventional."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "The novel is an ___ for the corruption of political power.",
+        "options": [
+          "allergy",
+          "alligator",
+          "allegory"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "aesthetic",
+          "for",
+          "qualities.",
+          "Critics",
+          "the",
+          "its",
+          "film",
+          "praised"
+        ],
+        "answer": "Critics praised the film for its aesthetic qualities."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

@@ -4,71 +4,1357 @@
   "units": [
     {
       "id": "ru-a2-u1",
-      "title": "Travel and places",
-      "theme": "travel",
+      "title": "In town",
+      "theme": "town",
       "lessons": [
         {
           "id": "ru-a2-u1-l1",
-          "title": "At the airport",
+          "title": "Getting around",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Я хочу ___ билет в Москву.", "options": ["купить", "купил", "купит"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Chiptamni ko'rsata olasizmi?", "accepted": ["Можете показать мой билет", "Вы можете показать мой билет", "Можешь показать мой билет"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Мы ___ в Париж прошлым летом.", "options": ["ездили", "ездим", "поедем"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["посадку", "выход", "Где", "на"], "answer": "Где выход на посадку" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Можно счёт, пожалуйста?", "translation": "Hisobni olsam bo'ladimi, iltimos?" }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Аптека находится ___ с банком.",
+              "options": [
+                "далеко",
+                "площадь",
+                "рядом"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Keyingi ko‘chada chapga buriling.",
+              "accepted": [
+                "Поверните налево на следующей улице."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "здесь",
+                "ближайшая",
+                "метро?",
+                "станция",
+                "Где"
+              ],
+              "answer": "Где здесь ближайшая станция метро?"
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Извините, как пройти к площади?",
+              "accepted": [
+                "Извините, как пройти к площади?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Пройдите прямо, потом поверните направо.",
+              "translation": "To‘g‘ri yuring, keyin o‘ngga buriling."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "улица",
+                  "right": "ko‘cha"
+                },
+                {
+                  "left": "площадь",
+                  "right": "maydon"
+                },
+                {
+                  "left": "аптека",
+                  "right": "dorixona"
+                },
+                {
+                  "left": "банк",
+                  "right": "bank"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-a2-u1-l2",
-          "title": "Hotel and directions",
+          "title": "Asking for directions",
           "exercises": [
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "номер", "right": "xona" },
-              { "left": "ключ", "right": "kalit" },
-              { "left": "завтрак", "right": "nonushta" },
-              { "left": "лифт", "right": "lift" }
-            ] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Музей находится ___ вокзалом.", "options": ["рядом с", "рядом", "с"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Ресторан находится рядом с банком.", "accepted": ["Ресторан находится рядом с банком"] },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Bu yerda yaqin atrofda dorixona bormi?", "accepted": ["Здесь поблизости есть аптека", "Здесь рядом есть аптека", "Здесь неподалёку есть аптека"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Мы ___ в музей вчера.", "options": ["ходили", "ходим", "пойдём"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Банк ___ до пяти часов.",
+              "options": [
+                "спит",
+                "читает",
+                "работает"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Shahar markazida ko‘p qadimiy binolar bor.",
+              "accepted": [
+                "В центре города много старых зданий."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "аптеке.",
+                "купил",
+                "в",
+                "лекарство",
+                "Я"
+              ],
+              "answer": "Я купил лекарство в аптеке."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Площадь находится далеко от вокзала.",
+              "accepted": [
+                "Площадь находится далеко от вокзала."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Вчера я ходил в банк, но он был закрыт.",
+              "translation": "Kecha bankka bordim, lekin u yopiq edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "поворачивать",
+                  "right": "burilmoq"
+                },
+                {
+                  "left": "прямо",
+                  "right": "to‘g‘ri"
+                },
+                {
+                  "left": "рядом",
+                  "right": "yonida"
+                },
+                {
+                  "left": "далеко",
+                  "right": "uzoqda"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-a2-u1-cp",
+          "title": "Check: In town",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Bu yerda eng yaqin metro bekati qayerda?",
+              "accepted": [
+                "Где здесь ближайшая станция метро?"
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "В ___ города много старых зданий.",
+              "options": [
+                "книге",
+                "центре",
+                "окне"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "банком.",
+                "рядом",
+                "с",
+                "Аптека",
+                "находится"
+              ],
+              "answer": "Аптека находится рядом с банком."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Я купил лекарство в аптеке.",
+              "translation": "Men dorixonadan dori sotib oldim."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Вчера я ходил в банк, но он был закрыт.",
+              "accepted": [
+                "Вчера я ходил в банк, но он был закрыт."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "улица",
+                  "right": "ko‘cha"
+                },
+                {
+                  "left": "аптека",
+                  "right": "dorixona"
+                },
+                {
+                  "left": "поворачивать",
+                  "right": "burilmoq"
+                },
+                {
+                  "left": "прямо",
+                  "right": "to‘g‘ri"
+                },
+                {
+                  "left": "рядом",
+                  "right": "yonida"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "ru-a2-u2",
-      "title": "Shopping and food",
-      "theme": "food",
+      "title": "Travel and transport",
+      "theme": "travel",
       "lessons": [
         {
           "id": "ru-a2-u2-l1",
-          "title": "At the café",
+          "title": "Trains and planes",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Дайте, пожалуйста, ___ кофе.", "options": ["мне", "я", "меня"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Мне, пожалуйста, чай с лимоном.", "translation": "Iltimos, limonli choy bering." },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["бутерброд", "большой", "хочу", "Я"], "answer": "Я хочу большой бутерброд" },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Menyuda sho'rva bormi?", "accepted": ["В меню есть суп", "Есть ли суп в меню", "В меню есть суп?"] },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "яблоко", "right": "olma" },
-              { "left": "хлеб", "right": "non" },
-              { "left": "молоко", "right": "sut" },
-              { "left": "сыр", "right": "pishloq" }
-            ] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Мой поезд ___ в восемь утра.",
+              "options": [
+                "покупает",
+                "отправляется",
+                "варит"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Men samolyotga chipta sotib olishni unutdim.",
+              "accepted": [
+                "Я забыл купить билет на самолёт."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "дня.",
+                "Мы",
+                "гостинице",
+                "уже",
+                "три",
+                "живём",
+                "в"
+              ],
+              "answer": "Мы живём в гостинице уже три дня."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Летом мы поедем в отпуск на море.",
+              "accepted": [
+                "Летом мы поедем в отпуск на море."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Мой чемодан очень тяжёлый.",
+              "translation": "Mening chamadonim juda og‘ir."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "поезд",
+                  "right": "poyezd"
+                },
+                {
+                  "left": "самолёт",
+                  "right": "samolyot"
+                },
+                {
+                  "left": "билет",
+                  "right": "chipta"
+                },
+                {
+                  "left": "гостиница",
+                  "right": "mehmonxona"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-a2-u2-l2",
-          "title": "Shopping",
+          "title": "At the hotel",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Сколько ___ эта куртка?", "options": ["стоит", "стоят", "стою"], "answer": 0 },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Эти туфли мне ___.", "options": ["малы", "маленькие", "малые"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Можно её примерить?", "accepted": ["Можно её примерить"] },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Boshqa rangini ko'rsata olasizmi?", "accepted": ["Можете показать другой цвет", "Покажите, пожалуйста, другой цвет", "Можете показать другой цвет?"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Сколько это стоит?", "translation": "Bu necha pul turadi?" }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Я ___ на поезд, потому что проспал.",
+              "options": [
+                "опоздал",
+                "приехал",
+                "вернулся"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Samolyotda sayohat besh soat davom etadi.",
+              "accepted": [
+                "Путешествие на самолёте занимает пять часов."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "большой",
+                "номере",
+                "есть",
+                "балкон.",
+                "В"
+              ],
+              "answer": "В номере есть большой балкон."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Сколько стоит ночь в этой гостинице?",
+              "accepted": [
+                "Сколько стоит ночь в этой гостинице?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы у меня было больше времени, я поехал бы в горы.",
+              "translation": "Agar vaqtim ko‘proq bo‘lganida, tog‘larga borardim."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "чемодан",
+                  "right": "chamadon"
+                },
+                {
+                  "left": "опоздать",
+                  "right": "kechikmoq"
+                },
+                {
+                  "left": "отпуск",
+                  "right": "ta’til"
+                },
+                {
+                  "left": "путешествие",
+                  "right": "sayohat"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-a2-u2-cp",
+          "title": "Check: Travel and transport",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Biz mehmonxonada uch kundan beri yashayapmiz.",
+              "accepted": [
+                "Мы живём в гостинице уже три дня."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Путешествие на самолёте ___ пять часов.",
+              "options": [
+                "слушает",
+                "пишет",
+                "занимает"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "в",
+                "восемь",
+                "Мой",
+                "отправляется",
+                "утра.",
+                "поезд"
+              ],
+              "answer": "Мой поезд отправляется в восемь утра."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "В номере есть большой балкон.",
+              "translation": "Xonada katta balkon bor."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы у меня было больше времени, я поехал бы в горы.",
+              "accepted": [
+                "Если бы у меня было больше времени, я поехал бы в горы."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "поезд",
+                  "right": "poyezd"
+                },
+                {
+                  "left": "билет",
+                  "right": "chipta"
+                },
+                {
+                  "left": "чемодан",
+                  "right": "chamadon"
+                },
+                {
+                  "left": "опоздать",
+                  "right": "kechikmoq"
+                },
+                {
+                  "left": "отпуск",
+                  "right": "ta’til"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-a2-u3",
+      "title": "Health and the body",
+      "theme": "health",
+      "lessons": [
+        {
+          "id": "ru-a2-u3-l1",
+          "title": "At the doctor's",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "У меня ___ голова с утра.",
+              "options": [
+                "болит",
+                "сидит",
+                "лежит"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Shifokorga borishim kerak.",
+              "accepted": [
+                "Мне нужно сходить к врачу."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "думаю,",
+                "у",
+                "высокая",
+                "тебя",
+                "температура.",
+                "Я"
+              ],
+              "answer": "Я думаю, у тебя высокая температура."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Выпей это лекарство три раза в день.",
+              "accepted": [
+                "Выпей это лекарство три раза в день."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "У меня болит горло, и я не могу говорить.",
+              "translation": "Tomog‘im og‘riyapti, gapira olmayapman."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "болеть",
+                  "right": "kasal bo‘lmoq"
+                },
+                {
+                  "left": "голова",
+                  "right": "bosh"
+                },
+                {
+                  "left": "горло",
+                  "right": "tomoq"
+                },
+                {
+                  "left": "температура",
+                  "right": "harorat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a2-u3-l2",
+          "title": "Symptoms",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ты сломал ___?",
+              "options": [
+                "окно",
+                "вчера",
+                "ногу"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Shifokor menga dam olish kerakligini aytdi.",
+              "accepted": [
+                "Врач сказал, что мне нужен отдых."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "врачу",
+                "Я",
+                "год.",
+                "к",
+                "хожу",
+                "раз",
+                "в"
+              ],
+              "answer": "Я хожу к врачу раз в год."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Мне кажется, что мне стало лучше.",
+              "accepted": [
+                "Мне кажется, что мне стало лучше."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если будет температура, вызови врача.",
+              "translation": "Agar harorat bo‘lsa, shifokor chaqir."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "врач",
+                  "right": "shifokor"
+                },
+                {
+                  "left": "лекарство",
+                  "right": "dori"
+                },
+                {
+                  "left": "рука",
+                  "right": "qo‘l"
+                },
+                {
+                  "left": "нога",
+                  "right": "oyoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a2-u3-cp",
+          "title": "Check: Health and the body",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Menimcha, sizda harorat yuqori.",
+              "accepted": [
+                "Я думаю, у тебя высокая температура."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Врач сказал, что мне нужен ___.",
+              "options": [
+                "отдых",
+                "поезд",
+                "суп"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "меня",
+                "болит",
+                "голова",
+                "с",
+                "утра.",
+                "У"
+              ],
+              "answer": "У меня болит голова с утра."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Я хожу к врачу раз в год.",
+              "translation": "Men yiliga bir marta shifokorga boraman."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если будет температура, вызови врача.",
+              "accepted": [
+                "Если будет температура, вызови врача."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "болеть",
+                  "right": "kasal bo‘lmoq"
+                },
+                {
+                  "left": "горло",
+                  "right": "tomoq"
+                },
+                {
+                  "left": "врач",
+                  "right": "shifokor"
+                },
+                {
+                  "left": "лекарство",
+                  "right": "dori"
+                },
+                {
+                  "left": "рука",
+                  "right": "qo‘l"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-a2-u4",
+      "title": "Work and study",
+      "theme": "work",
+      "lessons": [
+        {
+          "id": "ru-a2-u4-l1",
+          "title": "At work",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Мой ___ работает в этой компании давно.",
+              "options": [
+                "коллега",
+                "вода",
+                "экзамен"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Boshliq bugun hisobotni tugatishimni so‘radi.",
+              "accepted": [
+                "Начальник попросил меня закончить отчёт сегодня."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "каждый",
+                "Я",
+                "получаю",
+                "зарплату",
+                "месяц."
+              ],
+              "answer": "Я получаю зарплату каждый месяц."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Я учусь в университете на втором курсе.",
+              "accepted": [
+                "Я учусь в университете на втором курсе."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Завтра у нас важный экзамен.",
+              "translation": "Ertaga bizda muhim imtihon bor."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "работа",
+                  "right": "ish"
+                },
+                {
+                  "left": "коллега",
+                  "right": "hamkasb"
+                },
+                {
+                  "left": "начальник",
+                  "right": "boshliq"
+                },
+                {
+                  "left": "зарплата",
+                  "right": "maosh"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a2-u4-l2",
+          "title": "Studying",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Эта задача слишком ___ для меня.",
+              "options": [
+                "сложная",
+                "вкусная",
+                "тёплая"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Biz bu muammoni yig‘ilishda birgalikda hal qildik.",
+              "accepted": [
+                "Мы вместе решили эту проблему на собрании."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Я",
+                "девяти",
+                "с",
+                "в",
+                "до",
+                "офисе",
+                "шести.",
+                "работаю"
+              ],
+              "answer": "Я работаю в офисе с девяти до шести."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Студенты готовятся к экзаменам в библиотеке.",
+              "accepted": [
+                "Студенты готовятся к экзаменам в библиотеке."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы я знал русский язык лучше, я бы работал переводчиком.",
+              "translation": "Agar rus tilini yaxshiroq bilganimda, tarjimon bo‘lib ishlagan bo‘lardim."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "учиться",
+                  "right": "o‘qimoq"
+                },
+                {
+                  "left": "экзамен",
+                  "right": "imtihon"
+                },
+                {
+                  "left": "университет",
+                  "right": "universitet"
+                },
+                {
+                  "left": "задача",
+                  "right": "vazifa"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a2-u4-cp",
+          "title": "Check: Work and study",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Men har oy maosh olaman.",
+              "accepted": [
+                "Я получаю зарплату каждый месяц."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Мы вместе решили эту проблему на ___.",
+              "options": [
+                "собрании",
+                "кухне",
+                "парке"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Мой",
+                "давно.",
+                "работает",
+                "компании",
+                "коллега",
+                "этой",
+                "в"
+              ],
+              "answer": "Мой коллега работает в этой компании давно."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Я работаю в офисе с девяти до шести.",
+              "translation": "Men ofisda soat to‘qqizdan oltigacha ishlayman."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы я знал русский язык лучше, я бы работал переводчиком.",
+              "accepted": [
+                "Если бы я знал русский язык лучше, я бы работал переводчиком."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "работа",
+                  "right": "ish"
+                },
+                {
+                  "left": "начальник",
+                  "right": "boshliq"
+                },
+                {
+                  "left": "учиться",
+                  "right": "o‘qimoq"
+                },
+                {
+                  "left": "экзамен",
+                  "right": "imtihon"
+                },
+                {
+                  "left": "университет",
+                  "right": "universitet"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-a2-u5",
+      "title": "Hobbies and free time",
+      "theme": "hobbies",
+      "lessons": [
+        {
+          "id": "ru-a2-u5-l1",
+          "title": "Free time",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "В выходные я люблю ___ в парке.",
+              "options": [
+                "спать",
+                "работать",
+                "гулять"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Do‘stim gitarada juda yaxshi chaladi.",
+              "accepted": [
+                "Мой друг играет на гитаре очень хорошо."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "смотрели",
+                "Вечером",
+                "фильм.",
+                "мы",
+                "новый"
+              ],
+              "answer": "Вечером мы смотрели новый фильм."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Я каждый день читаю по двадцать минут.",
+              "accepted": [
+                "Я каждый день читаю по двадцать минут."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Концерт был очень интересным и громким.",
+              "translation": "Konsert juda qiziqarli va baland ovozli edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "хобби",
+                  "right": "hobbi"
+                },
+                {
+                  "left": "гулять",
+                  "right": "sayr qilmoq"
+                },
+                {
+                  "left": "читать",
+                  "right": "o‘qimoq"
+                },
+                {
+                  "left": "фильм",
+                  "right": "film"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a2-u5-l2",
+          "title": "Sports and music",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Летом я хожу ___ в море.",
+              "options": [
+                "гулять",
+                "читать",
+                "плавать"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Men chizishni bilaman, lekin juda yaxshi emas.",
+              "accepted": [
+                "Я умею рисовать, но не очень хорошо."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "решили",
+                "на",
+                "пойти",
+                "концерт",
+                "в",
+                "субботу.",
+                "Мы"
+              ],
+              "answer": "Мы решили пойти на концерт в субботу."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ты любишь играть в футбол?",
+              "accepted": [
+                "Ты любишь играть в футбол?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы было тепло, мы бы поплавали в озере.",
+              "translation": "Agar issiq bo‘lganida, ko‘lda suzgan bo‘lardik."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "концерт",
+                  "right": "konsert"
+                },
+                {
+                  "left": "плавать",
+                  "right": "suzmoq"
+                },
+                {
+                  "left": "играть",
+                  "right": "o‘ynamoq"
+                },
+                {
+                  "left": "рисовать",
+                  "right": "chizmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a2-u5-cp",
+          "title": "Check: Hobbies and free time",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Kechqurun biz yangi film tomosha qildik.",
+              "accepted": [
+                "Вечером мы смотрели новый фильм."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Я умею ___, но не очень хорошо.",
+              "options": [
+                "рисовать",
+                "плавать",
+                "фильм"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "в",
+                "я",
+                "люблю",
+                "парке.",
+                "гулять",
+                "выходные",
+                "В"
+              ],
+              "answer": "В выходные я люблю гулять в парке."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Мы решили пойти на концерт в субботу.",
+              "translation": "Biz shanba kuni konsertga borishga qaror qildik."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы было тепло, мы бы поплавали в озере.",
+              "accepted": [
+                "Если бы было тепло, мы бы поплавали в озере."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "хобби",
+                  "right": "hobbi"
+                },
+                {
+                  "left": "читать",
+                  "right": "o‘qimoq"
+                },
+                {
+                  "left": "концерт",
+                  "right": "konsert"
+                },
+                {
+                  "left": "плавать",
+                  "right": "suzmoq"
+                },
+                {
+                  "left": "играть",
+                  "right": "o‘ynamoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "ru-a2-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Аптека находится ___ с банком.",
+        "options": [
+          "площадь",
+          "рядом",
+          "далеко"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "к",
+          "Извините,",
+          "площади?",
+          "пройти",
+          "как"
+        ],
+        "answer": "Извините, как пройти к площади?"
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "В центре города много старых зданий.",
+        "accepted": [
+          "В центре города много старых зданий."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Biz mehmonxonada uch kundan beri yashayapmiz.",
+        "accepted": [
+          "Мы живём в гостинице уже три дня."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Я опоздал на поезд, потому что проспал.",
+        "translation": "Men uyquga ketib qolganim uchun poyezdga kechikdim."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "самолёт",
+            "right": "samolyot"
+          },
+          {
+            "left": "билет",
+            "right": "chipta"
+          },
+          {
+            "left": "гостиница",
+            "right": "mehmonxona"
+          },
+          {
+            "left": "чемодан",
+            "right": "chamadon"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "я",
+          "не",
+          "меня",
+          "горло,",
+          "говорить.",
+          "могу",
+          "и",
+          "болит",
+          "У"
+        ],
+        "answer": "У меня болит горло, и я не могу говорить."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Я хожу к врачу раз в год.",
+        "accepted": [
+          "Я хожу к врачу раз в год."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "У меня ___ голова с утра.",
+        "options": [
+          "болит",
+          "лежит",
+          "сидит"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Мы вместе решили эту проблему на собрании.",
+        "translation": "Biz bu muammoni yig‘ilishda birgalikda hal qildik."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "зарплата",
+            "right": "maosh"
+          },
+          {
+            "left": "учиться",
+            "right": "o‘qimoq"
+          },
+          {
+            "left": "экзамен",
+            "right": "imtihon"
+          },
+          {
+            "left": "университет",
+            "right": "universitet"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Men har oy maosh olaman.",
+        "accepted": [
+          "Я получаю зарплату каждый месяц."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Ты любишь играть в футбол?",
+        "accepted": [
+          "Ты любишь играть в футбол?"
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Мой друг играет на ___ очень хорошо.",
+        "options": [
+          "парке",
+          "гитаре",
+          "фильме"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "громким.",
+          "и",
+          "интересным",
+          "очень",
+          "был",
+          "Концерт"
+        ],
+        "answer": "Концерт был очень интересным и громким."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

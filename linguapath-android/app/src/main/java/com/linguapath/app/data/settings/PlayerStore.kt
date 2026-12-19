@@ -9,10 +9,10 @@ import java.util.Base64
 
 /**
  * Keeps this device's ranking identity: a random secret (the "token") and the nickname.
- * Stored encrypted, like the API key. The server only keeps a hash of the token, so
+ * Stored encrypted. The server only keeps a hash of the token, so
  * losing the token means losing the ranking profile, not the lessons.
  *
- * Like [ApiKeyStore], an unreadable store is reset instead of crashing the screen.
+ * An unreadable store is reset instead of crashing the screen.
  */
 class PlayerStore(private val context: Context) {
 

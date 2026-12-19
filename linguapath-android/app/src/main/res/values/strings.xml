@@ -74,7 +74,6 @@
     <string name="tutor_title">AI Tutor</string>
     <string name="tutor_hint">Ask anything about grammar, words or speaking…</string>
     <string name="tutor_send">Send</string>
-    <string name="tutor_no_key">Add your API key in Profile to chat with the AI tutor.</string>
     <string name="tutor_quick_correct">Correct my sentence</string>
     <string name="tutor_quick_explain">Explain grammar</string>
     <string name="tutor_quick_roleplay">Roleplay a dialogue</string>
@@ -85,10 +84,6 @@
     <string name="profile_language">Language to learn</string>
     <string name="profile_target">Target level</string>
     <string name="profile_daily_goal">Daily goal: %1$d min</string>
-    <string name="profile_api_key">Anthropic API key (stored encrypted on this device)</string>
-    <string name="profile_api_key_saved">Key saved</string>
-    <string name="profile_api_key_failed">Could not save the key on this device. Please try again.</string>
-    <string name="profile_api_key_clear">Remove key</string>
     <string name="profile_progress_to_target">Progress to %1$s</string>
     <string name="profile_speech_rate">Speech speed</string>
     <string name="profile_save">Save</string>
@@ -196,4 +191,11 @@
     <string name="tutor_topic_restaurant">Ordering dinner</string>
     <string name="tutor_topic_hotel">Checking into a hotel</string>
     <string name="tutor_topic_luggage">Lost luggage</string>
+    <string name="lesson_test_passed_title">Test passed!</string>
+    <string name="lesson_test_failed_title">Not passed yet</string>
+    <string name="lesson_test_failed_body">Accuracy %1$d%%. You need at least %2$d%%. Review the lessons and try again.</string>
+    <string name="lesson_level_unlocked">Next level unlocked!</string>
+    <string name="lesson_back_to_path">Back to path</string>
+    <string name="learn_skip_hint">Already know it? Pass the level exam to skip ahead.</string>
+    <string name="tutor_unavailable">The AI tutor is not available right now. Please try again later.</string>
 </resources>

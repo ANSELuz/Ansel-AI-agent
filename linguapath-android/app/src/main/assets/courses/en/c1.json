@@ -4,76 +4,1398 @@
   "units": [
     {
       "id": "en-c1-u1",
-      "title": "Nuance and register",
-      "theme": "language",
+      "title": "Academic life",
+      "theme": "academic",
       "lessons": [
         {
           "id": "en-c1-u1-l1",
-          "title": "Formal and informal",
+          "title": "Research methods",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Would you mind ___ the door when you leave?", "options": ["closing", "to close", "close"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "mitigate", "right": "yumshatmoq" },
-              { "left": "ambiguous", "right": "noaniq" },
-              { "left": "meticulous", "right": "puxta" },
-              { "left": "inevitable", "right": "muqarrar" }
-            ] },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Bu ishning sifati hech qanday shubha tug'dirmaydi.", "accepted": ["The quality of this work leaves no room for doubt", "The quality of this work is beyond doubt"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Although the outcome was disappointing, the lessons we learned were invaluable.", "translation": "Natija umidsizlantirgan bo'lsa-da, o'rgangan saboqlarimiz beqiyos edi." },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Had I known about the delay, I ___ earlier.", "options": ["would have left", "would leave", "left"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The results failed to support the original ___.",
+              "options": [
+                "hyena",
+                "hypocrisy",
+                "hypothesis"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Bu da’voni qo‘llab-quvvatlaydigan dalil kam.",
+              "accepted": [
+                "There is little evidence to back up this claim."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "study’s",
+                "The",
+                "methodology",
+                "several",
+                "experts.",
+                "been",
+                "has",
+                "criticised",
+                "by"
+              ],
+              "answer": "The study’s methodology has been criticised by several experts."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "We can conclude that the policy had little effect.",
+              "accepted": [
+                "We can conclude that the policy had little effect."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "The instructions were deliberately ambiguous.",
+              "translation": "Ko‘rsatmalar ataylab noaniq edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "hypothesis",
+                  "right": "gipoteza"
+                },
+                {
+                  "left": "evidence",
+                  "right": "dalil"
+                },
+                {
+                  "left": "methodology",
+                  "right": "metodologiya"
+                },
+                {
+                  "left": "conclude",
+                  "right": "xulosa qilmoq"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "en-c1-u1-l2",
-          "title": "Idioms in context",
+          "title": "Writing essays",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "After months of negotiation, they finally ___ the deal.", "options": ["clinched", "clinch on", "clinching"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "We're going to have to bite the bullet and cut costs.", "accepted": ["We're going to have to bite the bullet and cut costs", "We are going to have to bite the bullet and cut costs"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["the bush", "around", "beat", "let's", "not"], "answer": "let's not beat around the bush" },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "U bizni ishontirish uchun juda ko'p vaqt sarfladi.", "accepted": ["He spent a lot of time trying to convince us", "He put a lot of effort into convincing us"] },
-            { "type": "match", "instruction": "Match the idioms", "pairs": [
-              { "left": "break the ice", "right": "muzni eritmoq" },
-              { "left": "on the same page", "right": "bir fikrda" },
-              { "left": "a piece of cake", "right": "juda oson" },
-              { "left": "hit the nail on the head", "right": "aniq topmoq" }
-            ] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Her ___ examines the impact of social media on democracy.",
+              "options": [
+                "thesis",
+                "thesaurus",
+                "theft"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Tadqiqot qat’iy va shaffof tartibga amal qildi.",
+              "accepted": [
+                "The study followed a rigorous and transparent procedure."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "checked",
+                "through",
+                "article",
+                "peer",
+                "review.",
+                "Every",
+                "was"
+              ],
+              "answer": "Every article was checked through peer review."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Good academic writing relies on clear and precise language.",
+              "accepted": [
+                "Good academic writing relies on clear and precise language."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "The professor asked us to rewrite the introduction.",
+              "translation": "Professor bizdan kirish qismini qayta yozishni so‘radi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "ambiguous",
+                  "right": "noaniq"
+                },
+                {
+                  "left": "thesis",
+                  "right": "dissertatsiya"
+                },
+                {
+                  "left": "rigorous",
+                  "right": "qat’iy"
+                },
+                {
+                  "left": "peer review",
+                  "right": "tengdoshlar ekspertizasi"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "en-c1-u1-cp",
+          "title": "Check: Academic life",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Tadqiqot metodologiyasi bir necha mutaxassis tomonidan tanqid qilindi.",
+              "accepted": [
+                "The study’s methodology has been criticised by several experts."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The study followed a ___ and transparent procedure.",
+              "options": [
+                "sleepy",
+                "rustic",
+                "rigorous"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "original",
+                "hypothesis.",
+                "failed",
+                "the",
+                "support",
+                "results",
+                "The",
+                "to"
+              ],
+              "answer": "The results failed to support the original hypothesis."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Every article was checked through peer review.",
+              "translation": "Har bir maqola tengdoshlar ekspertizasidan o‘tkazildi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The professor asked us to rewrite the introduction.",
+              "accepted": [
+                "The professor asked us to rewrite the introduction."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "hypothesis",
+                  "right": "gipoteza"
+                },
+                {
+                  "left": "methodology",
+                  "right": "metodologiya"
+                },
+                {
+                  "left": "ambiguous",
+                  "right": "noaniq"
+                },
+                {
+                  "left": "thesis",
+                  "right": "dissertatsiya"
+                },
+                {
+                  "left": "rigorous",
+                  "right": "qat’iy"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "en-c1-u2",
-      "title": "Culture and media",
-      "theme": "culture",
+      "title": "Law and justice",
+      "theme": "law",
       "lessons": [
         {
           "id": "en-c1-u2-l1",
-          "title": "Film and storytelling",
+          "title": "Legal systems",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "The film, ___ premiered last week, has already broken box-office records.", "options": ["which", "who", "whom"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "The director uses silence to build tension, which makes the ending even more powerful.", "translation": "Rejissyor keskin his uchun sukunatdan foydalanadi, bu esa finalni yanada kuchliroq qiladi." },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Bu multfilm kattalar uchun ham, bolalar uchun ham qiziqarli.", "accepted": ["This cartoon is entertaining for both adults and children", "This cartoon is enjoyable for adults as well as children"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The plot was so ___ that I couldn't predict the ending.", "options": ["intricate", "intricately", "intricacy"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "The character undergoes a profound transformation throughout the story.", "accepted": ["The character undergoes a profound transformation throughout the story"] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The jury returned a unanimous ___ after two days.",
+              "options": [
+                "verse",
+                "versus",
+                "verdict"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Da’vogar shartnoma buzilgan deb da’vo qildi.",
+              "accepted": [
+                "The plaintiff claimed that the contract had been breached."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "defendant",
+                "charges.",
+                "of",
+                "The",
+                "denied",
+                "the",
+                "all"
+              ],
+              "answer": "The defendant denied all of the charges."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The court will hear testimony from three witnesses tomorrow.",
+              "accepted": [
+                "The court will hear testimony from three witnesses tomorrow."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "The judge decided to acquit him due to lack of evidence.",
+              "translation": "Sudya dalil yetarli emasligi sababli uni oqlashga qaror qildi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "verdict",
+                  "right": "hukm"
+                },
+                {
+                  "left": "plaintiff",
+                  "right": "da’vogar"
+                },
+                {
+                  "left": "defendant",
+                  "right": "javobgar"
+                },
+                {
+                  "left": "statute",
+                  "right": "qonun moddasi"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "en-c1-u2-l2",
-          "title": "Debate: society",
+          "title": "In court",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Scarcely ___ the meeting started when the power went out.", "options": ["had", "did", "was"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "prejudice", "right": "tarafkashlik" },
-              { "left": "empathy", "right": "hamdardlik" },
-              { "left": "inequality", "right": "tengsizlik" },
-              { "left": "sustainable", "right": "barqaror" }
-            ] },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Ta'lim imkoniyatlari teng bo'lmasa, jamiyat rivojlana olmaydi.", "accepted": ["Society cannot progress unless educational opportunities are equal", "Society cannot advance if educational opportunities are not equal"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["has", "fundamentally", "altered", "how", "we", "perceive", "privacy"], "answer": "has fundamentally altered how we perceive privacy" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Critics argue that the policy, though well-intentioned, overlooks the needs of rural communities.", "translation": "Tanqidchilarning fikricha, siyosat yaxshi niyatda bo'lsa-da, qishloq jamoalarining ehtiyojlarini e'tibordan chetda qoldiradi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Under this ___, the penalty is limited to two years.",
+              "options": [
+                "statute",
+                "statue",
+                "stature"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Advokat qarorga qarshi apellyatsiya berishga qaror qildi.",
+              "accepted": [
+                "The lawyer decided to file an appeal against the decision."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "This",
+                "jurisdiction",
+                "case",
+                "falls",
+                "under",
+                "court.",
+                "federal",
+                "the",
+                "the",
+                "of"
+              ],
+              "answer": "This case falls under the jurisdiction of the federal court."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Legal experts disagreed about the meaning of the clause.",
+              "accepted": [
+                "Legal experts disagreed about the meaning of the clause."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Had the evidence been admitted, the outcome might have been different.",
+              "translation": "Dalil qabul qilinganida, natija boshqacha bo‘lishi mumkin edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "appeal",
+                  "right": "apellyatsiya"
+                },
+                {
+                  "left": "jurisdiction",
+                  "right": "yurisdiksiya"
+                },
+                {
+                  "left": "testimony",
+                  "right": "guvohlik"
+                },
+                {
+                  "left": "acquit",
+                  "right": "oqlamoq"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "en-c1-u2-cp",
+          "title": "Check: Law and justice",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Javobgar barcha ayblovlarni rad etdi.",
+              "accepted": [
+                "The defendant denied all of the charges."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The lawyer decided to file an ___ against the decision.",
+              "options": [
+                "appeals",
+                "appeal",
+                "appealing"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "jury",
+                "a",
+                "days.",
+                "returned",
+                "unanimous",
+                "two",
+                "verdict",
+                "The",
+                "after"
+              ],
+              "answer": "The jury returned a unanimous verdict after two days."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "This case falls under the jurisdiction of the federal court.",
+              "translation": "Bu ish federal sud yurisdiksiyasiga kiradi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Had the evidence been admitted, the outcome might have been different.",
+              "accepted": [
+                "Had the evidence been admitted, the outcome might have been different."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "verdict",
+                  "right": "hukm"
+                },
+                {
+                  "left": "defendant",
+                  "right": "javobgar"
+                },
+                {
+                  "left": "appeal",
+                  "right": "apellyatsiya"
+                },
+                {
+                  "left": "jurisdiction",
+                  "right": "yurisdiksiya"
+                },
+                {
+                  "left": "testimony",
+                  "right": "guvohlik"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "en-c1-u3",
+      "title": "Ethics and moral choices",
+      "theme": "ethics",
+      "lessons": [
+        {
+          "id": "en-c1-u3-l1",
+          "title": "Moral questions",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Philosophers have debated the ___ of virtue for centuries.",
+              "options": [
+                "nurse",
+                "nature",
+                "napkin"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "U haqiqatni bilib qolganida axloqiy ikkilanishga duch keldi.",
+              "accepted": [
+                "She faced a moral dilemma when she discovered the truth."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "conscience",
+                "not",
+                "would",
+                "let",
+                "injustice.",
+                "the",
+                "him",
+                "His",
+                "ignore"
+              ],
+              "answer": "His conscience would not let him ignore the injustice."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "It is hard to justify such a decision.",
+              "accepted": [
+                "It is hard to justify such a decision."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Every principle has consequences that must be considered.",
+              "translation": "Har bir tamoyilning e’tiborga olinishi kerak bo‘lgan oqibatlari bor."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "ethics",
+                  "right": "axloq"
+                },
+                {
+                  "left": "virtue",
+                  "right": "fazilat"
+                },
+                {
+                  "left": "dilemma",
+                  "right": "ikkilanish"
+                },
+                {
+                  "left": "conscience",
+                  "right": "vijdon"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c1-u3-l2",
+          "title": "Ideas and reason",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The ___ of the decision were far-reaching.",
+              "options": [
+                "sandwiches",
+                "conversations",
+                "consequences"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Faqat aql axloqiy kelishmovchiliklarni har doim hal qila olmaydi.",
+              "accepted": [
+                "Reason alone cannot always resolve moral disagreements."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "position?",
+                "have",
+                "acted",
+                "in",
+                "her",
+                "you",
+                "Would",
+                "differently"
+              ],
+              "answer": "Would you have acted differently in her position?"
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The principle of fairness applies to everyone equally.",
+              "accepted": [
+                "The principle of fairness applies to everyone equally."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ethics is the branch of philosophy that studies right and wrong.",
+              "translation": "Etika — to‘g‘ri va noto‘g‘rini o‘rganadigan falsafa sohasi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "justify",
+                  "right": "oqlamoq"
+                },
+                {
+                  "left": "principle",
+                  "right": "tamoyil"
+                },
+                {
+                  "left": "consequence",
+                  "right": "oqibat"
+                },
+                {
+                  "left": "reason",
+                  "right": "aql"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c1-u3-cp",
+          "title": "Check: Ethics and moral choices",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Vijdoni unga adolatsizlikni e’tiborsiz qoldirishga yo‘l qo‘ymadi.",
+              "accepted": [
+                "His conscience would not let him ignore the injustice."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ alone cannot always resolve moral disagreements.",
+              "options": [
+                "pillow",
+                "sneeze",
+                "Reason"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "virtue",
+                "have",
+                "centuries.",
+                "for",
+                "debated",
+                "Philosophers",
+                "of",
+                "nature",
+                "the"
+              ],
+              "answer": "Philosophers have debated the nature of virtue for centuries."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Would you have acted differently in her position?",
+              "translation": "Uning o‘rnida bo‘lganingizda boshqacha harakat qilarmidingiz?"
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ethics is the branch of philosophy that studies right and wrong.",
+              "accepted": [
+                "Ethics is the branch of philosophy that studies right and wrong."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "ethics",
+                  "right": "axloq"
+                },
+                {
+                  "left": "dilemma",
+                  "right": "ikkilanish"
+                },
+                {
+                  "left": "justify",
+                  "right": "oqlamoq"
+                },
+                {
+                  "left": "principle",
+                  "right": "tamoyil"
+                },
+                {
+                  "left": "consequence",
+                  "right": "oqibat"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "en-c1-u4",
+      "title": "The global economy",
+      "theme": "business",
+      "lessons": [
+        {
+          "id": "en-c1-u4-l1",
+          "title": "Global markets",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The new ___ will affect imports from several countries.",
+              "options": [
+                "sandals",
+                "tariffs",
+                "rivers"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Hukumatlar ko‘pincha qiyinchilikka uchragan sanoatga subsidiya beradi.",
+              "accepted": [
+                "Governments often give subsidies to struggling industries."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "should",
+                "in",
+                "Every",
+                "have",
+                "stakeholder",
+                "voice",
+                "decision.",
+                "a",
+                "the"
+              ],
+              "answer": "Every stakeholder should have a voice in the decision."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The merger created one of the largest banks in Europe.",
+              "accepted": [
+                "The merger created one of the largest banks in Europe."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "The firm struggled with poor liquidity for several months.",
+              "translation": "Firma bir necha oy davomida past likvidlik bilan kurashdi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "tariff",
+                  "right": "bojxona boji"
+                },
+                {
+                  "left": "subsidy",
+                  "right": "subsidiya"
+                },
+                {
+                  "left": "stakeholder",
+                  "right": "manfaatdor tomon"
+                },
+                {
+                  "left": "merger",
+                  "right": "birlashish"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c1-u4-l2",
+          "title": "Trade agreements",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Many companies ___ customer service to other countries.",
+              "options": [
+                "outstretch",
+                "outsource",
+                "outshine"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Yillik daromad o‘tgan yili o‘n besh foizga oshdi.",
+              "accepted": [
+                "Annual revenue increased by fifteen percent last year."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "sanctions",
+                "on",
+                "companies.",
+                "imposed",
+                "The",
+                "government",
+                "several"
+              ],
+              "answer": "The government imposed sanctions on several companies."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The company has been transferring its production overseas.",
+              "accepted": [
+                "The company has been transferring its production overseas."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Had the trade deal been signed, prices would have fallen.",
+              "translation": "Savdo bitimi imzolanganida, narxlar tushgan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "liquidity",
+                  "right": "likvidlik"
+                },
+                {
+                  "left": "outsource",
+                  "right": "autsorsing qilmoq"
+                },
+                {
+                  "left": "revenue",
+                  "right": "daromad"
+                },
+                {
+                  "left": "sanction",
+                  "right": "sanksiya"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c1-u4-cp",
+          "title": "Check: The global economy",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Har bir manfaatdor tomon qarorda ovozga ega bo‘lishi kerak.",
+              "accepted": [
+                "Every stakeholder should have a voice in the decision."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Annual ___ increased by fifteen percent last year.",
+              "options": [
+                "revenue",
+                "reverence",
+                "lemon"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "countries.",
+                "new",
+                "The",
+                "will",
+                "from",
+                "tariffs",
+                "imports",
+                "affect",
+                "several"
+              ],
+              "answer": "The new tariffs will affect imports from several countries."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "The government imposed sanctions on several companies.",
+              "translation": "Hukumat bir qancha kompaniyalarga sanksiyalar joriy qildi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Had the trade deal been signed, prices would have fallen.",
+              "accepted": [
+                "Had the trade deal been signed, prices would have fallen."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "tariff",
+                  "right": "bojxona boji"
+                },
+                {
+                  "left": "stakeholder",
+                  "right": "manfaatdor tomon"
+                },
+                {
+                  "left": "liquidity",
+                  "right": "likvidlik"
+                },
+                {
+                  "left": "outsource",
+                  "right": "autsorsing qilmoq"
+                },
+                {
+                  "left": "revenue",
+                  "right": "daromad"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "en-c1-u5",
+      "title": "Language, culture and identity",
+      "theme": "language",
+      "lessons": [
+        {
+          "id": "en-c1-u5-l1",
+          "title": "Language and identity",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Her ___ reveals where she grew up.",
+              "options": [
+                "dialect",
+                "diamond",
+                "dinosaur"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Madaniy merosni saqlash katta kuch talab qiladi.",
+              "accepted": [
+                "Preserving cultural heritage requires considerable effort."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "she",
+                "is",
+                "mistakes.",
+                "makes",
+                "fluent",
+                "still",
+                "three",
+                "languages,",
+                "in",
+                "she",
+                "Although"
+              ],
+              "answer": "Although she is fluent in three languages, she still makes mistakes."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The vernacular of the region differs from standard speech.",
+              "accepted": [
+                "The vernacular of the region differs from standard speech."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "It is an idiom that means to give up easily.",
+              "translation": "Bu tez taslim bo‘lishni anglatadigan iboradir."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "dialect",
+                  "right": "sheva"
+                },
+                {
+                  "left": "heritage",
+                  "right": "meros"
+                },
+                {
+                  "left": "fluent",
+                  "right": "ravon"
+                },
+                {
+                  "left": "vernacular",
+                  "right": "mahalliy til"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c1-u5-l2",
+          "title": "Idioms and expressions",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Understanding the subtle ___ of humour takes years.",
+              "options": [
+                "nurses",
+                "noodles",
+                "nuances"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Ajdodlarimiz endi mavjud bo‘lmagan tilda gaplashardi.",
+              "accepted": [
+                "Our ancestors spoke a language that no longer exists."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "quickly,",
+                "teenagers.",
+                "changes",
+                "among",
+                "Slang",
+                "especially"
+              ],
+              "answer": "Slang changes quickly, especially among teenagers."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Native speakers often use expressions that are hard to translate.",
+              "accepted": [
+                "Native speakers often use expressions that are hard to translate."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Even after decades abroad, he has never lost his native accent.",
+              "translation": "Chet elda o‘nlab yillar yashasa ham, u ona tilidagi urg‘usini hech yo‘qotmadi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "idiom",
+                  "right": "ibora"
+                },
+                {
+                  "left": "nuance",
+                  "right": "nozik farq"
+                },
+                {
+                  "left": "ancestors",
+                  "right": "ajdodlar"
+                },
+                {
+                  "left": "slang",
+                  "right": "jargon"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-c1-u5-cp",
+          "title": "Check: Language, culture and identity",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Uch tilni ravon gapirishiga qaramay, u hali ham xato qiladi.",
+              "accepted": [
+                "Although she is fluent in three languages, she still makes mistakes."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Our ___ spoke a language that no longer exists.",
+              "options": [
+                "anchors",
+                "anthems",
+                "ancestors"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "grew",
+                "Her",
+                "where",
+                "up.",
+                "reveals",
+                "dialect",
+                "she"
+              ],
+              "answer": "Her dialect reveals where she grew up."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Slang changes quickly, especially among teenagers.",
+              "translation": "Sleng, ayniqsa o‘smirlar orasida, tez o‘zgaradi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Even after decades abroad, he has never lost his native accent.",
+              "accepted": [
+                "Even after decades abroad, he has never lost his native accent."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "dialect",
+                  "right": "sheva"
+                },
+                {
+                  "left": "fluent",
+                  "right": "ravon"
+                },
+                {
+                  "left": "idiom",
+                  "right": "ibora"
+                },
+                {
+                  "left": "nuance",
+                  "right": "nozik farq"
+                },
+                {
+                  "left": "ancestors",
+                  "right": "ajdodlar"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "en-c1-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "The results failed to support the original ___.",
+        "options": [
+          "hypocrisy",
+          "hypothesis",
+          "hyena"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "policy",
+          "can",
+          "the",
+          "little",
+          "conclude",
+          "effect.",
+          "had",
+          "that",
+          "We"
+        ],
+        "answer": "We can conclude that the policy had little effect."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "The study followed a rigorous and transparent procedure.",
+        "accepted": [
+          "The study followed a rigorous and transparent procedure."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into English",
+        "prompt": "Javobgar barcha ayblovlarni rad etdi.",
+        "accepted": [
+          "The defendant denied all of the charges."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Under this statute, the penalty is limited to two years.",
+        "translation": "Ushbu modda bo‘yicha jazo ikki yil bilan cheklangan."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "plaintiff",
+            "right": "da’vogar"
+          },
+          {
+            "left": "defendant",
+            "right": "javobgar"
+          },
+          {
+            "left": "statute",
+            "right": "qonun moddasi"
+          },
+          {
+            "left": "appeal",
+            "right": "apellyatsiya"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "has",
+          "Every",
+          "consequences",
+          "must",
+          "that",
+          "considered.",
+          "principle",
+          "be"
+        ],
+        "answer": "Every principle has consequences that must be considered."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Would you have acted differently in her position?",
+        "accepted": [
+          "Would you have acted differently in her position?"
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Philosophers have debated the ___ of virtue for centuries.",
+        "options": [
+          "napkin",
+          "nurse",
+          "nature"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Annual revenue increased by fifteen percent last year.",
+        "translation": "Yillik daromad o‘tgan yili o‘n besh foizga oshdi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "merger",
+            "right": "birlashish"
+          },
+          {
+            "left": "liquidity",
+            "right": "likvidlik"
+          },
+          {
+            "left": "outsource",
+            "right": "autsorsing qilmoq"
+          },
+          {
+            "left": "revenue",
+            "right": "daromad"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into English",
+        "prompt": "Har bir manfaatdor tomon qarorda ovozga ega bo‘lishi kerak.",
+        "accepted": [
+          "Every stakeholder should have a voice in the decision."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Native speakers often use expressions that are hard to translate.",
+        "accepted": [
+          "Native speakers often use expressions that are hard to translate."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Preserving cultural ___ requires considerable effort.",
+        "options": [
+          "herring",
+          "heritage",
+          "hermit"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "that",
+          "give",
+          "easily.",
+          "It",
+          "to",
+          "idiom",
+          "up",
+          "is",
+          "an",
+          "means"
+        ],
+        "answer": "It is an idiom that means to give up easily."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

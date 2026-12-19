@@ -4,6 +4,7 @@ import com.linguapath.app.data.db.AppDatabase
 import com.linguapath.app.data.db.DailyStatEntity
 import com.linguapath.app.data.db.LessonProgressEntity
 import com.linguapath.app.data.db.VocabCardEntity
+import com.linguapath.app.data.model.LessonKind
 import com.linguapath.app.data.settings.AppSettings
 import com.linguapath.app.domain.ReviewGrade
 import com.linguapath.app.domain.Rewards
@@ -20,6 +21,12 @@ data class LessonOutcome(
     val accuracy: Int,
     val xp: Int,
     val gems: Int,
+    /** False for a checkpoint or exam below its pass mark. Nothing is recorded then. */
+    val passed: Boolean = true,
+    val passPercent: Int = 0,
+    val isTest: Boolean = false,
+    /** True when the finished test was a level exam. */
+    val isExam: Boolean = false,
 )
 
 class ProgressRepository(
@@ -42,9 +49,19 @@ class ProgressRepository(
         correct: Int,
         total: Int,
         minutes: Int,
+        kind: LessonKind = LessonKind.LESSON,
+        passPercent: Int = 70,
     ): LessonOutcome {
-        val stars = Rewards.stars(correct, total)
         val accuracy = Rewards.accuracyPercent(correct, total)
+        val isTest = kind != LessonKind.LESSON
+        if (isTest && accuracy < passPercent) {
+            // A failed checkpoint or exam is not recorded: the learner reviews and tries again.
+            return LessonOutcome(
+                stars = 0, accuracy = accuracy, xp = 0, gems = 0,
+                passed = false, passPercent = passPercent, isTest = true, isExam = kind == LessonKind.EXAM,
+            )
+        }
+        val stars = Rewards.stars(correct, total)
         val xp = Rewards.xp(correct, total)
         val gems = Rewards.gems(stars)
         val now = System.currentTimeMillis()
@@ -72,7 +89,10 @@ class ProgressRepository(
             ),
         )
         settings.addGems(gems)
-        return LessonOutcome(stars = stars, accuracy = accuracy, xp = xp, gems = gems)
+        return LessonOutcome(
+            stars = stars, accuracy = accuracy, xp = xp, gems = gems,
+            passed = true, passPercent = passPercent, isTest = isTest, isExam = kind == LessonKind.EXAM,
+        )
     }
 
     /** Adds vocabulary pairs (target -> translation) as spaced-repetition cards. */

@@ -260,11 +260,11 @@ private fun AiPracticeMode(container: AppContainer, settings: Settings) {
     var topic by remember { mutableStateOf(AI_TOPICS.first()) }
     var exercises by remember { mutableStateOf<List<Exercise>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    val hasKey = remember { container.tutor.hasKey() }
+    val available = remember { container.tutor.available() }
     val languageName = languageNameFor(settings.language)
 
     LaunchedEffect(topic, settings.language, settings.nativeLanguage, settings.targetCefr) {
-        if (!hasKey) return@LaunchedEffect
+        if (!available) return@LaunchedEffect
         exercises = null
         error = null
         runCatching {
@@ -283,8 +283,8 @@ private fun AiPracticeMode(container: AppContainer, settings: Settings) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        if (!hasKey) {
-            EmptyState(stringResource(R.string.tutor_no_key))
+        if (!available) {
+            EmptyState(stringResource(R.string.tutor_unavailable))
             return@Column
         }
         Row(

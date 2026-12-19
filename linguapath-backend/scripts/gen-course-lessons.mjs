@@ -15,11 +15,12 @@ for (const language of readdirSync(assets).sort()) {
   for (const level of LEVELS) {
     const file = join(assets, language, `${level}.json`);
     const data = JSON.parse(readFileSync(file, 'utf8'));
-    for (const unit of data.units) {
-      for (const lesson of unit.lessons) {
-        const key = `${language}/${lesson.id}`;
-        rows.push(`  ('${key}', '${language}', ${lesson.exercises.length})`);
-      }
+    // Lessons, unit checkpoints and the level exam: each one is a row the server can count against.
+    const lessons = data.units.flatMap((unit) => unit.lessons);
+    if (data.exam) lessons.push(data.exam);
+    for (const lesson of lessons) {
+      const key = `${language}/${lesson.id}`;
+      rows.push(`  ('${key}', '${language}', ${lesson.exercises.length})`);
     }
   }
 }

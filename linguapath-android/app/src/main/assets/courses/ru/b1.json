@@ -4,71 +4,1359 @@
   "units": [
     {
       "id": "ru-b1-u1",
-      "title": "Work and career",
-      "theme": "work",
+      "title": "Life experiences",
+      "theme": "experience",
       "lessons": [
         {
           "id": "ru-b1-u1-l1",
-          "title": "Job interview",
+          "title": "Past experiences",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Я работаю в этой компании ___ трёх лет.", "options": ["в течение", "в", "на"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu lavozim uchun tajribam yetarli deb o'ylayman.", "accepted": ["Я думаю, что у меня достаточно опыта для этой должности", "Я считаю, что у меня достаточно опыта для этой должности"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["за", "Я", "отвечал", "маркетинг"], "answer": "Я отвечал за маркетинг" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Я ищу интересную работу, где могу развиваться.", "translation": "Men o'sishim mumkin bo'lgan qiziqarli ish qidiryapman." },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Если бы у меня было больше времени, я ___ русский.", "options": ["выучил бы", "выучил", "выучу бы"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Я ___ не был в Японии зимой.",
+              "options": [
+                "завтра",
+                "никогда",
+                "стол"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Biz loyihani allaqachon tugatdik.",
+              "accepted": [
+                "Мы уже закончили проект."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "мы",
+                "в",
+                "Прошлым",
+                "ездили",
+                "летом",
+                "Стамбул."
+              ],
+              "answer": "Прошлым летом мы ездили в Стамбул."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Перед экзаменом я очень нервничал.",
+              "accepted": [
+                "Перед экзаменом я очень нервничал."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Он прожил в Париже пять лет, прежде чем переехал.",
+              "translation": "U ko‘chib ketishdan oldin Parijda besh yil yashagan."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "путешествие",
+                  "right": "sayohat"
+                },
+                {
+                  "left": "воспоминание",
+                  "right": "xotira"
+                },
+                {
+                  "left": "достигать",
+                  "right": "erishmoq"
+                },
+                {
+                  "left": "нервничать",
+                  "right": "xavotirlanmoq"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-b1-u1-l2",
-          "title": "Meetings and emails",
+          "title": "Travel stories",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Не могли бы вы ___ мне отчёт до пятницы?", "options": ["отправить", "отправляю", "отправленный"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Давайте обсудим этот вопрос на следующем собрании.", "accepted": ["Давайте обсудим этот вопрос на следующем собрании"] },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "срок", "right": "muddat" },
-              { "left": "расписание", "right": "jadval" },
-              { "left": "повестка дня", "right": "kun tartibi" },
-              { "left": "коллега", "right": "hamkasb" }
-            ] },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Iltimos, ushbu hujjatni ko'rib chiqing.", "accepted": ["Пожалуйста, рассмотрите этот документ", "Пожалуйста, проверьте этот документ"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Извините за ___ в моём последнем письме.", "options": ["ошибку", "ошибка", "ошибки"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Это было приключение, которое я никогда не ___.",
+              "options": [
+                "окно",
+                "забуду",
+                "книга"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Maktabda kam o‘qiganimdan afsusdaman.",
+              "accepted": [
+                "Мне жаль, что я в школе мало занимался."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "незабываемым.",
+                "абсолютно",
+                "был",
+                "Концерт"
+              ],
+              "answer": "Концерт был абсолютно незабываемым."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ты когда-нибудь был в Японии?",
+              "accepted": [
+                "Ты когда-нибудь был в Японии?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Когда я был ребёнком, я каждый день играл в футбол.",
+              "translation": "Bolaligimda har kuni futbol o‘ynardim."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "неловкий",
+                  "right": "uyatli"
+                },
+                {
+                  "left": "приключение",
+                  "right": "sarguzasht"
+                },
+                {
+                  "left": "сожаление",
+                  "right": "pushaymon"
+                },
+                {
+                  "left": "незабываемый",
+                  "right": "unutilmas"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-b1-u1-cp",
+          "title": "Check: Life experiences",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "O‘tgan yozda biz Istanbulga bordik.",
+              "accepted": [
+                "Прошлым летом мы ездили в Стамбул."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Мне ___, что я в школе мало занимался.",
+              "options": [
+                "стол",
+                "жаль",
+                "кофе"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "не",
+                "никогда",
+                "был",
+                "Я",
+                "в",
+                "Японии",
+                "зимой."
+              ],
+              "answer": "Я никогда не был в Японии зимой."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Концерт был абсолютно незабываемым.",
+              "translation": "Konsert mutlaqo unutilmas edi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Когда я был ребёнком, я каждый день играл в футбол.",
+              "accepted": [
+                "Когда я был ребёнком, я каждый день играл в футбол."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "путешествие",
+                  "right": "sayohat"
+                },
+                {
+                  "left": "достигать",
+                  "right": "erishmoq"
+                },
+                {
+                  "left": "неловкий",
+                  "right": "uyatli"
+                },
+                {
+                  "left": "приключение",
+                  "right": "sarguzasht"
+                },
+                {
+                  "left": "сожаление",
+                  "right": "pushaymon"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "ru-b1-u2",
-      "title": "Technology and environment",
-      "theme": "tech",
+      "title": "Work and career",
+      "theme": "work",
       "lessons": [
         {
           "id": "ru-b1-u2-l1",
-          "title": "Technology in daily life",
+          "title": "Career goals",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "С января она ___ онлайн-курсы.", "options": ["проходит", "проходить", "прошла"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Ilova yangilanganidan keyin telefon sekinlashdi.", "accepted": ["После обновления приложения телефон стал работать медленнее", "Телефон стал медленнее после обновления приложения"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Технологии делают нашу жизнь проще, но они могут и отвлекать.", "translation": "Texnologiya hayotimizni osonlashtiradi, lekin chalg'itishi ham mumkin." },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["общение", "изменили", "Смартфоны", "наше"], "answer": "Смартфоны изменили наше общение" },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Новая программа работает ___, чем старая.", "options": ["быстрее", "быстро", "самый быстрый"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Я надеюсь получить ___ в следующем году.",
+              "options": [
+                "стол",
+                "повышение",
+                "вода"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Agar tajribam ko‘proq bo‘lganida, ariza topshirgan bo‘lardim.",
+              "accepted": [
+                "Будь у меня больше опыта, я бы подал заявку."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "диплома",
+                "Эта",
+                "инженера.",
+                "должность",
+                "требует"
+              ],
+              "answer": "Эта должность требует диплома инженера."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Она работает учителем с 2019 года.",
+              "accepted": [
+                "Она работает учителем с 2019 года."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Мой работодатель предложил мне новый контракт.",
+              "translation": "Ish beruvchim menga yangi shartnoma taklif qildi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "повышение",
+                  "right": "lavozim ko‘tarilishi"
+                },
+                {
+                  "left": "квалификация",
+                  "right": "malaka"
+                },
+                {
+                  "left": "ответственность",
+                  "right": "mas’uliyat"
+                },
+                {
+                  "left": "коллектив",
+                  "right": "jamoa"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-b1-u2-l2",
-          "title": "Environment",
+          "title": "At the job interview",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Если бы мы ___ меньше энергии, мы бы экономили деньги.", "options": ["тратили", "тратим", "потратим"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "переработка", "right": "qayta ishlash" },
-              { "left": "загрязнение", "right": "ifloslanish" },
-              { "left": "возобновляемый", "right": "qayta tiklanadigan" },
-              { "left": "выброс", "right": "chiqindi gaz" }
-            ] },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Многие люди беспокоятся из-за изменения климата.", "accepted": ["Многие люди беспокоятся из-за изменения климата"] },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Biz plastik paketlardan foydalanishni kamaytirishimiz kerak.", "accepted": ["Нам нужно сократить использование пластиковых пакетов", "Мы должны уменьшить использование пластиковых пакетов"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Нам нужно действовать, пока не стало слишком поздно.", "translation": "Juda kech bo'lishidan oldin harakat qilishimiz kerak." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Я несу ___ за свои ошибки.",
+              "options": [
+                "ответственность",
+                "велосипед",
+                "булочка"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Jamoamiz loyiha bilan ajoyib kurashdi.",
+              "accepted": [
+                "Наш коллектив отлично справился с проектом."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Для",
+                "навыки",
+                "общения.",
+                "работы",
+                "нужны",
+                "этой",
+                "хорошие"
+              ],
+              "answer": "Для этой работы нужны хорошие навыки общения."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Я каждый день езжу на работу на автобусе.",
+              "accepted": [
+                "Я каждый день езжу на работу на автобусе."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы вы присоединились к нам, вы многому научились бы.",
+              "translation": "Agar bizga qo‘shilsangiz, ko‘p narsa o‘rganardingiz."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "навык",
+                  "right": "mahorat"
+                },
+                {
+                  "left": "работодатель",
+                  "right": "ish beruvchi"
+                },
+                {
+                  "left": "контракт",
+                  "right": "shartnoma"
+                },
+                {
+                  "left": "опыт",
+                  "right": "tajriba"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-b1-u2-cp",
+          "title": "Check: Work and career",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Bu lavozim muhandis diplomini talab qiladi.",
+              "accepted": [
+                "Эта должность требует диплома инженера."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Наш ___ отлично справился с проектом.",
+              "options": [
+                "чай",
+                "окно",
+                "коллектив"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "году.",
+                "Я",
+                "надеюсь",
+                "повышение",
+                "в",
+                "получить",
+                "следующем"
+              ],
+              "answer": "Я надеюсь получить повышение в следующем году."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Для этой работы нужны хорошие навыки общения.",
+              "translation": "Bu ish uchun yaxshi muloqot ko‘nikmalari kerak."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы вы присоединились к нам, вы многому научились бы.",
+              "accepted": [
+                "Если бы вы присоединились к нам, вы многому научились бы."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "повышение",
+                  "right": "lavozim ko‘tarilishi"
+                },
+                {
+                  "left": "ответственность",
+                  "right": "mas’uliyat"
+                },
+                {
+                  "left": "навык",
+                  "right": "mahorat"
+                },
+                {
+                  "left": "работодатель",
+                  "right": "ish beruvchi"
+                },
+                {
+                  "left": "контракт",
+                  "right": "shartnoma"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-b1-u3",
+      "title": "Culture and entertainment",
+      "theme": "culture",
+      "lessons": [
+        {
+          "id": "ru-b1-u3-l1",
+          "title": "Films and books",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Роман был ___ известным писателем.",
+              "options": [
+                "написан",
+                "писать",
+                "писал"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Mukofot olgan film juda mashhur.",
+              "accepted": [
+                "Фильм, который получил награду, очень популярен."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Сюжет",
+                "сложным,",
+                "очень",
+                "и",
+                "его",
+                "трудно",
+                "понять.",
+                "был"
+              ],
+              "answer": "Сюжет был очень сложным, и его трудно понять."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Зрители аплодировали почти десять минут.",
+              "accepted": [
+                "Зрители аплодировали почти десять минут."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Эта традиция существует уже много веков.",
+              "translation": "Bu an’ana ko‘p asrlardan beri mavjud."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "роман",
+                  "right": "roman"
+                },
+                {
+                  "left": "режиссёр",
+                  "right": "rejissyor"
+                },
+                {
+                  "left": "сюжет",
+                  "right": "syujet"
+                },
+                {
+                  "left": "зрители",
+                  "right": "tomoshabin"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b1-u3-l2",
+          "title": "Festivals",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Фестиваль ___ гостей со всего мира.",
+              "options": [
+                "спит",
+                "пьёт",
+                "привлекает"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Biz zamonaviy san’at ko‘rgazmasiga bordik.",
+              "accepted": [
+                "Мы посетили выставку современного искусства."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Она",
+                "свой",
+                "бестселлер.",
+                "за",
+                "награду",
+                "получила"
+              ],
+              "answer": "Она получила награду за свой бестселлер."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Режиссёр объяснил, почему он изменил финал.",
+              "accepted": [
+                "Режиссёр объяснил, почему он изменил финал."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ты читал книгу, по которой снят этот фильм?",
+              "translation": "Bu film asoslangan kitobni o‘qiganmisan?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "традиция",
+                  "right": "an’ana"
+                },
+                {
+                  "left": "фестиваль",
+                  "right": "festival"
+                },
+                {
+                  "left": "выставка",
+                  "right": "ko‘rgazma"
+                },
+                {
+                  "left": "награда",
+                  "right": "mukofot"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b1-u3-cp",
+          "title": "Check: Culture and entertainment",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Syujet juda murakkab edi va uni tushunish qiyin.",
+              "accepted": [
+                "Сюжет был очень сложным, и его трудно понять."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Мы посетили ___ современного искусства.",
+              "options": [
+                "выставку",
+                "гараж",
+                "шкаф"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "был",
+                "писателем.",
+                "известным",
+                "написан",
+                "Роман"
+              ],
+              "answer": "Роман был написан известным писателем."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Она получила награду за свой бестселлер.",
+              "translation": "U o‘zining bestselleri uchun mukofot oldi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ты читал книгу, по которой снят этот фильм?",
+              "accepted": [
+                "Ты читал книгу, по которой снят этот фильм?"
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "роман",
+                  "right": "roman"
+                },
+                {
+                  "left": "сюжет",
+                  "right": "syujet"
+                },
+                {
+                  "left": "традиция",
+                  "right": "an’ana"
+                },
+                {
+                  "left": "фестиваль",
+                  "right": "festival"
+                },
+                {
+                  "left": "выставка",
+                  "right": "ko‘rgazma"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-b1-u4",
+      "title": "Health and lifestyle",
+      "theme": "health",
+      "lessons": [
+        {
+          "id": "ru-b1-u4-l1",
+          "title": "Keeping fit",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Я ___ заниматься спортом хотя бы три раза в неделю.",
+              "options": [
+                "стараюсь",
+                "умею",
+                "боюсь"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Stress uyqu sifatiga ta’sir qilishi mumkin.",
+              "accepted": [
+                "Стресс может влиять на качество сна."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "питание",
+                "включает",
+                "и",
+                "Сбалансированное",
+                "овощей",
+                "фруктов.",
+                "много"
+              ],
+              "answer": "Сбалансированное питание включает много овощей и фруктов."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Большинству взрослых нужно семь–девять часов сна.",
+              "accepted": [
+                "Большинству взрослых нужно семь–девять часов сна."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Чтобы избавиться от плохой привычки, нужно время.",
+              "translation": "Yomon odatdan qutulish uchun vaqt kerak."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "тренировка",
+                  "right": "mashq"
+                },
+                {
+                  "left": "сбалансированный",
+                  "right": "muvozanatli"
+                },
+                {
+                  "left": "стресс",
+                  "right": "stress"
+                },
+                {
+                  "left": "сон",
+                  "right": "uyqu"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b1-u4-l2",
+          "title": "Eating well",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Многие считают ___, чтобы похудеть.",
+              "options": [
+                "лестницы",
+                "пианино",
+                "калории"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Sportchilarga og‘ir o‘yindan keyin tiklanish uchun vaqt kerak.",
+              "accepted": [
+                "Спортсменам после тяжёлой игры нужно время, чтобы восстановиться."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "получил",
+                "футбольного",
+                "во",
+                "время",
+                "травму",
+                "Он",
+                "матча."
+              ],
+              "answer": "Он получил травму во время футбольного матча."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Врачи говорят, что каждый день нужно пить восемь стаканов воды.",
+              "accepted": [
+                "Врачи говорят, что каждый день нужно пить восемь стаканов воды."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "С января я ем больше фруктов.",
+              "translation": "Yanvardan beri ko‘proq meva yeyapman."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "привычка",
+                  "right": "odat"
+                },
+                {
+                  "left": "калория",
+                  "right": "kaloriya"
+                },
+                {
+                  "left": "восстанавливаться",
+                  "right": "tiklanmoq"
+                },
+                {
+                  "left": "травма",
+                  "right": "jarohat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b1-u4-cp",
+          "title": "Check: Health and lifestyle",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Muvozanatli ovqatlanishga ko‘p sabzavot va meva kiradi.",
+              "accepted": [
+                "Сбалансированное питание включает много овощей и фруктов."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Спортсменам после тяжёлой игры нужно время, чтобы ___.",
+              "options": [
+                "чихать",
+                "восстановиться",
+                "танцевать"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "спортом",
+                "три",
+                "бы",
+                "раза",
+                "неделю.",
+                "в",
+                "заниматься",
+                "хотя",
+                "Я",
+                "стараюсь"
+              ],
+              "answer": "Я стараюсь заниматься спортом хотя бы три раза в неделю."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Он получил травму во время футбольного матча.",
+              "translation": "U futbol o‘yini paytida jarohat oldi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "С января я ем больше фруктов.",
+              "accepted": [
+                "С января я ем больше фруктов."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "тренировка",
+                  "right": "mashq"
+                },
+                {
+                  "left": "стресс",
+                  "right": "stress"
+                },
+                {
+                  "left": "привычка",
+                  "right": "odat"
+                },
+                {
+                  "left": "калория",
+                  "right": "kaloriya"
+                },
+                {
+                  "left": "восстанавливаться",
+                  "right": "tiklanmoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-b1-u5",
+      "title": "Nature and the environment",
+      "theme": "nature",
+      "lessons": [
+        {
+          "id": "ru-b1-u5-l1",
+          "title": "Weather",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Завтра станет ___.",
+              "options": [
+                "тише",
+                "дешевле",
+                "холоднее"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Agar ertaga yomg‘ir yog‘sa, uyda qolamiz.",
+              "accepted": [
+                "Если завтра будет дождь, мы останемся дома."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "—",
+                "в",
+                "серьёзная",
+                "воздуха",
+                "проблема",
+                "Загрязнение",
+                "больших",
+                "городах."
+              ],
+              "answer": "Загрязнение воздуха — серьёзная проблема в больших городах."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Нам следует перерабатывать бумагу, пластик и стекло.",
+              "accepted": [
+                "Нам следует перерабатывать бумагу, пластик и стекло."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Каждый год вырубают много лесов.",
+              "translation": "Har yili ko‘plab o‘rmonlar kesilmoqda."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "климат",
+                  "right": "iqlim"
+                },
+                {
+                  "left": "загрязнение",
+                  "right": "ifloslanish"
+                },
+                {
+                  "left": "перерабатывать",
+                  "right": "qayta ishlamoq"
+                },
+                {
+                  "left": "лес",
+                  "right": "o‘rmon"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b1-u5-l2",
+          "title": "Protecting nature",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Дикая природа в этом регионе резко ___.",
+              "options": [
+                "вышла",
+                "купила",
+                "сократилась"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Qurg‘oqchilik butun mintaqa bo‘ylab hosilga zarar yetkazdi.",
+              "accepted": [
+                "Засуха повредила урожай по всему региону."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "солнечного",
+                "света.",
+                "производят",
+                "Солнечные",
+                "из",
+                "панели",
+                "энергию"
+              ],
+              "answer": "Солнечные панели производят энергию из солнечного света."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Правительства всё больше инвестируют в возобновляемую энергетику.",
+              "accepted": [
+                "Правительства всё больше инвестируют в возобновляемую энергетику."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "За последние пятьдесят лет климат заметно изменился.",
+              "translation": "So‘nggi ellik yil ichida iqlim ancha o‘zgardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "дикая природа",
+                  "right": "yovvoyi tabiat"
+                },
+                {
+                  "left": "засуха",
+                  "right": "qurg‘oqchilik"
+                },
+                {
+                  "left": "энергия",
+                  "right": "energiya"
+                },
+                {
+                  "left": "солнечный",
+                  "right": "quyoshli"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b1-u5-cp",
+          "title": "Check: Nature and the environment",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Havoning ifloslanishi katta shaharlarda jiddiy muammo.",
+              "accepted": [
+                "Загрязнение воздуха — серьёзная проблема в больших городах."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Засуха ___ урожай по всему региону.",
+              "options": [
+                "пела",
+                "повредила",
+                "варила"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Завтра",
+                "холоднее.",
+                "станет"
+              ],
+              "answer": "Завтра станет холоднее."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Солнечные панели производят энергию из солнечного света.",
+              "translation": "Quyosh panellari quyosh nurlaridan energiya ishlab chiqaradi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "За последние пятьдесят лет климат заметно изменился.",
+              "accepted": [
+                "За последние пятьдесят лет климат заметно изменился."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "климат",
+                  "right": "iqlim"
+                },
+                {
+                  "left": "перерабатывать",
+                  "right": "qayta ishlamoq"
+                },
+                {
+                  "left": "дикая природа",
+                  "right": "yovvoyi tabiat"
+                },
+                {
+                  "left": "засуха",
+                  "right": "qurg‘oqchilik"
+                },
+                {
+                  "left": "энергия",
+                  "right": "energiya"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "ru-b1-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Я ___ не был в Японии зимой.",
+        "options": [
+          "завтра",
+          "никогда",
+          "стол"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "нервничал.",
+          "очень",
+          "я",
+          "экзаменом",
+          "Перед"
+        ],
+        "answer": "Перед экзаменом я очень нервничал."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Мне жаль, что я в школе мало занимался.",
+        "accepted": [
+          "Мне жаль, что я в школе мало занимался."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Bu lavozim muhandis diplomini talab qiladi.",
+        "accepted": [
+          "Эта должность требует диплома инженера."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Я несу ответственность за свои ошибки.",
+        "translation": "Men o‘z xatolarim uchun javobgarman."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "квалификация",
+            "right": "malaka"
+          },
+          {
+            "left": "ответственность",
+            "right": "mas’uliyat"
+          },
+          {
+            "left": "коллектив",
+            "right": "jamoa"
+          },
+          {
+            "left": "навык",
+            "right": "mahorat"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "уже",
+          "много",
+          "Эта",
+          "существует",
+          "веков.",
+          "традиция"
+        ],
+        "answer": "Эта традиция существует уже много веков."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Она получила награду за свой бестселлер.",
+        "accepted": [
+          "Она получила награду за свой бестселлер."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Роман был ___ известным писателем.",
+        "options": [
+          "написан",
+          "писал",
+          "писать"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Спортсменам после тяжёлой игры нужно время, чтобы восстановиться.",
+        "translation": "Sportchilarga og‘ir o‘yindan keyin tiklanish uchun vaqt kerak."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "сон",
+            "right": "uyqu"
+          },
+          {
+            "left": "привычка",
+            "right": "odat"
+          },
+          {
+            "left": "калория",
+            "right": "kaloriya"
+          },
+          {
+            "left": "восстанавливаться",
+            "right": "tiklanmoq"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Muvozanatli ovqatlanishga ko‘p sabzavot va meva kiradi.",
+        "accepted": [
+          "Сбалансированное питание включает много овощей и фруктов."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Правительства всё больше инвестируют в возобновляемую энергетику.",
+        "accepted": [
+          "Правительства всё больше инвестируют в возобновляемую энергетику."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Если завтра будет ___, мы останемся дома.",
+        "options": [
+          "дождь",
+          "книга",
+          "стол"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "лесов.",
+          "много",
+          "вырубают",
+          "Каждый",
+          "год"
+        ],
+        "answer": "Каждый год вырубают много лесов."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

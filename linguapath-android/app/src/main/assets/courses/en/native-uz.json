@@ -1,15 +1,11 @@
 {
   "native": "uz",
   "instructions": {
-    "Choose the correct word": "To‘g‘ri so‘zni tanlang",
-    "Translate into English": "Ingliz tiliga tarjima qiling",
-    "Say it out loud": "Ovoz chiqarib ayting",
+    "Fill in the gap": "Bo‘sh joyni to‘ldiring",
     "Match the words": "So‘zlarni moslang",
-    "Type what you hear": "Eshitganingizni yozing",
-    "Fill in the gap": "Bo‘shliqni to‘ldiring",
-    "Put the words in order": "So‘zlarni to‘g‘ri tartibga qo‘ying",
-    "Match the idioms": "Iboralarni moslang",
-    "Choose the best word": "Eng mos so‘zni tanlang",
-    "Choose the correct idiom": "To‘g‘ri iborani tanlang"
+    "Put the words in order": "So‘zlarni to‘g‘ri tartibga keltiring",
+    "Say it out loud": "Ovoz chiqarib ayting",
+    "Translate into English": "Ingliz tiliga tarjima qiling",
+    "Type what you hear": "Eshitganingizni yozing"
   }
 }

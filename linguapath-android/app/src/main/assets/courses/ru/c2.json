@@ -4,71 +4,1404 @@
   "units": [
     {
       "id": "ru-c2-u1",
-      "title": "Register and precision",
-      "theme": "precision",
+      "title": "Philosophy and thought",
+      "theme": "philosophy",
       "lessons": [
         {
           "id": "ru-c2-u1-l1",
-          "title": "Register and nuance",
+          "title": "Ideas and reason",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Этот термин ___ в профессиональной среде, но для широкой публики он непонятен.", "options": ["употребляется", "употребляю", "употребил"], "answer": 0 },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Говоря ___, это решение было правильным.", "options": ["откровенно", "откровенный", "откровенностью"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu so'zning ma'nosi kontekstga qarab o'zgarishini tushunaman.", "accepted": ["Я понимаю, что значение этого слова меняется в зависимости от контекста", "Я понимаю, что смысл этого слова зависит от контекста", "Я понимаю, что значение этого слова зависит от контекста"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["скрытую", "нейтральной", "формулировка", "оценку", "казалась", "содержала", "но"], "answer": "Формулировка казалась нейтральной, но содержала скрытую оценку" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Точность формулировки важнее её эффектности.", "translation": "Ifodaning aniqligi uning jozibadorligidan muhimroq." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Познание часто возникает лишь тогда, когда мы ___ сомнению собственные убеждения.",
+              "options": [
+                "Кошка",
+                "подвергаем",
+                "Окно"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Faqat aql ma’no haqidagi savolga javob berish uchun yetarli emas.",
+              "accepted": [
+                "Одного разума недостаточно, чтобы ответить на вопрос о смысле."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "мысль",
+                "противоречива",
+                "Эта",
+                "потому",
+                "и",
+                "внутренне",
+                "несостоятельна."
+              ],
+              "answer": "Эта мысль внутренне противоречива и потому несостоятельна."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Для философа сомнение — не враг, а инструмент.",
+              "accepted": [
+                "Для философа сомнение — не враг, а инструмент."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Существует ли объективная истина, спорно на протяжении веков.",
+              "translation": "Obyektiv haqiqat mavjudmi-yo‘qmi, bu asrlar davomida bahsli."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "познание",
+                  "right": "bilish"
+                },
+                {
+                  "left": "сомнение",
+                  "right": "shubha"
+                },
+                {
+                  "left": "разум",
+                  "right": "aql"
+                },
+                {
+                  "left": "бытие",
+                  "right": "mavjudlik"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-c2-u1-l2",
-          "title": "Precise expression",
+          "title": "Knowledge and doubt",
           "exercises": [
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "неоднозначный", "right": "noaniq" },
-              { "left": "безупречный", "right": "nuqsonsiz" },
-              { "left": "лаконичный", "right": "ixcham" },
-              { "left": "витиеватый", "right": "bezakli" }
-            ] },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Его объяснение было настолько ___, что я ничего не понял.", "options": ["туманным", "туманное", "туман"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Формулировка должна быть точной и недвусмысленной.", "accepted": ["Формулировка должна быть точной и недвусмысленной"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Этот термин употребляется в ___ значении, чем в повседневной речи.", "options": ["более узком", "более узкое", "узком"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men buni aniqroq qilib tushuntirishga urinib ko'raman.", "accepted": ["Я постараюсь объяснить это более точно", "Я попробую объяснить это точнее", "Я постараюсь выразиться точнее"] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ человека определяется вопросом о его свободе.",
+              "options": [
+                "Лампа",
+                "Собака",
+                "Бытие"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Uning e’tiqodi shunchalik mustahkam ediki, hech qanday qarshi dalil uni silkita olmadi.",
+              "accepted": [
+                "Его убеждение было столь твёрдым, что никакие контраргументы не могли его поколебать."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "требуют",
+                "противоречащие",
+                "повседневному",
+                "опыту,",
+                "Знания,",
+                "тщательной",
+                "проверки."
+              ],
+              "answer": "Знания, противоречащие повседневному опыту, требуют тщательной проверки."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Вопрос о сущности истины занимает философию с древности.",
+              "accepted": [
+                "Вопрос о сущности истины занимает философию с древности."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы решающим был только разум, некоторые чувства нам не нужно было бы принимать всерьёз.",
+              "translation": "Agar faqat aql hal qiluvchi bo‘lganida, ba’zi his-tuyg‘ularni umuman jiddiy olmasligimiz kerak edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "подвергать сомнению",
+                  "right": "savol ostiga olmoq"
+                },
+                {
+                  "left": "убеждение",
+                  "right": "e’tiqod"
+                },
+                {
+                  "left": "противоречивый",
+                  "right": "ziddiyatli"
+                },
+                {
+                  "left": "истина",
+                  "right": "haqiqat"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-c2-u1-cp",
+          "title": "Check: Philosophy and thought",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Bu fikr o‘z ichida ziddiyatli va shuning uchun asossiz.",
+              "accepted": [
+                "Эта мысль внутренне противоречива и потому несостоятельна."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Его ___ было столь твёрдым, что никакие контраргументы не могли его поколебать.",
+              "options": [
+                "Окно",
+                "Хлеб",
+                "убеждение"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "часто",
+                "убеждения.",
+                "подвергаем",
+                "возникает",
+                "лишь",
+                "Познание",
+                "когда",
+                "мы",
+                "собственные",
+                "тогда,",
+                "сомнению"
+              ],
+              "answer": "Познание часто возникает лишь тогда, когда мы подвергаем сомнению собственные убеждения."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Знания, противоречащие повседневному опыту, требуют тщательной проверки.",
+              "translation": "Kundalik tajribaga zid bilimlar puxta tekshiruvni talab qiladi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы решающим был только разум, некоторые чувства нам не нужно было бы принимать всерьёз.",
+              "accepted": [
+                "Если бы решающим был только разум, некоторые чувства нам не нужно было бы принимать всерьёз."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "познание",
+                  "right": "bilish"
+                },
+                {
+                  "left": "разум",
+                  "right": "aql"
+                },
+                {
+                  "left": "подвергать сомнению",
+                  "right": "savol ostiga olmoq"
+                },
+                {
+                  "left": "убеждение",
+                  "right": "e’tiqod"
+                },
+                {
+                  "left": "противоречивый",
+                  "right": "ziddiyatli"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "ru-c2-u2",
-      "title": "Discourse and idioms",
-      "theme": "discourse",
+      "title": "Language and identity",
+      "theme": "language",
       "lessons": [
         {
           "id": "ru-c2-u2-l1",
-          "title": "Argumentation",
+          "title": "Dialects and registers",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Ваш довод ___ убедителен, однако он опирается на устаревшие данные.", "options": ["вполне", "вполнее", "вполнить"], "answer": 0 },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Не ___ спорить с фактами.", "options": ["стоит", "стою", "стоят"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu dalilni rad etish qiyin deb hisoblayman.", "accepted": ["Я считаю, что этот довод трудно опровергнуть", "Я считаю, что этот аргумент трудно опровергнуть", "Мне кажется, что этот довод трудно опровергнуть"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["игнорировать", "нельзя", "соображение", "менее", "не", "тем", "это"], "answer": "Тем не менее, это соображение нельзя игнорировать" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Признаю, что вы правы лишь отчасти.", "translation": "Tan olaman, siz faqat qisman haqsiz." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ часто выдаёт происхождение говорящего, даже если тот говорит на литературном языке.",
+              "options": [
+                "Сад",
+                "Диалект",
+                "Хлеб"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Bu ibora faqat madaniy ma’nosini bilgandagina tushunarli bo‘ladi.",
+              "accepted": [
+                "Эта идиома понятна только тогда, когда знаешь её культурный смысл."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "слова",
+                "и",
+                "определяет",
+                "контекст.",
+                "многозначны,",
+                "смысл",
+                "Многие"
+              ],
+              "answer": "Многие слова многозначны, и смысл определяет контекст."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Идентичность языкового сообщества часто проявляется в его разговорном языке.",
+              "accepted": [
+                "Идентичность языкового сообщества часто проявляется в его разговорном языке."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Выбор регистра сильно зависит от собеседника и ситуации.",
+              "translation": "Uslubni tanlash suhbatdoshga va vaziyatga kuchli bog‘liq."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "диалект",
+                  "right": "sheva"
+                },
+                {
+                  "left": "языковое сообщество",
+                  "right": "til jamoasi"
+                },
+                {
+                  "left": "значение",
+                  "right": "ma’no"
+                },
+                {
+                  "left": "многозначный",
+                  "right": "ko‘p ma’noli"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-c2-u2-l2",
-          "title": "Literary idioms",
+          "title": "Words and meaning",
           "exercises": [
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "на широкую ногу", "right": "hashamat bilan" },
-              { "left": "ни пуха ни пера", "right": "omad tilash" },
-              { "left": "вилами на воде писано", "right": "noaniq kelajak" },
-              { "left": "семь пятниц на неделе", "right": "o'z gapida turmaslik" }
-            ] },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Этот роман написан ___ языком, полным метафор.", "options": ["витиеватым", "витиеватый", "витиеватого"], "answer": 0 },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "На бумаге всё гладко, да забыли про ___.", "options": ["овраги", "овраг", "оврагах"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men uning gaplarini qanchalik nozik ekanligini his qildim.", "accepted": ["Я почувствовал, насколько тонко он выражается", "Я ощутил, насколько тонко он выражается"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Его речь пестрила цитатами из классической литературы.", "translation": "Uning nutqi klassik adabiyotdan keltirilgan iqtiboslarga to'la edi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Это выражение выглядит ___ неуместно в официальном письме.",
+              "options": [
+                "Лампа",
+                "Собака",
+                "стилистически"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "So‘zning ma’nosi vaqt va qo‘llanish bilan o‘zgaradi.",
+              "accepted": [
+                "Значение слова меняется со временем и с употреблением."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "является",
+                "часто",
+                "политическим",
+                "отдельным",
+                "ли",
+                "языком,",
+                "диалект",
+                "вопросом.",
+                "Считать"
+              ],
+              "answer": "Считать ли диалект отдельным языком, часто является политическим вопросом."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Разговорный язык отличается от письменного множеством сокращений.",
+              "accepted": [
+                "Разговорный язык отличается от письменного множеством сокращений."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы он выбрал другое выражение, недоразумения, вероятно, не возникло бы.",
+              "translation": "Agar u boshqa ifodani tanlaganida, ehtimol tushunmovchilik bo‘lmas edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "идиома",
+                  "right": "ibora"
+                },
+                {
+                  "left": "разговорный язык",
+                  "right": "suhbat tili"
+                },
+                {
+                  "left": "происхождение",
+                  "right": "kelib chiqishi"
+                },
+                {
+                  "left": "стилистический",
+                  "right": "uslubiy"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-c2-u2-cp",
+          "title": "Check: Language and identity",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ko‘plab so‘zlar ko‘p ma’noli, ma’noni esa kontekst belgilaydi.",
+              "accepted": [
+                "Многие слова многозначны, и смысл определяет контекст."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ слова меняется со временем и с употреблением.",
+              "options": [
+                "Значение",
+                "Хлеб",
+                "Окно"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "происхождение",
+                "говорящего,",
+                "тот",
+                "выдаёт",
+                "если",
+                "говорит",
+                "даже",
+                "на",
+                "Диалект",
+                "часто",
+                "литературном",
+                "языке."
+              ],
+              "answer": "Диалект часто выдаёт происхождение говорящего, даже если тот говорит на литературном языке."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Считать ли диалект отдельным языком, часто является политическим вопросом.",
+              "translation": "Shevani alohida til deb hisoblash ko‘pincha siyosiy masala."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы он выбрал другое выражение, недоразумения, вероятно, не возникло бы.",
+              "accepted": [
+                "Если бы он выбрал другое выражение, недоразумения, вероятно, не возникло бы."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "диалект",
+                  "right": "sheva"
+                },
+                {
+                  "left": "значение",
+                  "right": "ma’no"
+                },
+                {
+                  "left": "идиома",
+                  "right": "ibora"
+                },
+                {
+                  "left": "разговорный язык",
+                  "right": "suhbat tili"
+                },
+                {
+                  "left": "происхождение",
+                  "right": "kelib chiqishi"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-c2-u3",
+      "title": "History and memory",
+      "theme": "history",
+      "lessons": [
+        {
+          "id": "ru-c2-u3-l1",
+          "title": "Historical sources",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Хроника опирается на ___, достоверность которых трудно проверить.",
+              "options": [
+                "Сад",
+                "Хлеб",
+                "источники"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "O‘tmishni tahlil qilish jasorat va o‘z-o‘zini tanqidni talab qiladi.",
+              "accepted": [
+                "Осмысление прошлого требует мужества и самокритики."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "страницы",
+                "склонны",
+                "вытеснять",
+                "неудобные",
+                "истории.",
+                "своей",
+                "общества",
+                "Многие"
+              ],
+              "answer": "Многие общества склонны вытеснять неудобные страницы своей истории."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Культурное наследие страны формирует коллективную память её граждан.",
+              "accepted": [
+                "Культурное наследие страны формирует коллективную память её граждан."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Устное предание на протяжении поколений изменило многие детали.",
+              "translation": "Og‘zaki an’ana avlodlar davomida ko‘plab tafsilotlarni o‘zgartirgan."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "источник",
+                  "right": "manba"
+                },
+                {
+                  "left": "хроника",
+                  "right": "xronika"
+                },
+                {
+                  "left": "наследие",
+                  "right": "meros"
+                },
+                {
+                  "left": "вытеснять",
+                  "right": "unutishga urinmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c2-u3-l2",
+          "title": "Collective memory",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Историки пытаются ___ прошедшие события по неполным документам.",
+              "options": [
+                "Собака",
+                "реконструировать",
+                "Лампа"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Inson xotirasi tanlovchan bo‘lib, xotiralarni doim qayta shakllantiradi.",
+              "accepted": [
+                "Человеческая память избирательна и снова и снова переформирует воспоминания."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "хроника",
+                "с",
+                "тщательностью.",
+                "Средневековье",
+                "велась",
+                "в",
+                "большой",
+                "Монастырская"
+              ],
+              "answer": "Монастырская хроника велась в Средневековье с большой тщательностью."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Источник цитаты неясен, поэтому её следует использовать осторожно.",
+              "accepted": [
+                "Источник цитаты неясен, поэтому её следует использовать осторожно."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы документы сохранились полностью, мы могли бы точнее оценить событие.",
+              "translation": "Agar hujjatlar to‘liq saqlanib qolganida, voqeani aniqroq baholay olardik."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "осмысление",
+                  "right": "tahlil va bartaraf etish"
+                },
+                {
+                  "left": "память",
+                  "right": "xotira"
+                },
+                {
+                  "left": "реконструировать",
+                  "right": "tiklamoq"
+                },
+                {
+                  "left": "предание",
+                  "right": "an’ana"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c2-u3-cp",
+          "title": "Check: History and memory",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ko‘plab jamiyatlar tarixining noqulay bo‘limlarini unutishga moyil.",
+              "accepted": [
+                "Многие общества склонны вытеснять неудобные страницы своей истории."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Человеческая ___ избирательна и снова и снова переформирует воспоминания.",
+              "options": [
+                "Хлеб",
+                "Окно",
+                "память"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "проверить.",
+                "трудно",
+                "Хроника",
+                "на",
+                "которых",
+                "опирается",
+                "достоверность",
+                "источники,"
+              ],
+              "answer": "Хроника опирается на источники, достоверность которых трудно проверить."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Монастырская хроника велась в Средневековье с большой тщательностью.",
+              "translation": "Monastirdagi xronika o‘rta asrlarda katta ehtiyotkorlik bilan yuritilgan."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы документы сохранились полностью, мы могли бы точнее оценить событие.",
+              "accepted": [
+                "Если бы документы сохранились полностью, мы могли бы точнее оценить событие."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "источник",
+                  "right": "manba"
+                },
+                {
+                  "left": "наследие",
+                  "right": "meros"
+                },
+                {
+                  "left": "осмысление",
+                  "right": "tahlil va bartaraf etish"
+                },
+                {
+                  "left": "память",
+                  "right": "xotira"
+                },
+                {
+                  "left": "реконструировать",
+                  "right": "tiklamoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-c2-u4",
+      "title": "Media and information",
+      "theme": "media",
+      "lessons": [
+        {
+          "id": "ru-c2-u4-l1",
+          "title": "Reporting and bias",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ было односторонним, поскольку редакция выслушала только одну сторону.",
+              "options": [
+                "Хлеб",
+                "Сад",
+                "Освещение"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Internetda feyklar ko‘pincha ularning rad etilishidan tezroq tarqaladi.",
+              "accepted": [
+                "Фейки в интернете часто распространяются быстрее, чем их опровержения."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Достоверность",
+                "по",
+                "её",
+                "новости",
+                "можно",
+                "часто",
+                "источнику.",
+                "проверить"
+              ],
+              "answer": "Достоверность новости часто можно проверить по её источнику."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Сегодня алгоритмы определяют, какой контент увидит общественность.",
+              "accepted": [
+                "Сегодня алгоритмы определяют, какой контент увидит общественность."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Журналисты должны критически анализировать собственную предвзятость.",
+              "translation": "Jurnalistlar o‘z xolis emasliklarini tanqidiy tekshirishlari kerak."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "освещение",
+                  "right": "xabar berish"
+                },
+                {
+                  "left": "предвзятость",
+                  "right": "xolis emaslik"
+                },
+                {
+                  "left": "достоверность",
+                  "right": "ishonchlilik"
+                },
+                {
+                  "left": "распространять",
+                  "right": "tarqatmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c2-u4-l2",
+          "title": "Digital information",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Редакция ___ сообщение, прежде чем его опубликовали.",
+              "options": [
+                "Сад",
+                "проверила",
+                "Лампа"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Muvozanatli xabar berish turli nuqtai nazarlarni hisobga oladi.",
+              "accepted": [
+                "Сбалансированное освещение учитывает различные точки зрения."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "точности.",
+                "информации,",
+                "Сегодня",
+                "о",
+                "быстрой",
+                "часто",
+                "заботясь",
+                "не",
+                "общественность",
+                "ждёт"
+              ],
+              "answer": "Сегодня общественность ждёт быстрой информации, часто не заботясь о точности."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Платформа не смогла полностью восстановить удалённые публикации.",
+              "accepted": [
+                "Платформа не смогла полностью восстановить удалённые публикации."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы редакция проверила источник, фейк никогда не был бы опубликован.",
+              "translation": "Agar tahririyat manbani tekshirganida, yolg‘on xabar hech qachon chiqmagan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "фейк",
+                  "right": "yolg‘on xabar"
+                },
+                {
+                  "left": "проверять",
+                  "right": "tekshirmoq"
+                },
+                {
+                  "left": "алгоритм",
+                  "right": "algoritm"
+                },
+                {
+                  "left": "общественность",
+                  "right": "jamoatchilik"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c2-u4-cp",
+          "title": "Check: Media and information",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Xabarning ishonchliligini ko‘pincha manbasiga qarab tekshirish mumkin.",
+              "accepted": [
+                "Достоверность новости часто можно проверить по её источнику."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ освещение учитывает различные точки зрения.",
+              "options": [
+                "Сбалансированное",
+                "Окно",
+                "Хлеб"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "поскольку",
+                "одну",
+                "сторону.",
+                "Освещение",
+                "только",
+                "односторонним,",
+                "было",
+                "редакция",
+                "выслушала"
+              ],
+              "answer": "Освещение было односторонним, поскольку редакция выслушала только одну сторону."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Сегодня общественность ждёт быстрой информации, часто не заботясь о точности.",
+              "translation": "Bugun jamoatchilik tezkor axborot kutadi, ko‘pincha aniqlikka e’tibor bermasdan."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы редакция проверила источник, фейк никогда не был бы опубликован.",
+              "accepted": [
+                "Если бы редакция проверила источник, фейк никогда не был бы опубликован."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "освещение",
+                  "right": "xabar berish"
+                },
+                {
+                  "left": "достоверность",
+                  "right": "ishonchlilik"
+                },
+                {
+                  "left": "фейк",
+                  "right": "yolg‘on xabar"
+                },
+                {
+                  "left": "проверять",
+                  "right": "tekshirmoq"
+                },
+                {
+                  "left": "алгоритм",
+                  "right": "algoritm"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-c2-u5",
+      "title": "Nuance and expression",
+      "theme": "nuance",
+      "lessons": [
+        {
+          "id": "ru-c2-u5-l1",
+          "title": "Irony and humour",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Его замечание было задумано как ___, но его поняли буквально.",
+              "options": [
+                "Хлеб",
+                "ирония",
+                "Сад"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Beixtiyor bir ishora bilan u mavzuni ustalik bilan o‘zgartirdi.",
+              "accepted": [
+                "Одним мимолётным намёком она ловко сменила тему."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "аргумент",
+                "не",
+                "точнее.",
+                "быть",
+                "Убедительный",
+                "громче,",
+                "а",
+                "должен"
+              ],
+              "answer": "Убедительный аргумент должен быть не громче, а точнее."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Суть шутки открывается только при втором прочтении.",
+              "accepted": [
+                "Суть шутки открывается только при втором прочтении."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Он не хотел льстить ей, а хотел честно высказать своё мнение.",
+              "translation": "U uni xushomad qilmoqchi emas edi, balki samimiy fikrini aytmoqchi edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "ирония",
+                  "right": "kinoya"
+                },
+                {
+                  "left": "намёк",
+                  "right": "ishora"
+                },
+                {
+                  "left": "мимоходом",
+                  "right": "beixtiyor"
+                },
+                {
+                  "left": "убедительный",
+                  "right": "ishonarli"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c2-u5-l2",
+          "title": "Persuasion",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ замечание часто действует эффективнее прямого упрёка.",
+              "options": [
+                "Окно",
+                "Тактичное",
+                "Лампа"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Jumlaning kinoyasi kontekstni bilmaydigan odamga sezilmaydi.",
+              "accepted": [
+                "Иронию фразы не заметит тот, кто не знает контекста."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "противники",
+                "был",
+                "Её",
+                "убедителен,",
+                "аргумент",
+                "что",
+                "даже",
+                "кивали.",
+                "так"
+              ],
+              "answer": "Её аргумент был так убедителен, что даже противники кивали."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Оратор намеренно использовал паузы, чтобы заставить слушателей задуматься.",
+              "accepted": [
+                "Оратор намеренно использовал паузы, чтобы заставить слушателей задуматься."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы он не раскрыл суть шутки, публика смеялась бы больше.",
+              "translation": "Agar hazil mohiyatini oldindan aytmaganida, tomoshabinlar ko‘proq kulgan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "аргумент",
+                  "right": "dalil"
+                },
+                {
+                  "left": "суть шутки",
+                  "right": "hazil mohiyati"
+                },
+                {
+                  "left": "льстить",
+                  "right": "xushomad qilmoq"
+                },
+                {
+                  "left": "тактичный",
+                  "right": "odobli"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-c2-u5-cp",
+          "title": "Check: Nuance and expression",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ishonarli dalil baland ovozli emas, aniqroq bo‘lishi kerak.",
+              "accepted": [
+                "Убедительный аргумент должен быть не громче, а точнее."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ фразы не заметит тот, кто не знает контекста.",
+              "options": [
+                "Музыка",
+                "Иронию",
+                "Сад"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Его",
+                "было",
+                "ирония,",
+                "буквально.",
+                "но",
+                "замечание",
+                "поняли",
+                "как",
+                "его",
+                "задумано"
+              ],
+              "answer": "Его замечание было задумано как ирония, но его поняли буквально."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Её аргумент был так убедителен, что даже противники кивали.",
+              "translation": "Uning dalili shunchalik ishonarli ediki, hatto raqiblari ham bosh irg‘adi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы он не раскрыл суть шутки, публика смеялась бы больше.",
+              "accepted": [
+                "Если бы он не раскрыл суть шутки, публика смеялась бы больше."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "ирония",
+                  "right": "kinoya"
+                },
+                {
+                  "left": "мимоходом",
+                  "right": "beixtiyor"
+                },
+                {
+                  "left": "аргумент",
+                  "right": "dalil"
+                },
+                {
+                  "left": "суть шутки",
+                  "right": "hazil mohiyati"
+                },
+                {
+                  "left": "льстить",
+                  "right": "xushomad qilmoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "ru-c2-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Познание часто возникает лишь тогда, когда мы ___ сомнению собственные убеждения.",
+        "options": [
+          "подвергаем",
+          "Окно",
+          "Кошка"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "—",
+          "не",
+          "враг,",
+          "философа",
+          "а",
+          "Для",
+          "сомнение",
+          "инструмент."
+        ],
+        "answer": "Для философа сомнение — не враг, а инструмент."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Его убеждение было столь твёрдым, что никакие контраргументы не могли его поколебать.",
+        "accepted": [
+          "Его убеждение было столь твёрдым, что никакие контраргументы не могли его поколебать."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Ko‘plab so‘zlar ko‘p ma’noli, ma’noni esa kontekst belgilaydi.",
+        "accepted": [
+          "Многие слова многозначны, и смысл определяет контекст."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Это выражение выглядит стилистически неуместно в официальном письме.",
+        "translation": "Bu ifoda rasmiy xatda ishlatilsa, uslubiy jihatdan noo‘rin ko‘rinadi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "языковое сообщество",
+            "right": "til jamoasi"
+          },
+          {
+            "left": "значение",
+            "right": "ma’no"
+          },
+          {
+            "left": "многозначный",
+            "right": "ko‘p ma’noli"
+          },
+          {
+            "left": "идиома",
+            "right": "ibora"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "детали.",
+          "Устное",
+          "многие",
+          "поколений",
+          "на",
+          "предание",
+          "изменило",
+          "протяжении"
+        ],
+        "answer": "Устное предание на протяжении поколений изменило многие детали."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Монастырская хроника велась в Средневековье с большой тщательностью.",
+        "accepted": [
+          "Монастырская хроника велась в Средневековье с большой тщательностью."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Хроника опирается на ___, достоверность которых трудно проверить.",
+        "options": [
+          "Хлеб",
+          "Сад",
+          "источники"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Сбалансированное освещение учитывает различные точки зрения.",
+        "translation": "Muvozanatli xabar berish turli nuqtai nazarlarni hisobga oladi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "распространять",
+            "right": "tarqatmoq"
+          },
+          {
+            "left": "фейк",
+            "right": "yolg‘on xabar"
+          },
+          {
+            "left": "проверять",
+            "right": "tekshirmoq"
+          },
+          {
+            "left": "алгоритм",
+            "right": "algoritm"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Xabarning ishonchliligini ko‘pincha manbasiga qarab tekshirish mumkin.",
+        "accepted": [
+          "Достоверность новости часто можно проверить по её источнику."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Оратор намеренно использовал паузы, чтобы заставить слушателей задуматься.",
+        "accepted": [
+          "Оратор намеренно использовал паузы, чтобы заставить слушателей задуматься."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Одним мимолётным ___ она ловко сменила тему.",
+        "options": [
+          "намёком",
+          "Собака",
+          "Стол"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "своё",
+          "честно",
+          "Он",
+          "не",
+          "высказать",
+          "а",
+          "льстить",
+          "мнение.",
+          "ей,",
+          "хотел",
+          "хотел"
+        ],
+        "answer": "Он не хотел льстить ей, а хотел честно высказать своё мнение."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

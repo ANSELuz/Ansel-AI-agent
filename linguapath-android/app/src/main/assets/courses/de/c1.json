@@ -4,72 +4,1433 @@
   "units": [
     {
       "id": "de-c1-u1",
-      "title": "Nuance and idioms",
-      "theme": "language",
+      "title": "Globalization and trade",
+      "theme": "globalization",
       "lessons": [
         {
           "id": "de-c1-u1-l1",
-          "title": "Formal and informal",
+          "title": "Global markets",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Hätten Sie etwas ___, die Tür beim Gehen zu schließen?", "options": ["dagegen", "dafür", "davon"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "mildern", "right": "yumshatmoq" },
-              { "left": "mehrdeutig", "right": "noaniq" },
-              { "left": "gewissenhaft", "right": "puxta" },
-              { "left": "unvermeidlich", "right": "muqarrar" }
-            ] },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Bu ishning sifatiga hech qanday shubha yo'q.", "accepted": ["An der Qualität dieser Arbeit besteht kein Zweifel", "Die Qualität dieser Arbeit ist unzweifelhaft"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Hätte ich von der Verzögerung gewusst, ___ früher gegangen.", "options": ["wäre ich", "würde ich", "ich wäre"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Globalisierung hat die Abhängigkeit zwischen den Volkswirtschaften deutlich ___.",
+              "options": [
+                "Brötchen",
+                "verstärkt",
+                "Garten"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Kichik va yirik korxonalar ham kuchayib borayotgan raqobatni his qilmoqda.",
+              "accepted": [
+                "Sowohl kleine als auch große Unternehmen spüren den wachsenden Wettbewerb."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Schwierigkeiten",
+                "Einfuhr",
+                "von",
+                "heimische",
+                "billigen",
+                "in",
+                "Waren",
+                "gebracht.",
+                "einige",
+                "hat",
+                "Betriebe",
+                "Die"
+              ],
+              "answer": "Die Einfuhr von billigen Waren hat einige heimische Betriebe in Schwierigkeiten gebracht."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Je stärker die Märkte miteinander verflochten sind, desto anfälliger werden sie für Krisen.",
+              "accepted": [
+                "Je stärker die Märkte miteinander verflochten sind, desto anfälliger werden sie für Krisen."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Der neue Handelsvertrag soll die Zölle schrittweise abbauen.",
+              "translation": "Yangi savdo shartnomasi bojxona to‘lovlarini bosqichma-bosqich kamaytirishi kerak."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Globalisierung",
+                  "right": "globallashuv"
+                },
+                {
+                  "left": "der Handelsvertrag",
+                  "right": "savdo shartnomasi"
+                },
+                {
+                  "left": "die Abhängigkeit",
+                  "right": "qaramlik"
+                },
+                {
+                  "left": "sich etablieren",
+                  "right": "o‘rnashmoq"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-c1-u1-l2",
-          "title": "Idioms in context",
+          "title": "Dependence and competition",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct idiom", "prompt": "Nach Monaten der Verhandlungen haben sie den Deal endlich ___.", "options": ["unter Dach und Fach gebracht", "unter Dach gebracht", "unter Fach gebracht"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Wir müssen in den sauren Apfel beißen und die Kosten senken.", "accepted": ["Wir müssen in den sauren Apfel beißen und die Kosten senken"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["Reden", "wir", "nicht", "um den heißen Brei", "herum"], "answer": "Reden wir nicht um den heißen Brei herum" },
-            { "type": "match", "instruction": "Match the idioms", "pairs": [
-              { "left": "das Eis brechen", "right": "muzni eritmoq" },
-              { "left": "an einem Strang ziehen", "right": "bir yo'nalishda harakat qilmoq" },
-              { "left": "ein Kinderspiel", "right": "juda oson" },
-              { "left": "den Nagel auf den Kopf treffen", "right": "aniq topmoq" }
-            ] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ein Unternehmen, das sich auf dem Weltmarkt ___ will, muss flexibel bleiben.",
+              "options": [
+                "Tisch",
+                "etablieren",
+                "Hund"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Barqaror ishlab chiqarish iste’molchilar uchun tobora muhim ahamiyat kasb etmoqda.",
+              "accepted": [
+                "Nachhaltige Produktion gewinnt bei Verbrauchern zunehmend an Bedeutung."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "die",
+                "kann",
+                "Folgen",
+                "Weder",
+                "allein",
+                "Politik",
+                "bewältigen.",
+                "Wirtschaft",
+                "die",
+                "noch",
+                "die"
+              ],
+              "answer": "Weder die Politik noch die Wirtschaft kann die Folgen allein bewältigen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Ausfuhr von Maschinen wurde im vergangenen Jahr stark gesteigert.",
+              "accepted": [
+                "Die Ausfuhr von Maschinen wurde im vergangenen Jahr stark gesteigert."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hätte die Regierung früher gehandelt, wären die Schäden vermutlich geringer ausgefallen.",
+              "translation": "Agar hukumat oldinroq harakat qilganida, zararlar ehtimol kamroq bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Wettbewerb",
+                  "right": "raqobat"
+                },
+                {
+                  "left": "die Einfuhr",
+                  "right": "import"
+                },
+                {
+                  "left": "die Ausfuhr",
+                  "right": "eksport"
+                },
+                {
+                  "left": "nachhaltig",
+                  "right": "barqaror"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-c1-u1-cp",
+          "title": "Check: Globalization and trade",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Arzon mahsulotlar importi ba’zi mahalliy korxonalarni qiyinchilikka solib qo‘ydi.",
+              "accepted": [
+                "Die Einfuhr von billigen Waren hat einige heimische Betriebe in Schwierigkeiten gebracht."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ Produktion gewinnt bei Verbrauchern zunehmend an Bedeutung.",
+              "options": [
+                "Garten",
+                "Nachhaltige",
+                "Brötchen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Volkswirtschaften",
+                "die",
+                "zwischen",
+                "deutlich",
+                "Die",
+                "hat",
+                "den",
+                "Globalisierung",
+                "verstärkt.",
+                "Abhängigkeit"
+              ],
+              "answer": "Die Globalisierung hat die Abhängigkeit zwischen den Volkswirtschaften deutlich verstärkt."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Weder die Politik noch die Wirtschaft kann die Folgen allein bewältigen.",
+              "translation": "Na siyosat, na iqtisodiyot oqibatlarni yakka o‘zi hal qila oladi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Hätte die Regierung früher gehandelt, wären die Schäden vermutlich geringer ausgefallen.",
+              "accepted": [
+                "Hätte die Regierung früher gehandelt, wären die Schäden vermutlich geringer ausgefallen."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Globalisierung",
+                  "right": "globallashuv"
+                },
+                {
+                  "left": "die Abhängigkeit",
+                  "right": "qaramlik"
+                },
+                {
+                  "left": "der Wettbewerb",
+                  "right": "raqobat"
+                },
+                {
+                  "left": "die Einfuhr",
+                  "right": "import"
+                },
+                {
+                  "left": "die Ausfuhr",
+                  "right": "eksport"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "de-c1-u2",
-      "title": "Culture and society",
-      "theme": "culture",
+      "title": "Law and justice",
+      "theme": "law",
       "lessons": [
         {
           "id": "de-c1-u2-l1",
-          "title": "Film and storytelling",
+          "title": "Rights and duties",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Der Film, ___ letzte Woche Premiere hatte, hat schon Rekorde gebrochen.", "options": ["das", "die", "den"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Bu multfilm ham kattalar, ham bolalar uchun qiziq.", "accepted": ["Dieser Zeichentrickfilm ist sowohl für Erwachsene als auch für Kinder unterhaltsam", "Dieser Zeichentrickfilm ist unterhaltsam für Erwachsene wie für Kinder"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Die Handlung war so ___, dass ich das Ende nicht vorhersehen konnte.", "options": ["verwickelt", "verwickelter", "verwickeln"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Die Regisseurin setzt Stille bewusst ein, um Spannung aufzubauen.", "translation": "Rejissyor sukunatni ataylab qo'llab, keskinlik yaratadi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Das Urteil wurde vom Gericht nach einer langen Verhandlung ___.",
+              "options": [
+                "verkündet",
+                "Brötchen",
+                "Garten"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ayblanuvchining o‘zi tanlagan advokatni yollash huquqi bor.",
+              "accepted": [
+                "Der Angeklagte hat das Recht, einen Anwalt seiner Wahl zu beauftragen."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "werden.",
+                "Berufung",
+                "von",
+                "Urteil",
+                "Wochen",
+                "kann",
+                "eingelegt",
+                "Gegen",
+                "vier",
+                "das",
+                "innerhalb"
+              ],
+              "answer": "Gegen das Urteil kann innerhalb von vier Wochen Berufung eingelegt werden."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Der Zeuge wurde gebeten, die Ereignisse genau zu schildern.",
+              "accepted": [
+                "Der Zeuge wurde gebeten, die Ereignisse genau zu schildern."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Jeder Bürger ist verpflichtet, die geltenden Gesetze zu respektieren.",
+              "translation": "Har bir fuqaro amaldagi qonunlarni hurmat qilishi shart."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Gesetz",
+                  "right": "qonun"
+                },
+                {
+                  "left": "die Verordnung",
+                  "right": "farmon"
+                },
+                {
+                  "left": "der Richter",
+                  "right": "sudya"
+                },
+                {
+                  "left": "das Urteil",
+                  "right": "hukm"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-c1-u2-l2",
-          "title": "Society",
+          "title": "Courts and verdicts",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Kaum ___ die Sitzung begonnen, fiel der Strom aus.", "options": ["hatte", "war", "hat"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "Vorurteil", "right": "tarafkashlik" },
-              { "left": "Empathie", "right": "hamdardlik" },
-              { "left": "Ungleichheit", "right": "tengsizlik" },
-              { "left": "nachhaltig", "right": "barqaror" }
-            ] },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Ta'lim imkoniyatlari teng bo'lmasa, jamiyat rivojlana olmaydi.", "accepted": ["Eine Gesellschaft kann sich nicht entwickeln, wenn die Bildungschancen nicht gleich sind", "Die Gesellschaft kann nicht vorankommen, solange Bildungschancen ungleich verteilt sind"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Kritiker argumentieren, dass die Politik, so gut gemeint sie auch sei, die Bedürfnisse ländlicher Gemeinden übersieht.", "translation": "Tanqidchilarning fikricha, siyosat yaxshi niyatda bo'lsa-da, qishloq jamoalarining ehtiyojlarini e'tibordan chetda qoldiradi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die ___ des Beschuldigten gilt so lange, bis seine Schuld bewiesen ist.",
+              "options": [
+                "Garten",
+                "Hund",
+                "Unschuld"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Yangi farmon shaxsiy ma’lumotlar himoyasini yaxshilashi kerak.",
+              "accepted": [
+                "Eine neue Verordnung soll den Schutz persönlicher Daten verbessern."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "hat",
+                "Gericht",
+                "an",
+                "das",
+                "höhere",
+                "den",
+                "Fall",
+                "verwiesen.",
+                "Der",
+                "Richter"
+              ],
+              "answer": "Der Richter hat den Fall an das höhere Gericht verwiesen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Das Gericht hat die Klage abgewiesen, weil die Beweise nicht ausreichten.",
+              "accepted": [
+                "Das Gericht hat die Klage abgewiesen, weil die Beweise nicht ausreichten."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wären die Zeugen früher befragt worden, hätte der Fall vielleicht anders geendet.",
+              "translation": "Agar guvohlar oldinroq so‘roq qilinganida, ish ehtimol boshqacha tugagan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Berufung",
+                  "right": "apellyatsiya"
+                },
+                {
+                  "left": "verpflichtet",
+                  "right": "majburiyatli"
+                },
+                {
+                  "left": "der Zeuge",
+                  "right": "guvoh"
+                },
+                {
+                  "left": "die Unschuld",
+                  "right": "aybsizlik"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-c1-u2-cp",
+          "title": "Check: Law and justice",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Hukmga to‘rt hafta ichida apellyatsiya berish mumkin.",
+              "accepted": [
+                "Gegen das Urteil kann innerhalb von vier Wochen Berufung eingelegt werden."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Eine neue ___ soll den Schutz persönlicher Daten verbessern.",
+              "options": [
+                "Verordnung",
+                "Brötchen",
+                "Lampe"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "vom",
+                "Verhandlung",
+                "wurde",
+                "verkündet.",
+                "langen",
+                "nach",
+                "Urteil",
+                "Gericht",
+                "einer",
+                "Das"
+              ],
+              "answer": "Das Urteil wurde vom Gericht nach einer langen Verhandlung verkündet."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Der Richter hat den Fall an das höhere Gericht verwiesen.",
+              "translation": "Sudya ishni yuqori sudga yubordi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wären die Zeugen früher befragt worden, hätte der Fall vielleicht anders geendet.",
+              "accepted": [
+                "Wären die Zeugen früher befragt worden, hätte der Fall vielleicht anders geendet."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Gesetz",
+                  "right": "qonun"
+                },
+                {
+                  "left": "der Richter",
+                  "right": "sudya"
+                },
+                {
+                  "left": "die Berufung",
+                  "right": "apellyatsiya"
+                },
+                {
+                  "left": "verpflichtet",
+                  "right": "majburiyatli"
+                },
+                {
+                  "left": "der Zeuge",
+                  "right": "guvoh"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-c1-u3",
+      "title": "Literature and art",
+      "theme": "arts",
+      "lessons": [
+        {
+          "id": "de-c1-u3-l1",
+          "title": "Literature",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Der Roman gilt als ein ___ der deutschen Nachkriegsliteratur.",
+              "options": [
+                "Meisterwerk",
+                "Brötchen",
+                "Garten"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Muallif quruq uslubdan foydalanadi, bu zo‘ravonlikni yanada ta’sirli qiladi.",
+              "accepted": [
+                "Der Autor verwendet einen nüchternen Stil, der die Gewalt umso eindringlicher wirken lässt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Erinnerung.",
+                "interpretieren",
+                "Motiv",
+                "Wassers",
+                "des",
+                "der",
+                "Symbol",
+                "das",
+                "Viele",
+                "als",
+                "Kritiker"
+              ],
+              "answer": "Viele Kritiker interpretieren das Motiv des Wassers als Symbol der Erinnerung."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Epoche des Expressionismus hat die Lyrik nachhaltig geprägt.",
+              "accepted": [
+                "Die Epoche des Expressionismus hat die Lyrik nachhaltig geprägt."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Erzählung wurde in mehrere Sprachen übersetzt und weltweit gelesen.",
+              "translation": "Hikoya bir necha tilga tarjima qilindi va butun dunyoda o‘qildi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Erzählung",
+                  "right": "hikoya"
+                },
+                {
+                  "left": "die Lyrik",
+                  "right": "lirika"
+                },
+                {
+                  "left": "der Stil",
+                  "right": "uslub"
+                },
+                {
+                  "left": "interpretieren",
+                  "right": "talqin qilmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c1-u3-l2",
+          "title": "Art and interpretation",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Gedichte des Dichters sind von tiefer ___ durchzogen.",
+              "options": [
+                "Melancholie",
+                "Hund",
+                "Tisch"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Tarixiy kontekstsiz bu asarni tushunish qiyin.",
+              "accepted": [
+                "Ohne den historischen Kontext lässt sich dieses Werk kaum verstehen."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "war.",
+                "Die",
+                "deren",
+                "kühn",
+                "Ausstellung,",
+                "lobte",
+                "Kunstkritikerin",
+                "außergewöhnlich",
+                "Konzept",
+                "die"
+              ],
+              "answer": "Die Kunstkritikerin lobte die Ausstellung, deren Konzept außergewöhnlich kühn war."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Das Gemälde gilt als Höhepunkt der Malerei seiner Epoche.",
+              "accepted": [
+                "Das Gemälde gilt als Höhepunkt der Malerei seiner Epoche."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hätte der Dichter seine Gedanken klarer formuliert, wäre das Gedicht zugänglicher gewesen.",
+              "translation": "Agar shoir fikrlarini aniqroq ifodalaganida, she’r yanada tushunarli bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Motiv",
+                  "right": "motiv"
+                },
+                {
+                  "left": "prägen",
+                  "right": "shakllantirmoq"
+                },
+                {
+                  "left": "die Epoche",
+                  "right": "davr"
+                },
+                {
+                  "left": "das Meisterwerk",
+                  "right": "shoh asar"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c1-u3-cp",
+          "title": "Check: Literature and art",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ko‘plab tanqidchilar suv motivini xotira ramzi sifatida talqin qiladi.",
+              "accepted": [
+                "Viele Kritiker interpretieren das Motiv des Wassers als Symbol der Erinnerung."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ohne den historischen ___ lässt sich dieses Werk kaum verstehen.",
+              "options": [
+                "Lampe",
+                "Kontext",
+                "Brötchen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "deutschen",
+                "Meisterwerk",
+                "Nachkriegsliteratur.",
+                "ein",
+                "gilt",
+                "als",
+                "Der",
+                "Roman",
+                "der"
+              ],
+              "answer": "Der Roman gilt als ein Meisterwerk der deutschen Nachkriegsliteratur."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Kunstkritikerin lobte die Ausstellung, deren Konzept außergewöhnlich kühn war.",
+              "translation": "San’at tanqidchisi ko‘rgazmani maqtadi, uning konsepsiyasi g‘ayrioddiy jasur edi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Hätte der Dichter seine Gedanken klarer formuliert, wäre das Gedicht zugänglicher gewesen.",
+              "accepted": [
+                "Hätte der Dichter seine Gedanken klarer formuliert, wäre das Gedicht zugänglicher gewesen."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Erzählung",
+                  "right": "hikoya"
+                },
+                {
+                  "left": "der Stil",
+                  "right": "uslub"
+                },
+                {
+                  "left": "das Motiv",
+                  "right": "motiv"
+                },
+                {
+                  "left": "prägen",
+                  "right": "shakllantirmoq"
+                },
+                {
+                  "left": "die Epoche",
+                  "right": "davr"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-c1-u4",
+      "title": "Work and leadership",
+      "theme": "leadership",
+      "lessons": [
+        {
+          "id": "de-c1-u4-l1",
+          "title": "Leadership",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Eine gute Führungskraft ___ Aufgaben, ohne die Kontrolle zu verlieren.",
+              "options": [
+                "Brötchen",
+                "Garten",
+                "delegiert"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Muzokaralar kech tungacha davom etdi, shundan keyin kelishishdi.",
+              "accepted": [
+                "Die Verhandlungen dauerten bis spät in die Nacht, bevor man sich einigte."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Mitarbeiter",
+                "arbeiten",
+                "engagierter,",
+                "wenn",
+                "konstruktive",
+                "eine",
+                "sie",
+                "erhalten.",
+                "regelmäßig",
+                "Rückmeldung"
+              ],
+              "answer": "Mitarbeiter arbeiten engagierter, wenn sie regelmäßig eine konstruktive Rückmeldung erhalten."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Der Erfolg des Projekts hing entscheidend von der Strategie ab.",
+              "accepted": [
+                "Der Erfolg des Projekts hing entscheidend von der Strategie ab."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Eine klare Strategie gibt dem ganzen Team eine gemeinsame Richtung.",
+              "translation": "Aniq strategiya butun jamoaga umumiy yo‘nalish beradi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Führung",
+                  "right": "rahbariyat"
+                },
+                {
+                  "left": "die Verhandlung",
+                  "right": "muzokara"
+                },
+                {
+                  "left": "delegieren",
+                  "right": "vazifalarni topshirmoq"
+                },
+                {
+                  "left": "die Motivation",
+                  "right": "motivatsiya"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c1-u4-l2",
+          "title": "Negotiation",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die ___ der Belegschaft sinkt, wenn Entscheidungen intransparent getroffen werden.",
+              "options": [
+                "Hund",
+                "Motivation",
+                "Lampe"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Rahbariyat xodimlarga o‘zlarining gapi tinglanayotganini his qildirishi kerak.",
+              "accepted": [
+                "Die Führung muss den Mitarbeitern das Gefühl geben, gehört zu werden."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Ziel",
+                "jedes",
+                "Ohne",
+                "gemeinsames",
+                "ein",
+                "oder",
+                "Team",
+                "zerfällt",
+                "später.",
+                "früher"
+              ],
+              "answer": "Ohne ein gemeinsames Ziel zerfällt jedes Team früher oder später."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Der Vorschlag wurde nach langen Diskussionen einstimmig angenommen.",
+              "accepted": [
+                "Der Vorschlag wurde nach langen Diskussionen einstimmig angenommen."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hätten wir früher mit der Verhandlung begonnen, wären wir wohl zu einem besseren Ergebnis gekommen.",
+              "translation": "Agar muzokarani oldinroq boshlaganimizda, ehtimol yaxshiroq natijaga erishgan bo‘lardik."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Erfolg",
+                  "right": "muvaffaqiyat"
+                },
+                {
+                  "left": "die Strategie",
+                  "right": "strategiya"
+                },
+                {
+                  "left": "entscheidend",
+                  "right": "hal qiluvchi"
+                },
+                {
+                  "left": "die Rückmeldung",
+                  "right": "fikr-mulohaza"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c1-u4-cp",
+          "title": "Check: Work and leadership",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Xodimlar muntazam konstruktiv fikr-mulohaza olsalar, ko‘proq ishtiyoq bilan ishlaydi.",
+              "accepted": [
+                "Mitarbeiter arbeiten engagierter, wenn sie regelmäßig eine konstruktive Rückmeldung erhalten."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die ___ muss den Mitarbeitern das Gefühl geben, gehört zu werden.",
+              "options": [
+                "Brötchen",
+                "Führung",
+                "Fenster"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Aufgaben,",
+                "verlieren.",
+                "zu",
+                "Führungskraft",
+                "ohne",
+                "die",
+                "delegiert",
+                "Kontrolle",
+                "gute",
+                "Eine"
+              ],
+              "answer": "Eine gute Führungskraft delegiert Aufgaben, ohne die Kontrolle zu verlieren."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ohne ein gemeinsames Ziel zerfällt jedes Team früher oder später.",
+              "translation": "Umumiy maqsadsiz har qanday jamoa vaqt o‘tishi bilan parchalanadi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Hätten wir früher mit der Verhandlung begonnen, wären wir wohl zu einem besseren Ergebnis gekommen.",
+              "accepted": [
+                "Hätten wir früher mit der Verhandlung begonnen, wären wir wohl zu einem besseren Ergebnis gekommen."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Führung",
+                  "right": "rahbariyat"
+                },
+                {
+                  "left": "delegieren",
+                  "right": "vazifalarni topshirmoq"
+                },
+                {
+                  "left": "der Erfolg",
+                  "right": "muvaffaqiyat"
+                },
+                {
+                  "left": "die Strategie",
+                  "right": "strategiya"
+                },
+                {
+                  "left": "entscheidend",
+                  "right": "hal qiluvchi"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-c1-u5",
+      "title": "Ethics and responsibility",
+      "theme": "ethics",
+      "lessons": [
+        {
+          "id": "de-c1-u5-l1",
+          "title": "Moral questions",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Frage, ob Technologie verantwortungsvoll eingesetzt wird, ist heute ___.",
+              "options": [
+                "Brötchen",
+                "umstritten",
+                "Garten"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ma’lumotlardan mas’uliyat bilan foydalanish barcha ishtirokchilarning shaxsiy hayotini himoya qiladi.",
+              "accepted": [
+                "Ein verantwortungsvoller Umgang mit Daten schützt die Privatsphäre aller Beteiligten."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Viele",
+                "Grundlage",
+                "worin",
+                "Philosophen",
+                "Moral",
+                "fragen,",
+                "die",
+                "der",
+                "liegt."
+              ],
+              "answer": "Viele Philosophen fragen, worin die Grundlage der Moral liegt."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Das Gewissen mahnt uns, auch dann richtig zu handeln, wenn niemand zusieht.",
+              "accepted": [
+                "Das Gewissen mahnt uns, auch dann richtig zu handeln, wenn niemand zusieht."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Gerechtigkeit verlangt, dass alle Menschen vor dem Gesetz gleich behandelt werden.",
+              "translation": "Adolat barcha odamlarni qonun oldida teng ko‘rishni talab qiladi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Ethik",
+                  "right": "etika"
+                },
+                {
+                  "left": "das Gewissen",
+                  "right": "vijdon"
+                },
+                {
+                  "left": "verantwortungsvoll",
+                  "right": "mas’uliyatli"
+                },
+                {
+                  "left": "die Gerechtigkeit",
+                  "right": "adolat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c1-u5-l2",
+          "title": "Responsibility",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Es ist unsere ___, die Schwächsten in der Gesellschaft zu unterstützen.",
+              "options": [
+                "Hund",
+                "Pflicht",
+                "Tisch"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Xolislik yo‘qligi haqidagi ayblov sud tomonidan rad etildi.",
+              "accepted": [
+                "Der Vorwurf der Befangenheit wurde vom Gericht zurückgewiesen."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Folgen",
+                "man",
+                "die",
+                "muss",
+                "abwägen.",
+                "Entscheidungen",
+                "sorgfältig",
+                "schwierigen",
+                "Bei"
+              ],
+              "answer": "Bei schwierigen Entscheidungen muss man die Folgen sorgfältig abwägen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ethische Fragen lassen sich selten mit einer einfachen Antwort lösen.",
+              "accepted": [
+                "Ethische Fragen lassen sich selten mit einer einfachen Antwort lösen."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wären die Konsequenzen früher bekannt gewesen, hätte man anders entschieden.",
+              "translation": "Agar oqibatlar oldindan ma’lum bo‘lganida, boshqacha qaror qilingan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "umstritten",
+                  "right": "bahsli"
+                },
+                {
+                  "left": "die Pflicht",
+                  "right": "burch"
+                },
+                {
+                  "left": "der Vorwurf",
+                  "right": "ayblov"
+                },
+                {
+                  "left": "abwägen",
+                  "right": "tarozida tortmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c1-u5-cp",
+          "title": "Check: Ethics and responsibility",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ko‘plab faylasuflar axloqning asosi nimada ekanini so‘raydi.",
+              "accepted": [
+                "Viele Philosophen fragen, worin die Grundlage der Moral liegt."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Der ___ der Befangenheit wurde vom Gericht zurückgewiesen.",
+              "options": [
+                "Vorwurf",
+                "Lampe",
+                "Musik"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "heute",
+                "eingesetzt",
+                "umstritten.",
+                "Die",
+                "verantwortungsvoll",
+                "Frage,",
+                "ist",
+                "ob",
+                "wird,",
+                "Technologie"
+              ],
+              "answer": "Die Frage, ob Technologie verantwortungsvoll eingesetzt wird, ist heute umstritten."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Bei schwierigen Entscheidungen muss man die Folgen sorgfältig abwägen.",
+              "translation": "Qiyin qarorlarda oqibatlarni puxta tarozida tortish kerak."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wären die Konsequenzen früher bekannt gewesen, hätte man anders entschieden.",
+              "accepted": [
+                "Wären die Konsequenzen früher bekannt gewesen, hätte man anders entschieden."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Ethik",
+                  "right": "etika"
+                },
+                {
+                  "left": "verantwortungsvoll",
+                  "right": "mas’uliyatli"
+                },
+                {
+                  "left": "umstritten",
+                  "right": "bahsli"
+                },
+                {
+                  "left": "die Pflicht",
+                  "right": "burch"
+                },
+                {
+                  "left": "der Vorwurf",
+                  "right": "ayblov"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "de-c1-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Die Globalisierung hat die Abhängigkeit zwischen den Volkswirtschaften deutlich ___.",
+        "options": [
+          "verstärkt",
+          "Brötchen",
+          "Garten"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "stärker",
+          "desto",
+          "anfälliger",
+          "Krisen.",
+          "sind,",
+          "Je",
+          "miteinander",
+          "werden",
+          "Märkte",
+          "sie",
+          "für",
+          "verflochten",
+          "die"
+        ],
+        "answer": "Je stärker die Märkte miteinander verflochten sind, desto anfälliger werden sie für Krisen."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Nachhaltige Produktion gewinnt bei Verbrauchern zunehmend an Bedeutung.",
+        "accepted": [
+          "Nachhaltige Produktion gewinnt bei Verbrauchern zunehmend an Bedeutung."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Hukmga to‘rt hafta ichida apellyatsiya berish mumkin.",
+        "accepted": [
+          "Gegen das Urteil kann innerhalb von vier Wochen Berufung eingelegt werden."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Die Unschuld des Beschuldigten gilt so lange, bis seine Schuld bewiesen ist.",
+        "translation": "Ayblanuvchining aybi isbotlanmaguncha, uning aybsizligi tan olinadi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "die Verordnung",
+            "right": "farmon"
+          },
+          {
+            "left": "der Richter",
+            "right": "sudya"
+          },
+          {
+            "left": "das Urteil",
+            "right": "hukm"
+          },
+          {
+            "left": "die Berufung",
+            "right": "apellyatsiya"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Erzählung",
+          "mehrere",
+          "wurde",
+          "weltweit",
+          "und",
+          "gelesen.",
+          "Sprachen",
+          "übersetzt",
+          "in",
+          "Die"
+        ],
+        "answer": "Die Erzählung wurde in mehrere Sprachen übersetzt und weltweit gelesen."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Die Kunstkritikerin lobte die Ausstellung, deren Konzept außergewöhnlich kühn war.",
+        "accepted": [
+          "Die Kunstkritikerin lobte die Ausstellung, deren Konzept außergewöhnlich kühn war."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Der Roman gilt als ein ___ der deutschen Nachkriegsliteratur.",
+        "options": [
+          "Meisterwerk",
+          "Brötchen",
+          "Garten"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Die Führung muss den Mitarbeitern das Gefühl geben, gehört zu werden.",
+        "translation": "Rahbariyat xodimlarga o‘zlarining gapi tinglanayotganini his qildirishi kerak."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "die Motivation",
+            "right": "motivatsiya"
+          },
+          {
+            "left": "der Erfolg",
+            "right": "muvaffaqiyat"
+          },
+          {
+            "left": "die Strategie",
+            "right": "strategiya"
+          },
+          {
+            "left": "entscheidend",
+            "right": "hal qiluvchi"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Xodimlar muntazam konstruktiv fikr-mulohaza olsalar, ko‘proq ishtiyoq bilan ishlaydi.",
+        "accepted": [
+          "Mitarbeiter arbeiten engagierter, wenn sie regelmäßig eine konstruktive Rückmeldung erhalten."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Ethische Fragen lassen sich selten mit einer einfachen Antwort lösen.",
+        "accepted": [
+          "Ethische Fragen lassen sich selten mit einer einfachen Antwort lösen."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Ein ___ Umgang mit Daten schützt die Privatsphäre aller Beteiligten.",
+        "options": [
+          "verantwortungsvoller",
+          "Tisch",
+          "Musik"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Gesetz",
+          "dem",
+          "gleich",
+          "verlangt,",
+          "alle",
+          "vor",
+          "werden.",
+          "dass",
+          "Gerechtigkeit",
+          "Die",
+          "Menschen",
+          "behandelt"
+        ],
+        "answer": "Die Gerechtigkeit verlangt, dass alle Menschen vor dem Gesetz gleich behandelt werden."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

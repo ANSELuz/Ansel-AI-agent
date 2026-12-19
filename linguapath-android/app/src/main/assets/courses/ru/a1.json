@@ -5,70 +5,1326 @@
     {
       "id": "ru-a1-u1",
       "title": "Greetings and introductions",
-      "theme": "people",
+      "theme": "greetings",
       "lessons": [
         {
           "id": "ru-a1-u1-l1",
-          "title": "Greetings",
+          "title": "Meeting people",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Доброе утро! ___ дела?", "options": ["Как", "Что", "Где"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Salom, mening ismim Ali.", "accepted": ["Привет, меня зовут Али", "Здравствуй, меня зовут Али", "Здравствуйте, меня зовут Али"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Здравствуйте, очень приятно познакомиться.", "translation": "Salom, tanishganimdan xursandman." },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "Привет", "right": "Salom" },
-              { "left": "До свидания", "right": "Xayr" },
-              { "left": "Спасибо", "right": "Rahmat" },
-              { "left": "Пожалуйста", "right": "Iltimos" }
-            ] },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Добрый вечер, как дела?", "accepted": ["Добрый вечер, как дела"] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Привет! Меня ___ Анна.",
+              "options": [
+                "живу",
+                "работаю",
+                "зовут"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Men Toshkentda yashayman.",
+              "accepted": [
+                "Я живу в Ташкенте."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "друг.",
+                "мой",
+                "Это"
+              ],
+              "answer": "Это мой друг."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Спасибо, всё хорошо.",
+              "accepted": [
+                "Спасибо, всё хорошо."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Доброе утро! Как дела?",
+              "translation": "Xayrli tong! Ishlaring qalay?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "привет",
+                  "right": "salom"
+                },
+                {
+                  "left": "меня зовут",
+                  "right": "mening ismim"
+                },
+                {
+                  "left": "я",
+                  "right": "men"
+                },
+                {
+                  "left": "ты",
+                  "right": "sen"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-a1-u1-l2",
-          "title": "About me",
+          "title": "Talking about yourself",
           "exercises": [
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Меня ___ Саша.", "options": ["зовут", "зовёт", "зову"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["Ташкенте", "в", "живу", "Я"], "answer": "Я живу в Ташкенте" },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Мы ___ русский язык.", "options": ["изучаем", "изучаю", "изучает"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men talabaman.", "accepted": ["Я студент", "Я студентка"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Я изучаю русский язык.", "translation": "Men rus tilini o'rganyapman." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Очень ___.",
+              "options": [
+                "машина",
+                "приятно",
+                "стол"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Sen ruscha gapiramisanmi?",
+              "accepted": [
+                "Ты говоришь по-русски?"
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "не",
+                "Я",
+                "понимаю."
+              ],
+              "answer": "Я не понимаю."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Извините, где вокзал?",
+              "accepted": [
+                "Извините, где вокзал?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "До свидания! Увидимся завтра.",
+              "translation": "Xayr! Ertaga ko‘rishguncha."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "друг",
+                  "right": "do‘st"
+                },
+                {
+                  "left": "спасибо",
+                  "right": "rahmat"
+                },
+                {
+                  "left": "пожалуйста",
+                  "right": "iltimos"
+                },
+                {
+                  "left": "да",
+                  "right": "ha"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-a1-u1-cp",
+          "title": "Check: Greetings and introductions",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Bu mening do‘stim.",
+              "accepted": [
+                "Это мой друг."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ты ___ по-русски?",
+              "options": [
+                "ешь",
+                "спишь",
+                "говоришь"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Меня",
+                "Привет!",
+                "зовут",
+                "Анна."
+              ],
+              "answer": "Привет! Меня зовут Анна."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Я не понимаю.",
+              "translation": "Men tushunmayapman."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "До свидания! Увидимся завтра.",
+              "accepted": [
+                "До свидания! Увидимся завтра."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "привет",
+                  "right": "salom"
+                },
+                {
+                  "left": "я",
+                  "right": "men"
+                },
+                {
+                  "left": "друг",
+                  "right": "do‘st"
+                },
+                {
+                  "left": "спасибо",
+                  "right": "rahmat"
+                },
+                {
+                  "left": "пожалуйста",
+                  "right": "iltimos"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "ru-a1-u2",
-      "title": "Everyday life",
-      "theme": "daily",
+      "title": "Family and people",
+      "theme": "family",
       "lessons": [
         {
           "id": "ru-a1-u2-l1",
-          "title": "Family",
+          "title": "My family",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Это моя мама. ___ врач.", "options": ["Она", "Он", "Оно"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Mening akam bor.", "accepted": ["У меня есть старший брат", "У меня есть брат"] },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "мама", "right": "ona" },
-              { "left": "папа", "right": "ota" },
-              { "left": "сестра", "right": "singil" },
-              { "left": "брат", "right": "aka" }
-            ] },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "У меня два брата и одна сестра.", "accepted": ["У меня два брата и одна сестра"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Это моя семья.", "translation": "Bu mening oilam." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "У меня есть ___ и сестра.",
+              "options": [
+                "брат",
+                "мама",
+                "дом"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Mening onam shifokor bo‘lib ishlaydi.",
+              "accepted": [
+                "Моя мама работает врачом."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Мой",
+                "добрый.",
+                "и",
+                "папа",
+                "высокий"
+              ],
+              "answer": "Мой папа высокий и добрый."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Это моя бабушка.",
+              "accepted": [
+                "Это моя бабушка."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "У нас большая семья.",
+              "translation": "Bizning oilamiz katta."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "мама",
+                  "right": "ona"
+                },
+                {
+                  "left": "папа",
+                  "right": "ota"
+                },
+                {
+                  "left": "брат",
+                  "right": "aka / uka"
+                },
+                {
+                  "left": "сестра",
+                  "right": "opa / singil"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-a1-u2-l2",
-          "title": "Daily routine",
+          "title": "Describing people",
           "exercises": [
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Я ___ в семь часов.", "options": ["встаю", "встаёшь", "встают"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["часов", "завтракаю", "Я", "в восемь"], "answer": "Я завтракаю в восемь часов" },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Она ___ на работу на автобусе.", "options": ["ездит", "ездишь", "ездим"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men har kuni kitob o'qiyman.", "accepted": ["Я каждый день читаю книгу", "Я каждый день читаю книги"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Я ложусь спать в десять часов.", "translation": "Men soat o'nda uxlayman." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Сколько лет твоему ___?",
+              "options": [
+                "сыну",
+                "столу",
+                "чаю"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Mening bobom kitob o‘qishni yaxshi ko‘radi.",
+              "accepted": [
+                "Мой дедушка любит читать книги."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "и",
+                "добрая.",
+                "умная",
+                "Она",
+                "очень"
+              ],
+              "answer": "Она очень умная и добрая."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Мой брат живёт в Самарканде.",
+              "accepted": [
+                "Мой брат живёт в Самарканде."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Наша семья любит вместе гулять.",
+              "translation": "Bizning oilamiz birga sayr qilishni yaxshi ko‘radi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "сын",
+                  "right": "o‘g‘il"
+                },
+                {
+                  "left": "дочь",
+                  "right": "qiz"
+                },
+                {
+                  "left": "бабушка",
+                  "right": "buvi / momo"
+                },
+                {
+                  "left": "дедушка",
+                  "right": "bobo"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-a1-u2-cp",
+          "title": "Check: Family and people",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Otam baland bo‘yli va mehribon.",
+              "accepted": [
+                "Мой папа высокий и добрый."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Мой дедушка ___ читать книги.",
+              "options": [
+                "пьёт",
+                "ест",
+                "любит"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "сестра.",
+                "меня",
+                "есть",
+                "брат",
+                "и",
+                "У"
+              ],
+              "answer": "У меня есть брат и сестра."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Она очень умная и добрая.",
+              "translation": "U juda aqlli va mehribon."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Наша семья любит вместе гулять.",
+              "accepted": [
+                "Наша семья любит вместе гулять."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "мама",
+                  "right": "ona"
+                },
+                {
+                  "left": "брат",
+                  "right": "aka / uka"
+                },
+                {
+                  "left": "сын",
+                  "right": "o‘g‘il"
+                },
+                {
+                  "left": "дочь",
+                  "right": "qiz"
+                },
+                {
+                  "left": "бабушка",
+                  "right": "buvi / momo"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-a1-u3",
+      "title": "Food and drinks",
+      "theme": "food",
+      "lessons": [
+        {
+          "id": "ru-a1-u3-l1",
+          "title": "At the café",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Я хочу ___, пожалуйста.",
+              "options": [
+                "мясо",
+                "чай",
+                "хлеб"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Iltimos, menyuni bering.",
+              "accepted": [
+                "Дайте, пожалуйста, меню."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Мне",
+                "суп.",
+                "нравится",
+                "русский"
+              ],
+              "answer": "Мне нравится русский суп."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "На завтрак я ем хлеб и яйцо.",
+              "accepted": [
+                "На завтрак я ем хлеб и яйцо."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Вода очень холодная.",
+              "translation": "Suv juda sovuq."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "хлеб",
+                  "right": "non"
+                },
+                {
+                  "left": "молоко",
+                  "right": "sut"
+                },
+                {
+                  "left": "вода",
+                  "right": "suv"
+                },
+                {
+                  "left": "чай",
+                  "right": "choy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a1-u3-l2",
+          "title": "Cooking at home",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Я не ем ___.",
+              "options": [
+                "чай",
+                "мясо",
+                "суп"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Bu olma necha pul turadi?",
+              "accepted": [
+                "Сколько стоит это яблоко?"
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "и",
+                "овощи.",
+                "рыбу",
+                "люблю",
+                "Я"
+              ],
+              "answer": "Я люблю рыбу и овощи."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Давайте пойдём в кафе и выпьем кофе.",
+              "accepted": [
+                "Давайте пойдём в кафе и выпьем кофе."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ужин готов, садитесь за стол.",
+              "translation": "Kechki ovqat tayyor, stolga o‘tiring."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "яблоко",
+                  "right": "olma"
+                },
+                {
+                  "left": "суп",
+                  "right": "sho‘rva"
+                },
+                {
+                  "left": "мясо",
+                  "right": "go‘sht"
+                },
+                {
+                  "left": "рыба",
+                  "right": "baliq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a1-u3-cp",
+          "title": "Check: Food and drinks",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Menga rus sho‘rvasi yoqadi.",
+              "accepted": [
+                "Мне нравится русский суп."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Сколько ___ это яблоко?",
+              "options": [
+                "спит",
+                "стоит",
+                "ест"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "хочу",
+                "чай,",
+                "Я",
+                "пожалуйста."
+              ],
+              "answer": "Я хочу чай, пожалуйста."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Я люблю рыбу и овощи.",
+              "translation": "Men baliq va sabzavotni yaxshi ko‘raman."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ужин готов, садитесь за стол.",
+              "accepted": [
+                "Ужин готов, садитесь за стол."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "хлеб",
+                  "right": "non"
+                },
+                {
+                  "left": "вода",
+                  "right": "suv"
+                },
+                {
+                  "left": "яблоко",
+                  "right": "olma"
+                },
+                {
+                  "left": "суп",
+                  "right": "sho‘rva"
+                },
+                {
+                  "left": "мясо",
+                  "right": "go‘sht"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-a1-u4",
+      "title": "Daily routine",
+      "theme": "routine",
+      "lessons": [
+        {
+          "id": "ru-a1-u4-l1",
+          "title": "Morning and evening",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Я ___ в семь часов.",
+              "options": [
+                "стол",
+                "встаю",
+                "дом"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ertalab qahva ichaman.",
+              "accepted": [
+                "Утром я пью кофе."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Мой",
+                "начинается",
+                "рабочий",
+                "девять.",
+                "день",
+                "в"
+              ],
+              "answer": "Мой рабочий день начинается в девять."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Вечером я смотрю телевизор.",
+              "accepted": [
+                "Вечером я смотрю телевизор."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Я ложусь спать в одиннадцать.",
+              "translation": "Men soat o‘n birda uxlashga yotaman."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "утро",
+                  "right": "ertalab"
+                },
+                {
+                  "left": "вечер",
+                  "right": "kechqurun"
+                },
+                {
+                  "left": "работа",
+                  "right": "ish"
+                },
+                {
+                  "left": "школа",
+                  "right": "maktab"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a1-u4-l2",
+          "title": "Time and schedule",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "В школу я хожу ___.",
+              "options": [
+                "машина",
+                "пешком",
+                "окно"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Hozir tushdan keyin soat ikki.",
+              "accepted": [
+                "Сейчас два часа дня."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "я",
+                "парке.",
+                "гуляю",
+                "Каждый",
+                "день",
+                "в"
+              ],
+              "answer": "Каждый день я гуляю в парке."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Работа заканчивается в шесть.",
+              "accepted": [
+                "Работа заканчивается в шесть."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Я люблю утро, потому что оно тихое.",
+              "translation": "Men ertalabni yaxshi ko‘raman, chunki u sokin."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "спать",
+                  "right": "uxlamoq"
+                },
+                {
+                  "left": "вставать",
+                  "right": "uyg‘onmoq"
+                },
+                {
+                  "left": "день",
+                  "right": "kun"
+                },
+                {
+                  "left": "час",
+                  "right": "soat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a1-u4-cp",
+          "title": "Check: Daily routine",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Mening ish kunim soat to‘qqizda boshlanadi.",
+              "accepted": [
+                "Мой рабочий день начинается в девять."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Сейчас два ___ дня.",
+              "options": [
+                "ночи",
+                "вечера",
+                "часа"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Я",
+                "встаю",
+                "в",
+                "часов.",
+                "семь"
+              ],
+              "answer": "Я встаю в семь часов."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Каждый день я гуляю в парке.",
+              "translation": "Har kuni parkda sayr qilaman."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Я люблю утро, потому что оно тихое.",
+              "accepted": [
+                "Я люблю утро, потому что оно тихое."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "утро",
+                  "right": "ertalab"
+                },
+                {
+                  "left": "работа",
+                  "right": "ish"
+                },
+                {
+                  "left": "спать",
+                  "right": "uxlamoq"
+                },
+                {
+                  "left": "вставать",
+                  "right": "uyg‘onmoq"
+                },
+                {
+                  "left": "день",
+                  "right": "kun"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-a1-u5",
+      "title": "Shopping and money",
+      "theme": "shopping",
+      "lessons": [
+        {
+          "id": "ru-a1-u5-l1",
+          "title": "In the shop",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Сколько стоит эта ___?",
+              "options": [
+                "рубашка",
+                "книга",
+                "вода"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Bu do‘kon juda qimmat.",
+              "accepted": [
+                "Этот магазин очень дорогой."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "в",
+                "хлеб",
+                "магазине.",
+                "этом",
+                "покупаю",
+                "Я"
+              ],
+              "answer": "Я покупаю хлеб в этом магазине."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Можно платить картой?",
+              "accepted": [
+                "Можно платить картой?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Сдача — пятьсот рублей.",
+              "translation": "Qaytim — besh yuz rubl."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "магазин",
+                  "right": "do‘kon"
+                },
+                {
+                  "left": "деньги",
+                  "right": "pul"
+                },
+                {
+                  "left": "стоить",
+                  "right": "turmoq"
+                },
+                {
+                  "left": "дорого",
+                  "right": "qimmat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a1-u5-l2",
+          "title": "Paying",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ этого телефона — двести долларов.",
+              "options": [
+                "Цена",
+                "Магазин",
+                "Вода"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Bu tufli arzon turadi.",
+              "accepted": [
+                "Эти туфли стоят дешево."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Мне",
+                "нужны",
+                "на",
+                "деньги",
+                "подарок."
+              ],
+              "answer": "Мне нужны деньги на подарок."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Продавец показал мне новую куртку.",
+              "accepted": [
+                "Продавец показал мне новую куртку."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Я хотел бы купить этот подарок.",
+              "translation": "Men bu sovg‘ani sotib olmoqchi edim."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "дешёво",
+                  "right": "arzon"
+                },
+                {
+                  "left": "покупать",
+                  "right": "sotib olmoq"
+                },
+                {
+                  "left": "цена",
+                  "right": "narx"
+                },
+                {
+                  "left": "сдача",
+                  "right": "qaytim"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-a1-u5-cp",
+          "title": "Check: Shopping and money",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Men bu do‘kondan non sotib olaman.",
+              "accepted": [
+                "Я покупаю хлеб в этом магазине."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Эти туфли стоят ___.",
+              "options": [
+                "сладко",
+                "дешево",
+                "тихо"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "эта",
+                "стоит",
+                "Сколько",
+                "рубашка?"
+              ],
+              "answer": "Сколько стоит эта рубашка?"
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Мне нужны деньги на подарок.",
+              "translation": "Sovg‘a uchun pul kerak."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Я хотел бы купить этот подарок.",
+              "accepted": [
+                "Я хотел бы купить этот подарок."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "магазин",
+                  "right": "do‘kon"
+                },
+                {
+                  "left": "стоить",
+                  "right": "turmoq"
+                },
+                {
+                  "left": "дешёво",
+                  "right": "arzon"
+                },
+                {
+                  "left": "покупать",
+                  "right": "sotib olmoq"
+                },
+                {
+                  "left": "цена",
+                  "right": "narx"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "ru-a1-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Привет! Меня ___ Анна.",
+        "options": [
+          "живу",
+          "работаю",
+          "зовут"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Спасибо,",
+          "хорошо.",
+          "всё"
+        ],
+        "answer": "Спасибо, всё хорошо."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Ты говоришь по-русски?",
+        "accepted": [
+          "Ты говоришь по-русски?"
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Otam baland bo‘yli va mehribon.",
+        "accepted": [
+          "Мой папа высокий и добрый."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Сколько лет твоему сыну?",
+        "translation": "O‘g‘lingiz necha yoshda?"
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "папа",
+            "right": "ota"
+          },
+          {
+            "left": "брат",
+            "right": "aka / uka"
+          },
+          {
+            "left": "сестра",
+            "right": "opa / singil"
+          },
+          {
+            "left": "сын",
+            "right": "o‘g‘il"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "холодная.",
+          "очень",
+          "Вода"
+        ],
+        "answer": "Вода очень холодная."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Я люблю рыбу и овощи.",
+        "accepted": [
+          "Я люблю рыбу и овощи."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Я хочу ___, пожалуйста.",
+        "options": [
+          "чай",
+          "мясо",
+          "хлеб"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Сейчас два часа дня.",
+        "translation": "Hozir tushdan keyin soat ikki."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "школа",
+            "right": "maktab"
+          },
+          {
+            "left": "спать",
+            "right": "uxlamoq"
+          },
+          {
+            "left": "вставать",
+            "right": "uyg‘onmoq"
+          },
+          {
+            "left": "день",
+            "right": "kun"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Mening ish kunim soat to‘qqizda boshlanadi.",
+        "accepted": [
+          "Мой рабочий день начинается в девять."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Продавец показал мне новую куртку.",
+        "accepted": [
+          "Продавец показал мне новую куртку."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Этот магазин очень ___.",
+        "options": [
+          "тихий",
+          "дорогой",
+          "быстрый"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Сдача",
+          "пятьсот",
+          "—",
+          "рублей."
+        ],
+        "answer": "Сдача — пятьсот рублей."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

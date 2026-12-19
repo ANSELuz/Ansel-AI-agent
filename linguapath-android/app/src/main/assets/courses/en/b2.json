@@ -4,71 +4,1408 @@
   "units": [
     {
       "id": "en-b2-u1",
-      "title": "Opinions and debate",
-      "theme": "ideas",
+      "title": "Opinions and society",
+      "theme": "society",
       "lessons": [
         {
           "id": "en-b2-u1-l1",
-          "title": "Arguments",
+          "title": "Expressing opinions",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Despite ___ tired, she finished the marathon.", "options": ["being", "to be", "been"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Ularning dalillari ishonarli emas, chunki ma'lumotlar yetarli emas.", "accepted": ["Their arguments are not convincing because the data is insufficient", "Their arguments are unconvincing because the data is not sufficient", "Their arguments are not convincing, as the evidence is insufficient"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Not only ___ the exam, but he also got the highest score.", "options": ["did he pass", "he passed", "passed he"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "On the one hand, technology saves time; on the other hand, it creates new pressures.", "translation": "Bir tomondan, texnologiya vaqtni tejaydi; ikkinchi tomondan, yangi bosimlar paydo qiladi." },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["been", "has", "the issue", "widely", "debated"], "answer": "the issue has been widely debated" }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "In my ___, equality should be a priority.",
+              "options": [
+                "mood",
+                "weather",
+                "view"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Agar hukumat oldinroq harakat qilganida, inqiroz oldini olinardi.",
+              "accepted": [
+                "Had the government acted earlier, the crisis would have been avoided."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Unemployment",
+                "sharply",
+                "young",
+                "risen",
+                "people.",
+                "among",
+                "has"
+              ],
+              "answer": "Unemployment has risen sharply among young people."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Social media has a strong influence on young people.",
+              "accepted": [
+                "Social media has a strong influence on young people."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Many people lack tolerance towards minorities.",
+              "translation": "Ko‘pchilik odamlarda ozchilikka nisbatan bag‘rikenglik yetishmaydi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "opinion",
+                  "right": "fikr"
+                },
+                {
+                  "left": "equality",
+                  "right": "tenglik"
+                },
+                {
+                  "left": "community",
+                  "right": "jamiyat"
+                },
+                {
+                  "left": "tolerance",
+                  "right": "bag‘rikenglik"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "en-b2-u1-l2",
-          "title": "Persuasion",
+          "title": "Social issues",
           "exercises": [
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "persuade", "right": "ishontirmoq" },
-              { "left": "reluctant", "right": "ikkilanuvchan" },
-              { "left": "compromise", "right": "kelishuv" },
-              { "left": "concede", "right": "tan olmoq" }
-            ] },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "I wish you ___ me earlier; we could have avoided this.", "options": ["had told", "told", "would tell"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Although the plan seemed risky, the team agreed to proceed.", "accepted": ["Although the plan seemed risky, the team agreed to proceed"] },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Men bu g'oyani qo'llab-quvvatlayman, lekin xarajatlarni hisobga olish kerak.", "accepted": ["I support this idea, but we must take the costs into account", "I support this idea but we need to consider the costs"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "The manager ___ to reconsider the decision after the protest.", "options": ["was forced", "forced", "has force"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The reform was ___ by most members of the community.",
+              "options": [
+                "welcomes",
+                "welcomed",
+                "welcome"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Xoh yoqsin, xoh yoqmasin, texnologiya hayotimizni shakllantiradi.",
+              "accepted": [
+                "Whether we like it or not, technology shapes our lives."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "law",
+                "that",
+                "small",
+                "new",
+                "Some",
+                "unfair",
+                "is",
+                "to",
+                "the",
+                "businesses.",
+                "argue"
+              ],
+              "answer": "Some argue that the new law is unfair to small businesses."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The generation gap is wider than ever.",
+              "accepted": [
+                "The generation gap is wider than ever."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "I strongly disagree with the idea that money brings happiness.",
+              "translation": "Pul baxt keltiradi degan fikrga qat’iy qarshiman."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "unemployment",
+                  "right": "ishsizlik"
+                },
+                {
+                  "left": "generation",
+                  "right": "avlod"
+                },
+                {
+                  "left": "influence",
+                  "right": "ta’sir"
+                },
+                {
+                  "left": "reform",
+                  "right": "islohot"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "en-b2-u1-cp",
+          "title": "Check: Opinions and society",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Yoshlar orasida ishsizlik keskin oshdi.",
+              "accepted": [
+                "Unemployment has risen sharply among young people."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Whether we like it or not, technology ___ our lives.",
+              "options": [
+                "shapes",
+                "shaping",
+                "shaped"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "a",
+                "In",
+                "should",
+                "priority.",
+                "my",
+                "equality",
+                "be",
+                "view,"
+              ],
+              "answer": "In my view, equality should be a priority."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Some argue that the new law is unfair to small businesses.",
+              "translation": "Ba’zilar yangi qonun kichik biznes uchun adolatsiz deb hisoblaydi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "I strongly disagree with the idea that money brings happiness.",
+              "accepted": [
+                "I strongly disagree with the idea that money brings happiness."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "opinion",
+                  "right": "fikr"
+                },
+                {
+                  "left": "community",
+                  "right": "jamiyat"
+                },
+                {
+                  "left": "unemployment",
+                  "right": "ishsizlik"
+                },
+                {
+                  "left": "generation",
+                  "right": "avlod"
+                },
+                {
+                  "left": "influence",
+                  "right": "ta’sir"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "en-b2-u2",
-      "title": "Health and wellbeing",
-      "theme": "health",
+      "title": "Science and technology",
+      "theme": "science",
       "lessons": [
         {
           "id": "en-b2-u2-l1",
-          "title": "Doctor's visit",
+          "title": "Innovation",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "You should ___ the doctor if the pain gets worse.", "options": ["see", "to see", "seeing"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "I have been experiencing headaches for about two weeks.", "translation": "Taxminan ikki haftadan beri bosh og'rig'i bezovta qilyapti." },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Shifokor menga kuniga ikki marta dori ichishni tavsiya qildi.", "accepted": ["The doctor advised me to take the medicine twice a day", "The doctor recommended that I take the medication twice a day", "The doctor advised me to take medicine twice a day"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["rest", "you", "more", "should"], "answer": "you should rest more" },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "symptom", "right": "belgi" },
-              { "left": "diagnosis", "right": "tashxis" },
-              { "left": "prescription", "right": "retsept" },
-              { "left": "recovery", "right": "tiklanish" }
-            ] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The research team has made a remarkable ___.",
+              "options": [
+                "tomato",
+                "elephant",
+                "breakthrough"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Agar tajriba muvaffaqiyatsiz bo‘lganida, qaytadan boshlagan bo‘lardik.",
+              "accepted": [
+                "If the experiment had failed, we would have started again."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "new",
+                "discovered",
+                "the",
+                "frog",
+                "a",
+                "species",
+                "rainforest.",
+                "Scientists",
+                "in",
+                "of"
+              ],
+              "answer": "Scientists discovered a new species of frog in the rainforest."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The device collects data from sensors in real time.",
+              "accepted": [
+                "The device collects data from sensors in real time."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Scientists must follow strict rules when they conduct an experiment.",
+              "translation": "Olimlar tajriba o‘tkazganda qat’iy qoidalarga rioya qilishi kerak."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "device",
+                  "right": "qurilma"
+                },
+                {
+                  "left": "research",
+                  "right": "tadqiqot"
+                },
+                {
+                  "left": "discovery",
+                  "right": "kashfiyot"
+                },
+                {
+                  "left": "experiment",
+                  "right": "tajriba"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "en-b2-u2-l2",
-          "title": "Habits",
+          "title": "Artificial intelligence",
           "exercises": [
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Regular exercise ___ improve your mood significantly.", "options": ["can", "could have to", "must of"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Sleep is essential for both physical and mental health.", "accepted": ["Sleep is essential for both physical and mental health"] },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "By next year, I ___ working here for ten years.", "options": ["will have been", "will be", "have been"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into English", "prompt": "Men har kuni sport bilan shug'ullanishni odat qilganman.", "accepted": ["I have made it a habit to exercise every day", "I have got into the habit of exercising daily", "I've made a habit of exercising every day"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Small changes in daily routine can make a big difference over time.", "translation": "Kundalik odatlardagi kichik o'zgarishlar vaqt o'tishi bilan katta farq qiladi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "An ___ is a set of step-by-step instructions.",
+              "options": [
+                "umbrella",
+                "algorithm",
+                "elevator"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Tadqiqotchilar qurilish uchun barqaror materiallar ishlab chiqmoqda.",
+              "accepted": [
+                "Researchers are developing sustainable materials for construction."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "would",
+                "we",
+                "Had",
+                "we",
+                "differently.",
+                "have",
+                "known",
+                "acted",
+                "risks,",
+                "the",
+                "about"
+              ],
+              "answer": "Had we known about the risks, we would have acted differently."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The company invested heavily in artificial intelligence.",
+              "accepted": [
+                "The company invested heavily in artificial intelligence."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Data privacy has become a major concern for many users.",
+              "translation": "Ma’lumotlar maxfiyligi ko‘plab foydalanuvchilar uchun asosiy tashvishga aylandi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "data",
+                  "right": "ma’lumot"
+                },
+                {
+                  "left": "algorithm",
+                  "right": "algoritm"
+                },
+                {
+                  "left": "breakthrough",
+                  "right": "yutuq"
+                },
+                {
+                  "left": "sustainable",
+                  "right": "barqaror"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "en-b2-u2-cp",
+          "title": "Check: Science and technology",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Olimlar yomg‘ir o‘rmonida qurbaqaning yangi turini kashf etishdi.",
+              "accepted": [
+                "Scientists discovered a new species of frog in the rainforest."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Researchers are developing ___ materials for construction.",
+              "options": [
+                "purple",
+                "delicious",
+                "sustainable"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "has",
+                "made",
+                "The",
+                "a",
+                "breakthrough.",
+                "team",
+                "research",
+                "remarkable"
+              ],
+              "answer": "The research team has made a remarkable breakthrough."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Had we known about the risks, we would have acted differently.",
+              "translation": "Xavflar haqida bilganimizda, boshqacha harakat qilardik."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Data privacy has become a major concern for many users.",
+              "accepted": [
+                "Data privacy has become a major concern for many users."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "device",
+                  "right": "qurilma"
+                },
+                {
+                  "left": "discovery",
+                  "right": "kashfiyot"
+                },
+                {
+                  "left": "data",
+                  "right": "ma’lumot"
+                },
+                {
+                  "left": "algorithm",
+                  "right": "algoritm"
+                },
+                {
+                  "left": "breakthrough",
+                  "right": "yutuq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "en-b2-u3",
+      "title": "Media and communication",
+      "theme": "media",
+      "lessons": [
+        {
+          "id": "en-b2-u3-l1",
+          "title": "News and headlines",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The journalist was accused of ___ false information.",
+              "options": [
+                "publishing",
+                "published",
+                "publish"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Ko‘p o‘quvchilar faqat sarlavhani o‘qiydi, maqolaning to‘liq matnini emas.",
+              "accepted": [
+                "Many readers only read the headline and not the full article."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "always",
+                "the",
+                "check",
+                "before",
+                "you",
+                "story.",
+                "You",
+                "should",
+                "source",
+                "share",
+                "a"
+              ],
+              "answer": "You should always check the source before you share a story."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The politician made a claim that was impossible to verify.",
+              "accepted": [
+                "The politician made a claim that was impossible to verify."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Critics say the report shows clear bias.",
+              "translation": "Tanqidchilarning fikricha, hisobot aniq xolislikdan yiroq."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "headline",
+                  "right": "sarlavha"
+                },
+                {
+                  "left": "journalist",
+                  "right": "jurnalist"
+                },
+                {
+                  "left": "source",
+                  "right": "manba"
+                },
+                {
+                  "left": "claim",
+                  "right": "da’vo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-b2-u3-l2",
+          "title": "Online debate",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The live ___ was interrupted by a technical problem.",
+              "options": [
+                "bottle",
+                "broadcast",
+                "bridge"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Iltimos, maqola ostiga izoh qoldiring.",
+              "accepted": [
+                "Please leave a comment below the article."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "next",
+                "The",
+                "will",
+                "the",
+                "week.",
+                "results",
+                "newspaper",
+                "publish"
+              ],
+              "answer": "The newspaper will publish the results next week."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Freedom of the press is essential for a democracy.",
+              "accepted": [
+                "Freedom of the press is essential for a democracy."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Had the journalist checked the facts, the mistake would not have happened.",
+              "translation": "Agar jurnalist faktlarni tekshirganida, xato bo‘lmasdi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "bias",
+                  "right": "xolislik buzilishi"
+                },
+                {
+                  "left": "broadcast",
+                  "right": "efir"
+                },
+                {
+                  "left": "comment",
+                  "right": "izoh"
+                },
+                {
+                  "left": "publish",
+                  "right": "nashr qilmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-b2-u3-cp",
+          "title": "Check: Media and communication",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Hikoyani ulashishdan oldin har doim manbani tekshiring.",
+              "accepted": [
+                "You should always check the source before you share a story."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Please leave a ___ below the article.",
+              "options": [
+                "compass",
+                "cabbage",
+                "comment"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "of",
+                "information.",
+                "journalist",
+                "was",
+                "publishing",
+                "false",
+                "accused",
+                "The"
+              ],
+              "answer": "The journalist was accused of publishing false information."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "The newspaper will publish the results next week.",
+              "translation": "Gazeta natijalarni kelasi hafta e’lon qiladi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Had the journalist checked the facts, the mistake would not have happened.",
+              "accepted": [
+                "Had the journalist checked the facts, the mistake would not have happened."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "headline",
+                  "right": "sarlavha"
+                },
+                {
+                  "left": "source",
+                  "right": "manba"
+                },
+                {
+                  "left": "bias",
+                  "right": "xolislik buzilishi"
+                },
+                {
+                  "left": "broadcast",
+                  "right": "efir"
+                },
+                {
+                  "left": "comment",
+                  "right": "izoh"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "en-b2-u4",
+      "title": "Work and the economy",
+      "theme": "economy",
+      "lessons": [
+        {
+          "id": "en-b2-u4-l1",
+          "title": "Economy basics",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Rising ___ have reduced the value of savings.",
+              "options": [
+                "pianos",
+                "prices",
+                "tomatoes"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Birlashishdan keyin kompaniyaning foydasi ikki baravar oshdi.",
+              "accepted": [
+                "The company's profit doubled after the merger."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "to",
+                "a",
+                "negotiate",
+                "supplier.",
+                "better",
+                "with",
+                "need",
+                "price",
+                "We",
+                "the"
+              ],
+              "answer": "We need to negotiate a better price with the supplier."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The government plans to increase the budget for education.",
+              "accepted": [
+                "The government plans to increase the budget for education."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Many small companies struggle to find new markets.",
+              "translation": "Ko‘plab kichik kompaniyalar yangi bozorlar topishda qiynaladi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "inflation",
+                  "right": "inflyatsiya"
+                },
+                {
+                  "left": "budget",
+                  "right": "byudjet"
+                },
+                {
+                  "left": "profit",
+                  "right": "foyda"
+                },
+                {
+                  "left": "market",
+                  "right": "bozor"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-b2-u4-l2",
+          "title": "Business deals",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Investors are looking for safe ways to ___ their money.",
+              "options": [
+                "investment",
+                "investing",
+                "invest"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Mamlakatning xorijiy banklar oldida katta qarzi bor.",
+              "accepted": [
+                "The country has a large debt to foreign banks."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "percent",
+                "rose",
+                "year.",
+                "last",
+                "ten",
+                "by",
+                "Exports"
+              ],
+              "answer": "Exports rose by ten percent last year."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The inflation rate has fallen over the past year.",
+              "accepted": [
+                "The inflation rate has fallen over the past year."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Had the bank lowered interest rates earlier, the economy would have recovered faster.",
+              "translation": "Agar bank foiz stavkalarini oldinroq pasaytirganida, iqtisodiyot tezroq tiklanardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "invest",
+                  "right": "sarmoya kiritmoq"
+                },
+                {
+                  "left": "debt",
+                  "right": "qarz"
+                },
+                {
+                  "left": "negotiate",
+                  "right": "muzokara olib bormoq"
+                },
+                {
+                  "left": "export",
+                  "right": "eksport"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-b2-u4-cp",
+          "title": "Check: Work and the economy",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Yetkazib beruvchi bilan yaxshiroq narx bo‘yicha muzokara olib borishimiz kerak.",
+              "accepted": [
+                "We need to negotiate a better price with the supplier."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "The country has a large ___ to foreign banks.",
+              "options": [
+                "debt",
+                "depot",
+                "debut"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "have",
+                "Rising",
+                "the",
+                "savings.",
+                "value",
+                "of",
+                "prices",
+                "reduced"
+              ],
+              "answer": "Rising prices have reduced the value of savings."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Exports rose by ten percent last year.",
+              "translation": "Eksport o‘tgan yili o‘n foizga oshdi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Had the bank lowered interest rates earlier, the economy would have recovered faster.",
+              "accepted": [
+                "Had the bank lowered interest rates earlier, the economy would have recovered faster."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "inflation",
+                  "right": "inflyatsiya"
+                },
+                {
+                  "left": "profit",
+                  "right": "foyda"
+                },
+                {
+                  "left": "invest",
+                  "right": "sarmoya kiritmoq"
+                },
+                {
+                  "left": "debt",
+                  "right": "qarz"
+                },
+                {
+                  "left": "negotiate",
+                  "right": "muzokara olib bormoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "en-b2-u5",
+      "title": "Cities and migration",
+      "theme": "cities",
+      "lessons": [
+        {
+          "id": "en-b2-u5-l1",
+          "title": "Urban life",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Rents in the city centre have risen ___.",
+              "options": [
+                "dramatic",
+                "sleepy",
+                "dramatically"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Ko‘plab aholi mahallasidagi shovqindan shikoyat qiladi.",
+              "accepted": [
+                "Many residents complain about the noise in their neighbourhood."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "helps",
+                "Public",
+                "transport",
+                "jams.",
+                "reduce",
+                "urban",
+                "traffic"
+              ],
+              "answer": "Public transport helps reduce urban traffic jams."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Migrants often face difficulties when they first arrive.",
+              "accepted": [
+                "Migrants often face difficulties when they first arrive."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "It takes time to integrate into a new society.",
+              "translation": "Yangi jamiyatga moslashish vaqt talab qiladi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "commute",
+                  "right": "kundalik qatnov"
+                },
+                {
+                  "left": "urban",
+                  "right": "shahar"
+                },
+                {
+                  "left": "rent",
+                  "right": "ijara"
+                },
+                {
+                  "left": "neighbourhood",
+                  "right": "mahalla"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-b2-u5-l2",
+          "title": "Moving abroad",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Many people feel ___ during their first year abroad.",
+              "options": [
+                "homework",
+                "homesick",
+                "homemade"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "U u yerda o‘n yil yashagach, fuqarolikka ariza berdi.",
+              "accepted": [
+                "She applied for citizenship after living there for ten years."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "would",
+                "living,",
+                "a",
+                "If",
+                "had",
+                "the",
+                "city.",
+                "smaller",
+                "I",
+                "known",
+                "of",
+                "cost",
+                "chosen",
+                "have",
+                "I"
+              ],
+              "answer": "If I had known the cost of living, I would have chosen a smaller city."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "The commute from the suburbs takes almost two hours.",
+              "accepted": [
+                "The commute from the suburbs takes almost two hours."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Cities should offer more green spaces for their residents.",
+              "translation": "Shaharlar aholisi uchun ko‘proq yashil maydonlar yaratishi kerak."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "migrant",
+                  "right": "muhojir"
+                },
+                {
+                  "left": "integrate",
+                  "right": "moslashmoq"
+                },
+                {
+                  "left": "homesick",
+                  "right": "vatanini sog‘inuvchi"
+                },
+                {
+                  "left": "citizenship",
+                  "right": "fuqarolik"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en-b2-u5-cp",
+          "title": "Check: Cities and migration",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into English",
+              "prompt": "Jamoat transporti shahar tirbandliklarini kamaytirishga yordam beradi.",
+              "accepted": [
+                "Public transport helps reduce urban traffic jams."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "She applied for ___ after living there for ten years.",
+              "options": [
+                "relationship",
+                "citizenship",
+                "championship"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "city",
+                "centre",
+                "risen",
+                "dramatically.",
+                "the",
+                "Rents",
+                "in",
+                "have"
+              ],
+              "answer": "Rents in the city centre have risen dramatically."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "If I had known the cost of living, I would have chosen a smaller city.",
+              "translation": "Yashash xarajatlarini bilganimda, kichikroq shaharni tanlagan bo‘lardim."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Cities should offer more green spaces for their residents.",
+              "accepted": [
+                "Cities should offer more green spaces for their residents."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "commute",
+                  "right": "kundalik qatnov"
+                },
+                {
+                  "left": "rent",
+                  "right": "ijara"
+                },
+                {
+                  "left": "migrant",
+                  "right": "muhojir"
+                },
+                {
+                  "left": "integrate",
+                  "right": "moslashmoq"
+                },
+                {
+                  "left": "homesick",
+                  "right": "vatanini sog‘inuvchi"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "en-b2-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "In my ___, equality should be a priority.",
+        "options": [
+          "weather",
+          "mood",
+          "view"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "has",
+          "a",
+          "strong",
+          "on",
+          "influence",
+          "young",
+          "Social",
+          "media",
+          "people."
+        ],
+        "answer": "Social media has a strong influence on young people."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Whether we like it or not, technology shapes our lives.",
+        "accepted": [
+          "Whether we like it or not, technology shapes our lives."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into English",
+        "prompt": "Olimlar yomg‘ir o‘rmonida qurbaqaning yangi turini kashf etishdi.",
+        "accepted": [
+          "Scientists discovered a new species of frog in the rainforest."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "An algorithm is a set of step-by-step instructions.",
+        "translation": "Algoritm — bosqichma-bosqich ko‘rsatmalar to‘plami."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "research",
+            "right": "tadqiqot"
+          },
+          {
+            "left": "discovery",
+            "right": "kashfiyot"
+          },
+          {
+            "left": "experiment",
+            "right": "tajriba"
+          },
+          {
+            "left": "data",
+            "right": "ma’lumot"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "shows",
+          "clear",
+          "bias.",
+          "report",
+          "the",
+          "Critics",
+          "say"
+        ],
+        "answer": "Critics say the report shows clear bias."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "The newspaper will publish the results next week.",
+        "accepted": [
+          "The newspaper will publish the results next week."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "The journalist was accused of ___ false information.",
+        "options": [
+          "publishing",
+          "publish",
+          "published"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "The country has a large debt to foreign banks.",
+        "translation": "Mamlakatning xorijiy banklar oldida katta qarzi bor."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "market",
+            "right": "bozor"
+          },
+          {
+            "left": "invest",
+            "right": "sarmoya kiritmoq"
+          },
+          {
+            "left": "debt",
+            "right": "qarz"
+          },
+          {
+            "left": "negotiate",
+            "right": "muzokara olib bormoq"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into English",
+        "prompt": "Yetkazib beruvchi bilan yaxshiroq narx bo‘yicha muzokara olib borishimiz kerak.",
+        "accepted": [
+          "We need to negotiate a better price with the supplier."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "The commute from the suburbs takes almost two hours.",
+        "accepted": [
+          "The commute from the suburbs takes almost two hours."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Many residents complain about the noise in their ___.",
+        "options": [
+          "neighbours",
+          "neighbour",
+          "neighbourhood"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "It",
+          "to",
+          "a",
+          "new",
+          "into",
+          "society.",
+          "integrate",
+          "time",
+          "takes"
+        ],
+        "answer": "It takes time to integrate into a new society."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

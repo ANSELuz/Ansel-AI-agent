@@ -8,7 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.linguapath.app.LinguaPathApp
 import com.linguapath.app.MainActivity
-import com.linguapath.app.data.settings.ApiKeyStore
+import com.linguapath.app.data.settings.PlayerStore
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -55,10 +55,10 @@ class AppSmokeTest {
     }
 
     @Test
-    fun apiKeyStoreNeverThrowsEvenWhenSecureStorageIsUnavailable() {
-        val store = ApiKeyStore(ApplicationProvider.getApplicationContext<Application>())
+    fun playerStoreNeverThrowsEvenWhenSecureStorageIsUnavailable() {
+        val store = PlayerStore(ApplicationProvider.getApplicationContext<Application>())
         // Under Robolectric the Keystore may be unavailable; the store must degrade, not crash.
         store.clear()
-        assertNull(store.get())
+        assertNull(store.token())
     }
 }

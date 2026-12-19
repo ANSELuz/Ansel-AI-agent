@@ -4,71 +4,1368 @@
   "units": [
     {
       "id": "de-b1-u1",
-      "title": "Work and career",
-      "theme": "work",
+      "title": "Life experiences",
+      "theme": "experience",
       "lessons": [
         {
           "id": "de-b1-u1-l1",
-          "title": "Job interview",
+          "title": "Have you ever…?",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Ich arbeite ___ drei Jahren in dieser Firma.", "options": ["seit", "für", "vor"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Men bu lavozim uchun tajribam yetarli deb o'ylayman.", "accepted": ["Ich glaube, dass ich genug Erfahrung für diese Stelle habe", "Ich denke, ich habe genug Erfahrung für diese Position"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["war", "Ich", "für das Marketing", "verantwortlich"], "answer": "Ich war für das Marketing verantwortlich" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Ich suche eine herausfordernde Stelle, in der ich mich weiterentwickeln kann.", "translation": "Men o'sishim mumkin bo'lgan qiyin lavozim qidiryapman." },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Wenn ich mehr Zeit ___, würde ich Spanisch lernen.", "options": ["hätte", "habe", "werde haben"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich war ___ nie im Winter am Meer.",
+              "options": [
+                "morgen",
+                "noch",
+                "gestern"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "U loyihasini allaqachon tugatgan.",
+              "accepted": [
+                "Sie hat ihr Projekt schon fertiggestellt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "letzten",
+                "nach",
+                "Wir",
+                "sind",
+                "Sommer",
+                "Istanbul",
+                "gefahren."
+              ],
+              "answer": "Wir sind letzten Sommer nach Istanbul gefahren."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ich war vor der Prüfung sehr nervös.",
+              "accepted": [
+                "Ich war vor der Prüfung sehr nervös."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Er hatte fünf Jahre in Paris gelebt, bevor er umzog.",
+              "translation": "U ko‘chib ketishdan oldin besh yil Parijda yashagan edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Reise",
+                  "right": "sayohat"
+                },
+                {
+                  "left": "die Erinnerung",
+                  "right": "xotira"
+                },
+                {
+                  "left": "erreichen",
+                  "right": "erishmoq"
+                },
+                {
+                  "left": "nervös",
+                  "right": "xavotirli"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-b1-u1-l2",
-          "title": "Meetings and emails",
+          "title": "Past stories",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Könnten Sie mir den Bericht bis Freitag ___?", "options": ["schicken", "schickt", "geschickt"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Lass uns dieses Thema bei der nächsten Besprechung diskutieren.", "accepted": ["Lass uns dieses Thema bei der nächsten Besprechung diskutieren"] },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "Termin", "right": "uchrashuv" },
-              { "left": "Zeitplan", "right": "jadval" },
-              { "left": "Tagesordnung", "right": "kun tartibi" },
-              { "left": "Kollege", "right": "hamkasb" }
-            ] },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Iltimos, ushbu hujjatni ko'rib chiqing.", "accepted": ["Bitte prüfen Sie dieses Dokument", "Bitte sehen Sie sich dieses Dokument an"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Es tut mir leid für den ___ in meiner letzten E-Mail.", "options": ["Fehler", "Fehlers", "fehlerhaft"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Es war ein Abenteuer, das ich nie ___ werde.",
+              "options": [
+                "Tisch",
+                "vergessen",
+                "Fenster"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Maktabda ko‘proq o‘qimaganimdan afsusdaman.",
+              "accepted": [
+                "Ich bedauere, dass ich in der Schule nicht fleißiger gelernt habe."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "war",
+                "absolut",
+                "Konzert",
+                "Das",
+                "unvergesslich."
+              ],
+              "answer": "Das Konzert war absolut unvergesslich."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Warst du schon einmal in Japan?",
+              "accepted": [
+                "Warst du schon einmal in Japan?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Als ich ein Kind war, spielte ich jeden Tag Fußball.",
+              "translation": "Bolaligimda har kuni futbol o‘ynardim."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "peinlich",
+                  "right": "uyatli"
+                },
+                {
+                  "left": "das Abenteuer",
+                  "right": "sarguzasht"
+                },
+                {
+                  "left": "das Bedauern",
+                  "right": "pushaymon"
+                },
+                {
+                  "left": "unvergesslich",
+                  "right": "unutilmas"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-b1-u1-cp",
+          "title": "Check: Life experiences",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Biz o‘tgan yozda Istanbulga bordik.",
+              "accepted": [
+                "Wir sind letzten Sommer nach Istanbul gefahren."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich ___, dass ich in der Schule nicht fleißiger gelernt habe.",
+              "options": [
+                "bedauere",
+                "Tisch",
+                "Fenster"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "war",
+                "am",
+                "im",
+                "Winter",
+                "nie",
+                "noch",
+                "Meer.",
+                "Ich"
+              ],
+              "answer": "Ich war noch nie im Winter am Meer."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Das Konzert war absolut unvergesslich.",
+              "translation": "Konsert juda unutilmas edi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Als ich ein Kind war, spielte ich jeden Tag Fußball.",
+              "accepted": [
+                "Als ich ein Kind war, spielte ich jeden Tag Fußball."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Reise",
+                  "right": "sayohat"
+                },
+                {
+                  "left": "erreichen",
+                  "right": "erishmoq"
+                },
+                {
+                  "left": "peinlich",
+                  "right": "uyatli"
+                },
+                {
+                  "left": "das Abenteuer",
+                  "right": "sarguzasht"
+                },
+                {
+                  "left": "das Bedauern",
+                  "right": "pushaymon"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "de-b1-u2",
-      "title": "Technology and environment",
-      "theme": "tech",
+      "title": "Work and career",
+      "theme": "work",
       "lessons": [
         {
           "id": "de-b1-u2-l1",
-          "title": "Technology in daily life",
+          "title": "Career goals",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Seit Januar ___ sie Online-Kurse.", "options": ["besucht", "besuchen", "besuchte"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Ilova yangilangandan keyin telefon sekinlashdi.", "accepted": ["Nach dem App-Update wurde das Handy langsam", "Nach der Installation des Updates wurde das Telefon langsam"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Technik macht unser Leben einfacher, aber sie kann uns auch ablenken.", "translation": "Texnologiya hayotimizni osonlashtiradi, lekin chalg'itishi ham mumkin." },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["verändert", "Smartphones", "haben", "unsere Kommunikation"], "answer": "Smartphones haben unsere Kommunikation verändert" },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Die neue Software ist ___ als die alte.", "options": ["schneller", "schnell", "am schnellsten"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich hoffe, dass ich nächstes Jahr ___ werde.",
+              "options": [
+                "Fenster",
+                "befördert",
+                "Tisch"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Agar tajribam ko‘proq bo‘lganida, ariza topshirardim.",
+              "accepted": [
+                "Hätte ich mehr Erfahrung, würde ich mich bewerben."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Abschluss",
+                "einen",
+                "Ingenieurwesen.",
+                "in",
+                "Die",
+                "erfordert",
+                "Stelle"
+              ],
+              "answer": "Die Stelle erfordert einen Abschluss in Ingenieurwesen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Sie arbeitet seit 2019 als Lehrerin.",
+              "accepted": [
+                "Sie arbeitet seit 2019 als Lehrerin."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Mein Arbeitgeber hat mir einen neuen Vertrag angeboten.",
+              "translation": "Ish beruvchim menga yangi shartnoma taklif qildi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Beförderung",
+                  "right": "lavozim ko‘tarilishi"
+                },
+                {
+                  "left": "die Qualifikation",
+                  "right": "malaka"
+                },
+                {
+                  "left": "die Verantwortung",
+                  "right": "mas’uliyat"
+                },
+                {
+                  "left": "pendeln",
+                  "right": "ishga qatnamoq"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-b1-u2-l2",
-          "title": "Environment",
+          "title": "At the job interview",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Wenn wir weniger Energie ___, würden wir Geld sparen.", "options": ["verbrauchten", "verbrauchen", "verbraucht"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "recyceln", "right": "qayta ishlamoq" },
-              { "left": "Verschmutzung", "right": "ifloslanish" },
-              { "left": "erneuerbar", "right": "qayta tiklanadigan" },
-              { "left": "Ausstoß", "right": "chiqindi gaz" }
-            ] },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Viele Menschen machen sich Sorgen um den Klimawandel.", "accepted": ["Viele Menschen machen sich Sorgen um den Klimawandel"] },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Biz plastik paketlardan foydalanishni kamaytirishimiz kerak.", "accepted": ["Wir sollten die Nutzung von Plastiktüten reduzieren", "Wir müssen den Gebrauch von Plastiktüten verringern"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Wir sollten handeln, bevor es zu spät ist.", "translation": "Juda kech bo'lishidan oldin harakat qilishimiz kerak." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich übernehme die ___ für meine Fehler.",
+              "options": [
+                "Fahrrad",
+                "Verantwortung",
+                "Brötchen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Jamoamiz loyiha ustida juda qattiq ishladi.",
+              "accepted": [
+                "Unser Team hat hart an dem Projekt gearbeitet."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "brauchst",
+                "gute",
+                "du",
+                "diese",
+                "Für",
+                "Stelle",
+                "Kommunikationsfähigkeiten."
+              ],
+              "answer": "Für diese Stelle brauchst du gute Kommunikationsfähigkeiten."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ich pendle jeden Tag mit dem Zug ins Büro.",
+              "accepted": [
+                "Ich pendle jeden Tag mit dem Zug ins Büro."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wenn du uns beitreten würdest, würdest du viel lernen.",
+              "translation": "Agar bizga qo‘shilsangiz, ko‘p narsa o‘rganardingiz."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Team",
+                  "right": "jamoa"
+                },
+                {
+                  "left": "die Fähigkeit",
+                  "right": "mahorat"
+                },
+                {
+                  "left": "der Arbeitgeber",
+                  "right": "ish beruvchi"
+                },
+                {
+                  "left": "der Vertrag",
+                  "right": "shartnoma"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-b1-u2-cp",
+          "title": "Check: Work and career",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Bu lavozim muhandislik diplomini talab qiladi.",
+              "accepted": [
+                "Die Stelle erfordert einen Abschluss in Ingenieurwesen."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Unser ___ hat hart an dem Projekt gearbeitet.",
+              "options": [
+                "Fenster",
+                "Team",
+                "Tee"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "werde.",
+                "nächstes",
+                "ich",
+                "Ich",
+                "befördert",
+                "Jahr",
+                "hoffe,",
+                "dass"
+              ],
+              "answer": "Ich hoffe, dass ich nächstes Jahr befördert werde."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Für diese Stelle brauchst du gute Kommunikationsfähigkeiten.",
+              "translation": "Bu lavozim uchun yaxshi muloqot ko‘nikmalari kerak."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wenn du uns beitreten würdest, würdest du viel lernen.",
+              "accepted": [
+                "Wenn du uns beitreten würdest, würdest du viel lernen."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Beförderung",
+                  "right": "lavozim ko‘tarilishi"
+                },
+                {
+                  "left": "die Verantwortung",
+                  "right": "mas’uliyat"
+                },
+                {
+                  "left": "das Team",
+                  "right": "jamoa"
+                },
+                {
+                  "left": "die Fähigkeit",
+                  "right": "mahorat"
+                },
+                {
+                  "left": "der Arbeitgeber",
+                  "right": "ish beruvchi"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-b1-u3",
+      "title": "Culture and entertainment",
+      "theme": "culture",
+      "lessons": [
+        {
+          "id": "de-b1-u3-l1",
+          "title": "Films and books",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Der Roman wurde von einem berühmten Autor ___.",
+              "options": [
+                "geschrieben",
+                "schrieb",
+                "schreiben"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Mukofot olgan film juda mashhur.",
+              "accepted": [
+                "Der Film, der einen Preis gewonnen hat, ist sehr beliebt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "war",
+                "schwer",
+                "Handlung",
+                "zu",
+                "Die",
+                "verstehen."
+              ],
+              "answer": "Die Handlung war schwer zu verstehen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Das Publikum hat fast zehn Minuten lang geklatscht.",
+              "accepted": [
+                "Das Publikum hat fast zehn Minuten lang geklatscht."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Diese Tradition reicht viele Jahrhunderte zurück.",
+              "translation": "Bu an’ana ko‘p asrlarga borib taqaladi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Roman",
+                  "right": "roman"
+                },
+                {
+                  "left": "der Regisseur",
+                  "right": "rejissyor"
+                },
+                {
+                  "left": "die Handlung",
+                  "right": "syujet"
+                },
+                {
+                  "left": "das Publikum",
+                  "right": "tomoshabin"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b1-u3-l2",
+          "title": "Festivals",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Das Festival ___ Besucher aus der ganzen Welt an.",
+              "options": [
+                "schläft",
+                "trinkt",
+                "zieht"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Biz zamonaviy san’at ko‘rgazmasiga bordik.",
+              "accepted": [
+                "Wir haben eine Ausstellung moderner Kunst besucht."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "hat",
+                "für",
+                "Bestseller",
+                "ihren",
+                "Auszeichnung",
+                "bekommen.",
+                "eine",
+                "Sie"
+              ],
+              "answer": "Sie hat eine Auszeichnung für ihren Bestseller bekommen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Der Regisseur hat erklärt, warum er das Ende geändert hat.",
+              "accepted": [
+                "Der Regisseur hat erklärt, warum er das Ende geändert hat."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hast du das Buch gelesen, auf dem der Film basiert?",
+              "translation": "Film asoslangan kitobni o‘qiganmisan?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Tradition",
+                  "right": "an’ana"
+                },
+                {
+                  "left": "das Festival",
+                  "right": "festival"
+                },
+                {
+                  "left": "die Ausstellung",
+                  "right": "ko‘rgazma"
+                },
+                {
+                  "left": "die Auszeichnung",
+                  "right": "mukofot"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b1-u3-cp",
+          "title": "Check: Culture and entertainment",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Syujetni kuzatish qiyin edi.",
+              "accepted": [
+                "Die Handlung war schwer zu verstehen."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Wir haben eine ___ moderner Kunst besucht.",
+              "options": [
+                "Geduld",
+                "Ausstellung",
+                "Elektrizität"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "wurde",
+                "Autor",
+                "einem",
+                "berühmten",
+                "Der",
+                "Roman",
+                "von",
+                "geschrieben."
+              ],
+              "answer": "Der Roman wurde von einem berühmten Autor geschrieben."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Sie hat eine Auszeichnung für ihren Bestseller bekommen.",
+              "translation": "U eng ko‘p sotilgan romani uchun mukofot oldi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Hast du das Buch gelesen, auf dem der Film basiert?",
+              "accepted": [
+                "Hast du das Buch gelesen, auf dem der Film basiert?"
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Roman",
+                  "right": "roman"
+                },
+                {
+                  "left": "die Handlung",
+                  "right": "syujet"
+                },
+                {
+                  "left": "die Tradition",
+                  "right": "an’ana"
+                },
+                {
+                  "left": "das Festival",
+                  "right": "festival"
+                },
+                {
+                  "left": "die Ausstellung",
+                  "right": "ko‘rgazma"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-b1-u4",
+      "title": "Health and lifestyle",
+      "theme": "health",
+      "lessons": [
+        {
+          "id": "de-b1-u4-l1",
+          "title": "Keeping fit",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich versuche, mindestens dreimal pro Woche ___ zu treiben.",
+              "options": [
+                "Fenster",
+                "Kuchen",
+                "Sport"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Stress uyquga ta’sir qilishi mumkin.",
+              "accepted": [
+                "Stress kann deinen Schlaf beeinträchtigen."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "ausgewogene",
+                "Gemüse.",
+                "Eine",
+                "Obst",
+                "Ernährung",
+                "enthält",
+                "und",
+                "viel"
+              ],
+              "answer": "Eine ausgewogene Ernährung enthält viel Obst und Gemüse."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die meisten Erwachsenen brauchen sieben bis neun Stunden Schlaf.",
+              "accepted": [
+                "Die meisten Erwachsenen brauchen sieben bis neun Stunden Schlaf."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Es braucht Zeit, eine schlechte Gewohnheit abzulegen.",
+              "translation": "Yomon odatdan voz kechish vaqt talab qiladi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Training",
+                  "right": "mashq"
+                },
+                {
+                  "left": "ausgewogen",
+                  "right": "muvozanatli"
+                },
+                {
+                  "left": "der Stress",
+                  "right": "stress"
+                },
+                {
+                  "left": "der Schlaf",
+                  "right": "uyqu"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b1-u4-l2",
+          "title": "Eating well",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Viele Menschen zählen ___, um abzunehmen.",
+              "options": [
+                "Klaviere",
+                "Leitern",
+                "Kalorien"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Sportchilar qattiq o‘yindan keyin tiklanish uchun vaqt kerak.",
+              "accepted": [
+                "Sportler brauchen nach einem harten Spiel Zeit, um sich zu erholen."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "verletzt.",
+                "Fußballspiel",
+                "Er",
+                "beim",
+                "wurde"
+              ],
+              "answer": "Er wurde beim Fußballspiel verletzt."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ärzte sagen, dass du jeden Tag acht Gläser Wasser trinken solltest.",
+              "accepted": [
+                "Ärzte sagen, dass du jeden Tag acht Gläser Wasser trinken solltest."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Seit Januar esse ich mehr Obst.",
+              "translation": "Yanvardan beri ko‘proq meva yeyapman."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Gewohnheit",
+                  "right": "odat"
+                },
+                {
+                  "left": "die Kalorie",
+                  "right": "kaloriya"
+                },
+                {
+                  "left": "sich erholen",
+                  "right": "tiklanmoq"
+                },
+                {
+                  "left": "die Verletzung",
+                  "right": "jarohat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b1-u4-cp",
+          "title": "Check: Health and lifestyle",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Muvozanatli ovqatlanishga ko‘p meva va sabzavot kiradi.",
+              "accepted": [
+                "Eine ausgewogene Ernährung enthält viel Obst und Gemüse."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Sportler brauchen nach einem harten Spiel Zeit, um sich zu ___.",
+              "options": [
+                "tanzen",
+                "niesen",
+                "erholen"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "zu",
+                "Woche",
+                "Sport",
+                "versuche,",
+                "dreimal",
+                "Ich",
+                "mindestens",
+                "treiben.",
+                "pro"
+              ],
+              "answer": "Ich versuche, mindestens dreimal pro Woche Sport zu treiben."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Er wurde beim Fußballspiel verletzt.",
+              "translation": "U futbol o‘yini paytida jarohat oldi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Seit Januar esse ich mehr Obst.",
+              "accepted": [
+                "Seit Januar esse ich mehr Obst."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Training",
+                  "right": "mashq"
+                },
+                {
+                  "left": "der Stress",
+                  "right": "stress"
+                },
+                {
+                  "left": "die Gewohnheit",
+                  "right": "odat"
+                },
+                {
+                  "left": "die Kalorie",
+                  "right": "kaloriya"
+                },
+                {
+                  "left": "sich erholen",
+                  "right": "tiklanmoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-b1-u5",
+      "title": "Nature and the environment",
+      "theme": "nature",
+      "lessons": [
+        {
+          "id": "de-b1-u5-l1",
+          "title": "Weather",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Morgen wird es ___ werden.",
+              "options": [
+                "klein",
+                "kälter",
+                "billig"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Agar ertaga yomg‘ir yog‘sa, uyda qolamiz.",
+              "accepted": [
+                "Wenn es morgen regnet, bleiben wir zu Hause."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Problem.",
+                "ernstes",
+                "in",
+                "ist",
+                "ein",
+                "Großstädten",
+                "Luftverschmutzung"
+              ],
+              "answer": "Luftverschmutzung ist in Großstädten ein ernstes Problem."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wir sollten Papier, Plastik und Glas recyceln.",
+              "accepted": [
+                "Wir sollten Papier, Plastik und Glas recyceln."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Viele Wälder werden jedes Jahr abgeholzt.",
+              "translation": "Har yili ko‘plab o‘rmonlar kesilmoqda."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Klima",
+                  "right": "iqlim"
+                },
+                {
+                  "left": "die Verschmutzung",
+                  "right": "ifloslanish"
+                },
+                {
+                  "left": "recyceln",
+                  "right": "qayta ishlamoq"
+                },
+                {
+                  "left": "der Wald",
+                  "right": "o‘rmon"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b1-u5-l2",
+          "title": "Protecting nature",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Tierwelt in der Region ist stark ___.",
+              "options": [
+                "zurückgeben",
+                "zurückgegangen",
+                "zurückschauen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Qurg‘oqchilik butun hudud bo‘ylab ekinlarga zarar yetkazdi.",
+              "accepted": [
+                "Die Dürre hat die Ernte in der ganzen Region beschädigt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "aus",
+                "Solarzellen",
+                "Sonnenlicht.",
+                "erzeugen",
+                "Energie"
+              ],
+              "answer": "Solarzellen erzeugen Energie aus Sonnenlicht."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Regierungen investieren immer mehr in erneuerbare Energien.",
+              "accepted": [
+                "Regierungen investieren immer mehr in erneuerbare Energien."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Das Klima hat sich in den letzten fünfzig Jahren stark verändert.",
+              "translation": "So‘nggi ellik yil ichida iqlim ancha o‘zgardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Tierwelt",
+                  "right": "yovvoyi tabiat"
+                },
+                {
+                  "left": "die Dürre",
+                  "right": "qurg‘oqchilik"
+                },
+                {
+                  "left": "die Energie",
+                  "right": "energiya"
+                },
+                {
+                  "left": "solar",
+                  "right": "quyosh"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-b1-u5-cp",
+          "title": "Check: Nature and the environment",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Havo ifloslanishi katta shaharlarda jiddiy muammo.",
+              "accepted": [
+                "Luftverschmutzung ist in Großstädten ein ernstes Problem."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Dürre hat die Ernte in der ganzen Region ___.",
+              "options": [
+                "gekocht",
+                "geschlafen",
+                "beschädigt"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "wird",
+                "es",
+                "Morgen",
+                "kälter",
+                "werden."
+              ],
+              "answer": "Morgen wird es kälter werden."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Solarzellen erzeugen Energie aus Sonnenlicht.",
+              "translation": "Quyosh panellari quyosh nuridan energiya ishlab chiqaradi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Das Klima hat sich in den letzten fünfzig Jahren stark verändert.",
+              "accepted": [
+                "Das Klima hat sich in den letzten fünfzig Jahren stark verändert."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Klima",
+                  "right": "iqlim"
+                },
+                {
+                  "left": "recyceln",
+                  "right": "qayta ishlamoq"
+                },
+                {
+                  "left": "die Tierwelt",
+                  "right": "yovvoyi tabiat"
+                },
+                {
+                  "left": "die Dürre",
+                  "right": "qurg‘oqchilik"
+                },
+                {
+                  "left": "die Energie",
+                  "right": "energiya"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "de-b1-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Ich war ___ nie im Winter am Meer.",
+        "options": [
+          "gestern",
+          "morgen",
+          "noch"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "der",
+          "Prüfung",
+          "nervös.",
+          "war",
+          "Ich",
+          "sehr",
+          "vor"
+        ],
+        "answer": "Ich war vor der Prüfung sehr nervös."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Ich bedauere, dass ich in der Schule nicht fleißiger gelernt habe.",
+        "accepted": [
+          "Ich bedauere, dass ich in der Schule nicht fleißiger gelernt habe."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Bu lavozim muhandislik diplomini talab qiladi.",
+        "accepted": [
+          "Die Stelle erfordert einen Abschluss in Ingenieurwesen."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Ich übernehme die Verantwortung für meine Fehler.",
+        "translation": "Men o‘z xatolarim uchun javobgarman."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "die Qualifikation",
+            "right": "malaka"
+          },
+          {
+            "left": "die Verantwortung",
+            "right": "mas’uliyat"
+          },
+          {
+            "left": "pendeln",
+            "right": "ishga qatnamoq"
+          },
+          {
+            "left": "das Team",
+            "right": "jamoa"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Diese",
+          "reicht",
+          "zurück.",
+          "Tradition",
+          "Jahrhunderte",
+          "viele"
+        ],
+        "answer": "Diese Tradition reicht viele Jahrhunderte zurück."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Sie hat eine Auszeichnung für ihren Bestseller bekommen.",
+        "accepted": [
+          "Sie hat eine Auszeichnung für ihren Bestseller bekommen."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Der Roman wurde von einem berühmten Autor ___.",
+        "options": [
+          "geschrieben",
+          "schreiben",
+          "schrieb"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Sportler brauchen nach einem harten Spiel Zeit, um sich zu erholen.",
+        "translation": "Sportchilar qattiq o‘yindan keyin tiklanish uchun vaqt kerak."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "der Schlaf",
+            "right": "uyqu"
+          },
+          {
+            "left": "die Gewohnheit",
+            "right": "odat"
+          },
+          {
+            "left": "die Kalorie",
+            "right": "kaloriya"
+          },
+          {
+            "left": "sich erholen",
+            "right": "tiklanmoq"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Muvozanatli ovqatlanishga ko‘p meva va sabzavot kiradi.",
+        "accepted": [
+          "Eine ausgewogene Ernährung enthält viel Obst und Gemüse."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Regierungen investieren immer mehr in erneuerbare Energien.",
+        "accepted": [
+          "Regierungen investieren immer mehr in erneuerbare Energien."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Wenn es morgen ___, bleiben wir zu Hause.",
+        "options": [
+          "regnet",
+          "regnen",
+          "regnete"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "abgeholzt.",
+          "jedes",
+          "werden",
+          "Wälder",
+          "Jahr",
+          "Viele"
+        ],
+        "answer": "Viele Wälder werden jedes Jahr abgeholzt."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

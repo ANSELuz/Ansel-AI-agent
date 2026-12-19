@@ -4,72 +4,1381 @@
   "units": [
     {
       "id": "ru-b2-u1",
-      "title": "Opinions and discussions",
-      "theme": "opinions",
+      "title": "Economy and money",
+      "theme": "economy",
       "lessons": [
         {
           "id": "ru-b2-u1-l1",
-          "title": "Expressing opinions",
+          "title": "Money matters",
           "exercises": [
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "С одной стороны, это удобно, но ___ стороны, это дорого.", "options": ["с другой", "с другим", "с другого"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men bu fikrga to'liq qo'shilmayman.", "accepted": ["Я не полностью согласен с этим мнением", "Я не совсем согласен с этим мнением", "Я не во всём согласен с этим мнением"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Несмотря на дождь, мы ___ пошли на прогулку.", "options": ["всё равно", "тоже", "поэтому"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["мнение", "высказать", "Я", "хочу", "своё"], "answer": "Я хочу высказать своё мнение" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "По-моему, главная проблема — это нехватка времени.", "translation": "Menimcha, asosiy muammo — vaqt yetishmasligi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "В этом году инфляция заметно ___.",
+              "options": [
+                "выросла",
+                "Кошка",
+                "Окно"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ko‘p oilalar xarajatlarini puxta nazorat qilishga majbur.",
+              "accepted": [
+                "Многим семьям приходится тщательно контролировать расходы."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "ставки",
+                "растут,",
+                "кредит",
+                "дороже.",
+                "Когда",
+                "становится"
+              ],
+              "answer": "Когда ставки растут, кредит становится дороже."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Спрос на электромобили за последние годы сильно вырос.",
+              "accepted": [
+                "Спрос на электромобили за последние годы сильно вырос."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Хотя зарплата выросла, многие почти ничего не откладывают.",
+              "translation": "Maosh oshgan bo‘lsa-da, ko‘pchilik deyarli pul tejamaydi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "экономика",
+                  "right": "iqtisodiyot"
+                },
+                {
+                  "left": "инфляция",
+                  "right": "inflyatsiya"
+                },
+                {
+                  "left": "доход",
+                  "right": "daromad"
+                },
+                {
+                  "left": "налог",
+                  "right": "soliq"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-b2-u1-l2",
-          "title": "Debate and argument",
+          "title": "Prices and markets",
           "exercises": [
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "аргумент", "right": "dalil" },
-              { "left": "контраргумент", "right": "qarshi dalil" },
-              { "left": "вывод", "right": "xulosa" },
-              { "left": "факт", "right": "fakt" }
-            ] },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Это интересная точка зрения, ___ я с ней не согласен.", "options": ["однако", "поэтому", "итак"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Во-первых, это дорого, а во-вторых, это опасно.", "accepted": ["Во-первых, это дорого, а во-вторых, это опасно"] },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men sizning fikringizni tushunaman, lekin boshqacha o'ylayman.", "accepted": ["Я понимаю вашу точку зрения, но думаю иначе", "Я понимаю ваше мнение, но думаю иначе", "Я понимаю вашу позицию, но думаю иначе"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["убедительными", "были", "Его", "аргументы"], "answer": "Его аргументы были убедительными" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Давайте спокойно разберёмся в этом вопросе без эмоций.", "translation": "Keling, bu masalani xotirjam va hissiyotsiz tushunib olaylik." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Правительство ___ налоги для малого бизнеса.",
+              "options": [
+                "снизило",
+                "Лампа",
+                "Собака"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Shaharda uy-joy taklifi yetarli emas.",
+              "accepted": [
+                "Предложение жилья в городе недостаточно."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "дохода",
+                "стоит",
+                "откладывать.",
+                "регулярно",
+                "Часть"
+              ],
+              "answer": "Часть дохода стоит регулярно откладывать."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Экономика растёт, но безработица остаётся высокой.",
+              "accepted": [
+                "Экономика растёт, но безработица остаётся высокой."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Мне бы хотелось знать, какой налог нужно платить с прибыли.",
+              "translation": "Foydadan qanday soliq to‘lanishini bilmoqchi edim."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "кредит",
+                  "right": "kredit"
+                },
+                {
+                  "left": "экономить",
+                  "right": "tejamoq"
+                },
+                {
+                  "left": "спрос",
+                  "right": "talab"
+                },
+                {
+                  "left": "предложение",
+                  "right": "taklif"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-b2-u1-cp",
+          "title": "Check: Economy and money",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Foiz stavkalari oshsa, kredit qimmatlashadi.",
+              "accepted": [
+                "Когда ставки растут, кредит становится дороже."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "___ жилья в городе недостаточно.",
+              "options": [
+                "Музыка",
+                "Сад",
+                "Предложение"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "этом",
+                "инфляция",
+                "заметно",
+                "В",
+                "году",
+                "выросла."
+              ],
+              "answer": "В этом году инфляция заметно выросла."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Часть дохода стоит регулярно откладывать.",
+              "translation": "Daromadning bir qismini muntazam jamg‘arib qo‘yish kerak."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Мне бы хотелось знать, какой налог нужно платить с прибыли.",
+              "accepted": [
+                "Мне бы хотелось знать, какой налог нужно платить с прибыли."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "экономика",
+                  "right": "iqtisodiyot"
+                },
+                {
+                  "left": "доход",
+                  "right": "daromad"
+                },
+                {
+                  "left": "кредит",
+                  "right": "kredit"
+                },
+                {
+                  "left": "экономить",
+                  "right": "tejamoq"
+                },
+                {
+                  "left": "спрос",
+                  "right": "talab"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "ru-b2-u2",
-      "title": "Health and habits",
-      "theme": "health",
+      "title": "Technology and digital life",
+      "theme": "technology",
       "lessons": [
         {
           "id": "ru-b2-u2-l1",
-          "title": "Healthy habits",
+          "title": "Digital tools",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Врачи советуют ___ больше воды каждый день.", "options": ["пить", "пьют", "пил"], "answer": 0 },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Если бы я ___ больше, я бы чувствовал себя лучше.", "options": ["спал", "спит", "спать"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "зарядка", "right": "ertalabki mashq" },
-              { "left": "аппетит", "right": "ishtaha" },
-              { "left": "бессонница", "right": "uyqusizlik" },
-              { "left": "стресс", "right": "stress" }
-            ] },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men har kuni ertalab yuguraman.", "accepted": ["Я каждое утро бегаю", "Я каждое утро занимаюсь бегом", "Я каждое утро бегаю трусцой"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Я стараюсь каждый день гулять хотя бы полчаса.", "translation": "Men har kuni kamida yarim soat sayr qilishga harakat qilaman." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Тебе стоит регулярно ___ пароль.",
+              "options": [
+                "Кошка",
+                "менять",
+                "Окно"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Fayl kecha serverga yuklangan.",
+              "accepted": [
+                "Файл вчера загрузили на сервер."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "нельзя",
+                "стабильного",
+                "это",
+                "соединения",
+                "использовать.",
+                "приложение",
+                "Без"
+              ],
+              "answer": "Без стабильного соединения это приложение нельзя использовать."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Многие пользователи сразу скачивают новую версию.",
+              "accepted": [
+                "Многие пользователи сразу скачивают новую версию."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Это программное обеспечение, к сожалению, уже довольно устаревшее.",
+              "translation": "Bu dasturiy ta’minot afsuski ancha eskirgan."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "программное обеспечение",
+                  "right": "dasturiy ta’minot"
+                },
+                {
+                  "left": "пароль",
+                  "right": "parol"
+                },
+                {
+                  "left": "скачивать",
+                  "right": "yuklab olmoq"
+                },
+                {
+                  "left": "конфиденциальность",
+                  "right": "maxfiylik"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "ru-b2-u2-l2",
-          "title": "At the doctor",
+          "title": "Online safety",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "У меня болит ___ уже третий день.", "options": ["голова", "голову", "головой"], "answer": 0 },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Доктор посоветовал мне ___ отдыхать и пить тёплый чай.", "options": ["больше", "мало", "никогда"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Вам нужно сдать анализы крови.", "accepted": ["Вам нужно сдать анализы крови"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["температура", "у", "Ребёнка", "высокая"], "answer": "У ребёнка высокая температура" },
-            { "type": "translate", "instruction": "Translate into Russian", "prompt": "Men shifokorga qaytib kelishim kerak.", "accepted": ["Мне нужно вернуться к врачу", "Мне нужно снова прийти к врачу", "Мне надо вернуться к врачу"] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ты должен ___ свои данные, прежде чем вернуть устройство.",
+              "options": [
+                "сохранить",
+                "Стол",
+                "Собака"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ijtimoiy tarmoqlardagi maxfiylik ko‘pincha past baholanadi.",
+              "accepted": [
+                "Конфиденциальность в социальных сетях часто недооценивают."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Если",
+                "получаешь",
+                "уведомление,",
+                "ты",
+                "отправителя.",
+                "проверь",
+                "сначала"
+              ],
+              "answer": "Если ты получаешь уведомление, сначала проверь отправителя."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Приложение автоматически сохраняет ваши фото в облаке.",
+              "accepted": [
+                "Приложение автоматически сохраняет ваши фото в облаке."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Лучше было проверить настройки безопасности раньше.",
+              "translation": "Xavfsizlik sozlamalarini oldinroq tekshirganimiz ma’qul bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "сохранять",
+                  "right": "saqlamoq"
+                },
+                {
+                  "left": "соединение",
+                  "right": "ulanish"
+                },
+                {
+                  "left": "устаревший",
+                  "right": "eskirgan"
+                },
+                {
+                  "left": "уведомление",
+                  "right": "xabarnoma"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "ru-b2-u2-cp",
+          "title": "Check: Technology and digital life",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Barqaror ulanishsiz bu ilovadan foydalanib bo‘lmaydi.",
+              "accepted": [
+                "Без стабильного соединения это приложение нельзя использовать."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Конфиденциальность в социальных сетях часто ___.",
+              "options": [
+                "Сад",
+                "недооценивают",
+                "Музыка"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "пароль.",
+                "стоит",
+                "регулярно",
+                "менять",
+                "Тебе"
+              ],
+              "answer": "Тебе стоит регулярно менять пароль."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если ты получаешь уведомление, сначала проверь отправителя.",
+              "translation": "Xabarnoma kelganda, avval jo‘natuvchini tekshiring."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Лучше было проверить настройки безопасности раньше.",
+              "accepted": [
+                "Лучше было проверить настройки безопасности раньше."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "программное обеспечение",
+                  "right": "dasturiy ta’minot"
+                },
+                {
+                  "left": "скачивать",
+                  "right": "yuklab olmoq"
+                },
+                {
+                  "left": "сохранять",
+                  "right": "saqlamoq"
+                },
+                {
+                  "left": "соединение",
+                  "right": "ulanish"
+                },
+                {
+                  "left": "устаревший",
+                  "right": "eskirgan"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-b2-u3",
+      "title": "Society and politics",
+      "theme": "society",
+      "lessons": [
+        {
+          "id": "ru-b2-u3-l1",
+          "title": "Society and rights",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "В ___ каждый человек имеет право высказывать своё мнение.",
+              "options": [
+                "демократии",
+                "Окно",
+                "Кошка"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Ko‘plab munozaralarga qaramay, partiyalar kelishuvga erisha olmadi.",
+              "accepted": [
+                "Несмотря на многочисленные дебаты, партии не смогли найти компромисс."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "и",
+                "цель.",
+                "важная",
+                "Равноправие",
+                "женщин",
+                "—",
+                "мужчин"
+              ],
+              "answer": "Равноправие мужчин и женщин — важная цель."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "На выборах проголосовало более семидесяти процентов граждан.",
+              "accepted": [
+                "На выборах проголосовало более семидесяти процентов граждан."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "После выборов правительство было сформировано заново.",
+              "translation": "Saylovdan keyin hukumat qayta tuzildi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "общество",
+                  "right": "jamiyat"
+                },
+                {
+                  "left": "право",
+                  "right": "huquq"
+                },
+                {
+                  "left": "демократия",
+                  "right": "demokratiya"
+                },
+                {
+                  "left": "голосовать",
+                  "right": "saylamoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b2-u3-l2",
+          "title": "Elections and debates",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Свободу прессы нужно ___, даже если критика неприятна.",
+              "options": [
+                "Музыка",
+                "Стол",
+                "защищать"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Deputatlar bugun yangi qonun haqida muhokama qilmoqdalar.",
+              "accepted": [
+                "Депутаты сегодня обсуждают новый закон."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "почти",
+                "общества",
+                "жизни",
+                "в",
+                "настоящее",
+                "Без",
+                "невозможно.",
+                "участие",
+                "образования"
+              ],
+              "answer": "Без образования настоящее участие в жизни общества почти невозможно."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Демонстранты требовали большего участия в важных решениях.",
+              "accepted": [
+                "Демонстранты требовали большего участия в важных решениях."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы избиратели внимательно прочитали программу, возможно, решили бы иначе.",
+              "translation": "Agar saylovchilar dasturni diqqat bilan o‘qiganlarida, ehtimol boshqacha qaror qilishardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "свобода мнений",
+                  "right": "fikr erkinligi"
+                },
+                {
+                  "left": "дебаты",
+                  "right": "munozara"
+                },
+                {
+                  "left": "компромисс",
+                  "right": "kelishuv"
+                },
+                {
+                  "left": "равноправие",
+                  "right": "tenglik"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b2-u3-cp",
+          "title": "Check: Society and politics",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Erkaklar va ayollarning tengligi muhim maqsaddir.",
+              "accepted": [
+                "Равноправие мужчин и женщин — важная цель."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Депутаты сегодня обсуждают новый ___.",
+              "options": [
+                "Хлеб",
+                "Сад",
+                "закон"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "В",
+                "высказывать",
+                "демократии",
+                "право",
+                "мнение.",
+                "человек",
+                "своё",
+                "каждый",
+                "имеет"
+              ],
+              "answer": "В демократии каждый человек имеет право высказывать своё мнение."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Без образования настоящее участие в жизни общества почти невозможно.",
+              "translation": "Ta’limsiz jamiyat hayotida haqiqiy ishtirok etish deyarli mumkin emas."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы избиратели внимательно прочитали программу, возможно, решили бы иначе.",
+              "accepted": [
+                "Если бы избиратели внимательно прочитали программу, возможно, решили бы иначе."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "общество",
+                  "right": "jamiyat"
+                },
+                {
+                  "left": "демократия",
+                  "right": "demokratiya"
+                },
+                {
+                  "left": "свобода мнений",
+                  "right": "fikr erkinligi"
+                },
+                {
+                  "left": "дебаты",
+                  "right": "munozara"
+                },
+                {
+                  "left": "компромисс",
+                  "right": "kelishuv"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-b2-u4",
+      "title": "Science and research",
+      "theme": "science",
+      "lessons": [
+        {
+          "id": "ru-b2-u4-l1",
+          "title": "Research methods",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Исследователи ___ эксперимент трижды.",
+              "options": [
+                "повторили",
+                "Сад",
+                "Кошка"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Gipoteza hozircha aniq isbotlanmadi.",
+              "accepted": [
+                "Гипотеза пока не была однозначно доказана."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "бы",
+                "измерений",
+                "Без",
+                "не",
+                "достоверными.",
+                "были",
+                "результаты",
+                "эти",
+                "точных"
+              ],
+              "answer": "Без точных измерений эти результаты не были бы достоверными."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Открытие пенициллина коренным образом изменило медицину.",
+              "accepted": [
+                "Открытие пенициллина коренным образом изменило медицину."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Исследование финансируется университетом и компанией.",
+              "translation": "Tadqiqot universitet va kompaniya tomonidan moliyalashtiriladi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "исследование",
+                  "right": "tadqiqot"
+                },
+                {
+                  "left": "эксперимент",
+                  "right": "tajriba"
+                },
+                {
+                  "left": "гипотеза",
+                  "right": "gipoteza"
+                },
+                {
+                  "left": "доказывать",
+                  "right": "isbotlamoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b2-u4-l2",
+          "title": "Discoveries",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Учёный ___ свой метод в научном журнале.",
+              "options": [
+                "Окно",
+                "Стол",
+                "опубликовал"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Natija kutilmagan bo‘ldi, garchi hech kim bunga umid qilmagan bo‘lsa ham.",
+              "accepted": [
+                "Результат был неожиданным, хотя никто не ожидал этого."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "точно",
+                "время",
+                "измерять",
+                "опыта",
+                "должны",
+                "температуру",
+                "Во",
+                "воды.",
+                "вы"
+              ],
+              "answer": "Во время опыта вы должны точно измерять температуру воды."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Исследование опирается на данные за последние десять лет.",
+              "accepted": [
+                "Исследование опирается на данные за последние десять лет."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы начали исследования раньше, возможно, опасность распознали бы.",
+              "translation": "Agar oldinroq tadqiqot qilinganida, xavfni ehtimol aniqlash mumkin bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "открытие",
+                  "right": "kashfiyot"
+                },
+                {
+                  "left": "метод",
+                  "right": "usul"
+                },
+                {
+                  "left": "измерять",
+                  "right": "o‘lchamoq"
+                },
+                {
+                  "left": "результат",
+                  "right": "natija"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b2-u4-cp",
+          "title": "Check: Science and research",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Aniq o‘lchovlarsiz bu natijalar ishonchli bo‘lmas edi.",
+              "accepted": [
+                "Без точных измерений эти результаты не были бы достоверными."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Результат был ___, хотя никто не ожидал этого.",
+              "options": [
+                "Сад",
+                "неожиданным",
+                "Хлеб"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "эксперимент",
+                "повторили",
+                "трижды.",
+                "Исследователи"
+              ],
+              "answer": "Исследователи повторили эксперимент трижды."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Во время опыта вы должны точно измерять температуру воды.",
+              "translation": "Tajriba davomida suvning haroratini aniq o‘lchashingiz kerak."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы начали исследования раньше, возможно, опасность распознали бы.",
+              "accepted": [
+                "Если бы начали исследования раньше, возможно, опасность распознали бы."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "исследование",
+                  "right": "tadqiqot"
+                },
+                {
+                  "left": "гипотеза",
+                  "right": "gipoteza"
+                },
+                {
+                  "left": "открытие",
+                  "right": "kashfiyot"
+                },
+                {
+                  "left": "метод",
+                  "right": "usul"
+                },
+                {
+                  "left": "измерять",
+                  "right": "o‘lchamoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "ru-b2-u5",
+      "title": "Communication and relationships",
+      "theme": "communication",
+      "lessons": [
+        {
+          "id": "ru-b2-u5-l1",
+          "title": "Expressing opinions",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "У меня такое ___, что ты меня не слушаешь.",
+              "options": [
+                "Хлеб",
+                "Сад",
+                "впечатление"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Biz kecha uy ishlari haqida janjallashdik.",
+              "accepted": [
+                "Мы вчера поссорились из-за домашних дел."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "извинился",
+                "ещё",
+                "не",
+                "готова",
+                "перед",
+                "она",
+                "простить.",
+                "ней,",
+                "но",
+                "была",
+                "Он"
+              ],
+              "answer": "Он извинился перед ней, но она ещё не была готова простить."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Хорошие отношения прежде всего держатся на доверии и честности.",
+              "accepted": [
+                "Хорошие отношения прежде всего держатся на доверии и честности."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Не могли бы вы объяснить понятнее, что имеете в виду?",
+              "translation": "Iltimos, nima demoqchi ekaningizni biroz tushunarliroq tushuntirib bera olasizmi?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "впечатление",
+                  "right": "taassurot"
+                },
+                {
+                  "left": "ссориться",
+                  "right": "janjallashmoq"
+                },
+                {
+                  "left": "извиняться",
+                  "right": "uzr so‘ramoq"
+                },
+                {
+                  "left": "отношения",
+                  "right": "munosabat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b2-u5-l2",
+          "title": "Conflicts and apologies",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "В ссоре всегда стоит ___ чувства другого.",
+              "options": [
+                "Собака",
+                "Стол",
+                "учитывать"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "Biz ochiq gaplashganimizdan beri do‘stligimiz yana samimiy bo‘ldi.",
+              "accepted": [
+                "С тех пор как мы открыто поговорили, наша дружба снова честная."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "действительно",
+                "понял",
+                "он",
+                "ситуацию.",
+                "не",
+                "уверен,",
+                "ли",
+                "Я"
+              ],
+              "answer": "Я не уверен, действительно ли он понял ситуацию."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Мне трудно извиниться, когда я чувствую свою неправоту.",
+              "accepted": [
+                "Мне трудно извиниться, когда я чувствую свою неправоту."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Если бы ты извинился раньше, ссора не зашла бы так далеко.",
+              "translation": "Agar sen oldinroq uzr so‘raganingda, janjal bunchalik kuchaymagan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "доверять",
+                  "right": "ishonmoq"
+                },
+                {
+                  "left": "понятный",
+                  "right": "tushunarli"
+                },
+                {
+                  "left": "внимание",
+                  "right": "e’tibor"
+                },
+                {
+                  "left": "честный",
+                  "right": "samimiy"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ru-b2-u5-cp",
+          "title": "Check: Communication and relationships",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into Russian",
+              "prompt": "U undan uzr so‘radi, lekin qiz hali kechirishga tayyor emas edi.",
+              "accepted": [
+                "Он извинился перед ней, но она ещё не была готова простить."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "С тех пор как мы открыто поговорили, наша дружба снова ___.",
+              "options": [
+                "Сад",
+                "честная",
+                "Хлеб"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "слушаешь.",
+                "что",
+                "ты",
+                "впечатление,",
+                "меня",
+                "не",
+                "У",
+                "такое",
+                "меня"
+              ],
+              "answer": "У меня такое впечатление, что ты меня не слушаешь."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Я не уверен, действительно ли он понял ситуацию.",
+              "translation": "Men uning vaziyatni haqiqatan tushunganiga ishonchim komil emas."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Если бы ты извинился раньше, ссора не зашла бы так далеко.",
+              "accepted": [
+                "Если бы ты извинился раньше, ссора не зашла бы так далеко."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "впечатление",
+                  "right": "taassurot"
+                },
+                {
+                  "left": "извиняться",
+                  "right": "uzr so‘ramoq"
+                },
+                {
+                  "left": "доверять",
+                  "right": "ishonmoq"
+                },
+                {
+                  "left": "понятный",
+                  "right": "tushunarli"
+                },
+                {
+                  "left": "внимание",
+                  "right": "e’tibor"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "ru-b2-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "В этом году инфляция заметно ___.",
+        "options": [
+          "выросла",
+          "Кошка",
+          "Окно"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "последние",
+          "годы",
+          "Спрос",
+          "сильно",
+          "вырос.",
+          "на",
+          "электромобили",
+          "за"
+        ],
+        "answer": "Спрос на электромобили за последние годы сильно вырос."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Предложение жилья в городе недостаточно.",
+        "accepted": [
+          "Предложение жилья в городе недостаточно."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Barqaror ulanishsiz bu ilovadan foydalanib bo‘lmaydi.",
+        "accepted": [
+          "Без стабильного соединения это приложение нельзя использовать."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Ты должен сохранить свои данные, прежде чем вернуть устройство.",
+        "translation": "Qurilmani qaytarishdan oldin ma’lumotlaringizni zaxiralashingiz kerak."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "пароль",
+            "right": "parol"
+          },
+          {
+            "left": "скачивать",
+            "right": "yuklab olmoq"
+          },
+          {
+            "left": "конфиденциальность",
+            "right": "maxfiylik"
+          },
+          {
+            "left": "сохранять",
+            "right": "saqlamoq"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "сформировано",
+          "После",
+          "заново.",
+          "было",
+          "выборов",
+          "правительство"
+        ],
+        "answer": "После выборов правительство было сформировано заново."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Без образования настоящее участие в жизни общества почти невозможно.",
+        "accepted": [
+          "Без образования настоящее участие в жизни общества почти невозможно."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "В ___ каждый человек имеет право высказывать своё мнение.",
+        "options": [
+          "демократии",
+          "Кошка",
+          "Окно"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Результат был неожиданным, хотя никто не ожидал этого.",
+        "translation": "Natija kutilmagan bo‘ldi, garchi hech kim bunga umid qilmagan bo‘lsa ham."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "доказывать",
+            "right": "isbotlamoq"
+          },
+          {
+            "left": "открытие",
+            "right": "kashfiyot"
+          },
+          {
+            "left": "метод",
+            "right": "usul"
+          },
+          {
+            "left": "измерять",
+            "right": "o‘lchamoq"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into Russian",
+        "prompt": "Aniq o‘lchovlarsiz bu natijalar ishonchli bo‘lmas edi.",
+        "accepted": [
+          "Без точных измерений эти результаты не были бы достоверными."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Мне трудно извиниться, когда я чувствую свою неправоту.",
+        "accepted": [
+          "Мне трудно извиниться, когда я чувствую свою неправоту."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Мы вчера ___ из-за домашних дел.",
+        "options": [
+          "Музыка",
+          "поссорились",
+          "Стол"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "бы",
+          "вы",
+          "в",
+          "могли",
+          "понятнее,",
+          "что",
+          "имеете",
+          "виду?",
+          "Не",
+          "объяснить"
+        ],
+        "answer": "Не могли бы вы объяснить понятнее, что имеете в виду?"
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

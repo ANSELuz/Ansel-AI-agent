@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +41,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.linguapath.app.AppContainer
+import com.linguapath.app.R
+import com.linguapath.app.data.model.LessonKind
 import com.linguapath.app.data.db.LessonProgressEntity
 import com.linguapath.app.data.repo.LessonRef
 import com.linguapath.app.data.settings.Settings
@@ -158,6 +161,7 @@ fun LearnScreen(
                         cefr = cefr,
                         done = lessons.count { it.key in state.progress },
                         total = lessons.size,
+                        showHint = cefr == nextCefr && lessons.count { it.key in state.progress } < lessons.size,
                     )
                 }
                 val byUnit = lessons.groupBy { it.unitId }
@@ -179,7 +183,7 @@ fun LearnScreen(
                         }
                         item(key = ref.key) {
                             LessonNode(
-                                label = (row + 1).toString(),
+                                label = nodeLabel(ref),
                                 stars = state.progress[ref.key]?.stars ?: 0,
                                 locked = ref.key !in state.unlocked,
                                 current = ref.key == state.nextLesson?.key,
@@ -208,7 +212,7 @@ fun LearnScreen(
 }
 
 @Composable
-private fun LevelHeader(cefr: String, done: Int, total: Int) {
+private fun LevelHeader(cefr: String, done: Int, total: Int, showHint: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -232,6 +236,9 @@ private fun LevelHeader(cefr: String, done: Int, total: Int) {
                 color = LinguaColors.Muted,
                 fontSize = 13.sp,
             )
+            if (showHint) {
+                Text(stringResource(R.string.learn_skip_hint), color = LinguaColors.Violet, fontSize = 12.sp)
+            }
         }
     }
 }
@@ -258,6 +265,13 @@ private fun unitColor(index: Int): Color = when (index % 4) {
     1 -> LinguaColors.Green
     2 -> LinguaColors.Violet
     else -> LinguaColors.Purple
+}
+
+/** The node shows the lesson number, or an icon for a unit check or a level exam. */
+private fun nodeLabel(ref: LessonRef): String = when (ref.lesson.kind) {
+    LessonKind.LESSON -> (ref.indexInUnit + 1).toString()
+    LessonKind.CHECKPOINT -> "📝"
+    LessonKind.EXAM -> "🏆"
 }
 
 /** A dotted trail between two neighbouring lessons, like the path on a map. */

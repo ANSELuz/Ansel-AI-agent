@@ -31,6 +31,11 @@ data class LevelDef(
     val cefr: String,
     val title: String,
     val units: List<UnitDef>,
+    /**
+     * Level exam. It is open as soon as the level is open, so a learner who already knows the level
+     * can pass it and skip ahead. Passing it completes the level and opens the next one.
+     */
+    val exam: LessonDef? = null,
 )
 
 @Serializable
@@ -46,7 +51,20 @@ data class LessonDef(
     val id: String,
     val title: String,
     val exercises: List<Exercise>,
+    val kind: LessonKind = LessonKind.LESSON,
+    /** Accuracy needed to pass a checkpoint or an exam. Lessons always count as done. */
+    val passPercent: Int = 70,
 )
+
+@Serializable
+enum class LessonKind {
+    /** Ordinary lesson: finishing it is enough. */
+    @SerialName("lesson") LESSON,
+    /** Unit check at the end of a unit: must be passed before the next unit. */
+    @SerialName("checkpoint") CHECKPOINT,
+    /** Level exam: passing it completes the level. */
+    @SerialName("exam") EXAM,
+}
 
 @Serializable
 data class Story(

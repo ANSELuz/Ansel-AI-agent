@@ -11,64 +11,1322 @@
           "id": "de-a1-u1-l1",
           "title": "Greetings",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Guten Morgen! ___ geht es dir?", "options": ["Wie", "Was", "Wo"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Salom, mening ismim Anna.", "accepted": ["Hallo, mein Name ist Anna", "Hallo, ich heiße Anna"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Hallo, schön, dich kennenzulernen.", "translation": "Salom, tanishganimdan xursandman." },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "Hallo", "right": "Salom" },
-              { "left": "Tschüss", "right": "Xayr" },
-              { "left": "Danke", "right": "Rahmat" },
-              { "left": "Bitte", "right": "Iltimos" }
-            ] },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Guten Abend, wie geht es Ihnen?", "accepted": ["Guten Abend, wie geht es Ihnen"] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich ___ Anna.",
+              "options": [
+                "esse",
+                "heiße",
+                "trinke"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Men O‘zbekistondanman.",
+              "accepted": [
+                "Ich komme aus Usbekistan."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "kennenzulernen.",
+                "Sie",
+                "mich,",
+                "Freut"
+              ],
+              "answer": "Freut mich, Sie kennenzulernen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wie geht es Ihnen heute?",
+              "accepted": [
+                "Wie geht es Ihnen heute?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ich bin Student.",
+              "translation": "Men talabaman."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "Hallo",
+                  "right": "salom"
+                },
+                {
+                  "left": "Tschüss",
+                  "right": "xayr"
+                },
+                {
+                  "left": "danke",
+                  "right": "rahmat"
+                },
+                {
+                  "left": "bitte",
+                  "right": "iltimos"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-a1-u1-l2",
           "title": "About me",
           "exercises": [
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Ich ___ Student.", "options": ["bin", "bist", "ist"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["komme", "Ich", "aus", "Usbekistan"], "answer": "Ich komme aus Usbekistan" },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Er ___ Peter.", "options": ["heißt", "heiße", "heißen"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Men o'qituvchiman.", "accepted": ["Ich bin Lehrer", "Ich bin Lehrerin"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Ich wohne in Taschkent.", "translation": "Men Toshkentda yashayman." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Mein Freund ist ___.",
+              "options": [
+                "Lehrer",
+                "Tisch",
+                "Fenster"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Xayrli tong, janob Braun.",
+              "accepted": [
+                "Guten Morgen, Herr Braun."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "bitte.",
+                "sich",
+                "Sie",
+                "Setzen"
+              ],
+              "answer": "Setzen Sie sich bitte."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Vielen Dank!",
+              "accepted": [
+                "Vielen Dank!"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Woher kommen Sie?",
+              "translation": "Qayerdansiz?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Name",
+                  "right": "ism"
+                },
+                {
+                  "left": "der Freund",
+                  "right": "do‘st"
+                },
+                {
+                  "left": "das Land",
+                  "right": "mamlakat"
+                },
+                {
+                  "left": "der Lehrer",
+                  "right": "o‘qituvchi"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-a1-u1-cp",
+          "title": "Check: Greetings and introductions",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Tanishganimdan xursandman.",
+              "accepted": [
+                "Freut mich, Sie kennenzulernen."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Guten ___, Herr Braun.",
+              "options": [
+                "Fenster",
+                "Morgen",
+                "Banane"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Anna.",
+                "Ich",
+                "heiße"
+              ],
+              "answer": "Ich heiße Anna."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Setzen Sie sich bitte.",
+              "translation": "Iltimos, o‘tiring."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Woher kommen Sie?",
+              "accepted": [
+                "Woher kommen Sie?"
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "Hallo",
+                  "right": "salom"
+                },
+                {
+                  "left": "danke",
+                  "right": "rahmat"
+                },
+                {
+                  "left": "der Name",
+                  "right": "ism"
+                },
+                {
+                  "left": "der Freund",
+                  "right": "do‘st"
+                },
+                {
+                  "left": "das Land",
+                  "right": "mamlakat"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "de-a1-u2",
-      "title": "Everyday life",
+      "title": "My daily routine",
       "theme": "daily",
       "lessons": [
         {
           "id": "de-a1-u2-l1",
-          "title": "Family",
+          "title": "Morning routine",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "___ ist meine Mutter.", "options": ["Sie", "Er", "Es"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "Mutter", "right": "ona" },
-              { "left": "Vater", "right": "ota" },
-              { "left": "Schwester", "right": "singil" },
-              { "left": "Bruder", "right": "aka" }
-            ] },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Ich habe zwei Brüder und eine Schwester.", "accepted": ["Ich habe zwei Brüder und eine Schwester"] },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Mening akam bor.", "accepted": ["Ich habe einen älteren Bruder", "Ich habe einen Bruder"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Das ist meine Familie.", "translation": "Bu mening oilam." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich stehe jeden ___ früh auf.",
+              "options": [
+                "Tisch",
+                "Morgen",
+                "Fenster"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Men soat sakkizda nonushta qilaman.",
+              "accepted": [
+                "Ich frühstücke um acht Uhr."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "jeden",
+                "Sie",
+                "Morgen.",
+                "duscht"
+              ],
+              "answer": "Sie duscht jeden Morgen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Er fährt mit dem Bus zur Arbeit.",
+              "accepted": [
+                "Er fährt mit dem Bus zur Arbeit."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wir essen um eins zu Mittag.",
+              "translation": "Biz soat birda tushlik qilamiz."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "aufstehen",
+                  "right": "uyg‘onmoq"
+                },
+                {
+                  "left": "das Frühstück",
+                  "right": "nonushta"
+                },
+                {
+                  "left": "duschen",
+                  "right": "dush qabul qilmoq"
+                },
+                {
+                  "left": "die Arbeit",
+                  "right": "ish"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-a1-u2-l2",
-          "title": "Daily routine",
+          "title": "Free time",
           "exercises": [
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Ich ___ um sieben Uhr auf.", "options": ["stehe", "stehst", "steht"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["Ich", "frühstücke", "um", "acht", "Uhr"], "answer": "Ich frühstücke um acht Uhr" },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Sie ___ mit dem Bus zur Arbeit.", "options": ["fährt", "fahre", "fahren"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Men har kuni kitob o'qiyman.", "accepted": ["Ich lese jeden Tag ein Buch", "Ich lese jeden Tag Bücher"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Ich gehe um zehn Uhr ins Bett.", "translation": "Men soat o'nda uxlayman." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich gehe um elf Uhr ins ___.",
+              "options": [
+                "Tisch",
+                "Fenster",
+                "Bett"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Kechki ovqat tayyor.",
+              "accepted": [
+                "Das Abendessen ist fertig."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "acht",
+                "Stunden.",
+                "Ich",
+                "schlafe"
+              ],
+              "answer": "Ich schlafe acht Stunden."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wie spät ist es?",
+              "accepted": [
+                "Wie spät ist es?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Nach dem Abendessen lese ich ein Buch.",
+              "translation": "Kechki ovqatdan keyin men kitob o‘qiyman."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Mittagessen",
+                  "right": "tushlik"
+                },
+                {
+                  "left": "das Abendessen",
+                  "right": "kechki ovqat"
+                },
+                {
+                  "left": "schlafen",
+                  "right": "uxlamoq"
+                },
+                {
+                  "left": "das Bett",
+                  "right": "karavot"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-a1-u2-cp",
+          "title": "Check: My daily routine",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "U har ertalab dush qabul qiladi.",
+              "accepted": [
+                "Sie duscht jeden Morgen."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Das Abendessen ist ___.",
+              "options": [
+                "fertig",
+                "Blume",
+                "Banane"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "auf.",
+                "Morgen",
+                "jeden",
+                "stehe",
+                "Ich",
+                "früh"
+              ],
+              "answer": "Ich stehe jeden Morgen früh auf."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ich schlafe acht Stunden.",
+              "translation": "Men sakkiz soat uxlayman."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Nach dem Abendessen lese ich ein Buch.",
+              "accepted": [
+                "Nach dem Abendessen lese ich ein Buch."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "aufstehen",
+                  "right": "uyg‘onmoq"
+                },
+                {
+                  "left": "duschen",
+                  "right": "dush qabul qilmoq"
+                },
+                {
+                  "left": "das Mittagessen",
+                  "right": "tushlik"
+                },
+                {
+                  "left": "das Abendessen",
+                  "right": "kechki ovqat"
+                },
+                {
+                  "left": "schlafen",
+                  "right": "uxlamoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-a1-u3",
+      "title": "Food and drink",
+      "theme": "food",
+      "lessons": [
+        {
+          "id": "de-a1-u3-l1",
+          "title": "At the café",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich möchte eine ___ Tee.",
+              "options": [
+                "Tasse",
+                "Käse",
+                "Stuhl"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Menyuni ko‘rsam bo‘ladimi?",
+              "accepted": [
+                "Kann ich bitte die Speisekarte sehen?"
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Rechnung,",
+                "bitte!",
+                "Die"
+              ],
+              "answer": "Die Rechnung, bitte!"
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ich trinke jeden Tag Wasser.",
+              "accepted": [
+                "Ich trinke jeden Tag Wasser."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Möchtest du Milch in deinem Kaffee?",
+              "translation": "Qahvangga sut solaymi?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Kaffee",
+                  "right": "qahva"
+                },
+                {
+                  "left": "der Tee",
+                  "right": "choy"
+                },
+                {
+                  "left": "das Brot",
+                  "right": "non"
+                },
+                {
+                  "left": "die Milch",
+                  "right": "sut"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a1-u3-l2",
+          "title": "Shopping for food",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich esse jeden Morgen einen ___.",
+              "options": [
+                "Apfel",
+                "Fenster",
+                "Tisch"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Non necha pul?",
+              "accepted": [
+                "Wie viel kostet das Brot?"
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Obst?",
+                "frisches",
+                "Haben",
+                "Sie"
+              ],
+              "answer": "Haben Sie frisches Obst?"
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ich möchte zwei Kilo Kartoffeln.",
+              "accepted": [
+                "Ich möchte zwei Kilo Kartoffeln."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wo kann ich Gemüse kaufen?",
+              "translation": "Sabzavotni qayerdan sotib olsam bo‘ladi?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Apfel",
+                  "right": "olma"
+                },
+                {
+                  "left": "das Wasser",
+                  "right": "suv"
+                },
+                {
+                  "left": "die Speisekarte",
+                  "right": "menyu"
+                },
+                {
+                  "left": "die Rechnung",
+                  "right": "hisob"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a1-u3-cp",
+          "title": "Check: Food and drink",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Hisobni keltiring, iltimos!",
+              "accepted": [
+                "Die Rechnung, bitte!"
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Wie ___ kostet das Brot?",
+              "options": [
+                "viele",
+                "viel",
+                "vielen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Tasse",
+                "möchte",
+                "Ich",
+                "eine",
+                "Tee."
+              ],
+              "answer": "Ich möchte eine Tasse Tee."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Haben Sie frisches Obst?",
+              "translation": "Sizda yangi meva bormi?"
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wo kann ich Gemüse kaufen?",
+              "accepted": [
+                "Wo kann ich Gemüse kaufen?"
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Kaffee",
+                  "right": "qahva"
+                },
+                {
+                  "left": "das Brot",
+                  "right": "non"
+                },
+                {
+                  "left": "der Apfel",
+                  "right": "olma"
+                },
+                {
+                  "left": "das Wasser",
+                  "right": "suv"
+                },
+                {
+                  "left": "die Speisekarte",
+                  "right": "menyu"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-a1-u4",
+      "title": "Shopping and money",
+      "theme": "shopping",
+      "lessons": [
+        {
+          "id": "de-a1-u4-l1",
+          "title": "Prices",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Wie viel ___ diese Jacke?",
+              "options": [
+                "kostet",
+                "bedeutet",
+                "schmeckt"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Bu ko‘ylak menga juda qimmat.",
+              "accepted": [
+                "Dieses Hemd ist mir zu teuer."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "bezahlen?",
+                "Kann",
+                "ich",
+                "Karte",
+                "mit"
+              ],
+              "answer": "Kann ich mit Karte bezahlen?"
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Haben Sie das auch in einer größeren Größe?",
+              "accepted": [
+                "Haben Sie das auch in einer größeren Größe?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Kann ich bitte den Beleg haben?",
+              "translation": "Chekni bersangiz bo‘ladimi?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Preis",
+                  "right": "narx"
+                },
+                {
+                  "left": "billig",
+                  "right": "arzon"
+                },
+                {
+                  "left": "teuer",
+                  "right": "qimmat"
+                },
+                {
+                  "left": "das Geld",
+                  "right": "pul"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a1-u4-l2",
+          "title": "Paying",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Stimmt ___!",
+              "options": [
+                "schön",
+                "Tisch",
+                "so"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Pulim qolmadi.",
+              "accepted": [
+                "Ich habe kein Geld mehr."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Preis",
+                "zwanzig",
+                "Euro.",
+                "beträgt",
+                "Der"
+              ],
+              "answer": "Der Preis beträgt zwanzig Euro."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Dieses Kleid ist sehr billig.",
+              "accepted": [
+                "Dieses Kleid ist sehr billig."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Akzeptieren Sie Kreditkarten?",
+              "translation": "Kredit kartalarni qabul qilasizmi?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Karte",
+                  "right": "karta"
+                },
+                {
+                  "left": "das Wechselgeld",
+                  "right": "qaytim"
+                },
+                {
+                  "left": "die Größe",
+                  "right": "o‘lcham"
+                },
+                {
+                  "left": "der Beleg",
+                  "right": "chek"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a1-u4-cp",
+          "title": "Check: Shopping and money",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Kartochka bilan to‘lasam bo‘ladimi?",
+              "accepted": [
+                "Kann ich mit Karte bezahlen?"
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich habe kein ___ mehr.",
+              "options": [
+                "Geld",
+                "Himmel",
+                "Wolke"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "kostet",
+                "Wie",
+                "Jacke?",
+                "diese",
+                "viel"
+              ],
+              "answer": "Wie viel kostet diese Jacke?"
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Der Preis beträgt zwanzig Euro.",
+              "translation": "Narxi yigirma yevro."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Akzeptieren Sie Kreditkarten?",
+              "accepted": [
+                "Akzeptieren Sie Kreditkarten?"
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Preis",
+                  "right": "narx"
+                },
+                {
+                  "left": "teuer",
+                  "right": "qimmat"
+                },
+                {
+                  "left": "die Karte",
+                  "right": "karta"
+                },
+                {
+                  "left": "das Wechselgeld",
+                  "right": "qaytim"
+                },
+                {
+                  "left": "die Größe",
+                  "right": "o‘lcham"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-a1-u5",
+      "title": "Getting around",
+      "theme": "travel",
+      "lessons": [
+        {
+          "id": "de-a1-u5-l1",
+          "title": "Asking the way",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Wo ist der ___?",
+              "options": [
+                "Brot",
+                "Bahnhof",
+                "Bleistift"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Burchakdan chapga buriling.",
+              "accepted": [
+                "Biegen Sie an der Ecke links ab."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Gehen",
+                "Minuten",
+                "zwei",
+                "Sie",
+                "geradeaus."
+              ],
+              "answer": "Gehen Sie zwei Minuten geradeaus."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Bushaltestelle ist neben der Bank.",
+              "accepted": [
+                "Die Bushaltestelle ist neben der Bank."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ich brauche ein Taxi zum Flughafen.",
+              "translation": "Menga aeroportga taksi kerak."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Bahnhof",
+                  "right": "bekat"
+                },
+                {
+                  "left": "die Straße",
+                  "right": "ko‘cha"
+                },
+                {
+                  "left": "links",
+                  "right": "chap"
+                },
+                {
+                  "left": "rechts",
+                  "right": "o‘ng"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a1-u5-l2",
+          "title": "Transport",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Brauche ich für den Zug eine ___?",
+              "options": [
+                "Fahrkarte",
+                "Sonne",
+                "Kissen"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Muzeyga shu yo‘lmi?",
+              "accepted": [
+                "Ist das der richtige Weg zum Museum?"
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "ist",
+                "Die",
+                "sehr",
+                "Straße",
+                "lang."
+              ],
+              "answer": "Die Straße ist sehr lang."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wann fährt der nächste Zug nach Berlin?",
+              "accepted": [
+                "Wann fährt der nächste Zug nach Berlin?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wie lange dauert die Fahrt?",
+              "translation": "Yo‘l qancha vaqt oladi?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "geradeaus",
+                  "right": "to‘g‘ri"
+                },
+                {
+                  "left": "der Bus",
+                  "right": "avtobus"
+                },
+                {
+                  "left": "das Taxi",
+                  "right": "taksi"
+                },
+                {
+                  "left": "die Fahrkarte",
+                  "right": "chipta"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a1-u5-cp",
+          "title": "Check: Getting around",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ikki daqiqa to‘g‘ri yuring.",
+              "accepted": [
+                "Gehen Sie zwei Minuten geradeaus."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ist das der ___ Weg zum Museum?",
+              "options": [
+                "Schlüssel",
+                "richtige",
+                "Tisch"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Wo",
+                "der",
+                "ist",
+                "Bahnhof?"
+              ],
+              "answer": "Wo ist der Bahnhof?"
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Straße ist sehr lang.",
+              "translation": "Ko‘cha juda uzun."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wie lange dauert die Fahrt?",
+              "accepted": [
+                "Wie lange dauert die Fahrt?"
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Bahnhof",
+                  "right": "bekat"
+                },
+                {
+                  "left": "links",
+                  "right": "chap"
+                },
+                {
+                  "left": "geradeaus",
+                  "right": "to‘g‘ri"
+                },
+                {
+                  "left": "der Bus",
+                  "right": "avtobus"
+                },
+                {
+                  "left": "das Taxi",
+                  "right": "taksi"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "de-a1-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Ich ___ Anna.",
+        "options": [
+          "trinke",
+          "heiße",
+          "esse"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Ihnen",
+          "geht",
+          "Wie",
+          "heute?",
+          "es"
+        ],
+        "answer": "Wie geht es Ihnen heute?"
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Guten Morgen, Herr Braun.",
+        "accepted": [
+          "Guten Morgen, Herr Braun."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "U har ertalab dush qabul qiladi.",
+        "accepted": [
+          "Sie duscht jeden Morgen."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Ich gehe um elf Uhr ins Bett.",
+        "translation": "Men soat o‘n birda yotaman."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "das Frühstück",
+            "right": "nonushta"
+          },
+          {
+            "left": "duschen",
+            "right": "dush qabul qilmoq"
+          },
+          {
+            "left": "die Arbeit",
+            "right": "ish"
+          },
+          {
+            "left": "das Mittagessen",
+            "right": "tushlik"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Kaffee?",
+          "deinem",
+          "Möchtest",
+          "in",
+          "du",
+          "Milch"
+        ],
+        "answer": "Möchtest du Milch in deinem Kaffee?"
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Haben Sie frisches Obst?",
+        "accepted": [
+          "Haben Sie frisches Obst?"
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Ich möchte eine ___ Tee.",
+        "options": [
+          "Stuhl",
+          "Käse",
+          "Tasse"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Ich habe kein Geld mehr.",
+        "translation": "Pulim qolmadi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "das Geld",
+            "right": "pul"
+          },
+          {
+            "left": "die Karte",
+            "right": "karta"
+          },
+          {
+            "left": "das Wechselgeld",
+            "right": "qaytim"
+          },
+          {
+            "left": "die Größe",
+            "right": "o‘lcham"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Kartochka bilan to‘lasam bo‘ladimi?",
+        "accepted": [
+          "Kann ich mit Karte bezahlen?"
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Wann fährt der nächste Zug nach Berlin?",
+        "accepted": [
+          "Wann fährt der nächste Zug nach Berlin?"
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Biegen Sie an der Ecke ___ ab.",
+        "options": [
+          "blau",
+          "Tisch",
+          "links"
+        ],
+        "answer": 2
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Taxi",
+          "zum",
+          "Ich",
+          "Flughafen.",
+          "ein",
+          "brauche"
+        ],
+        "answer": "Ich brauche ein Taxi zum Flughafen."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

@@ -4,12 +4,15 @@ import android.content.Context
 import com.linguapath.app.data.model.CourseFile
 import com.linguapath.app.data.model.CourseMeta
 import com.linguapath.app.data.model.LessonDef
+import com.linguapath.app.data.model.LessonKind
 import com.linguapath.app.data.model.LevelDef
 import com.linguapath.app.data.model.LinguaJson
 import com.linguapath.app.data.model.NativeLocalizer
 import com.linguapath.app.data.model.NativeOverlay
 import com.linguapath.app.data.model.Story
 import com.linguapath.app.data.model.TitleOverlay
+import com.linguapath.app.domain.PathStep
+import com.linguapath.app.domain.Progression
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -122,6 +125,19 @@ class CourseRepository(private val context: Context) {
                     )
                 }
             }
+            level.exam?.let { exam ->
+                result += LessonRef(
+                    key = "$language/${exam.id}",
+                    lesson = exam,
+                    cefr = level.cefr,
+                    levelIndex = levelIndex,
+                    unitId = "exam-${level.cefr}",
+                    unitTitle = exam.title,
+                    unitTheme = "exam",
+                    indexInUnit = 0,
+                    globalIndex = result.size,
+                )
+            }
         }
         return result
     }
@@ -130,17 +146,11 @@ class CourseRepository(private val context: Context) {
      * A lesson is open only when every lesson before it is completed.
      * The first lesson of the path is always open.
      */
-    fun unlockedKeys(path: List<LessonRef>, completedKeys: Set<String>): Set<String> {
-        val unlocked = mutableSetOf<String>()
-        for ((index, ref) in path.withIndex()) {
-            if (index == 0 || path[index - 1].key in completedKeys) {
-                unlocked += ref.key
-            } else {
-                break
-            }
-        }
-        return unlocked
-    }
+    fun unlockedKeys(path: List<LessonRef>, completedKeys: Set<String>): Set<String> =
+        Progression.unlocked(
+            path.map { PathStep(it.key, it.levelIndex, exam = it.lesson.kind == LessonKind.EXAM) },
+            completedKeys,
+        )
 
     /** The lesson the learner should do next, or null when the path is finished. */
     fun nextLesson(path: List<LessonRef>, completedKeys: Set<String>): LessonRef? =

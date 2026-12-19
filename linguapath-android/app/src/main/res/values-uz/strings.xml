@@ -74,7 +74,6 @@
     <string name="tutor_title">AI o\'qituvchi</string>
     <string name="tutor_hint">Grammatika, so\'zlar yoki nutq haqida so\'rang…</string>
     <string name="tutor_send">Yuborish</string>
-    <string name="tutor_no_key">AI o\'qituvchi bilan suhbatlashish uchun Profil bo\'limida API kalitni kiriting.</string>
     <string name="tutor_quick_correct">Gapimni to\'g\'rilang</string>
     <string name="tutor_quick_explain">Grammatikani tushuntiring</string>
     <string name="tutor_quick_roleplay">Suhbat o\'ynaymiz</string>
@@ -85,10 +84,6 @@
     <string name="profile_language">O\'rganiladigan til</string>
     <string name="profile_target">Maqsadli daraja</string>
     <string name="profile_daily_goal">Kunlik maqsad: %1$d daqiqa</string>
-    <string name="profile_api_key">Anthropic API kaliti (qurilmada shifrlangan holda saqlanadi)</string>
-    <string name="profile_api_key_saved">Kalit saqlandi</string>
-    <string name="profile_api_key_failed">Kalitni bu qurilmada saqlab bo\'lmadi. Qayta urinib ko\'ring.</string>
-    <string name="profile_api_key_clear">Kalitni o\'chirish</string>
     <string name="profile_progress_to_target">%1$s darajasiga yo\'l</string>
     <string name="profile_speech_rate">Nutq tezligi</string>
     <string name="profile_save">Saqlash</string>
@@ -195,4 +190,11 @@
     <string name="tutor_topic_restaurant">Kechki ovqat buyurtmasi</string>
     <string name="tutor_topic_hotel">Mehmonxonaga joylashish</string>
     <string name="tutor_topic_luggage">Yo‘qolgan yuk</string>
+    <string name="lesson_test_passed_title">Test topshirildi!</string>
+    <string name="lesson_test_failed_title">Hali o‘tilmadi</string>
+    <string name="lesson_test_failed_body">Aniqlik %1$d%%. Kamida %2$d%% kerak. Darslarni takrorlab, yana urinib ko‘ring.</string>
+    <string name="lesson_level_unlocked">Keyingi daraja ochildi!</string>
+    <string name="lesson_back_to_path">Yo‘lga qaytish</string>
+    <string name="learn_skip_hint">Materialni bilsangiz, daraja imtihonini topshirib, darhol keyingisiga o‘ting.</string>
+    <string name="tutor_unavailable">AI-tyutor hozircha ishlamayapti. Keyinroq urinib ko‘ring.</string>
 </resources>

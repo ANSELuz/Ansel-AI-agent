@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,13 +19,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.linguapath.app.AppContainer
@@ -36,7 +33,6 @@ import com.linguapath.app.data.model.courseLanguages
 import com.linguapath.app.data.model.languageSelfNames
 import com.linguapath.app.data.model.nativeOptionsFor
 import com.linguapath.app.data.settings.Settings
-import com.linguapath.app.ui.components.PrimaryButton
 import com.linguapath.app.ui.components.ProgressBar
 import com.linguapath.app.ui.components.SectionTitle
 import com.linguapath.app.ui.findActivity
@@ -60,12 +56,8 @@ fun ProfileScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    var apiKeyInput by remember { mutableStateOf("") }
-    var keySaved by remember { mutableStateOf(container.apiKeys.get() != null) }
     var rate by remember(settings.speechRate) { mutableFloatStateOf(settings.speechRate) }
     var targetProgress by remember { mutableFloatStateOf(0f) }
-    var keyMessage by remember { mutableStateOf<String?>(null) }
-    val keyFailedText = stringResource(R.string.profile_api_key_failed)
 
     LaunchedEffect(settings.language, settings.nativeLanguage, settings.targetCefr) {
         val path = container.courses.learningPath(settings.language, settings.nativeLanguage)
@@ -162,42 +154,6 @@ fun ProfileScreen(
             valueRange = 0.5f..1.2f,
         )
 
-        Spacer(Modifier.height(8.dp))
-        SectionTitle(stringResource(R.string.profile_api_key))
-        Text(
-            "Used only by the AI tutor. Requests go directly from this device to the Anthropic API.",
-            color = LinguaColors.Muted,
-            fontSize = 13.sp,
-        )
-        OutlinedTextField(
-            value = apiKeyInput,
-            onValueChange = { apiKeyInput = it },
-            modifier = Modifier.fillMaxWidth(),
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
-            placeholder = { Text("sk-ant-…") },
-        )
-        PrimaryButton(
-            text = stringResource(R.string.profile_save),
-            enabled = apiKeyInput.isNotBlank(),
-            color = LinguaColors.Green,
-            onClick = {
-                val saved = container.apiKeys.save(apiKeyInput)
-                keySaved = saved
-                keyMessage = if (saved) null else keyFailedText
-                if (saved) apiKeyInput = ""
-            },
-        )
-        if (keySaved) {
-            Text(stringResource(R.string.profile_api_key_saved), color = LinguaColors.GreenDark, fontWeight = FontWeight.SemiBold)
-            TextButton(onClick = {
-                container.apiKeys.clear()
-                keySaved = false
-            }) {
-                Text(stringResource(R.string.profile_api_key_clear), color = LinguaColors.Red)
-            }
-        }
-        keyMessage?.let { Text(it, color = LinguaColors.Red) }
 
         Spacer(Modifier.height(16.dp))
         SectionTitle(stringResource(R.string.energy_title))

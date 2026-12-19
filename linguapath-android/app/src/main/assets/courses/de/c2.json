@@ -4,67 +4,1438 @@
   "units": [
     {
       "id": "de-c2-u1",
-      "title": "Subtlety and precision",
-      "theme": "precision",
+      "title": "Philosophy and thought",
+      "theme": "philosophy",
       "lessons": [
         {
           "id": "de-c2-u1-l1",
-          "title": "Precise language",
+          "title": "Ideas and reason",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the best word", "prompt": "Die Äußerungen des Senators waren absichtlich ___, sodass die Presse sie deuten musste.", "options": ["zweideutig", "eindeutig", "offen"], "answer": 0 },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "flüchtig", "right": "o'tkinchi" },
-              { "left": "klar", "right": "aniq" },
-              { "left": "hartnäckig", "right": "qat'iyatli" },
-              { "left": "pragmatisch", "right": "amaliy" }
-            ] },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Uning yozuvlari juda ravshan, ammo falsafiy jihatdan chuqur.", "accepted": ["Seine Texte sind äußerst klar und dennoch philosophisch tiefgründig", "Seine Schriften sind außerordentlich klar, aber philosophisch tiefgründig"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Ihre Argumentation war sorgfältig, doch ihre Schlussfolgerungen standen im Grunde schon fest.", "translation": "Uning dalili puxta edi, ammo xulosalari aslida oldindan belgilangan edi." }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Erkenntnis entsteht oft erst dann, wenn wir unsere Überzeugungen ___.",
+              "options": [
+                "hinterfragen",
+                "Garten",
+                "Brötchen"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Faqat aql ma’no haqidagi savolga javob berish uchun yetarli emas.",
+              "accepted": [
+                "Die Vernunft allein reicht nicht aus, um die Frage nach dem Sinn zu beantworten."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Gedanke",
+                "in",
+                "nicht",
+                "sich",
+                "haltbar.",
+                "und",
+                "widersprüchlich",
+                "Dieser",
+                "deshalb",
+                "ist"
+              ],
+              "answer": "Dieser Gedanke ist in sich widersprüchlich und deshalb nicht haltbar."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Der Zweifel ist für den Philosophen kein Feind, sondern ein Werkzeug.",
+              "accepted": [
+                "Der Zweifel ist für den Philosophen kein Feind, sondern ein Werkzeug."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ob es eine objektive Wahrheit gibt, ist seit Jahrhunderten umstritten.",
+              "translation": "Obyektiv haqiqat mavjudmi-yo‘qmi, bu asrlar davomida bahsli."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Erkenntnis",
+                  "right": "bilish"
+                },
+                {
+                  "left": "der Zweifel",
+                  "right": "shubha"
+                },
+                {
+                  "left": "die Vernunft",
+                  "right": "aql"
+                },
+                {
+                  "left": "das Dasein",
+                  "right": "mavjudlik"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-c2-u1-l2",
-          "title": "Subjunctive and inversion",
+          "title": "Knowledge and doubt",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Es ist unerlässlich, dass jedes Mitglied die Vereinbarung ___.", "options": ["unterzeichnet", "unterzeichnen", "unterzeichnete"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["So", "heftig", "war", "der Sturm", "dass", "die Stadt", "evakuiert wurde"], "answer": "So heftig war der Sturm, dass die Stadt evakuiert wurde" },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Wäre sie nicht eingeschritten, wäre das Projekt gescheitert.", "accepted": ["Wäre sie nicht eingeschritten, wäre das Projekt gescheitert"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Erst in der letzten Runde ___ der wahre Sieger bekannt gegeben.", "options": ["wurde", "wird", "wurden"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Das ___ des Menschen wird von der Frage nach seiner Freiheit bestimmt.",
+              "options": [
+                "Dasein",
+                "Hund",
+                "Lampe"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Uning e’tiqodi shunchalik mustahkam ediki, hech qanday qarshi dalil uni silkita olmadi.",
+              "accepted": [
+                "Seine Überzeugung war so fest, dass keine Gegenargumente sie erschüttern konnten."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "erfordern",
+                "Erkenntnisse,",
+                "die",
+                "sorgfältige",
+                "Alltag",
+                "dem",
+                "Prüfung.",
+                "eine",
+                "widersprechen,"
+              ],
+              "answer": "Erkenntnisse, die dem Alltag widersprechen, erfordern eine sorgfältige Prüfung."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Frage nach dem Wesen der Wahrheit beschäftigt die Philosophie seit der Antike.",
+              "accepted": [
+                "Die Frage nach dem Wesen der Wahrheit beschäftigt die Philosophie seit der Antike."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wäre die Vernunft allein maßgebend, müssten wir manche Gefühle gar nicht ernst nehmen.",
+              "translation": "Agar faqat aql hal qiluvchi bo‘lganida, ba’zi his-tuyg‘ularni umuman jiddiy olmasligimiz kerak edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "hinterfragen",
+                  "right": "savol ostiga olmoq"
+                },
+                {
+                  "left": "die Überzeugung",
+                  "right": "e’tiqod"
+                },
+                {
+                  "left": "widersprüchlich",
+                  "right": "ziddiyatli"
+                },
+                {
+                  "left": "die Wahrheit",
+                  "right": "haqiqat"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-c2-u1-cp",
+          "title": "Check: Philosophy and thought",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Bu fikr o‘z ichida ziddiyatli va shuning uchun asossiz.",
+              "accepted": [
+                "Dieser Gedanke ist in sich widersprüchlich und deshalb nicht haltbar."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Seine ___ war so fest, dass keine Gegenargumente sie erschüttern konnten.",
+              "options": [
+                "Überzeugung",
+                "Brötchen",
+                "Fenster"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "entsteht",
+                "wenn",
+                "dann,",
+                "erst",
+                "wir",
+                "Erkenntnis",
+                "hinterfragen.",
+                "Überzeugungen",
+                "unsere",
+                "oft"
+              ],
+              "answer": "Erkenntnis entsteht oft erst dann, wenn wir unsere Überzeugungen hinterfragen."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Erkenntnisse, die dem Alltag widersprechen, erfordern eine sorgfältige Prüfung.",
+              "translation": "Kundalik hayotga zid bilimlar puxta tekshiruvni talab qiladi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wäre die Vernunft allein maßgebend, müssten wir manche Gefühle gar nicht ernst nehmen.",
+              "accepted": [
+                "Wäre die Vernunft allein maßgebend, müssten wir manche Gefühle gar nicht ernst nehmen."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Erkenntnis",
+                  "right": "bilish"
+                },
+                {
+                  "left": "die Vernunft",
+                  "right": "aql"
+                },
+                {
+                  "left": "hinterfragen",
+                  "right": "savol ostiga olmoq"
+                },
+                {
+                  "left": "die Überzeugung",
+                  "right": "e’tiqod"
+                },
+                {
+                  "left": "widersprüchlich",
+                  "right": "ziddiyatli"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "de-c2-u2",
-      "title": "Discourse and idioms",
-      "theme": "discourse",
+      "title": "Language and identity",
+      "theme": "language",
       "lessons": [
         {
           "id": "de-c2-u2-l1",
-          "title": "Argumentation",
+          "title": "Dialects and registers",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Die These des Autors wird durch ___ widersprüchlichen Belege untergraben.", "options": ["seine", "seiner", "ihre"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Zugegeben, der Vorschlag hat Vorzüge; dennoch wäre seine Umsetzung unverhältnismäßig teuer.", "translation": "Rozi bo'laman, taklifda foyda bor; biroq uni amalga oshirish juda qimmatga tushadi." },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "bestätigen", "right": "tasdiqlamoq" },
-              { "left": "widerlegen", "right": "rad etmoq" },
-              { "left": "belegen", "right": "asoslamoq" },
-              { "left": "verwerfen", "right": "e'tiborsiz qoldirmoq" }
-            ] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Die Ergebnisse, ___, erweisen sich als erstaunlich stabil.", "options": ["zunächst verworfen", "zunächst verwerfend", "zunächst verwirft"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die ___ verrät oft die Herkunft des Sprechers, auch wenn er Hochdeutsch spricht.",
+              "options": [
+                "Garten",
+                "Brötchen",
+                "Mundart"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Bu ibora faqat madaniy ma’nosini bilgandagina tushunarli bo‘ladi.",
+              "accepted": [
+                "Die Redewendung ist nur verständlich, wenn man ihre kulturelle Bedeutung kennt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Viele",
+                "Wörter",
+                "Kontext",
+                "den",
+                "sind",
+                "und",
+                "über",
+                "mehrdeutig,",
+                "entscheidet",
+                "der",
+                "Sinn."
+              ],
+              "answer": "Viele Wörter sind mehrdeutig, und der Kontext entscheidet über den Sinn."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Identität einer Sprachgemeinschaft zeigt sich oft in ihrer Umgangssprache.",
+              "accepted": [
+                "Die Identität einer Sprachgemeinschaft zeigt sich oft in ihrer Umgangssprache."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Wahl des Registers hängt stark vom Gesprächspartner und der Situation ab.",
+              "translation": "Uslubni tanlash suhbatdoshga va vaziyatga kuchli bog‘liq."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Mundart",
+                  "right": "sheva"
+                },
+                {
+                  "left": "die Sprachgemeinschaft",
+                  "right": "til jamoasi"
+                },
+                {
+                  "left": "die Bedeutung",
+                  "right": "ma’no"
+                },
+                {
+                  "left": "mehrdeutig",
+                  "right": "ko‘p ma’noli"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-c2-u2-l2",
-          "title": "Native-level idioms",
+          "title": "Words and meaning",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct idiom", "prompt": "Der Plan sah auf dem Papier gut aus, war in der Praxis aber ein ___.", "options": ["Rohrkrepierer", "Dunkelpferd", "Sündenbock"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Sie hat ein Talent dafür, aus einer Krise eine Chance zu machen.", "accepted": ["Sie hat ein Talent dafür, aus einer Krise eine Chance zu machen"] },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "U bu ishga boshidanoq qiziqdi, lekin uni oxirigacha olib bormadi.", "accepted": ["Er war von Anfang an daran interessiert, hat es aber nie zu Ende geführt", "Er zeigte von Beginn an Interesse, verfolgte es aber nicht weiter"] },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["Der Knackpunkt ist", "dass", "wir", "mehr Finanzierung", "brauchen"], "answer": "Der Knackpunkt ist, dass wir mehr Finanzierung brauchen" }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Der Ausdruck wirkt ___ unpassend, wenn er in einem offiziellen Brief steht.",
+              "options": [
+                "Lampe",
+                "Hund",
+                "stilistisch"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "So‘zning ma’nosi vaqt va qo‘llanish bilan o‘zgaradi.",
+              "accepted": [
+                "Die Bedeutung eines Wortes verändert sich mit der Zeit und dem Gebrauch."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "politische",
+                "ein",
+                "eigene",
+                "ist",
+                "Dialekt",
+                "oft",
+                "als",
+                "eine",
+                "Ob",
+                "Sprache",
+                "Frage.",
+                "gilt,"
+              ],
+              "answer": "Ob ein Dialekt als eigene Sprache gilt, ist oft eine politische Frage."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Umgangssprache unterscheidet sich von der Schriftsprache durch zahlreiche Abkürzungen.",
+              "accepted": [
+                "Die Umgangssprache unterscheidet sich von der Schriftsprache durch zahlreiche Abkürzungen."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hätte er den Ausdruck anders gewählt, wäre das Missverständnis vermutlich ausgeblieben.",
+              "translation": "Agar u ifodani boshqacha tanlaganida, ehtimol tushunmovchilik bo‘lmas edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Redewendung",
+                  "right": "ibora"
+                },
+                {
+                  "left": "die Umgangssprache",
+                  "right": "suhbat tili"
+                },
+                {
+                  "left": "die Herkunft",
+                  "right": "kelib chiqishi"
+                },
+                {
+                  "left": "stilistisch",
+                  "right": "uslubiy"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-c2-u2-cp",
+          "title": "Check: Language and identity",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ko‘plab so‘zlar ko‘p ma’noli, ma’noni esa kontekst belgilaydi.",
+              "accepted": [
+                "Viele Wörter sind mehrdeutig, und der Kontext entscheidet über den Sinn."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die ___ eines Wortes verändert sich mit der Zeit und dem Gebrauch.",
+              "options": [
+                "Fenster",
+                "Bedeutung",
+                "Brötchen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "des",
+                "die",
+                "Sprechers,",
+                "Mundart",
+                "oft",
+                "er",
+                "auch",
+                "Herkunft",
+                "spricht.",
+                "Hochdeutsch",
+                "Die",
+                "wenn",
+                "verrät"
+              ],
+              "answer": "Die Mundart verrät oft die Herkunft des Sprechers, auch wenn er Hochdeutsch spricht."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ob ein Dialekt als eigene Sprache gilt, ist oft eine politische Frage.",
+              "translation": "Shevani alohida til deb hisoblash ko‘pincha siyosiy masala."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Hätte er den Ausdruck anders gewählt, wäre das Missverständnis vermutlich ausgeblieben.",
+              "accepted": [
+                "Hätte er den Ausdruck anders gewählt, wäre das Missverständnis vermutlich ausgeblieben."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Mundart",
+                  "right": "sheva"
+                },
+                {
+                  "left": "die Bedeutung",
+                  "right": "ma’no"
+                },
+                {
+                  "left": "die Redewendung",
+                  "right": "ibora"
+                },
+                {
+                  "left": "die Umgangssprache",
+                  "right": "suhbat tili"
+                },
+                {
+                  "left": "die Herkunft",
+                  "right": "kelib chiqishi"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-c2-u3",
+      "title": "History and memory",
+      "theme": "history",
+      "lessons": [
+        {
+          "id": "de-c2-u3-l1",
+          "title": "Historical sources",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Chronik stützt sich auf ___, deren Glaubwürdigkeit kaum überprüfbar ist.",
+              "options": [
+                "Garten",
+                "Brötchen",
+                "Quellen"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "O‘tmishni tahlil qilish jasorat va o‘z-o‘zini tanqidni talab qiladi.",
+              "accepted": [
+                "Die Aufarbeitung der Vergangenheit verlangt Mut und Selbstkritik."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "verdrängen.",
+                "zu",
+                "dazu,",
+                "Viele",
+                "Kapitel",
+                "ihrer",
+                "Geschichte",
+                "neigen",
+                "Gesellschaften",
+                "unbequeme"
+              ],
+              "answer": "Viele Gesellschaften neigen dazu, unbequeme Kapitel ihrer Geschichte zu verdrängen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Das kulturelle Erbe eines Landes prägt das kollektive Gedächtnis seiner Bürger.",
+              "accepted": [
+                "Das kulturelle Erbe eines Landes prägt das kollektive Gedächtnis seiner Bürger."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die mündliche Überlieferung hat über Generationen hinweg viele Details verändert.",
+              "translation": "Og‘zaki an’ana avlodlar davomida ko‘plab tafsilotlarni o‘zgartirgan."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Quelle",
+                  "right": "manba"
+                },
+                {
+                  "left": "die Chronik",
+                  "right": "xronika"
+                },
+                {
+                  "left": "das Erbe",
+                  "right": "meros"
+                },
+                {
+                  "left": "verdrängen",
+                  "right": "unutishga urinmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c2-u3-l2",
+          "title": "Collective memory",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Historiker versuchen, vergangene Ereignisse aus unvollständigen Dokumenten zu ___.",
+              "options": [
+                "rekonstruieren",
+                "Lampe",
+                "Hund"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Inson xotirasi tanlovchan bo‘lib, xotiralarni doim qayta shakllantiradi.",
+              "accepted": [
+                "Das menschliche Gedächtnis ist selektiv und formt Erinnerungen immer wieder neu."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "im",
+                "Die",
+                "Klosters",
+                "Chronik",
+                "geführt.",
+                "des",
+                "Mittelalter",
+                "wurde",
+                "Sorgfalt",
+                "mit",
+                "großer"
+              ],
+              "answer": "Die Chronik des Klosters wurde im Mittelalter mit großer Sorgfalt geführt."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Quelle des Zitats ist unklar, weshalb man es vorsichtig verwenden sollte.",
+              "accepted": [
+                "Die Quelle des Zitats ist unklar, weshalb man es vorsichtig verwenden sollte."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wären die Dokumente vollständig erhalten geblieben, könnten wir das Ereignis genauer beurteilen.",
+              "translation": "Agar hujjatlar to‘liq saqlanib qolganida, voqeani aniqroq baholay olardik."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Aufarbeitung",
+                  "right": "tahlil va bartaraf etish"
+                },
+                {
+                  "left": "das Gedächtnis",
+                  "right": "xotira"
+                },
+                {
+                  "left": "rekonstruieren",
+                  "right": "tiklamoq"
+                },
+                {
+                  "left": "die Überlieferung",
+                  "right": "an’ana"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c2-u3-cp",
+          "title": "Check: History and memory",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ko‘plab jamiyatlar tarixining noqulay bo‘limlarini unutishga moyil.",
+              "accepted": [
+                "Viele Gesellschaften neigen dazu, unbequeme Kapitel ihrer Geschichte zu verdrängen."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Das menschliche ___ ist selektiv und formt Erinnerungen immer wieder neu.",
+              "options": [
+                "Brötchen",
+                "Fenster",
+                "Gedächtnis"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "auf",
+                "Chronik",
+                "ist.",
+                "stützt",
+                "überprüfbar",
+                "Die",
+                "sich",
+                "Quellen,",
+                "Glaubwürdigkeit",
+                "deren",
+                "kaum"
+              ],
+              "answer": "Die Chronik stützt sich auf Quellen, deren Glaubwürdigkeit kaum überprüfbar ist."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Chronik des Klosters wurde im Mittelalter mit großer Sorgfalt geführt.",
+              "translation": "Monastirdagi xronika o‘rta asrlarda katta ehtiyotkorlik bilan yuritilgan."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wären die Dokumente vollständig erhalten geblieben, könnten wir das Ereignis genauer beurteilen.",
+              "accepted": [
+                "Wären die Dokumente vollständig erhalten geblieben, könnten wir das Ereignis genauer beurteilen."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Quelle",
+                  "right": "manba"
+                },
+                {
+                  "left": "das Erbe",
+                  "right": "meros"
+                },
+                {
+                  "left": "die Aufarbeitung",
+                  "right": "tahlil va bartaraf etish"
+                },
+                {
+                  "left": "das Gedächtnis",
+                  "right": "xotira"
+                },
+                {
+                  "left": "rekonstruieren",
+                  "right": "tiklamoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-c2-u4",
+      "title": "Media and information",
+      "theme": "media",
+      "lessons": [
+        {
+          "id": "de-c2-u4-l1",
+          "title": "Reporting and bias",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die ___ war einseitig, weil die Redaktion nur eine Seite gehört hatte.",
+              "options": [
+                "Garten",
+                "Berichterstattung",
+                "Brötchen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Yolg‘on xabarlar internetda ko‘pincha tuzatishlaridan tezroq tarqaladi.",
+              "accepted": [
+                "Falschmeldungen verbreiten sich im Internet oft schneller als ihre Korrekturen."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Quelle",
+                "Glaubwürdigkeit",
+                "sich",
+                "an",
+                "prüfen.",
+                "ihrer",
+                "Die",
+                "oft",
+                "lässt",
+                "Nachricht",
+                "einer"
+              ],
+              "answer": "Die Glaubwürdigkeit einer Nachricht lässt sich oft an ihrer Quelle prüfen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Algorithmen bestimmen heute, welche Inhalte die Öffentlichkeit zu sehen bekommt.",
+              "accepted": [
+                "Algorithmen bestimmen heute, welche Inhalte die Öffentlichkeit zu sehen bekommt."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Journalisten müssen ihre eigene Voreingenommenheit kritisch hinterfragen.",
+              "translation": "Jurnalistlar o‘z xolis emasligini tanqidiy tekshirishlari kerak."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Berichterstattung",
+                  "right": "xabar berish"
+                },
+                {
+                  "left": "die Voreingenommenheit",
+                  "right": "xolis emaslik"
+                },
+                {
+                  "left": "die Glaubwürdigkeit",
+                  "right": "ishonchlilik"
+                },
+                {
+                  "left": "verbreiten",
+                  "right": "tarqatmoq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c2-u4-l2",
+          "title": "Digital information",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die Redaktion hat die Meldung ___, bevor sie veröffentlicht wurde.",
+              "options": [
+                "geprüft",
+                "Lampe",
+                "Garten"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Muvozanatli xabar berish turli nuqtai nazarlarni hisobga oladi.",
+              "accepted": [
+                "Eine ausgewogene Berichterstattung berücksichtigt unterschiedliche Standpunkte."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "schnelle",
+                "Die",
+                "auf",
+                "Genauigkeit.",
+                "ohne",
+                "Rücksicht",
+                "Öffentlichkeit",
+                "oft",
+                "erwartet",
+                "heute",
+                "Informationen,"
+              ],
+              "answer": "Die Öffentlichkeit erwartet heute schnelle Informationen, oft ohne Rücksicht auf Genauigkeit."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Plattform hat die gelöschten Beiträge nicht vollständig wiederherstellen können.",
+              "accepted": [
+                "Die Plattform hat die gelöschten Beiträge nicht vollständig wiederherstellen können."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hätte die Redaktion die Quelle geprüft, wäre die Falschmeldung nie erschienen.",
+              "translation": "Agar tahririyat manbani tekshirganida, yolg‘on xabar hech qachon chiqmagan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Falschmeldung",
+                  "right": "yolg‘on xabar"
+                },
+                {
+                  "left": "prüfen",
+                  "right": "tekshirmoq"
+                },
+                {
+                  "left": "der Algorithmus",
+                  "right": "algoritm"
+                },
+                {
+                  "left": "die Öffentlichkeit",
+                  "right": "jamoatchilik"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c2-u4-cp",
+          "title": "Check: Media and information",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Xabarning ishonchliligini ko‘pincha manbasiga qarab tekshirish mumkin.",
+              "accepted": [
+                "Die Glaubwürdigkeit einer Nachricht lässt sich oft an ihrer Quelle prüfen."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Eine ausgewogene ___ berücksichtigt unterschiedliche Standpunkte.",
+              "options": [
+                "Berichterstattung",
+                "Fenster",
+                "Brötchen"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Redaktion",
+                "gehört",
+                "Berichterstattung",
+                "hatte.",
+                "Die",
+                "die",
+                "war",
+                "einseitig,",
+                "weil",
+                "Seite",
+                "eine",
+                "nur"
+              ],
+              "answer": "Die Berichterstattung war einseitig, weil die Redaktion nur eine Seite gehört hatte."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Die Öffentlichkeit erwartet heute schnelle Informationen, oft ohne Rücksicht auf Genauigkeit.",
+              "translation": "Bugun jamoatchilik tezkor axborot kutadi, ko‘pincha aniqlikka e’tibor bermasdan."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Hätte die Redaktion die Quelle geprüft, wäre die Falschmeldung nie erschienen.",
+              "accepted": [
+                "Hätte die Redaktion die Quelle geprüft, wäre die Falschmeldung nie erschienen."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Berichterstattung",
+                  "right": "xabar berish"
+                },
+                {
+                  "left": "die Glaubwürdigkeit",
+                  "right": "ishonchlilik"
+                },
+                {
+                  "left": "die Falschmeldung",
+                  "right": "yolg‘on xabar"
+                },
+                {
+                  "left": "prüfen",
+                  "right": "tekshirmoq"
+                },
+                {
+                  "left": "der Algorithmus",
+                  "right": "algoritm"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-c2-u5",
+      "title": "Nuance and expression",
+      "theme": "nuance",
+      "lessons": [
+        {
+          "id": "de-c2-u5-l1",
+          "title": "Irony and humour",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Seine Bemerkung war als ___ gemeint, wurde aber wörtlich verstanden.",
+              "options": [
+                "Brötchen",
+                "Garten",
+                "Ironie"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Beixtiyor bir ishora bilan u mavzuni ustalik bilan o‘zgartirdi.",
+              "accepted": [
+                "Mit einer beiläufigen Andeutung hat sie das Thema geschickt gewechselt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Ein",
+                "braucht",
+                "präziser",
+                "nicht",
+                "Argument",
+                "sein.",
+                "zu",
+                "sondern",
+                "überzeugendes",
+                "lauter,"
+              ],
+              "answer": "Ein überzeugendes Argument braucht nicht lauter, sondern präziser zu sein."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Pointe des Witzes erschließt sich erst beim zweiten Lesen.",
+              "accepted": [
+                "Die Pointe des Witzes erschließt sich erst beim zweiten Lesen."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Er wollte sie nicht schmeicheln, sondern ehrlich seine Meinung sagen.",
+              "translation": "U uni xushomad qilmoqchi emas edi, balki samimiy fikrini aytmoqchi edi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Ironie",
+                  "right": "kinoya"
+                },
+                {
+                  "left": "die Andeutung",
+                  "right": "ishora"
+                },
+                {
+                  "left": "beiläufig",
+                  "right": "beixtiyor"
+                },
+                {
+                  "left": "überzeugend",
+                  "right": "ishonarli"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c2-u5-l2",
+          "title": "Persuasion",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ein ___ Hinweis wirkt oft wirksamer als ein direkter Vorwurf.",
+              "options": [
+                "Fenster",
+                "taktvoller",
+                "Lampe"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Jumlaning kinoyasi kontekstni bilmaydigan odamga sezilmaydi.",
+              "accepted": [
+                "Die Ironie des Satzes entgeht demjenigen, der den Kontext nicht kennt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "die",
+                "nickten.",
+                "Argument",
+                "dass",
+                "selbst",
+                "war",
+                "so",
+                "überzeugend,",
+                "Ihr",
+                "Gegner"
+              ],
+              "answer": "Ihr Argument war so überzeugend, dass selbst die Gegner nickten."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Der Redner nutzte gezielt Pausen, um die Zuhörer zum Nachdenken zu bringen.",
+              "accepted": [
+                "Der Redner nutzte gezielt Pausen, um die Zuhörer zum Nachdenken zu bringen."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hätte er die Pointe nicht verraten, hätte das Publikum mehr gelacht.",
+              "translation": "Agar hazil mohiyatini oldindan aytmaganida, tomoshabinlar ko‘proq kulgan bo‘lardi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Argument",
+                  "right": "dalil"
+                },
+                {
+                  "left": "die Pointe",
+                  "right": "hazil mohiyati"
+                },
+                {
+                  "left": "schmeicheln",
+                  "right": "xushomad qilmoq"
+                },
+                {
+                  "left": "taktvoll",
+                  "right": "odobli"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-c2-u5-cp",
+          "title": "Check: Nuance and expression",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ishonarli dalil baland ovozli emas, aniqroq bo‘lishi kerak.",
+              "accepted": [
+                "Ein überzeugendes Argument braucht nicht lauter, sondern präziser zu sein."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Die ___ des Satzes entgeht demjenigen, der den Kontext nicht kennt.",
+              "options": [
+                "Musik",
+                "Garten",
+                "Ironie"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "wurde",
+                "Seine",
+                "war",
+                "Ironie",
+                "gemeint,",
+                "verstanden.",
+                "als",
+                "wörtlich",
+                "Bemerkung",
+                "aber"
+              ],
+              "answer": "Seine Bemerkung war als Ironie gemeint, wurde aber wörtlich verstanden."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ihr Argument war so überzeugend, dass selbst die Gegner nickten.",
+              "translation": "Uning dalili shunchalik ishonarli ediki, hatto raqiblari ham bosh irg‘adi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Hätte er die Pointe nicht verraten, hätte das Publikum mehr gelacht.",
+              "accepted": [
+                "Hätte er die Pointe nicht verraten, hätte das Publikum mehr gelacht."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Ironie",
+                  "right": "kinoya"
+                },
+                {
+                  "left": "beiläufig",
+                  "right": "beixtiyor"
+                },
+                {
+                  "left": "das Argument",
+                  "right": "dalil"
+                },
+                {
+                  "left": "die Pointe",
+                  "right": "hazil mohiyati"
+                },
+                {
+                  "left": "schmeicheln",
+                  "right": "xushomad qilmoq"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "de-c2-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Erkenntnis entsteht oft erst dann, wenn wir unsere Überzeugungen ___.",
+        "options": [
+          "hinterfragen",
+          "Garten",
+          "Brötchen"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "den",
+          "ist",
+          "kein",
+          "Zweifel",
+          "Philosophen",
+          "Feind,",
+          "ein",
+          "für",
+          "Der",
+          "Werkzeug.",
+          "sondern"
+        ],
+        "answer": "Der Zweifel ist für den Philosophen kein Feind, sondern ein Werkzeug."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Seine Überzeugung war so fest, dass keine Gegenargumente sie erschüttern konnten.",
+        "accepted": [
+          "Seine Überzeugung war so fest, dass keine Gegenargumente sie erschüttern konnten."
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Ko‘plab so‘zlar ko‘p ma’noli, ma’noni esa kontekst belgilaydi.",
+        "accepted": [
+          "Viele Wörter sind mehrdeutig, und der Kontext entscheidet über den Sinn."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Der Ausdruck wirkt stilistisch unpassend, wenn er in einem offiziellen Brief steht.",
+        "translation": "Bu ifoda rasmiy xatda ishlatilsa, uslubiy jihatdan noo‘rin ko‘rinadi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "die Sprachgemeinschaft",
+            "right": "til jamoasi"
+          },
+          {
+            "left": "die Bedeutung",
+            "right": "ma’no"
+          },
+          {
+            "left": "mehrdeutig",
+            "right": "ko‘p ma’noli"
+          },
+          {
+            "left": "die Redewendung",
+            "right": "ibora"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "viele",
+          "verändert.",
+          "über",
+          "mündliche",
+          "hat",
+          "Die",
+          "hinweg",
+          "Details",
+          "Überlieferung",
+          "Generationen"
+        ],
+        "answer": "Die mündliche Überlieferung hat über Generationen hinweg viele Details verändert."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Die Chronik des Klosters wurde im Mittelalter mit großer Sorgfalt geführt.",
+        "accepted": [
+          "Die Chronik des Klosters wurde im Mittelalter mit großer Sorgfalt geführt."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Die Chronik stützt sich auf ___, deren Glaubwürdigkeit kaum überprüfbar ist.",
+        "options": [
+          "Brötchen",
+          "Quellen",
+          "Garten"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Eine ausgewogene Berichterstattung berücksichtigt unterschiedliche Standpunkte.",
+        "translation": "Muvozanatli xabar berish turli nuqtai nazarlarni hisobga oladi."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "verbreiten",
+            "right": "tarqatmoq"
+          },
+          {
+            "left": "die Falschmeldung",
+            "right": "yolg‘on xabar"
+          },
+          {
+            "left": "prüfen",
+            "right": "tekshirmoq"
+          },
+          {
+            "left": "der Algorithmus",
+            "right": "algoritm"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Xabarning ishonchliligini ko‘pincha manbasiga qarab tekshirish mumkin.",
+        "accepted": [
+          "Die Glaubwürdigkeit einer Nachricht lässt sich oft an ihrer Quelle prüfen."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Der Redner nutzte gezielt Pausen, um die Zuhörer zum Nachdenken zu bringen.",
+        "accepted": [
+          "Der Redner nutzte gezielt Pausen, um die Zuhörer zum Nachdenken zu bringen."
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Mit einer beiläufigen ___ hat sie das Thema geschickt gewechselt.",
+        "options": [
+          "Tisch",
+          "Andeutung",
+          "Hund"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Er",
+          "wollte",
+          "ehrlich",
+          "sagen.",
+          "sondern",
+          "seine",
+          "Meinung",
+          "schmeicheln,",
+          "sie",
+          "nicht"
+        ],
+        "answer": "Er wollte sie nicht schmeicheln, sondern ehrlich seine Meinung sagen."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }

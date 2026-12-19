@@ -74,7 +74,6 @@
     <string name="tutor_title">AI-учитель</string>
     <string name="tutor_hint">Спросите что угодно о грамматике, словах или разговорной речи…</string>
     <string name="tutor_send">Отправить</string>
-    <string name="tutor_no_key">Добавьте свой API-ключ в профиле, чтобы общаться с AI-учителем.</string>
     <string name="tutor_quick_correct">Исправь моё предложение</string>
     <string name="tutor_quick_explain">Объясни грамматику</string>
     <string name="tutor_quick_roleplay">Разыграть диалог</string>
@@ -85,10 +84,6 @@
     <string name="profile_language">Язык для изучения</string>
     <string name="profile_target">Целевой уровень</string>
     <string name="profile_daily_goal">Цель на день: %1$d мин</string>
-    <string name="profile_api_key">Ключ Anthropic API (хранится в зашифрованном виде на этом устройстве)</string>
-    <string name="profile_api_key_saved">Ключ сохранён</string>
-    <string name="profile_api_key_failed">Не удалось сохранить ключ на этом устройстве. Попробуйте ещё раз.</string>
-    <string name="profile_api_key_clear">Удалить ключ</string>
     <string name="profile_progress_to_target">Прогресс до уровня %1$s</string>
     <string name="profile_speech_rate">Скорость речи</string>
     <string name="profile_save">Сохранить</string>
@@ -196,4 +191,11 @@
     <string name="tutor_topic_restaurant">Заказать ужин</string>
     <string name="tutor_topic_hotel">Заселение в отель</string>
     <string name="tutor_topic_luggage">Потерянный багаж</string>
+    <string name="lesson_test_passed_title">Тест пройден!</string>
+    <string name="lesson_test_failed_title">Пока не пройден</string>
+    <string name="lesson_test_failed_body">Точность %1$d%%. Нужно минимум %2$d%%. Повтори уроки и попробуй снова.</string>
+    <string name="lesson_level_unlocked">Следующий уровень открыт!</string>
+    <string name="lesson_back_to_path">Назад к пути</string>
+    <string name="learn_skip_hint">Уже знаешь материал? Сдай экзамен уровня, чтобы сразу перейти дальше.</string>
+    <string name="tutor_unavailable">AI-тьютор сейчас недоступен. Попробуй позже.</string>
 </resources>

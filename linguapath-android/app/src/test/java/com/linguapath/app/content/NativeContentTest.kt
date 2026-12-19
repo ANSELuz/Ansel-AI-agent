@@ -35,8 +35,9 @@ class NativeContentTest {
             LinguaJson.decodeFromString(LevelDef.serializer(), File(courses, "$language/$cefr.json").readText())
         }
 
+    /** Every lesson of the course, including each level's checkpoints and exam. */
     private fun lessons(language: String): List<LessonDef> =
-        levels(language).flatMap { level -> level.units.flatMap { it.lessons } }
+        levels(language).flatMap { level -> level.units.flatMap { it.lessons } + listOfNotNull(level.exam) }
 
     private fun stories(language: String): List<Story> =
         LinguaJson.decodeFromString(ListSerializer(Story.serializer()), File(courses, "$language/stories.json").readText())
@@ -136,6 +137,9 @@ class NativeContentTest {
                         unit.lessons.forEach { lesson ->
                             assertTrue("$learning/$native lesson ${lesson.id}", titled.lessons[lesson.id].isNullOrBlank().not())
                         }
+                    }
+                    level.exam?.let { exam ->
+                        assertTrue("$learning/$native exam ${exam.id}", titled.lessons[exam.id].isNullOrBlank().not())
                     }
                 }
             }

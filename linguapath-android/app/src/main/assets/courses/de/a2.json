@@ -4,71 +4,1361 @@
   "units": [
     {
       "id": "de-a2-u1",
-      "title": "Travel and places",
-      "theme": "travel",
+      "title": "Family and friends",
+      "theme": "people",
       "lessons": [
         {
           "id": "de-a2-u1-l1",
-          "title": "At the airport",
+          "title": "My family",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Wir ___ gestern nach Wien gefahren.", "options": ["sind", "haben", "werden"], "answer": 0 },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Chiptamni ko'rsata olasizmi?", "accepted": ["Können Sie mir mein Ticket zeigen", "Kannst du mir mein Ticket zeigen"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Der Zug ___ um zehn Uhr nach Berlin.", "options": ["fährt", "fahre", "fahren"], "answer": 0 },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["das", "ist", "Gate", "Wo"], "answer": "Wo ist das Gate" },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Ich hätte gern die Rechnung, bitte.", "translation": "Hisobni olsam bo'ladimi, iltimos?" }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich habe zwei Brüder und eine ___.",
+              "options": [
+                "Garten",
+                "Bleistift",
+                "Schwester"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Ota-onam kichik shaharda yashaydi.",
+              "accepted": [
+                "Meine Eltern wohnen in einer kleinen Stadt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "zehn",
+                "ist",
+                "Jahren",
+                "Sie",
+                "verheiratet.",
+                "seit"
+              ],
+              "answer": "Sie ist seit zehn Jahren verheiratet."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Unsere Nachbarn sind sehr freundlich.",
+              "accepted": [
+                "Unsere Nachbarn sind sehr freundlich."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Meine Kinder gehen morgens zur Schule.",
+              "translation": "Farzandlarim ertalab maktabga boradi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Mutter",
+                  "right": "ona"
+                },
+                {
+                  "left": "der Vater",
+                  "right": "ota"
+                },
+                {
+                  "left": "der Bruder",
+                  "right": "aka"
+                },
+                {
+                  "left": "die Schwester",
+                  "right": "opa"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-a2-u1-l2",
-          "title": "Hotel and directions",
+          "title": "Friends",
           "exercises": [
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "Zimmer", "right": "xona" },
-              { "left": "Schlüssel", "right": "kalit" },
-              { "left": "Frühstück", "right": "nonushta" },
-              { "left": "Aufzug", "right": "lift" }
-            ] },
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Biegen Sie an der Ampel ___ ab.", "options": ["links", "linke", "linkes"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Das Restaurant ist neben der Bank.", "accepted": ["Das Restaurant ist neben der Bank"] },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Bu yerda yaqin atrofda dorixona bormi?", "accepted": ["Gibt es hier in der Nähe eine Apotheke", "Gibt es hier in der Nähe eine Apotheke?"] },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Das Museum ist ___ dem Bahnhof.", "options": ["gegenüber", "unter", "zwischen"], "answer": 0 }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Wir ___ unsere Verwandten jeden Sommer.",
+              "options": [
+                "besuchen",
+                "kochen",
+                "malen"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Otang bilan til topib ketyapsanmi?",
+              "accepted": [
+                "Verstehst du dich gut mit deinem Vater?"
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "nebenan.",
+                "Mein",
+                "wohnt",
+                "Freund",
+                "bester"
+              ],
+              "answer": "Mein bester Freund wohnt nebenan."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wir kennen uns seit Jahren.",
+              "accepted": [
+                "Wir kennen uns seit Jahren."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Kannst du mir bei den Hausaufgaben helfen?",
+              "translation": "Uy vazifasida menga yordam bera olasanmi?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Kinder",
+                  "right": "bolalar"
+                },
+                {
+                  "left": "verheiratet",
+                  "right": "turmush qurgan"
+                },
+                {
+                  "left": "der Nachbar",
+                  "right": "qo‘shni"
+                },
+                {
+                  "left": "der Verwandte",
+                  "right": "qarindosh"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-a2-u1-cp",
+          "title": "Check: Family and friends",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "U o‘n yildan beri turmush qurgan.",
+              "accepted": [
+                "Sie ist seit zehn Jahren verheiratet."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Verstehst du dich ___ mit deinem Vater?",
+              "options": [
+                "gut",
+                "Haus",
+                "Kamm"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Ich",
+                "Brüder",
+                "Schwester.",
+                "habe",
+                "zwei",
+                "eine",
+                "und"
+              ],
+              "answer": "Ich habe zwei Brüder und eine Schwester."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Mein bester Freund wohnt nebenan.",
+              "translation": "Eng yaqin do‘stim qo‘shni uyda yashaydi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Kannst du mir bei den Hausaufgaben helfen?",
+              "accepted": [
+                "Kannst du mir bei den Hausaufgaben helfen?"
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Mutter",
+                  "right": "ona"
+                },
+                {
+                  "left": "der Bruder",
+                  "right": "aka"
+                },
+                {
+                  "left": "die Kinder",
+                  "right": "bolalar"
+                },
+                {
+                  "left": "verheiratet",
+                  "right": "turmush qurgan"
+                },
+                {
+                  "left": "der Nachbar",
+                  "right": "qo‘shni"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     },
     {
       "id": "de-a2-u2",
-      "title": "Shopping and food",
-      "theme": "food",
+      "title": "Travel and holidays",
+      "theme": "travel",
       "lessons": [
         {
           "id": "de-a2-u2-l1",
-          "title": "At the café",
+          "title": "Booking a hotel",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Ich möchte ___ Kaffee, bitte.", "options": ["einen", "ein", "eine"], "answer": 0 },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Ich hätte gern einen Tee, bitte.", "translation": "Iltimos, bir stakan choy istardim." },
-            { "type": "reorder", "instruction": "Put the words in order", "words": ["ein", "Brot", "Ich", "möchte"], "answer": "Ich möchte ein Brot" },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Menyuda sho'rva bormi?", "accepted": ["Gibt es Suppe auf der Speisekarte", "Haben Sie Suppe auf der Speisekarte"] },
-            { "type": "match", "instruction": "Match the words", "pairs": [
-              { "left": "Apfel", "right": "olma" },
-              { "left": "Brot", "right": "non" },
-              { "left": "Milch", "right": "sut" },
-              { "left": "Käse", "right": "pishloq" }
-            ] }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich möchte ein Zimmer für zwei Nächte ___.",
+              "options": [
+                "singen",
+                "buchen",
+                "kochen"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Manzarali ikki kishilik xonangiz bormi?",
+              "accepted": [
+                "Haben Sie ein Doppelzimmer mit Aussicht?"
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "bitte",
+                "Sie",
+                "Ihren",
+                "Reisepass",
+                "Bewahren",
+                "sicheren",
+                "an",
+                "Ort",
+                "auf.",
+                "einem"
+              ],
+              "answer": "Bewahren Sie Ihren Reisepass bitte an einem sicheren Ort auf."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Unser Flug startet morgen früh um sieben.",
+              "accepted": [
+                "Unser Flug startet morgen früh um sieben."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Das Gepäck ist zu schwer.",
+              "translation": "Yuk juda og‘ir."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Hotel",
+                  "right": "mehmonxona"
+                },
+                {
+                  "left": "die Reservierung",
+                  "right": "bron"
+                },
+                {
+                  "left": "der Reisepass",
+                  "right": "pasport"
+                },
+                {
+                  "left": "das Gepäck",
+                  "right": "yuk"
+                }
+              ]
+            }
           ]
         },
         {
           "id": "de-a2-u2-l2",
-          "title": "Shopping",
+          "title": "On holiday",
           "exercises": [
-            { "type": "choice", "instruction": "Choose the correct word", "prompt": "Wie ___ kostet die Jacke?", "options": ["viel", "viele", "vielen"], "answer": 0 },
-            { "type": "fill", "instruction": "Fill in the gap", "sentence": "Diese Schuhe sind mir zu ___.", "options": ["groß", "große", "großen"], "answer": 0 },
-            { "type": "listen", "instruction": "Type what you hear", "audio": "Kann ich sie anprobieren?", "accepted": ["Kann ich sie anprobieren"] },
-            { "type": "translate", "instruction": "Translate into German", "prompt": "Menga boshqa rangni ko'rsata olasizmi?", "accepted": ["Können Sie mir eine andere Farbe zeigen", "Können Sie mir eine andere Farbe zeigen?"] },
-            { "type": "speak", "instruction": "Say it out loud", "target": "Was kostet das?", "translation": "Bu necha pul turadi?" }
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Wir haben den Nachmittag am ___ verbracht.",
+              "options": [
+                "Donner",
+                "Geschichte",
+                "Strand"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Gidimiz bizga eski shaharni ko‘rsatdi.",
+              "accepted": [
+                "Unser Reiseführer hat uns die Altstadt gezeigt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "ab.",
+                "Zug",
+                "fährt",
+                "zur",
+                "Der",
+                "mittags",
+                "Küste"
+              ],
+              "answer": "Der Zug zur Küste fährt mittags ab."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Warst du schon einmal in Japan?",
+              "accepted": [
+                "Warst du schon einmal in Japan?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ich fand den Urlaub wunderbar.",
+              "translation": "Menimcha, ta’til ajoyib bo‘ldi."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Strand",
+                  "right": "plyaj"
+                },
+                {
+                  "left": "der Flughafen",
+                  "right": "aeroport"
+                },
+                {
+                  "left": "der Flug",
+                  "right": "reys"
+                },
+                {
+                  "left": "der Reiseführer",
+                  "right": "gid"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "id": "de-a2-u2-cp",
+          "title": "Check: Travel and holidays",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Iltimos, pasportingizni xavfsiz joyda saqlang.",
+              "accepted": [
+                "Bewahren Sie Ihren Reisepass bitte an einem sicheren Ort auf."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Unser ___ hat uns die Altstadt gezeigt.",
+              "options": [
+                "Reiseführer",
+                "Kaffee",
+                "Bleistift"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Nächte",
+                "buchen.",
+                "ein",
+                "für",
+                "Zimmer",
+                "möchte",
+                "zwei",
+                "Ich"
+              ],
+              "answer": "Ich möchte ein Zimmer für zwei Nächte buchen."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Der Zug zur Küste fährt mittags ab.",
+              "translation": "Qirg‘oqqa poyezd tushda jo‘naydi."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ich fand den Urlaub wunderbar.",
+              "accepted": [
+                "Ich fand den Urlaub wunderbar."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Hotel",
+                  "right": "mehmonxona"
+                },
+                {
+                  "left": "der Reisepass",
+                  "right": "pasport"
+                },
+                {
+                  "left": "der Strand",
+                  "right": "plyaj"
+                },
+                {
+                  "left": "der Flughafen",
+                  "right": "aeroport"
+                },
+                {
+                  "left": "der Flug",
+                  "right": "reys"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-a2-u3",
+      "title": "Health and body",
+      "theme": "health",
+      "lessons": [
+        {
+          "id": "de-a2-u3-l1",
+          "title": "At the doctor’s",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich habe ___ Kopfschmerzen.",
+              "options": [
+                "blaue",
+                "gelbe",
+                "starke"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "U bugun shifokorga borishi kerak.",
+              "accepted": [
+                "Sie muss heute zum Arzt gehen."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "am",
+                "Tag.",
+                "Medikament",
+                "Nehmen",
+                "Sie",
+                "das",
+                "zweimal"
+              ],
+              "answer": "Nehmen Sie das Medikament zweimal am Tag."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ich habe seit einer Woche Husten.",
+              "accepted": [
+                "Ich habe seit einer Woche Husten."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Du siehst müde aus, bitte ruh dich aus.",
+              "translation": "Charchaganga o‘xshaysan, iltimos dam ol."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Kopfschmerzen",
+                  "right": "bosh og‘rig‘i"
+                },
+                {
+                  "left": "das Fieber",
+                  "right": "isitma"
+                },
+                {
+                  "left": "der Husten",
+                  "right": "yo‘tal"
+                },
+                {
+                  "left": "der Arzt",
+                  "right": "shifokor"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a2-u3-l2",
+          "title": "Feeling well",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Gemüse hält dich ___.",
+              "options": [
+                "Metall",
+                "hoch",
+                "gesund"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Tushlikdan keyin oshqozonim og‘riydi.",
+              "accepted": [
+                "Mein Magen tut nach dem Mittagessen weh."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "du",
+                "Hast",
+                "Fieber?"
+              ],
+              "answer": "Hast du Fieber?"
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Heute fühle ich mich viel besser.",
+              "accepted": [
+                "Heute fühle ich mich viel besser."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wenn du krank bist, solltest du mehr Wasser trinken.",
+              "translation": "Kasal bo‘lsangiz ko‘proq suv iching."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Medikament",
+                  "right": "dori"
+                },
+                {
+                  "left": "müde",
+                  "right": "charchagan"
+                },
+                {
+                  "left": "gesund",
+                  "right": "sog‘lom"
+                },
+                {
+                  "left": "der Magen",
+                  "right": "oshqozon"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a2-u3-cp",
+          "title": "Check: Health and body",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Bu dorini kuniga ikki marta iching.",
+              "accepted": [
+                "Nehmen Sie das Medikament zweimal am Tag."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Mein Magen tut nach dem ___ weh.",
+              "options": [
+                "Hammer",
+                "Kino",
+                "Mittagessen"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "habe",
+                "Ich",
+                "Kopfschmerzen.",
+                "starke"
+              ],
+              "answer": "Ich habe starke Kopfschmerzen."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Hast du Fieber?",
+              "translation": "Sizda isitma bormi?"
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wenn du krank bist, solltest du mehr Wasser trinken.",
+              "accepted": [
+                "Wenn du krank bist, solltest du mehr Wasser trinken."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Kopfschmerzen",
+                  "right": "bosh og‘rig‘i"
+                },
+                {
+                  "left": "der Husten",
+                  "right": "yo‘tal"
+                },
+                {
+                  "left": "das Medikament",
+                  "right": "dori"
+                },
+                {
+                  "left": "müde",
+                  "right": "charchagan"
+                },
+                {
+                  "left": "gesund",
+                  "right": "sog‘lom"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-a2-u4",
+      "title": "Work and careers",
+      "theme": "work",
+      "lessons": [
+        {
+          "id": "de-a2-u4-l1",
+          "title": "Job interview",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich ___ mich als Krankenpfleger.",
+              "options": [
+                "bewerbe",
+                "schneide",
+                "backe"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Sizda qancha tajriba bor?",
+              "accepted": [
+                "Wie viel Berufserfahrung haben Sie?"
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "den",
+                "sehen.",
+                "Chef",
+                "möchte",
+                "Mein",
+                "Bericht"
+              ],
+              "answer": "Mein Chef möchte den Bericht sehen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Die Besprechung beginnt um neun Uhr.",
+              "accepted": [
+                "Die Besprechung beginnt um neun Uhr."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Unsere Frist ist nächste Woche.",
+              "translation": "Bizning muddatimiz kelasi hafta."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Job",
+                  "right": "ish"
+                },
+                {
+                  "left": "das Gehalt",
+                  "right": "maosh"
+                },
+                {
+                  "left": "das Büro",
+                  "right": "ofis"
+                },
+                {
+                  "left": "der Chef",
+                  "right": "menejer"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a2-u4-l2",
+          "title": "At the office",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Mein ___ hat mir beim Projekt geholfen.",
+              "options": [
+                "Abendbrot",
+                "Kollege",
+                "Regenschirm"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Menga yuqoriroq maosh kerak.",
+              "accepted": [
+                "Ich möchte ein höheres Gehalt."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "Büro",
+                "Das",
+                "Stock.",
+                "liegt",
+                "im",
+                "dritten"
+              ],
+              "answer": "Das Büro liegt im dritten Stock."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Ich arbeite morgens besser.",
+              "accepted": [
+                "Ich arbeite morgens besser."
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Brauchst du Hilfe bei dem Bericht?",
+              "translation": "Hisobot bo‘yicha yordam kerakmi?"
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "die Besprechung",
+                  "right": "yig‘ilish"
+                },
+                {
+                  "left": "der Kollege",
+                  "right": "hamkasb"
+                },
+                {
+                  "left": "die Frist",
+                  "right": "muddat"
+                },
+                {
+                  "left": "die Erfahrung",
+                  "right": "tajriba"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a2-u4-cp",
+          "title": "Check: Work and careers",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Menejerim hisobotni ko‘rmoqchi.",
+              "accepted": [
+                "Mein Chef möchte den Bericht sehen."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich möchte ein höheres ___.",
+              "options": [
+                "Wetter",
+                "Teppich",
+                "Gehalt"
+              ],
+              "answer": 2
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "als",
+                "Ich",
+                "bewerbe",
+                "Krankenpfleger.",
+                "mich"
+              ],
+              "answer": "Ich bewerbe mich als Krankenpfleger."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Das Büro liegt im dritten Stock.",
+              "translation": "Ofis uchinchi qavatda."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Brauchst du Hilfe bei dem Bericht?",
+              "accepted": [
+                "Brauchst du Hilfe bei dem Bericht?"
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "der Job",
+                  "right": "ish"
+                },
+                {
+                  "left": "das Büro",
+                  "right": "ofis"
+                },
+                {
+                  "left": "die Besprechung",
+                  "right": "yig‘ilish"
+                },
+                {
+                  "left": "der Kollege",
+                  "right": "hamkasb"
+                },
+                {
+                  "left": "die Frist",
+                  "right": "muddat"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
+        }
+      ]
+    },
+    {
+      "id": "de-a2-u5",
+      "title": "Leisure and hobbies",
+      "theme": "hobbies",
+      "lessons": [
+        {
+          "id": "de-a2-u5-l1",
+          "title": "Hobbies",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Mein ___ ist das Lesen von Geschichtsbüchern.",
+              "options": [
+                "Hobby",
+                "Küche",
+                "Abendessen"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Men har shanba suzishga boraman.",
+              "accepted": [
+                "Ich gehe jeden Samstag schwimmen."
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "ihrer",
+                "Landschaften.",
+                "in",
+                "malt",
+                "Sie",
+                "Freizeit"
+              ],
+              "answer": "Sie malt in ihrer Freizeit Landschaften."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Gehen wir heute Abend ins Kino?",
+              "accepted": [
+                "Gehen wir heute Abend ins Kino?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wir haben Karten für das Konzert gekauft.",
+              "translation": "Biz konsertga chipta sotib oldik."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Hobby",
+                  "right": "qiziqish"
+                },
+                {
+                  "left": "schwimmen",
+                  "right": "suzmoq"
+                },
+                {
+                  "left": "malen",
+                  "right": "rasm chizmoq"
+                },
+                {
+                  "left": "das Kino",
+                  "right": "kino"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a2-u5-l2",
+          "title": "Weekend plans",
+          "exercises": [
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Ich verbringe jedes Wochenende im ___.",
+              "options": [
+                "Spiegel",
+                "Garten",
+                "Motor"
+              ],
+              "answer": 1
+            },
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "Mening fotoapparatim bilan surat olib bera olasanmi?",
+              "accepted": [
+                "Kannst du mit meiner Kamera ein Foto machen?"
+              ]
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "das",
+                "Ich",
+                "Malen",
+                "als",
+                "das",
+                "lieber",
+                "Zeichnen.",
+                "mag"
+              ],
+              "answer": "Ich mag das Malen lieber als das Zeichnen."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Was hast du am Wochenende vor?",
+              "accepted": [
+                "Was hast du am Wochenende vor?"
+              ]
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Wir könnten campen gehen, wenn das Wetter schön ist.",
+              "translation": "Agar ob-havo yaxshi bo‘lsa, kemping qilishimiz mumkin."
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Konzert",
+                  "right": "konsert"
+                },
+                {
+                  "left": "das Wochenende",
+                  "right": "dam olish kuni"
+                },
+                {
+                  "left": "die Kamera",
+                  "right": "fotoapparat"
+                },
+                {
+                  "left": "der Garten",
+                  "right": "bog‘"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "de-a2-u5-cp",
+          "title": "Check: Leisure and hobbies",
+          "exercises": [
+            {
+              "type": "translate",
+              "instruction": "Translate into German",
+              "prompt": "U bo‘sh vaqtida peyzaj chizadi.",
+              "accepted": [
+                "Sie malt in ihrer Freizeit Landschaften."
+              ]
+            },
+            {
+              "type": "fill",
+              "instruction": "Fill in the gap",
+              "sentence": "Kannst du mit meiner ___ ein Foto machen?",
+              "options": [
+                "Kamera",
+                "Morgen",
+                "Sandwich"
+              ],
+              "answer": 0
+            },
+            {
+              "type": "reorder",
+              "instruction": "Put the words in order",
+              "words": [
+                "das",
+                "Lesen",
+                "ist",
+                "von",
+                "Mein",
+                "Hobby",
+                "Geschichtsbüchern."
+              ],
+              "answer": "Mein Hobby ist das Lesen von Geschichtsbüchern."
+            },
+            {
+              "type": "speak",
+              "instruction": "Say it out loud",
+              "target": "Ich mag das Malen lieber als das Zeichnen.",
+              "translation": "Men chizishdan ko‘ra bo‘yoq bilan rasm chizishni yoqtiraman."
+            },
+            {
+              "type": "listen",
+              "instruction": "Type what you hear",
+              "audio": "Wir könnten campen gehen, wenn das Wetter schön ist.",
+              "accepted": [
+                "Wir könnten campen gehen, wenn das Wetter schön ist."
+              ]
+            },
+            {
+              "type": "match",
+              "instruction": "Match the words",
+              "pairs": [
+                {
+                  "left": "das Hobby",
+                  "right": "qiziqish"
+                },
+                {
+                  "left": "malen",
+                  "right": "rasm chizmoq"
+                },
+                {
+                  "left": "das Konzert",
+                  "right": "konsert"
+                },
+                {
+                  "left": "das Wochenende",
+                  "right": "dam olish kuni"
+                },
+                {
+                  "left": "die Kamera",
+                  "right": "fotoapparat"
+                }
+              ]
+            }
+          ],
+          "kind": "checkpoint",
+          "passPercent": 70
         }
       ]
     }
-  ]
+  ],
+  "exam": {
+    "id": "de-a2-exam",
+    "title": "Level exam",
+    "exercises": [
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Ich habe zwei Brüder und eine ___.",
+        "options": [
+          "Schwester",
+          "Garten",
+          "Bleistift"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "sehr",
+          "Nachbarn",
+          "Unsere",
+          "sind",
+          "freundlich."
+        ],
+        "answer": "Unsere Nachbarn sind sehr freundlich."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Verstehst du dich gut mit deinem Vater?",
+        "accepted": [
+          "Verstehst du dich gut mit deinem Vater?"
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Iltimos, pasportingizni xavfsiz joyda saqlang.",
+        "accepted": [
+          "Bewahren Sie Ihren Reisepass bitte an einem sicheren Ort auf."
+        ]
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Wir haben den Nachmittag am Strand verbracht.",
+        "translation": "Biz tushdan keyin plyajda vaqt o‘tkazdik."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "die Reservierung",
+            "right": "bron"
+          },
+          {
+            "left": "der Reisepass",
+            "right": "pasport"
+          },
+          {
+            "left": "das Gepäck",
+            "right": "yuk"
+          },
+          {
+            "left": "der Strand",
+            "right": "plyaj"
+          }
+        ]
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "aus.",
+          "Du",
+          "müde",
+          "ruh",
+          "bitte",
+          "aus,",
+          "siehst",
+          "dich"
+        ],
+        "answer": "Du siehst müde aus, bitte ruh dich aus."
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Hast du Fieber?",
+        "accepted": [
+          "Hast du Fieber?"
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Ich habe ___ Kopfschmerzen.",
+        "options": [
+          "starke",
+          "gelbe",
+          "blaue"
+        ],
+        "answer": 0
+      },
+      {
+        "type": "speak",
+        "instruction": "Say it out loud",
+        "target": "Ich möchte ein höheres Gehalt.",
+        "translation": "Menga yuqoriroq maosh kerak."
+      },
+      {
+        "type": "match",
+        "instruction": "Match the words",
+        "pairs": [
+          {
+            "left": "der Chef",
+            "right": "menejer"
+          },
+          {
+            "left": "die Besprechung",
+            "right": "yig‘ilish"
+          },
+          {
+            "left": "der Kollege",
+            "right": "hamkasb"
+          },
+          {
+            "left": "die Frist",
+            "right": "muddat"
+          }
+        ]
+      },
+      {
+        "type": "translate",
+        "instruction": "Translate into German",
+        "prompt": "Menejerim hisobotni ko‘rmoqchi.",
+        "accepted": [
+          "Mein Chef möchte den Bericht sehen."
+        ]
+      },
+      {
+        "type": "listen",
+        "instruction": "Type what you hear",
+        "audio": "Was hast du am Wochenende vor?",
+        "accepted": [
+          "Was hast du am Wochenende vor?"
+        ]
+      },
+      {
+        "type": "fill",
+        "instruction": "Fill in the gap",
+        "sentence": "Ich gehe jeden Samstag ___.",
+        "options": [
+          "Tisch",
+          "schwimmen",
+          "Fenster"
+        ],
+        "answer": 1
+      },
+      {
+        "type": "reorder",
+        "instruction": "Put the words in order",
+        "words": [
+          "Wir",
+          "haben",
+          "für",
+          "das",
+          "gekauft.",
+          "Konzert",
+          "Karten"
+        ],
+        "answer": "Wir haben Karten für das Konzert gekauft."
+      }
+    ],
+    "kind": "exam",
+    "passPercent": 70
+  }
 }
