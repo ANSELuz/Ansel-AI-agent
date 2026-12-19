@@ -45,6 +45,12 @@ begin
   r := public.upsert_player(carol, 'Carol');
   if not (r->>'ok')::boolean then raise exception 'FAIL: register carol: %', r; end if;
 
+  -- results count only for lessons the player started (paid for)
+  r := public.start_lesson(alice, 'en/en-a1-u1-l1');
+  if not (r->>'ok')::boolean then raise exception 'FAIL: alice cannot start l1: %', r; end if;
+  r := public.start_lesson(alice, 'en/en-a1-u1-l2');
+  if not (r->>'ok')::boolean then raise exception 'FAIL: alice cannot start l2: %', r; end if;
+
   -- results: accepted, rejected and best-result rules
   r := public.submit_results(alice, jsonb_build_array(
          jsonb_build_object('k', 'en/en-a1-u1-l1', 'a', 100),
@@ -67,6 +73,7 @@ begin
   if (r->>'lessons_done')::integer <> 2 then raise exception 'FAIL: lessons_done should be 2: %', r; end if;
 
   -- bob: registered, no results yet -> lower rank than alice, not on the public list
+  r := public.start_lesson(bob, 'en/en-a1-u1-l1');
   r := public.submit_results(bob, jsonb_build_array(jsonb_build_object('k', 'en/en-a1-u1-l1', 'a', 80)));
   if (r->>'rank')::integer <> 2 then raise exception 'FAIL: bob rank should be 2: %', r; end if;
 

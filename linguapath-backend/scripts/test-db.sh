@@ -19,6 +19,16 @@ do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
 end $$;
 grant usage on schema public to anon, authenticated;
+
+-- Stand-in for Supabase Auth: auth.users and auth.uid() read the request's JWT claims.
+-- Only this throwaway test database gets it; on Supabase the real auth schema exists.
+create schema if not exists auth;
+create table if not exists auth.users (id uuid primary key, email text);
+create or replace function auth.uid() returns uuid
+language sql stable
+as $$ select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
+grant usage on schema auth to anon, authenticated;
+grant execute on function auth.uid() to public;
 SQL
 
 for file in "$here"/supabase/migrations/*.sql; do
@@ -28,3 +38,6 @@ done
 
 echo "test: leaderboard"
 psql "$url" -v ON_ERROR_STOP=1 -f "$here/tests/leaderboard.test.sql"
+
+echo "test: economy"
+psql "$url" -v ON_ERROR_STOP=1 -f "$here/tests/economy.test.sql"
