@@ -175,4 +175,24 @@
     <string name="onboarding_native_hint">Ilova va tushuntirishlar shu tilda ko‘rsatiladi.</string>
     <string name="onboarding_start">O‘rganishni boshlash</string>
     <string name="profile_native">Mening tilim (ilova va tushuntirishlar)</string>
+    <string name="onboarding_bubble">Salom!</string>
+    <string name="onboarding_tagline">Tillarni o‘rganishning eng qiziqarli yo‘li</string>
+    <string name="read_search">Qidiruv</string>
+    <string name="read_finished">O‘qib tugatilganlar</string>
+    <string name="read_continue">O‘qishni davom ettirish</string>
+    <string name="read_open">O‘qish</string>
+    <string name="read_nothing">Hech narsa topilmadi</string>
+    <string name="read_search_hint">Hikoya nomi</string>
+    <string name="minutes_short">%1$d daq</string>
+    <string name="tutor_plan_title">Bugungi rejangiz</string>
+    <string name="tutor_plan_card">Kunlik mashg‘ulotingiz tayyor! Istagan vaqtda boshlang</string>
+    <string name="tutor_start_session">Sessiyani boshlash</string>
+    <string name="tutor_topics">Mavzular</string>
+    <string name="tutor_new_topic">Yangi mavzu</string>
+    <string name="tutor_topic_cafe">Kafeda</string>
+    <string name="tutor_topic_transport">Shaharda yo‘l topish</string>
+    <string name="tutor_topic_directions">Yo‘l so‘rash</string>
+    <string name="tutor_topic_restaurant">Kechki ovqat buyurtmasi</string>
+    <string name="tutor_topic_hotel">Mehmonxonaga joylashish</string>
+    <string name="tutor_topic_luggage">Yo‘qolgan yuk</string>
 </resources>

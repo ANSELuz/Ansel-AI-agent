@@ -176,4 +176,24 @@
     <string name="onboarding_native_hint">The app and explanations will be shown in this language.</string>
     <string name="onboarding_start">Start learning</string>
     <string name="profile_native">My language (app and explanations)</string>
+    <string name="onboarding_bubble">Hello!</string>
+    <string name="onboarding_tagline">The fun way to learn languages</string>
+    <string name="read_search">Search</string>
+    <string name="read_finished">Finished</string>
+    <string name="read_continue">Continue reading</string>
+    <string name="read_open">Read</string>
+    <string name="read_nothing">Nothing found</string>
+    <string name="read_search_hint">Story title</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="tutor_plan_title">Your plan for today</string>
+    <string name="tutor_plan_card">Your daily practice is ready. Start whenever you like!</string>
+    <string name="tutor_start_session">Start session</string>
+    <string name="tutor_topics">Topics</string>
+    <string name="tutor_new_topic">New topic</string>
+    <string name="tutor_topic_cafe">At a café</string>
+    <string name="tutor_topic_transport">Getting around town</string>
+    <string name="tutor_topic_directions">Asking for directions</string>
+    <string name="tutor_topic_restaurant">Ordering dinner</string>
+    <string name="tutor_topic_hotel">Checking into a hotel</string>
+    <string name="tutor_topic_luggage">Lost luggage</string>
 </resources>

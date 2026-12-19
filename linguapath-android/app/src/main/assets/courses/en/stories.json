@@ -14,8 +14,24 @@
       "yes": "ha"
     },
     "questions": [
-      { "prompt": "What is the man's name?", "options": ["Anna", "Tom", "Sara"], "answer": 1 },
-      { "prompt": "What does Tom want?", "options": ["tea", "coffee", "water"], "answer": 1 }
+      {
+        "prompt": "What is the man's name?",
+        "options": [
+          "Anna",
+          "Tom",
+          "Sara"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does Tom want?",
+        "options": [
+          "tea",
+          "coffee",
+          "water"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -33,8 +49,24 @@
       "tree": "daraxt"
     },
     "questions": [
-      { "prompt": "Where did the speaker go?", "options": ["to school", "to the market", "to the hospital"], "answer": 1 },
-      { "prompt": "How long did they wait?", "options": ["five minutes", "ten minutes", "an hour"], "answer": 1 }
+      {
+        "prompt": "Where did the speaker go?",
+        "options": [
+          "to school",
+          "to the market",
+          "to the hospital"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "How long did they wait?",
+        "options": [
+          "five minutes",
+          "ten minutes",
+          "an hour"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -51,8 +83,24 @@
       "role": "lavozim"
     },
     "questions": [
-      { "prompt": "What was the speaker's last job?", "options": ["marketing manager", "sales assistant", "teacher"], "answer": 1 },
-      { "prompt": "What is the speaker studying now?", "options": ["cooking", "marketing", "English grammar"], "answer": 1 }
+      {
+        "prompt": "What was the speaker's last job?",
+        "options": [
+          "marketing manager",
+          "sales assistant",
+          "teacher"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What is the speaker studying now?",
+        "options": [
+          "cooking",
+          "marketing",
+          "English grammar"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -70,8 +118,24 @@
       "argues": "ta'kidlaydi"
     },
     "questions": [
-      { "prompt": "What does recent research suggest?", "options": ["Remote work is harmful", "Remote teams can perform as well as office teams", "Offices are better for everyone"], "answer": 1 },
-      { "prompt": "What must employers do, according to the author?", "options": ["close their offices", "invest in tools that keep colleagues connected", "reduce all meetings"], "answer": 1 }
+      {
+        "prompt": "What does recent research suggest?",
+        "options": [
+          "Remote work is harmful",
+          "Remote teams can perform as well as office teams",
+          "Offices are better for everyone"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What must employers do, according to the author?",
+        "options": [
+          "close their offices",
+          "invest in tools that keep colleagues connected",
+          "reduce all meetings"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -89,8 +153,24 @@
       "surprised": "hayron qoldirdi"
     },
     "questions": [
-      { "prompt": "Why did the villagers gather in the tavern?", "options": ["to celebrate a festival", "to pretend it was an ordinary evening", "to leave the village"], "answer": 1 },
-      { "prompt": "What made the stories surprising?", "options": ["their length", "their candour", "their silence"], "answer": 1 }
+      {
+        "prompt": "Why did the villagers gather in the tavern?",
+        "options": [
+          "to celebrate a festival",
+          "to pretend it was an ordinary evening",
+          "to leave the village"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What made the stories surprising?",
+        "options": [
+          "their length",
+          "their candour",
+          "their silence"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -108,8 +188,237 @@
       "purports": "da'vo qiladi"
     },
     "questions": [
-      { "prompt": "According to the historian, memory is best described as:", "options": ["an exact archive", "a negotiation", "a list of facts"], "answer": 1 },
-      { "prompt": "What shapes our recollections?", "options": ["only the past", "the present more than the past", "the books we read"], "answer": 1 }
+      {
+        "prompt": "According to the historian, memory is best described as:",
+        "options": [
+          "an exact archive",
+          "a negotiation",
+          "a list of facts"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What shapes our recollections?",
+        "options": [
+          "only the past",
+          "the present more than the past",
+          "the books we read"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "en-story-a1-2",
+    "cefr": "A1",
+    "title": "Morning Routine",
+    "text": "Tom wakes up at seven. He brushes his teeth and drinks a glass of water. Then he eats bread and an egg. He likes his breakfast. After that, he takes the bus to work.",
+    "glossary": {
+      "wakes": "uyg‘onadi",
+      "brushes": "yuvadi",
+      "drinks": "ichadi",
+      "water": "suv",
+      "bread": "non",
+      "egg": "tuxum",
+      "bus": "avtobus"
+    },
+    "questions": [
+      {
+        "prompt": "What time does Tom wake up?",
+        "options": [
+          "six",
+          "seven",
+          "eight"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does he eat?",
+        "options": [
+          "rice",
+          "bread and an egg",
+          "soup"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "en-story-a2-2",
+    "cefr": "A2",
+    "title": "A Phone Call",
+    "text": "Sara needs a taxi. She calls the company at nine. The man on the phone is friendly. He says the taxi will arrive in ten minutes. Sara waits outside the station. The taxi is late, but it finally comes. She goes to the airport and catches her flight.",
+    "glossary": {
+      "needs": "kerak",
+      "taxi": "taksi",
+      "friendly": "do‘stona",
+      "arrive": "yetib keladi",
+      "waits": "kutadi",
+      "late": "kechikkan",
+      "airport": "aeroport"
+    },
+    "questions": [
+      {
+        "prompt": "What does Sara need?",
+        "options": [
+          "a bus",
+          "a taxi",
+          "a train"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Where does she go at the end?",
+        "options": [
+          "to the airport",
+          "to school",
+          "home"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "en-story-b1-2",
+    "cefr": "B1",
+    "title": "The Lost Umbrella",
+    "text": "Mark left his umbrella on the train last Monday. He was upset, because it was his favourite. He called the lost property office the next morning. A clerk asked him to describe it. Mark said it was black with a wooden handle. Two days later, the office called him back. They had found it. Mark was very grateful and promised to be more careful.",
+    "glossary": {
+      "upset": "xafa",
+      "favourite": "sevimli",
+      "describe": "tasvirlamoq",
+      "clerk": "xodim",
+      "grateful": "minnatdor",
+      "careful": "ehtiyotkor",
+      "handle": "dastak"
+    },
+    "questions": [
+      {
+        "prompt": "Where did Mark leave his umbrella?",
+        "options": [
+          "at home",
+          "on the train",
+          "in the office"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What did Mark promise?",
+        "options": [
+          "to be more careful",
+          "to buy a new one",
+          "to call a taxi"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "en-story-b2-2",
+    "cefr": "B2",
+    "title": "Working From Home",
+    "text": "Since the pandemic, Lena has worked from home. At first she enjoyed the freedom, but soon she found it hard to separate work from free time. Her manager suggested a weekly schedule, and Lena agreed. Now she works in the mornings and takes long walks in the afternoon. Her productivity has improved, and she feels less stressed.",
+    "glossary": {
+      "pandemic": "pandemiya",
+      "freedom": "erkinlik",
+      "separate": "ajratmoq",
+      "manager": "menejer",
+      "suggested": "taklif qildi",
+      "productivity": "unumdorlik",
+      "stressed": "stress ostida"
+    },
+    "questions": [
+      {
+        "prompt": "What did Lena find hard?",
+        "options": [
+          "to wake up early",
+          "to separate work from free time",
+          "to cook"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What did her manager suggest?",
+        "options": [
+          "a weekly schedule",
+          "a new job",
+          "a longer lunch"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "en-story-c1-2",
+    "cefr": "C1",
+    "title": "The Unfinished Bridge",
+    "text": "Decades ago, the town council announced plans for a bridge that would link the two districts. Construction began with great enthusiasm, but funding dried up before the project was complete. For years, the half-built structure stood as a reminder of broken promises. Recently, a group of engineers proposed a modest plan to finish it, and local residents have rallied behind the idea.",
+    "glossary": {
+      "council": "kengash",
+      "districts": "tumanlar",
+      "enthusiasm": "ishtiyoq",
+      "funding": "moliyalashtirish",
+      "structure": "inshoot",
+      "reminder": "eslatma",
+      "rallied": "birlashdi",
+      "modest": "kamtarona"
+    },
+    "questions": [
+      {
+        "prompt": "Why did the bridge stay unfinished?",
+        "options": [
+          "the funding ran out",
+          "the engineers left",
+          "it was too small"
+        ],
+        "answer": 0
+      },
+      {
+        "prompt": "What do residents do now?",
+        "options": [
+          "They oppose the plan.",
+          "They rally behind the idea.",
+          "They move away."
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "en-story-c2-2",
+    "cefr": "C2",
+    "title": "Nuance in Translation",
+    "text": "Translators often face words that resist a neat equivalent. Consider the English word 'home': in one context it denotes a physical dwelling, in another a sense of belonging. A competent translator must weigh such nuances against the author's intent, rather than simply picking the most frequent dictionary gloss. The result is rarely perfect, yet it can be faithful in spirit.",
+    "glossary": {
+      "resist": "qarshilik ko‘rsatmoq",
+      "equivalent": "ekvivalent",
+      "denotes": "anglatadi",
+      "dwelling": "turar joy",
+      "belonging": "mansublik hissi",
+      "competent": "malakali",
+      "weigh": "tarozida tortmoq",
+      "nuances": "nozik farqlar",
+      "faithful": "sodiq"
+    },
+    "questions": [
+      {
+        "prompt": "What must a translator do with nuances?",
+        "options": [
+          "ignore them",
+          "weigh them against the author’s intent",
+          "replace them with slang"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "What does 'home' mean in the second context?",
+        "options": [
+          "a building",
+          "a sense of belonging",
+          "a hotel"
+        ],
+        "answer": 1
+      }
     ]
   }
 ]

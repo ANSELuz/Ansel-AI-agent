@@ -14,8 +14,24 @@
       "bitte": "iltimos"
     },
     "questions": [
-      { "prompt": "Wie heißt der Mann?", "options": ["Anna", "Tom", "Paul"], "answer": 1 },
-      { "prompt": "Was möchte Tom?", "options": ["Tee", "Kaffee", "Wasser"], "answer": 1 }
+      {
+        "prompt": "Wie heißt der Mann?",
+        "options": [
+          "Anna",
+          "Tom",
+          "Paul"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Was möchte Tom?",
+        "options": [
+          "Tee",
+          "Kaffee",
+          "Wasser"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -34,8 +50,24 @@
       "baum": "daraxt"
     },
     "questions": [
-      { "prompt": "Wohin sind sie gegangen?", "options": ["in die Schule", "auf den Markt", "ins Krankenhaus"], "answer": 1 },
-      { "prompt": "Wie lange haben sie gewartet?", "options": ["fünf Minuten", "zehn Minuten", "eine Stunde"], "answer": 1 }
+      {
+        "prompt": "Wohin sind sie gegangen?",
+        "options": [
+          "in die Schule",
+          "auf den Markt",
+          "ins Krankenhaus"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Wie lange haben sie gewartet?",
+        "options": [
+          "fünf Minuten",
+          "zehn Minuten",
+          "eine Stunde"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -53,8 +85,24 @@
       "verwalten": "boshqarmoq"
     },
     "questions": [
-      { "prompt": "Was war die letzte Stelle?", "options": ["Marketingleiter", "Verkaufsassistent", "Lehrer"], "answer": 1 },
-      { "prompt": "Was studiert die Person jetzt?", "options": ["Kochen", "Marketing", "Englische Grammatik"], "answer": 1 }
+      {
+        "prompt": "Was war die letzte Stelle?",
+        "options": [
+          "Marketingleiter",
+          "Verkaufsassistent",
+          "Lehrer"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Was studiert die Person jetzt?",
+        "options": [
+          "Kochen",
+          "Marketing",
+          "Englische Grammatik"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -72,8 +120,24 @@
       "schadet": "zarar yetkazadi"
     },
     "questions": [
-      { "prompt": "Was zeigen neuere Studien?", "options": ["Remote-Arbeit ist schädlich", "Remote-Teams arbeiten genauso gut wie Teams im Büro", "Büros sind für alle besser"], "answer": 1 },
-      { "prompt": "Was müssen Arbeitgeber laut der Autorin tun?", "options": ["Büros schließen", "in Werkzeuge investieren, die Kollegen verbunden halten", "alle Meetings abschaffen"], "answer": 1 }
+      {
+        "prompt": "Was zeigen neuere Studien?",
+        "options": [
+          "Remote-Arbeit ist schädlich",
+          "Remote-Teams arbeiten genauso gut wie Teams im Büro",
+          "Büros sind für alle besser"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Was müssen Arbeitgeber laut der Autorin tun?",
+        "options": [
+          "Büros schließen",
+          "in Werkzeuge investieren, die Kollegen verbunden halten",
+          "alle Meetings abschaffen"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -91,8 +155,24 @@
       "gewöhnt": "odatlangan"
     },
     "questions": [
-      { "prompt": "Warum versammelten sich die Dorfbewohner in der Schenke?", "options": ["um ein Fest zu feiern", "um so zu tun, als wäre es ein gewöhnlicher Abend", "um das Dorf zu verlassen"], "answer": 1 },
-      { "prompt": "Was machte die Geschichten überraschend?", "options": ["ihre Länge", "ihre Offenheit", "ihr Schweigen"], "answer": 1 }
+      {
+        "prompt": "Warum versammelten sich die Dorfbewohner in der Schenke?",
+        "options": [
+          "um ein Fest zu feiern",
+          "um so zu tun, als wäre es ein gewöhnlicher Abend",
+          "um das Dorf zu verlassen"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Was machte die Geschichten überraschend?",
+        "options": [
+          "ihre Länge",
+          "ihre Offenheit",
+          "ihr Schweigen"
+        ],
+        "answer": 1
+      }
     ]
   },
   {
@@ -111,8 +191,239 @@
       "geprägt": "shakllangan"
     },
     "questions": [
-      { "prompt": "Wie wird das Gedächtnis laut der Historikerin am besten beschrieben?", "options": ["als exaktes Archiv", "als Verhandlung", "als Liste von Fakten"], "answer": 1 },
-      { "prompt": "Was prägt unsere Erinnerungen?", "options": ["nur die Vergangenheit", "die Gegenwart mehr als die Vergangenheit", "die Bücher, die wir lesen"], "answer": 1 }
+      {
+        "prompt": "Wie wird das Gedächtnis laut der Historikerin am besten beschrieben?",
+        "options": [
+          "als exaktes Archiv",
+          "als Verhandlung",
+          "als Liste von Fakten"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Was prägt unsere Erinnerungen?",
+        "options": [
+          "nur die Vergangenheit",
+          "die Gegenwart mehr als die Vergangenheit",
+          "die Bücher, die wir lesen"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "de-story-a1-2",
+    "cefr": "A1",
+    "title": "Einkaufen",
+    "text": "Ich gehe in den Supermarkt. Ich brauche Brot, Milch und Äpfel. Die Äpfel sind rot und billig. Die Kassiererin ist freundlich. Sie sagt: „Das macht zwölf Euro.“ Ich bezahle und gehe nach Hause.",
+    "glossary": {
+      "brauche": "kerak",
+      "brot": "non",
+      "milch": "sut",
+      "äpfel": "olma",
+      "billig": "arzon",
+      "freundlich": "do‘stona",
+      "bezahle": "to‘layman"
+    },
+    "questions": [
+      {
+        "prompt": "Wohin geht die Person?",
+        "options": [
+          "in die Schule",
+          "in den Supermarkt",
+          "in den Park"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Wie viel kostet alles?",
+        "options": [
+          "fünf Euro",
+          "zwölf Euro",
+          "zwanzig Euro"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "de-story-a2-2",
+    "cefr": "A2",
+    "title": "Am Bahnhof",
+    "text": "Julia fährt heute nach Berlin. Der Zug fährt um neun Uhr ab, aber sie kommt zu spät. Am Schalter fragt sie einen Mann nach dem Gleis. Er hilft ihr und lacht. Sie rennt zum Zug und findet noch einen freien Platz am Fenster.",
+    "glossary": {
+      "zug": "poyezd",
+      "schalter": "kassa",
+      "gleis": "peron",
+      "hilft": "yordam beradi",
+      "lacht": "kuladi",
+      "rennt": "yugurmoq",
+      "freien": "bo‘sh"
+    },
+    "questions": [
+      {
+        "prompt": "Wohin fährt Julia?",
+        "options": [
+          "nach München",
+          "nach Berlin",
+          "nach Hamburg"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Wo findet sie einen Platz?",
+        "options": [
+          "am Fenster",
+          "im Restaurant",
+          "auf dem Boden"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "de-story-b1-2",
+    "cefr": "B1",
+    "title": "Der Nachbarschaftsgarten",
+    "text": "In unserer Straße gibt es seit einem Jahr einen kleinen Gemeinschaftsgarten. Früher stand hier nur ein leerer Parkplatz. Jetzt wachsen dort Tomaten, Kräuter und Blumen. Die Nachbarn treffen sich jeden Samstag, um gemeinsam zu arbeiten. Manche Kinder helfen beim Gießen, andere erzählen Geschichten. Der Garten hat die Straße verändert.",
+    "glossary": {
+      "gemeinschaftsgarten": "umumiy bog‘",
+      "leerer": "bo‘sh",
+      "parkplatz": "avtoturargoh",
+      "kräuter": "o‘tlar",
+      "nachbarn": "qo‘shnilar",
+      "gießen": "sug‘orish",
+      "verändert": "o‘zgartirdi"
+    },
+    "questions": [
+      {
+        "prompt": "Was stand dort früher?",
+        "options": [
+          "eine Schule",
+          "ein leerer Parkplatz",
+          "ein Laden"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Wie oft treffen sich die Nachbarn?",
+        "options": [
+          "jeden Tag",
+          "jeden Samstag",
+          "jeden Monat"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "de-story-b2-2",
+    "cefr": "B2",
+    "title": "Die Entscheidung",
+    "text": "Nach fünf Jahren im Ausland stand Markus vor einer schwierigen Entscheidung. Sein Unternehmen bot ihm eine Stelle in der Heimatstadt an, doch er hatte sich in seine neue Umgebung eingelebt. Er sprach mit Freunden, schrieb Listen mit Vor- und Nachteilen und dachte lange nach. Schließlich entschied er sich zurückzukehren, weil ihm seine Familie wichtiger war als die Karriere im Ausland.",
+    "glossary": {
+      "ausland": "chet el",
+      "entscheidung": "qaror",
+      "unternehmen": "kompaniya",
+      "stelle": "lavozim",
+      "umgebung": "muhit",
+      "eingelebt": "moslashgan",
+      "nachteilen": "kamchiliklar",
+      "schließlich": "nihoyat",
+      "zurückzukehren": "qaytish"
+    },
+    "questions": [
+      {
+        "prompt": "Warum fiel Markus die Entscheidung schwer?",
+        "options": [
+          "Er mochte seine Arbeit nicht.",
+          "Er hatte sich in seiner neuen Umgebung eingelebt.",
+          "Er hatte keine Freunde."
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Was war ihm wichtiger?",
+        "options": [
+          "seine Karriere im Ausland",
+          "seine Familie",
+          "eine größere Wohnung"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "de-story-c1-2",
+    "cefr": "C1",
+    "title": "Die Kunst des Zuhörens",
+    "text": "Gute Gesprächsführung beginnt oft nicht mit Worten, sondern mit Geduld. Wer zuhört, ohne sofort zu urteilen, schafft eine Atmosphäre des Vertrauens. Viele Konflikte entstehen gerade deshalb, weil beide Seiten nur auf ihre eigene Antwort warten. Der Autor plädiert dafür, Pausen auszuhalten und Fragen zu stellen, die echtes Interesse zeigen.",
+    "glossary": {
+      "gesprächsführung": "suhbatni boshqarish",
+      "geduld": "sabr",
+      "urteilen": "hukm chiqarmoq",
+      "atmosphäre": "muhit",
+      "vertrauens": "ishonch",
+      "konflikte": "nizolar",
+      "plädiert": "da’vat qiladi",
+      "auszuhalten": "chidamoq"
+    },
+    "questions": [
+      {
+        "prompt": "Was schafft eine Atmosphäre des Vertrauens?",
+        "options": [
+          "Zuhören ohne zu urteilen",
+          "laut sprechen",
+          "Befehle geben"
+        ],
+        "answer": 0
+      },
+      {
+        "prompt": "Was empfiehlt der Autor?",
+        "options": [
+          "oft zu unterbrechen",
+          "Pausen auszuhalten und echte Fragen zu stellen",
+          "alle Fragen zu vermeiden"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "de-story-c2-2",
+    "cefr": "C2",
+    "title": "Sprachwandel",
+    "text": "Sprachen verändern sich unaufhörlich, und das ist kein Verfall, sondern Ausdruck lebendiger Gemeinschaften. Neue Wörter entstehen aus Technik, Jugendkultur und Migration. Puristen beklagen den Wandel, doch historisch betrachtet hat sich jede Sprache permanent gewandelt. Entscheidend ist weniger die Reinheit als die Verständlichkeit.",
+    "glossary": {
+      "unaufhörlich": "to‘xtovsiz",
+      "verfall": "tanazzul",
+      "gemeinschaften": "jamoalar",
+      "jugendkultur": "yoshlar madaniyati",
+      "migration": "migratsiya",
+      "puristen": "puristlar",
+      "beklagen": "shikoyat qilmoq",
+      "entscheidend": "hal qiluvchi",
+      "verständlichkeit": "tushunarlilik"
+    },
+    "questions": [
+      {
+        "prompt": "Was ist laut Text entscheidend?",
+        "options": [
+          "Reinheit der Sprache",
+          "Verständlichkeit",
+          "Grammatikregeln"
+        ],
+        "answer": 1
+      },
+      {
+        "prompt": "Wie sehen die Puristen den Wandel?",
+        "options": [
+          "Sie begrüßen ihn.",
+          "Sie beklagen ihn.",
+          "Sie ignorieren ihn."
+        ],
+        "answer": 1
+      }
     ]
   }
 ]

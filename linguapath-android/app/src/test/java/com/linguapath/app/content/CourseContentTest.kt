@@ -118,7 +118,11 @@ class CourseContentTest {
             val file = File(coursesDir, "$language/stories.json")
             assertTrue("stories.json missing for $language", file.exists())
             val stories = LinguaJson.decodeFromString(ListSerializer(Story.serializer()), file.readText())
-            assertEquals("expected one story per level in $language", cefrLevels.size, stories.size)
+            // Every level has at least one story; a level may have more than one (the Read tab shows them as rows).
+            cefrLevels.forEach { level ->
+                assertTrue("no story for level $level in $language", stories.any { it.cefr == level })
+            }
+            assertEquals("story ids must be unique in $language", stories.size, stories.map { it.id }.toSet().size)
             for (story in stories) {
                 assertTrue("bad cefr in ${story.id}", story.cefr in cefrLevels)
                 assertTrue("story ${story.id} has no questions", story.questions.isNotEmpty())

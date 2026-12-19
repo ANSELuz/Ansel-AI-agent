@@ -176,4 +176,24 @@
     <string name="onboarding_native_hint">Приложение и объяснения будут на этом языке.</string>
     <string name="onboarding_start">Начать обучение</string>
     <string name="profile_native">Мой язык (приложение и объяснения)</string>
+    <string name="onboarding_bubble">Привет!</string>
+    <string name="onboarding_tagline">Самый весёлый способ учить языки</string>
+    <string name="read_search">Поиск</string>
+    <string name="read_finished">Прочитанные</string>
+    <string name="read_continue">Продолжить чтение</string>
+    <string name="read_open">Читать</string>
+    <string name="read_nothing">Ничего не найдено</string>
+    <string name="read_search_hint">Название истории</string>
+    <string name="minutes_short">%1$d мин</string>
+    <string name="tutor_plan_title">Твой план на сегодня</string>
+    <string name="tutor_plan_card">Твоё ежедневное задание готово! Приступай скорее</string>
+    <string name="tutor_start_session">Начать сессию</string>
+    <string name="tutor_topics">Темы</string>
+    <string name="tutor_new_topic">Новая тема</string>
+    <string name="tutor_topic_cafe">В кафе</string>
+    <string name="tutor_topic_transport">Как добраться по городу</string>
+    <string name="tutor_topic_directions">Спросить дорогу</string>
+    <string name="tutor_topic_restaurant">Заказать ужин</string>
+    <string name="tutor_topic_hotel">Заселение в отель</string>
+    <string name="tutor_topic_luggage">Потерянный багаж</string>
 </resources>

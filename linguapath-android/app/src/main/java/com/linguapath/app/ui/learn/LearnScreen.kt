@@ -1,5 +1,6 @@
 package com.linguapath.app.ui.learn
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -26,6 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -161,20 +166,31 @@ fun LearnScreen(
                     item(key = "unit-${first.unitId}") {
                         UnitBanner(title = first.unitTitle, index = unitIndex)
                     }
-                    items(unitLessons, key = { it.key }) { ref ->
+                    unitLessons.forEachIndexed { index, ref ->
                         val row = ref.indexInUnit
-                        LessonNode(
-                            label = (row + 1).toString(),
-                            stars = state.progress[ref.key]?.stars ?: 0,
-                            locked = ref.key !in state.unlocked,
-                            current = ref.key == state.nextLesson?.key,
-                            color = unitColor(unitIndex),
-                            onClick = { onOpenLesson(ref.key.substringBefore('/'), ref.key.substringAfter('/')) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 6.dp)
-                                .offset(x = zigzag(row).dp),
-                        )
+                        if (index > 0) {
+                            item(key = "link-${ref.key}") {
+                                PathLink(
+                                    fromOffset = zigzag(unitLessons[index - 1].indexInUnit),
+                                    toOffset = zigzag(row),
+                                    color = unitColor(unitIndex),
+                                )
+                            }
+                        }
+                        item(key = ref.key) {
+                            LessonNode(
+                                label = (row + 1).toString(),
+                                stars = state.progress[ref.key]?.stars ?: 0,
+                                locked = ref.key !in state.unlocked,
+                                current = ref.key == state.nextLesson?.key,
+                                color = unitColor(unitIndex),
+                                onClick = { onOpenLesson(ref.key.substringBefore('/'), ref.key.substringAfter('/')) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 6.dp)
+                                    .offset(x = zigzag(row).dp),
+                            )
+                        }
                     }
                 }
             }
@@ -230,15 +246,41 @@ private fun UnitBanner(title: String, index: Int) {
             .background(unitColor(index))
             .padding(14.dp),
     ) {
-        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Text("${unitEmoji(index)}  $title", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
     }
 }
+
+/** A small scene emoji per unit, so each part of the path has its own picture. */
+private fun unitEmoji(index: Int): String = listOf("☕", "🚌", "🛒", "🍽️", "🏡", "🧳", "🗺️", "🎓")[index % 8]
 
 private fun unitColor(index: Int): Color = when (index % 4) {
     0 -> LinguaColors.Orange
     1 -> LinguaColors.Green
     2 -> LinguaColors.Violet
     else -> LinguaColors.Purple
+}
+
+/** A dotted trail between two neighbouring lessons, like the path on a map. */
+@Composable
+private fun PathLink(fromOffset: Int, toOffset: Int, color: Color) {
+    Canvas(Modifier.fillMaxWidth().height(28.dp)) {
+        val centre = size.width / 2f
+        val start = Offset(centre + fromOffset.dp.toPx(), 0f)
+        val end = Offset(centre + toOffset.dp.toPx(), size.height)
+        val trail = Path().apply {
+            moveTo(start.x, start.y)
+            cubicTo(start.x, start.y + size.height / 2f, end.x, end.y - size.height / 2f, end.x, end.y)
+        }
+        drawPath(
+            path = trail,
+            color = color.copy(alpha = 0.7f),
+            style = Stroke(
+                width = 6.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, 18f), 0f),
+            ),
+        )
+    }
 }
 
 /** Zig-zag offsets so the path snakes left and right like a learning map. */
