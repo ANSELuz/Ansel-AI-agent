@@ -4,6 +4,7 @@
   "webDir": "www",
   "backgroundColor": "#f4f6fa",
   "server": {
+    "url": "https://anseluz.github.io/Ansel-AI-agent/",
     "androidScheme": "https",
     "iosScheme": "https",
     "cleartext": false

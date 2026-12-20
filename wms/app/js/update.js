@@ -1,6 +1,7 @@
-// Update notice for the web app. Each publish writes a new build id to version.json next to the app (copy-web.mjs).
-// When the id on the server differs from BUILD_ID, the page shows a notice with an update button. The Android and iOS
-// apps carry their own copy of the app and get updates by installing a new version, so they never check.
+// Update notice. Each publish writes a new build id to version.json next to the app (copy-web.mjs).
+// When the id on the server differs from BUILD_ID, the page shows a notice with an update button. This runs in the
+// browser, in an app added to the home screen, and in the Android app, which opens the site from its address
+// (server.url in mobile/capacitor.config.json). Only a copy bundled inside an app (https://localhost) never checks.
 import { BUILD_ID } from './build.js';
 import { el } from './ui.js';
 import { t } from './i18n.js';
@@ -9,12 +10,13 @@ const CHECK_GAP_MS = 5 * 60 * 1000; // at most one check per five minutes, howev
 let lastCheck = 0;
 let noticeShown = false; // one notice per visit: "Keyinroq" hides it until the app is opened again
 
-const isNative = () => Boolean(window.Capacitor?.isNativePlatform?.());
+// The copy of the app bundled inside an installed app is served from this address; it cannot be updated from the server.
+const BUNDLED_APP_ORIGIN = 'https://localhost';
 // An iPhone or iPad app added to the home screen runs with navigator.standalone set.
 const isHomeScreenApp = () => navigator.standalone === true;
 
 export function startUpdateWatch() {
-  if (BUILD_ID === 'dev' || isNative()) return;
+  if (BUILD_ID === 'dev' || location.origin === BUNDLED_APP_ORIGIN) return;
   checkForUpdate();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkForUpdate();

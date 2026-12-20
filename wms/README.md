@@ -313,7 +313,9 @@ and ask for an importer for it before the server is stopped.
 
 `mobile/` is a Capacitor project. Capacitor packages the web app (`app/`) into a native Android app and a native
 iOS app, so both platforms run the same code. `mobile/www/` is generated from `app/` on every build; never edit it.
-Each app contains its own copy of the web app: a change in `app/` reaches the phones only with a new app build.
+From version 1.0.19 the Android app opens the web app from its GitHub Pages address (`server.url` in
+`mobile/capacitor.config.json`), so a change published to Pages reaches the phones without a new APK. The copy inside
+the APK is not used while that line is set; removing the line makes the app run its own copy again.
 
 One build works with any Supabase project: each phone asks once for the project URL and the anon key (section 5).
 
@@ -323,6 +325,10 @@ key. Version 1.0.9 has `versionCode` 10 on Android; raise the version for every 
 
 **Upgrading from version 1.0.0 (the first APK):** the app now runs on a different internal address, so the saved
 server settings and sign-in are not carried over. Each user enters the URL and anon key once and signs in again.
+
+**Upgrading to version 1.0.19:** the app now runs from the GitHub Pages address, so the saved settings and sign-in are
+not carried over again: each user enters the URL and anon key once and signs in again. Install the APK over version
+1.0.18 (same key). The app needs internet when it opens.
 
 ### Android (APK)
 
@@ -380,8 +386,8 @@ Ways to give the app to the team (choose one):
 
 The app runs on iOS 15.4 or newer (the deployment target). The minimum is 15.4 because the dialogs use
 `<dialog>.showModal()`, which iOS 15.0 to 15.3 do not have. Each upload needs a higher build number
-(`CURRENT_PROJECT_VERSION`, 18 in the repository now). `MARKETING_VERSION` is the version users see (1.0.17 now) and
-must match the Android `versionName`. The QR scanner needs a real iPhone or iPad with a camera; the Simulator has no
+(`CURRENT_PROJECT_VERSION`, 18 in the repository now). `MARKETING_VERSION` is the version users see (1.0.17 now; it is raised when an iOS
+build is made) and should match the Android `versionName` at that time. The QR scanner needs a real iPhone or iPad with a camera; the Simulator has no
 camera, so there the code can be typed in. If App Store Connect reports a missing privacy manifest, add a
 `PrivacyInfo.xcprivacy` file in Xcode (the Capacitor packages provide their own).
 
@@ -397,11 +403,21 @@ plain cream logo. Run `python3 mobile/scripts/make-icons.py` after changing the 
 - **Web app:** `mobile/scripts/copy-web.mjs` writes a build id into `js/build.js` and `version.json` (in `mobile/www/`
   only). A browser that has the app open shows "Ilovaning yangi versiyasi chiqdi" with a "Yangilash" button when the
   id on the server changes. The notice needs a build made by `copy-web.mjs` (the GitHub Pages workflow does this);
-  publishing `app/` as it is shows no notice. The Android and iOS apps do not check: a new version must be installed.
+  publishing `app/` as it is shows no notice. The Android app from version 1.0.19 and the iOS app once it is built from this configuration open the web app from
+  Pages, so they check and update like the browser. A copy bundled inside an app (without `server.url`) does not check:
+  a new version must be installed.
   On an iPhone, the home-screen icon changes only when the app is removed and added again.
 - **Android:** raise `versionCode` and `versionName` in `mobile/android/app/build.gradle`, run `build-android.sh`,
-  and install over the old version.
+  and install over the old version. While `server.url` is set, a web change needs no new APK; a new APK is needed for
+  changes on the Android side (plugins, permissions, icon, `capacitor.config.json`).
 - **iOS:** raise `CURRENT_PROJECT_VERSION` in Xcode, archive, and upload.
+- **Opens from the web address (version 1.0.19):** `mobile/capacitor.config.json` sets `server.url` to the GitHub Pages
+  address, so the Android app runs the published web app, and its update notice works as in the browser. A change
+  published to Pages reaches the phones without a new APK. Phones need internet when the app opens, and each phone
+  enters the project URL and anon key once more, because its saved settings belong to the old address. Android
+  versionCode 20. The iOS version stays at 1.0.17 (build 18) until an iOS build is made. Not tested here: the APK on a
+  real phone (camera scan, file save and share, the back button, the notice at the top of the screen, opening without
+  a network).
 - **Database (version 1.0.6):** the new workspace needs `supabase/migrations/0007_workspace.sql`. In the Supabase SQL
   Editor, paste that one file and run it once (if you come from an older version, run `0006_analytics.sql` first). It
   adds the weekly snapshot table, the product photo table and two functions; nothing existing is changed or deleted.
