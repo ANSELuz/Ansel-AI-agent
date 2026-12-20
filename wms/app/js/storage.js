@@ -1,6 +1,7 @@
 // Server storage: how full the database is, the plan and its limit, and roughly how many more movements and products fit.
 // The figures come from the server (server_usage, set_server_plan; managers and administrators only). The answer is kept
 // in memory for ten minutes per page load, so the warning on the warehouse page does not ask the server each time.
+// The size is shown exactly: the bytes as they are, and the percentage with two decimals.
 import { rpc } from './api.js';
 import { el, field, selectEl, openDialog, toast, fmtQty, fmtDate, table } from './ui.js';
 import { t } from './i18n.js';
@@ -23,14 +24,33 @@ export function rememberUsage(usage) {
   cache = { at: Date.now(), usage };
 }
 
-// "412 MB", "1.5 GB": the largest unit that keeps the number below 1024.
+// A number with the given decimals, the zeros at the end left out ("500", "12,96", "2,5"); the decimal sign is a comma, as in fmtQty.
+function trimmed(v, digits) {
+  const s = v.toFixed(digits);
+  return (digits ? s.replace(/\.?0+$/, '') : s).replace('.', ',');
+}
+
+// "412 B", "12,96 MB", "1,5 GB": the largest unit that keeps the number below 1024, with two decimals, so that a change
+// of some kilobytes shows.
 export function fmtBytes(n) {
   let v = Math.max(Number(n) || 0, 0);
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   let i = 0;
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i += 1; }
-  const digits = i === 0 || v >= 100 ? 0 : 1;
-  return v.toFixed(digits).replace(/\.0$/, '') + ' ' + units[i];
+  return trimmed(v, i === 0 ? 0 : 2) + ' ' + units[i];
+}
+
+// The part of the limit in use, exact (not rounded), worked out from the bytes the server sent.
+function percentOf(u) {
+  const limit = Number(u.limit_bytes) || 0;
+  if (limit > 0) return (Math.max(Number(u.database_bytes) || 0, 0) * 100) / limit;
+  return Number(u.percent) || 0;
+}
+
+// The warning level from that percentage: 80 % and more is a warning, 95 % and more is full (the same limits as the server).
+function levelOf(u) {
+  const p = percentOf(u);
+  return p >= 95 ? 'full' : p >= 80 ? 'warn' : 'ok';
 }
 
 const PLAN_NAME = {
@@ -59,26 +79,31 @@ const TABLE_NAME = {
 const tableName = (name) => (TABLE_NAME[name] ? TABLE_NAME[name]() : name);
 
 function statusText(u) {
-  if (u.status === 'full') return t('Server to‘lib qoldi: {p}% band. Yangi yozuvlar saqlanmasligi mumkin, tarifni kengaytiring.', { p: u.percent });
-  if (u.status === 'warn') return t('Server to‘lishiga yaqin: {p}% band. Tarifni oldindan ko‘rib chiqing.', { p: u.percent });
-  return t('Joy yetarli: {p}% band.', { p: u.percent });
+  const p = trimmed(percentOf(u), 2);
+  const level = levelOf(u);
+  if (level === 'full') return t('Server to‘lib qoldi: {p}% band. Yangi yozuvlar saqlanmasligi mumkin, tarifni kengaytiring.', { p });
+  if (level === 'warn') return t('Server to‘lishiga yaqin: {p}% band. Tarifni oldindan ko‘rib chiqing.', { p });
+  return t('Joy yetarli: {p}% band.', { p });
 }
 
-// The card on the "Server hajmi" menu page: the size against the limit, the plan, what still fits, and the largest tables.
-// Administrators can change the plan.
+// The card on the "Server hajmi" menu page: the size against the limit, exactly, the plan, what still fits, and the largest
+// tables. Administrators can change the plan.
 export function storageCard(c, u) {
-  const level = u.status === 'full' ? 'bad' : u.status === 'warn' ? 'warn' : '';
-  const pct = Math.min(Number(u.percent) || 0, 100);
+  const level = levelOf(u);
+  const used = percentOf(u);
+  const pct = Math.min(used, 100); // the bar stops at full; the number shows the true figure
   // The width is set through the style object, not a style attribute: the app's Content Security Policy forbids inline styles.
   const bar = el('i');
   bar.style.width = `${pct}%`;
   return el('div', { class: 'card', 'data-test': 'storage-card' },
     el('div', { class: 'eyebrow' }, t('Server xotirasi')),
     el('b', { class: 'big', 'data-test': 'storage-used' }, `${fmtBytes(u.database_bytes)} / ${fmtBytes(u.limit_bytes)}`),
-    el('div', { class: 'sub', 'data-test': 'storage-percent' }, t('{p}% band', { p: u.percent })),
-    el('div', { class: 'meter ' + level, role: 'progressbar', 'aria-label': t('Server xotirasi'), 'aria-valuemin': '0',
-      'aria-valuemax': '100', 'aria-valuenow': String(pct) }, bar),
-    el('p', { class: u.status === 'full' ? 'notice bad' : u.status === 'warn' ? 'notice' : 'sub', 'data-test': 'storage-status' }, statusText(u)),
+    el('div', { class: 'sub', 'data-test': 'storage-exact' },
+      t('Aniq: {used} / {limit} bayt', { used: fmtQty(u.database_bytes), limit: fmtQty(u.limit_bytes) })),
+    el('div', { class: 'sub', 'data-test': 'storage-percent' }, t('{p}% band', { p: trimmed(used, 2) })),
+    el('div', { class: 'meter ' + (level === 'full' ? 'bad' : level === 'warn' ? 'warn' : ''), role: 'progressbar',
+      'aria-label': t('Server xotirasi'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': pct.toFixed(2) }, bar),
+    el('p', { class: level === 'full' ? 'notice bad' : level === 'warn' ? 'notice' : 'sub', 'data-test': 'storage-status' }, statusText(u)),
     el('p', { class: 'sub', 'data-test': 'storage-plan' }, t('Tarif: {plan}', { plan: planName(u.plan) }),
       u.auto_changed_at ? ' · ' + t('Hajm limitdan oshgani uchun pulik tarifga avtomatik o‘tkazildi.') : null),
     el('p', { class: 'sub', 'data-test': 'storage-capacity' },
@@ -90,7 +115,7 @@ export function storageCard(c, u) {
     el('h3', {}, t('Eng katta jadvallar')),
     el('div', { class: 'tablewrap' }, table([
       { label: t('Jadval'), render: (r) => tableName(r.name) },
-      { label: t('Hajmi'), num: true, render: (r) => fmtBytes(r.bytes) },
+      { label: t('Hajmi, bayt'), num: true, render: (r) => fmtQty(r.bytes) },
       { label: t('Yozuvlar soni'), num: true, render: (r) => fmtQty(r.rows) },
     ], u.tables || [], { empty: t("Ma'lumot yo'q") })),
     can(c.role, 'admin') ? el('div', { class: 'actions' },
@@ -129,11 +154,14 @@ export function planDialog(u, done) {
 
 // A line at the top of the warehouse page when the server is nearly full (80 % and more). Null when there is room.
 export function storageBanner(u) {
-  if (!u || u.status === 'ok') return null;
-  const full = u.status === 'full';
+  if (!u) return null;
+  const level = levelOf(u);
+  if (level === 'ok') return null;
+  const full = level === 'full';
+  const p = trimmed(percentOf(u), 2);
   return el('div', { class: full ? 'banner bad' : 'banner', role: full ? 'alert' : 'status', 'data-test': 'storage-banner' },
     el('span', {}, full
-      ? t('Server to‘lib qoldi ({p}% band). Yangi yozuvlar saqlanmasligi mumkin.', { p: u.percent })
-      : t('Server to‘lishiga yaqin ({p}% band). Tarifni ko‘rib chiqing.', { p: u.percent })),
+      ? t('Server to‘lib qoldi ({p}% band). Yangi yozuvlar saqlanmasligi mumkin.', { p })
+      : t('Server to‘lishiga yaqin ({p}% band). Tarifni ko‘rib chiqing.', { p })),
     el('a', { class: 'btn small', href: '#/server' }, t('Server hajmi')));
 }

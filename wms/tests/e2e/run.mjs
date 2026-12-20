@@ -1267,6 +1267,15 @@ async function main() {
       expect(/Tarif: Tekin/.test(txt), `the plan is not shown as free: ${txt.slice(0, 200)}`);
       expect(/sig.adi/.test(txt), 'the card does not say what still fits');
       expect(/Yozuvlar soni/.test(txt), 'the table list has no exact row count column');
+      // The exact size: the bytes as they are, and the big figure in MB with two decimals (the test database is far below 1 GB).
+      const exact = txt.match(/Aniq: ([\d\s\u00a0\u202f]+) \/ ([\d\s\u00a0\u202f]+) bayt/);
+      expect(exact !== null, `the card shows no exact byte count: ${txt.slice(0, 300)}`);
+      if (exact) {
+        const used = Number(exact[1].replace(/\D/g, ''));
+        const big = await MQ.textContent('[data-test=storage-used]');
+        const mbText = (used / 1048576).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+        expect(big.startsWith(`${mbText} MB`), `the size in MB is not exact: "${big}" for ${used} bytes`);
+      }
       // The line about products with a photo comes from migration 0012; it is shown when the server sends the figure.
       const photoLine = await MQ.textContent('[data-test=storage-capacity-photo]');
       // The figure is written with spaces between the thousands (a normal or a no-break space).
