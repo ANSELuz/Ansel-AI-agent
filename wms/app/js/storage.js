@@ -83,12 +83,15 @@ export function storageCard(c, u) {
       u.auto_changed_at ? ' · ' + t('Hajm limitdan oshgani uchun pulik tarifga avtomatik o‘tkazildi.') : null),
     el('p', { class: 'sub', 'data-test': 'storage-capacity' },
       t('Taxminan yana {m} ta harakat va {p} ta tovar sig‘adi.', { m: fmtQty(u.movements_left), p: fmtQty(u.products_left) })),
-    el('p', { class: 'muted' }, t('Taxminiy hisob: ma’lumot hajmiga qarab hisoblanadi.')),
+    // The photo figure comes from migration 0012; until the server has it, this line is left out.
+    u.products_with_photo_left != null ? el('p', { class: 'sub', 'data-test': 'storage-capacity-photo' },
+      t('Har bir tovarga surat qo‘yilsa: taxminan {p} ta tovar sig‘adi.', { p: fmtQty(u.products_with_photo_left) })) : null,
+    el('p', { class: 'muted' }, t('Taxminiy hisob: harakat va tovarlar yozilganda qo‘shiladigan hajmga qarab hisoblanadi. Haftalik nusxalar va QR tarixi hisobga kirmaydi.')),
     el('h3', {}, t('Eng katta jadvallar')),
     el('div', { class: 'tablewrap' }, table([
       { label: t('Jadval'), render: (r) => tableName(r.name) },
       { label: t('Hajmi'), num: true, render: (r) => fmtBytes(r.bytes) },
-      { label: t('Yozuvlar (taxminan)'), num: true, render: (r) => fmtQty(r.rows) },
+      { label: t('Yozuvlar soni'), num: true, render: (r) => fmtQty(r.rows) },
     ], u.tables || [], { empty: t("Ma'lumot yo'q") })),
     can(c.role, 'admin') ? el('div', { class: 'actions' },
       el('button', { class: 'btn', type: 'button', 'data-test': 'plan-btn', onclick: () => planDialog(u, () => c.reload()) }, t('Tarifni o‘zgartirish'))) : null,

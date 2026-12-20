@@ -1266,6 +1266,11 @@ async function main() {
       expect(/\d+% band/.test(txt), `the storage card shows no percentage: ${txt.slice(0, 200)}`);
       expect(/Tarif: Tekin/.test(txt), `the plan is not shown as free: ${txt.slice(0, 200)}`);
       expect(/sig.adi/.test(txt), 'the card does not say what still fits');
+      expect(/Yozuvlar soni/.test(txt), 'the table list has no exact row count column');
+      // The line about products with a photo comes from migration 0012; it is shown when the server sends the figure.
+      const photoLine = await MQ.textContent('[data-test=storage-capacity-photo]');
+      // The figure is written with spaces between the thousands (a normal or a no-break space).
+      expect(/surat qo.yilsa: taxminan \d[\d\s\u00a0\u202f]* ta tovar/.test(photoLine), `the photo line is missing or has no figure: ${photoLine}`);
       expect((await MQ.locator('[data-test=plan-btn]').count()) === 0, 'a manager can change the plan');
     });
 

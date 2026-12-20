@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks supabase/CATCH-UP-ALL.sql on databases at different versions:
-#   fresh (nothing yet), old (migrations 0001-0006), partly (0001-0007), before storage (0001-0010), full (0001-0011).
+#   fresh (nothing yet), old (migrations 0001-0006), partly (0001-0007), before storage (0001-0010),
+#   before the capacity fix (0001-0011), full (0001-0012).
 # For each: the file runs without error, runs a second time without error, does not change any row, and leaves
 # every table, view and function the app uses in place.
 # Needs psql and a superuser connection through PGHOST, PGPORT, PGUSER (the same as run.sh).
@@ -62,5 +63,6 @@ scenario "project with 0001-0006" 6
 scenario "project with 0001-0007" 7
 scenario "project with 0001-0010" 10
 scenario "project with 0001-0011" 11
+scenario "project with 0001-0012" 12
 echo "catch-up checks: $fails failing"
 [ $fails -eq 0 ]

@@ -161,3 +161,34 @@ begin
     (r ->> 'plan') = 'free' and (r ->> 'auto_changed_at') is null);
   perform wms_test.reset_user();
 end $$;
+
+-- ===================== capacity: what a movement, a product and a photo take (migration 0012) =====================
+-- The estimate counts what a write adds: a movement its document and activity row, a product its activity row and
+-- balance rows, every row its index entries, and a product photo its stored picture. The row counts are exact.
+do $$
+declare
+  r jsonb;
+  e jsonb;
+  n bigint;
+  bad int := 0;
+begin
+  perform wms_test.as_user(wms_test.id('manager'));
+  r := public.server_usage();
+  perform wms_test.reset_user();
+
+  perform wms_test.ok('a movement costs more than its bare row (the document and activity rows count too)',
+    (r ->> 'per_movement_bytes')::numeric > coalesce((select avg(pg_column_size(x)) from public.stock_transactions x), 0));
+  perform wms_test.ok('a product costs more than its bare row (the activity and balance rows count too)',
+    (r ->> 'per_product_bytes')::numeric > coalesce((select avg(pg_column_size(x)) from public.products x), 0));
+  perform wms_test.ok('a product with a photo costs the photo on top of the product',
+    abs((r ->> 'per_product_with_photo_bytes')::numeric - (r ->> 'per_product_bytes')::numeric - (r ->> 'photo_bytes')::numeric) <= 1
+    and (r ->> 'photo_bytes')::numeric > 0);
+  perform wms_test.ok('the products-with-photo estimate is free space divided by a product with its photo',
+    (r ->> 'products_with_photo_left')::bigint = floor((r ->> 'free_bytes')::numeric / (r ->> 'per_product_with_photo_bytes')::numeric));
+  for e in select value from jsonb_array_elements(r -> 'tables') loop
+    execute format('select count(*) from public.%I', e ->> 'name') into n;
+    if n <> (e ->> 'rows')::bigint then bad := bad + 1; end if;
+  end loop;
+  perform wms_test.ok('the row count of each of the largest tables is exact (counted, not estimated)',
+    bad = 0 and jsonb_array_length(r -> 'tables') > 0);
+end $$;
