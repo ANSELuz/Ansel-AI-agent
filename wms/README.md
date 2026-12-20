@@ -387,11 +387,18 @@ camera, so there the code can be typed in. If App Store Connect reports a missin
 
 ### Icons and splash screens
 
-`mobile/scripts/make-icons.py` creates all launcher icons, splash screens and the iOS app icon (1024 px, no
-transparency) from `app/logo.png`. Run `python3 mobile/scripts/make-icons.py` after changing the logo, then sync.
+`mobile/scripts/make-icons.py` creates the app icon in a New Year design (navy sky, gold ring, snowflakes) around the
+mark from `app/logo.png`: the launcher icons, the iOS app icon (1024 px, no transparency), and the web icons
+`app/apple-touch-icon.png`, `app/icon-192.png` and `app/icon-512.png`. The splash screens and the in-app logo keep the
+plain cream logo. Run `python3 mobile/scripts/make-icons.py` after changing the logo or the design, then sync.
 
 ### Updating
 
+- **Web app:** `mobile/scripts/copy-web.mjs` writes a build id into `js/build.js` and `version.json` (in `mobile/www/`
+  only). A browser that has the app open shows "Ilovaning yangi versiyasi chiqdi" with a "Yangilash" button when the
+  id on the server changes. The notice needs a build made by `copy-web.mjs` (the GitHub Pages workflow does this);
+  publishing `app/` as it is shows no notice. The Android and iOS apps do not check: a new version must be installed.
+  On an iPhone, the home-screen icon changes only when the app is removed and added again.
 - **Android:** raise `versionCode` and `versionName` in `mobile/android/app/build.gradle`, run `build-android.sh`,
   and install over the old version.
 - **iOS:** raise `CURRENT_PROJECT_VERSION` in Xcode, archive, and upload.

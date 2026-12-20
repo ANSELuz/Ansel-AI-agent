@@ -83,6 +83,19 @@ p { margin: 6px 0 12px; }
 .ok-box { padding: 10px 12px; border-radius: 12px; background: #e3f6ea; color: #17703f; }
 [data-theme="dark"] .ok-box { background: #1a3426; color: #7fd6a0; }
 
+/* ---------- new version notice (web app; js/update.js) ---------- */
+.update-bar {
+  display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  padding: 10px 14px; padding-top: max(10px, var(--inset-top));
+  background: var(--blue); color: #fff; font-size: 14px;
+}
+.update-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.update-text small { font-size: 12px; opacity: 0.92; }
+.update-actions { display: flex; gap: 8px; flex: none; }
+.update-actions .btn { padding: 7px 12px; }
+.update-actions .btn.pri { background: #fff; border-color: #fff; color: var(--blue); }
+.update-actions .btn:not(.pri) { background: transparent; border-color: rgba(255, 255, 255, 0.6); color: #fff; }
+
 /* ---------- warehouse chips ---------- */
 .whs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-top: 12px; }
 .chip {

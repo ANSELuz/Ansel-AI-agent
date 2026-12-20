@@ -5,8 +5,10 @@
 // Optional: ANSEL_SUPABASE_URL and ANSEL_SUPABASE_ANON_KEY bake the project's connection into this build, so the
 // app connects as soon as it is installed. Only the public project URL and the anon key may be given; a server-only
 // key is refused. Users can still change the server on the app's setup screen.
+// Also writes a build id (js/build.js) and version.json, which the web app uses to offer an update (app/js/update.js).
 import { cpSync, rmSync, mkdirSync, readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,6 +56,24 @@ if (process.env.ANSEL_SUPABASE_URL || process.env.ANSEL_SUPABASE_ANON_KEY) {
   }
   bakeConnection(process.env.ANSEL_SUPABASE_URL.trim(), process.env.ANSEL_SUPABASE_ANON_KEY.trim());
 }
+
+// Build id: a hash of every file in www/, so it changes exactly when the app changes. The web app compares it with
+// version.json on the server. Both files are written into www/ only; the source folder keeps build.js at 'dev'.
+const listFiles = (dir, base = dir) => readdirSync(dir, { withFileTypes: true })
+  .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+  .flatMap((e) => (e.isDirectory()
+    ? listFiles(path.join(dir, e.name), base)
+    : [path.relative(base, path.join(dir, e.name)).split(path.sep).join('/')]));
+const hash = createHash('sha256');
+for (const rel of listFiles(dest)) {
+  hash.update(rel); hash.update('\0'); hash.update(readFileSync(path.join(dest, rel))); hash.update('\0');
+}
+const build = hash.digest('hex').slice(0, 16);
+writeFileSync(path.join(dest, 'js', 'build.js'),
+  `// Written by copy-web.mjs: the build id of this copy of the app.\nexport const BUILD_ID = '${build}';\n`);
+const served = listFiles(dest).filter((rel) => rel !== 'version.json');
+writeFileSync(path.join(dest, 'version.json'), `${JSON.stringify({ build, files: served }, null, 1)}\n`);
+console.log(`build id ${build}`);
 
 let files = 0;
 const walk = (d) => { for (const e of readdirSync(d)) { const p = path.join(d, e); statSync(p).isDirectory() ? walk(p) : files++; } };

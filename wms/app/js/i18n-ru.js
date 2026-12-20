@@ -557,4 +557,8 @@ export const RU = {
   "Xulosa qoidalar asosida yoziladi: tashqi AI xizmati ishlatilmaydi. Raqamlar pastdagi jadvallardan olinadi.": "Вывод составлен по правилам: внешний ИИ-сервис не используется. Цифры взяты из таблиц ниже.",
   "📋 Nusxalash": "📋 Копировать",
   "⬇ Matn sifatida saqlash": "⬇ Сохранить как текст",
+  "Ilovaning yangi versiyasi chiqdi.": "Вышла новая версия приложения.",
+  "Yangilash": "Обновить",
+  "Keyinroq": "Позже",
+  "Bosh ekrandagi ikonka o'zgarishi uchun ilovani o'chirib, Safari'dan «Bosh ekranga qo'shish» qiling.": "Чтобы обновился значок на главном экране, удалите приложение и добавьте его заново через Safari: «На экран «Домой»».",
 };

@@ -6,6 +6,7 @@ import { ROUTES } from './views.js';
 import { can, roleLabel } from './roles.js';
 import { el, field, errorBox, toast, busy, debounce } from './ui.js';
 import { t, setLang, getLang, applyStatic, LANGS } from './i18n.js';
+import { startUpdateWatch } from './update.js';
 
 const $ = (id) => document.getElementById(id);
 // The first screen is the warehouse workspace (rows); the drawer lists only the administration screens.
@@ -412,3 +413,4 @@ window.addEventListener('online', () => {
 });
 
 if (!configured()) showBoot(() => setupScreen());
+startUpdateWatch(); // offers the newest version when one is published (web app only)
