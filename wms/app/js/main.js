@@ -7,6 +7,7 @@ import { can, roleLabel } from './roles.js';
 import { el, field, errorBox, toast, busy, debounce } from './ui.js';
 import { t, setLang, getLang, applyStatic, LANGS } from './i18n.js';
 import { startUpdateWatch } from './update.js';
+import { startGarland } from './garland.js';
 
 const $ = (id) => document.getElementById(id);
 // The first screen is the warehouse workspace (rows); the drawer lists only the administration screens.
@@ -43,6 +44,7 @@ const configured = () => !/YOUR-PROJECT-REF|YOUR-ANON-KEY/.test(CONFIG.supabaseU
 function showBoot(view) {
   state.boot = view;
   $('app').hidden = true;
+  $('bootTop').hidden = false; // the garland strip above the sign-in and setup screens
   const boot = $('boot');
   boot.hidden = false;
   boot.replaceChildren(view());
@@ -50,6 +52,7 @@ function showBoot(view) {
 
 function showApp() {
   $('boot').hidden = true;
+  $('bootTop').hidden = true;
   $('app').hidden = false;
 }
 
@@ -413,5 +416,6 @@ window.addEventListener('online', () => {
   loadProfile(user);
 });
 
+startGarland(); // draws the lights in the top bar and on the sign-in strip, and keeps them to the screen width
 if (!configured()) showBoot(() => setupScreen());
 startUpdateWatch(); // offers the newest version when one is published (web app only)

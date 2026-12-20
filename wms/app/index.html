@@ -6,7 +6,7 @@
   <title>ANSEL UZ — Ombor (WMS)</title>
   <meta name="description" content="ANSEL UZ ombor (sklad) boshqaruvi: skladlar, qatorlar, tovarlar, kirim-chiqim, ko'chirish, tarix, haftalik ostatka va zaxira.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: wss:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#17448a">
+  <meta name="theme-color" content="#0e3324">
   <link rel="icon" type="image/png" href="icon-192.png">
   <!-- iPhone and iPad: Safari "Add to Home Screen" opens the app full screen, with this icon and name. -->
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,10 +18,12 @@
   <script defer src="vendor/supabase.umd.js"></script>
 </head>
 <body>
+  <div id="bootTop" class="xmas-band" aria-hidden="true"><div class="xmas"></div></div>
   <div id="boot" class="boot" data-i18n="Yuklanmoqda…">Yuklanmoqda…</div>
 
   <div id="app" hidden>
     <header class="topbar">
+      <div class="xmas" aria-hidden="true"></div>
       <div class="brand"><img src="logo.png" alt="" width="42" height="42"><div><b>ANSEL UZ</b><small data-i18n="Ombor (sklad) boshqaruvi">Ombor (sklad) boshqaruvi</small></div></div>
       <div class="who">
         <span id="whoName" class="nm"></span>
