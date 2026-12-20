@@ -372,6 +372,7 @@ export const RU = {
   "Hammasi": "Все",
   "Qoldig‘i yo‘q": "Без остатка",
   "Yana {n} ta tovar bor — qidiruvni aniqlashtiring": "Ещё товаров: {n} — уточните поиск",
+  "Ko‘rsatilgan: {n} ta, jami {total} ta. Aniqroq qidiring yoki CSV yuklab oling.": "Показано: {n}, всего {total}. Уточните поиск или скачайте CSV.",
   "Katalog": "Каталог",
   "Qayerda": "Где",
   "Jami qoldiq: {qty} {unit}": "Всего на остатке: {qty} {unit}",

@@ -2,7 +2,8 @@
 // Quantities change only through stock documents (post_stock_document). A quantity correction is a signed change
 // (+ or -) on the server's current balance, never a typed absolute value, so it cannot overwrite someone else's change.
 // The rules are checked on the server; this file shows the data and collects what the user types.
-import { rpc, query, queryAll, sb, toAppError, AppError } from './api.js';
+import { rpc, query, queryAll, sb, toAppError, AppError, describeError, allProducts, allPeople } from './api.js';
+import { photosFor, photoSlot } from './photos.js';
 import { el, toast, errorBox, openDialog, showSheet, field, fmtQty, fmtMoney, fmtDate, debounce, selectEl } from './ui.js';
 import { t } from './i18n.js';
 import { can } from './roles.js';
@@ -64,6 +65,14 @@ function grid(cols, rows) {
     el('tbody', {}, rows)));
 }
 
+// A long list is drawn up to SHOW_MAX rows, with one note saying how many there are: thousands of rows would stall the
+// screen. The CSV files and the totals always use the whole list.
+const SHOW_MAX = 400;
+const cut = (list) => list.slice(0, SHOW_MAX);
+const cutNote = (total) => (total > SHOW_MAX
+  ? el('p', { class: 'muted', 'data-test': 'list-cut' }, t('Ko‘rsatilgan: {n} ta, jami {total} ta. Aniqroq qidiring yoki CSV yuklab oling.', { n: SHOW_MAX, total }))
+  : null);
+
 // Input checks shared by the dialogs. They only give a clear message; the server checks again.
 function amount(v, { positive = false, label = t('Miqdor') } = {}) {
   const x = Number(String(v ?? '').replace(',', '.').trim() || 0);
@@ -103,25 +112,16 @@ export async function photoToDataUrl(file) {
   }
   throw new AppError('invalid_input', t('Rasm juda katta — boshqa rasm tanlang'));
 }
-// Photos of the products on the page, read in small groups so the address stays short.
-export async function photosFor(ids) {
-  const map = new Map();
-  const unique = [...new Set(ids)];
-  for (let i = 0; i < unique.length; i += 100) {
-    const part = unique.slice(i, i + 100);
-    const rows = await query('product_photos', (q) => q.in('product_id', part).limit(1000));
-    for (const r of rows) map.set(r.product_id, r.photo);
-  }
-  return map;
-}
 
 // ---------- loading ----------
-async function loadBase() {
-  const [warehouses, products, people, units] = await Promise.all([
+// The warehouses and the people are read on every screen. The product list and the units are read only on the two
+// stock screens (the rows and the stock); the product list is kept for a minute (api.js).
+async function loadBase(stockScreen) {
+  const [warehouses, people, products, units] = await Promise.all([
     query('warehouses', (q) => q.eq('active', true).order('name', { ascending: true }).limit(200)),
-    queryAll('products', (q) => q.order('sku').order('id')),
-    queryAll('profiles', (q) => q.order('id')),
-    query('units', (q) => q.eq('active', true).order('code').limit(100)),
+    allPeople(),
+    stockScreen ? allProducts() : [],
+    stockScreen ? query('units', (q) => q.eq('active', true).order('code').limit(100)) : [],
   ]);
   // "Hammasi" needs at least two warehouses; otherwise the first warehouse is shown.
   const usable = ws.wh === ALL_WH ? warehouses.length > 1 : warehouses.some((w) => w.id === ws.wh);
@@ -182,25 +182,34 @@ function deltaOf(v) {
   return Math.round(x * 1000) / 1000;
 }
 
+// The product as it is now: the edit dialog saves against its version, so it is read again rather than taken from a list.
+async function freshProduct(id) {
+  const rows = await query('products', (q) => q.eq('id', id).limit(1));
+  return rows[0] || null;
+}
+// The picture for the dialog preview; when it cannot be read, the dialog opens without it.
+const photoOf = (id) => photosFor([id]).then((m) => m.get(id) || '', () => '');
+
 // Adds a product to this place (a new one with an opening quantity, or one already in the catalogue),
 // or edits the product shown in this place.
-function itemDialog(ctx, loc, s) {
+async function itemDialog(ctx, loc, s) {
   const editing = !!s;
-  const p = editing ? ctx.productById.get(s.product_id) : null;
+  let p = null;
+  try { p = editing ? await freshProduct(s.product_id) : null; } catch (e) { return toast(describeError(e), true); }
   if (editing && !p) return toast(t('Tovar topilmadi'), true);
-  const photos = ctx.photos || new Map();
+  const photo = editing ? await photoOf(p.id) : '';
   const inPlace = new Set(ctx.stock.filter((x) => x.location_id === loc.id).map((x) => x.product_id));
   const existing = editing ? null : selectEl('existing', [['', t('— yangi tovar —')],
     ...ctx.products.filter((x) => !inPlace.has(x.id)).map((x) => [x.id, `${x.sku} · ${x.name}`])], '', { 'data-test': 'item-existing' });
 
   const preview = el('div', { class: 'pp', 'data-test': 'item-photo-preview' },
-    editing && photos.get(p.id) ? el('img', { class: 'photo-lg', src: photos.get(p.id), alt: '' }) : null);
+    editing && photo ? el('img', { class: 'photo-lg', src: photo, alt: '' }) : null);
   const photoInput = el('input', { type: 'file', name: 'photo', accept: 'image/*', 'data-test': 'item-photo' });
   photoInput.addEventListener('change', () => {
     const f = photoInput.files && photoInput.files[0];
     if (f) readAsDataUrl(f).then((src) => preview.replaceChildren(el('img', { class: 'photo-lg', src, alt: '' }))).catch(() => {});
   });
-  const rmPhoto = editing && photos.get(p.id) ? el('label', { class: 'check' }, el('input', { type: 'checkbox', name: 'rmPhoto' }), ' ' + t('Suratni olib tashlash')) : null;
+  const rmPhoto = editing && photo ? el('label', { class: 'check' }, el('input', { type: 'checkbox', name: 'rmPhoto' }), ' ' + t('Suratni olib tashlash')) : null;
   const name = el('input', { class: 'input', name: 'name', maxlength: 200, value: editing ? p.name : '', 'data-test': 'item-name' });
   const sku = el('input', { class: 'input', name: 'sku', maxlength: 40, value: editing ? p.sku : '', placeholder: t("Bo'sh qoldirsangiz avtomatik"), 'data-test': 'item-sku' });
   const unit = selectEl('unit_code', ctx.units.map((u) => [u.code, u.name]), editing ? p.unit_code : 'dona', { 'data-test': 'item-unit' });
@@ -353,10 +362,16 @@ function tabsBar(ctx, id) {
 export async function renderTab(c, id) {
   // A search typed on one tab does not follow the user to another tab.
   if (ws.tab !== id) { ws.tab = id; ws.q = ''; }
-  const base = await loadBase();
+  // On the first tab (the warehouse home), for managers and administrators: the stock value, and a warning when the
+  // server is nearly full. Both are read together with the lists. If the server figures cannot be read, the warning is not shown.
+  const manager = id === 'rows' && can(c.role, 'manager');
+  const extra = manager ? Promise.all([valueCard(c).catch((e) => errorBox(e)), serverUsage().then(storageBanner, () => null)]) : null;
+  // Only the two stock screens read the places and the stock lines; the other tabs read the warehouses and the people.
+  const stockScreen = id === 'rows' || id === 'stock';
+  const base = await loadBase(stockScreen);
   const all = ws.wh === ALL_WH;
   const wh = all ? null : base.warehouses.find((w) => w.id === ws.wh) || null;
-  const loaded = all ? await loadAllWarehouses(base.warehouses) : await loadWarehouse(wh?.id);
+  const loaded = !stockScreen ? { locs: [], stock: [] } : all ? await loadAllWarehouses(base.warehouses) : await loadWarehouse(wh?.id);
   // The product's balance of zero stays in the database (the history is kept); the screens show only the lines with goods.
   // So a product taken out of one place leaves that place, while the other places that still hold it keep their lines.
   const stock = loaded.stock.filter(hasGoods);
@@ -367,13 +382,7 @@ export async function renderTab(c, id) {
   const fill = () => holder.replaceChildren(tab.body(ctx, data, fill));
   const toolbar = tab.toolbar ? tab.toolbar(ctx, data, fill) : null;
   fill();
-  // On the first tab (the warehouse home), for managers and administrators: the stock value, and a warning when the
-  // server is nearly full. If the server figures cannot be read, the warning is simply not shown.
-  const manager = id === 'rows' && can(c.role, 'manager');
-  const [valueNode, storageNode] = await Promise.all([
-    manager ? valueCard(c).catch((e) => errorBox(e)) : null,
-    manager ? serverUsage().then(storageBanner, () => null) : null,
-  ]);
+  const [valueNode, storageNode] = extra ? await extra : [null, null];
   return el('section', { class: 'ws', 'data-test': 'workspace' },
     storageNode,
     ctx.canStock ? null : el('div', { class: 'banner bad', 'data-test': 'viewer-banner' },
@@ -388,13 +397,12 @@ export async function renderTab(c, id) {
 
 // ---------- tab: Qatorlar (rows, the items in each row, search) ----------
 function itemsTable(ctx, list, withRow) {
-  const rows = list.map((s) => {
+  const rows = cut(list).map((s) => {
     const p = ctx.productById.get(s.product_id) || {};
-    const photo = (ctx.photos || new Map()).get(s.product_id);
     const b = (label, test, fn, cls = 'btn sm', title = label) => el('button', { type: 'button', class: cls, 'data-test': test, title, 'aria-label': title, onclick: fn }, label);
     const loc = ctx.locs.find((l) => l.id === s.location_id) || { id: s.location_id, code: s.location_code, warehouse_id: ctx.wh?.id };
     return el('tr', { 'data-test': 'item-row' },
-      el('td', {}, photo ? el('img', { class: 'th', src: photo, alt: '' }) : el('span', { class: 'th ph' }, '📦')),
+      el('td', {}, photoSlot(s.product_id, 'th')),
       el('td', {}, productLink(s.product_id, s.product_name, 'item-name'),
         p.description ? el('br') : null, p.description ? el('small', {}, p.description.slice(0, 80)) : null),
       withRow ? el('td', {}, locLabel(s)) : null,
@@ -415,11 +423,11 @@ function itemsTable(ctx, list, withRow) {
         ctx.canStock ? b('⇄', 'act-move', () => moveDialog({ kind: 'move', productId: s.product_id, presetWh: loc.warehouse_id || ctx.wh?.id,
           presetLoc: s.location_id, done: () => ctx.c.reload() }), 'btn sm ghost', t("Boshqa skladga ko'chirish")) : null)));
   });
-  return grid([
+  return el('div', {}, grid([
     { label: '' }, { label: t('Tovar') }, withRow ? { label: t('Qator') } : null, { label: t('Kod') },
     { label: t('Qoldiq'), cls: 'r' }, { label: t('Birlik') }, { label: t('Min.'), cls: 'hm' }, { label: t('Holat') },
     { label: t("Qo'shgan"), cls: 'hm' }, { label: t("Oxirgi o'zgarish"), cls: 'hm' }, { label: t('Amallar') },
-  ].filter(Boolean), rows);
+  ].filter(Boolean), rows), cutNote(list.length));
 }
 
 function rowCards(ctx) {
@@ -469,12 +477,11 @@ function allProductsBody(ctx) {
   return el('div', {}, head, note, grid([
     { label: '' }, { label: t('Tovar') }, { label: t('Kod') }, { label: t('Qoldiq'), cls: 'r' }, { label: t('Birlik') },
     { label: t('Min.'), cls: 'hm' }, { label: t('Holat') }, { label: t('Qayerda') },
-  ], list.map((g) => {
-    const photo = (ctx.photos || new Map()).get(g.product_id);
+  ], cut(list).map((g) => {
     const where = [...g.parts.values()].filter((p) => p.qty > 0).sort((a, b) => byText(a.name, b.name))
       .map((p) => el('div', {}, p.name + ': ', el('b', {}, fmtQty(p.qty))));
     return el('tr', { 'data-test': 'all-item' },
-      el('td', {}, photo ? el('img', { class: 'th', src: photo, alt: '' }) : el('span', { class: 'th ph' }, '📦')),
+      el('td', {}, photoSlot(g.product_id, 'th')),
       el('td', {}, productLink(g.product_id, g.product_name, 'all-item-name')),
       el('td', {}, g.sku || '—'),
       el('td', { class: 'r' }, el('b', { 'data-test': 'all-qty' }, fmtQty(g.qty))),
@@ -482,20 +489,18 @@ function allProductsBody(ctx) {
       el('td', { class: 'hm' }, Number(g.min_stock) ? fmtQty(g.min_stock) : '—'),
       el('td', {}, holat(g)),
       el('td', {}, where.length ? where : '—'));
-  })));
+  })), cutNote(list.length));
 }
 
 const TABS = {
   rows: {
-    load: (ctx) => photosFor(ctx.stock.map((s) => s.product_id)),
-    toolbar(ctx, photos, fill) {
+    toolbar(ctx, data, fill) {
       const schedule = debounce(fill, 150);
       return el('div', { class: 'toolbar' }, el('input', { class: 'input', type: 'search', autocomplete: 'off', value: ws.q,
         placeholder: t('Qidirish: tovar nomi yoki kodi…'), 'data-test': 'ws-search',
         oninput: (e) => { ws.q = e.target.value; schedule(); } }));
     },
-    body(ctx, photos) {
-      ctx.photos = photos;
+    body(ctx) {
       if (ctx.all) return allProductsBody(ctx);
       if (!ctx.wh) return empty(t("Hali sklad yo'q. Yuqoridagi «+ Sklad qo'shish» tugmasi bilan birinchi skladni qo'shing."));
       const term = ws.q.trim().toLowerCase();
@@ -542,11 +547,11 @@ const TABS = {
           ...(ctx.all ? [{ label: t('Sklad') }] : []),
           { label: t('Qator') }, { label: t('Tovar') }, { label: t('Kod') }, { label: t('Qoldiq'), cls: 'r' }, { label: t('Birlik') },
           { label: t('Min.'), cls: 'hm' }, { label: t('Holat') }, { label: t('Yangilangan'), cls: 'hm' },
-        ], list.map((s) => el('tr', { 'data-test': 'stock-row' }, ctx.all ? el('td', {}, s.warehouse_name) : null, el('td', {}, locLabel(s)),
+        ], cut(list).map((s) => el('tr', { 'data-test': 'stock-row' }, ctx.all ? el('td', {}, s.warehouse_name) : null, el('td', {}, locLabel(s)),
           el('td', {}, productLink(s.product_id, s.product_name, 'stock-item')),
           el('td', {}, s.sku || '—'), el('td', { class: 'r' }, el('b', { 'data-test': 'stock-qty' }, fmtQty(s.qty))), el('td', {}, s.unit_code),
           el('td', { class: 'hm' }, Number(s.min_stock) ? fmtQty(s.min_stock) : '—'), el('td', {}, holat(s)),
-          el('td', { class: 'hm' }, fmtDate(s.updated_at))))) : empty(t("Ma'lumot topilmadi")));
+          el('td', { class: 'hm' }, fmtDate(s.updated_at))))) : empty(t("Ma'lumot topilmadi")), cutNote(list.length));
     },
   },
 

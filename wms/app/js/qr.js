@@ -1,5 +1,6 @@
 // QR labels: the code format, the label pictures, and reading a code from the camera.
-// Both libraries are vendored in app/vendor and load as plain scripts (window.qrcode, window.jsQR).
+// Both libraries are vendored in app/vendor and load as plain scripts (window.qrcode, window.jsQR). They are loaded
+// the first time a label or the camera is needed, not when the app starts.
 import { t } from './i18n.js';
 
 // A label code is "ANS-" and ten upper-case hexadecimal characters, the same rule as the database.
@@ -10,6 +11,30 @@ export const CODE_HINT = 'ANS-XXXXXXXXXX';
 export function codeFrom(text) {
   const m = String(text || '').toUpperCase().match(CODE);
   return m ? m[0] : null;
+}
+
+const loads = new Map();
+function loadScript(src) {
+  if (!loads.has(src)) {
+    loads.set(src, new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = () => resolve();
+      script.onerror = () => { loads.delete(src); script.remove(); reject(new Error(t('QR kutubxonasi yuklanmadi'))); };
+      document.head.append(script);
+    }));
+  }
+  return loads.get(src);
+}
+
+// Makes the label library (window.qrcode) ready. Await it before qrImage or qrSvgDocument.
+export function ensureLabelLibrary() {
+  return typeof window.qrcode === 'function' ? Promise.resolve() : loadScript('vendor/qrcode-generator.js');
+}
+
+// Makes the camera reader (window.jsQR) ready. startScanner awaits it itself.
+export function ensureReaderLibrary() {
+  return typeof window.jsQR === 'function' ? Promise.resolve() : loadScript('vendor/jsqr.js');
 }
 
 function makeQr(text) {
@@ -34,6 +59,7 @@ export function qrSvgDocument(text) {
 // The camera also stops when the screen that started it is replaced. Throws when there is no camera.
 export async function startScanner(video, onCode) {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error(t("Kamera bu qurilmada ochilmaydi. Kodni qo‘lda kiriting."));
+  await ensureReaderLibrary();
   if (typeof window.jsQR !== 'function') throw new Error(t('QR o‘qish kutubxonasi yuklanmadi'));
   const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
   const canvas = document.createElement('canvas');

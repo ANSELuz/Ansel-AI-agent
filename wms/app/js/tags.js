@@ -5,9 +5,10 @@ import { el, field, selectEl, table, openDialog, toast, errorBox, fmtQty, fmtDat
 import { t } from './i18n.js';
 import { can } from './roles.js';
 import { title, badge } from './common.js';
-import { codeFrom, qrImage, qrSvgDocument, startScanner, CODE_HINT } from './qr.js';
+import { codeFrom, qrImage, qrSvgDocument, startScanner, ensureLabelLibrary, CODE_HINT } from './qr.js';
 import { latestRate, moneyPair } from './value.js';
-import { photoToDataUrl, photosFor } from './workspace.js';
+import { photoToDataUrl } from './workspace.js';
+import { photosFor } from './photos.js';
 import { saveFile } from './files.js';
 import { newId } from './ids.js';
 
@@ -119,7 +120,7 @@ export async function tagView(c) {
   const d = await rpc('qr_tag_lookup', { p_code: code });
   const { tag, product, location, warehouse, on_shelf: onShelf, free_qty: free, events } = d;
   const unit = product.unit_code;
-  const [rate, photos] = await Promise.all([latestRate(), photosFor([product.id])]);
+  const [rate, photos] = await Promise.all([latestRate(), photosFor([product.id]), ensureLabelLibrary()]);
   const active = tag.status === 'active' && !tag.deleted_at;
   const again = () => c.reload();
   const act = (label, fn, cls = '') => el('button', { class: 'btn ' + cls, type: 'button', onclick: fn, 'data-test': 'tag-act' }, label);

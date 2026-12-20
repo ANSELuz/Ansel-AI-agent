@@ -559,3 +559,14 @@ Rules and limits:
 - **Copy and save:** "📋 Nusxalash" copies the text (a hidden box is used where the clipboard is not allowed). "⬇ Matn sifatida saqlash" saves a text file named `ANSEL-UZ_xulosa_<days>kun_<date>.txt`; on the phone the file is offered through the share sheet.
 - **Limits:** the rules do not know the reasons behind the numbers (a delivery that is late, a seasonal drop). The text is a summary of the figures, not an analysis written by a language model.
 - **Tests:** the browser suite checks that the summary states the same stock value as the first card, that it has at least four sentences and tips, that copy shows its message, and that the saved file has the expected name and content. Not tested: the copy and share behaviour inside the Android app on a real phone, and the iOS build.
+
+## 19. Speed: what each screen loads
+
+- **Pictures** are read only when their place comes into view (`app/js/photos.js`). A list of a thousand products no longer reads all of its pictures; a picture that was read is kept for five minutes.
+- **Stock lines and places** are read only by the Qatorlar and Ostatka tabs. The other tabs read the warehouses and the people. The stock lines are always read fresh, never kept.
+- **The product list** is kept in memory for one minute (`allProducts` in `api.js`). Every write through `rpc()`, and signing out, clears it. Editing a product reads that product again first, so the version it saves against is the current one.
+- **Full tables** (`queryAll`) read the first page alone, then four pages at a time. The catalogue totals read only the product and the quantity of each stock line.
+- **Start-up**: the Supabase script is deferred, and the QR libraries (about 320 KB) load when a label or the camera is opened.
+- **Long lists** (the rows search, the Ostatka list, the Hammasi list) draw at most 400 rows and say how many there are. The CSV files always contain every row.
+- **Measuring**: `tests/e2e/perf-check.mjs` (test only) seeds 1,500 products on 12 places with 18,000 stock lines and 300 pictures, opens each screen on a computer and on a phone with a 4G-like connection, and prints the time, the number of requests and the data size. Run it with `LABEL=after OUT=<folder> node tests/e2e/perf-check.mjs` from `wms/`.
+- **Not yet**: the Qatorlar and Ostatka screens still read every stock line of the warehouse. Server-side totals and paged lists would fix that; they change the database and are planned in `docs/YAXSHILASH-REJASI.md`.

@@ -14,9 +14,8 @@
   <meta name="apple-mobile-web-app-title" content="ANSEL UZ">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/app.css">
-  <script src="vendor/supabase.umd.js"></script>
-  <script src="vendor/qrcode-generator.js"></script>
-  <script src="vendor/jsqr.js"></script>
+  <!-- Deferred: it runs before the app module and does not hold up the first drawing. The QR libraries load on demand (qr.js). -->
+  <script defer src="vendor/supabase.umd.js"></script>
 </head>
 <body>
   <div id="boot" class="boot" data-i18n="Yuklanmoqda…">Yuklanmoqda…</div>

@@ -1,7 +1,7 @@
 // App shell: boot, sign-in, role-aware navigation, hash router, live stock updates, interface language.
 import { CONFIG } from './config.js';
 import { readStored, saveConnection } from './connection.js';
-import { sb, query, describeError, AppError } from './api.js';
+import { sb, query, describeError, AppError, forgetCache } from './api.js';
 import { ROUTES } from './views.js';
 import { can, roleLabel } from './roles.js';
 import { el, field, errorBox, toast, busy, debounce } from './ui.js';
@@ -239,6 +239,7 @@ function enterApp() {
 }
 
 function teardown() {
+  forgetCache(); // the next person to sign in must not see what this one read
   state.user = null;
   state.profile = null;
   state.route = null;

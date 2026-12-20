@@ -1,12 +1,12 @@
 // Catalog: the products with filters and pictures, and the product page. The product page has the four movements
 // (Kirim, Chiqim, Ko'chirish, Tuzatish); then the warehouse and the place, the labels, the details and the history.
-import { rpc, query, queryAll } from './api.js';
+import { rpc, query, queryAll, allProducts } from './api.js';
 import { el, field, selectEl, table, openDialog, toast, errorBox, fmtQty, fmtDate, debounce } from './ui.js';
 import { t } from './i18n.js';
 import { can } from './roles.js';
 import { memo, loading, title, badge, activeBadge, docLabel } from './common.js';
 import { latestRate, moneyPair } from './value.js';
-import { photosFor } from './workspace.js';
+import { photoSlot, photosFor } from './photos.js';
 import { moveDialog } from './dialogs.js';
 
 // "warehouse · code" for every place, by place id.
@@ -51,11 +51,10 @@ function productDialog(p, lookups, done) {
   });
 }
 
-function productCard(p, totals, catName, photos, rate) {
+function productCard(p, totals, catName, rate) {
   const total = totals.get(p.id) || 0;
-  const photo = photos.get(p.id);
   return el('a', { class: 'pcard', href: '#/product/' + encodeURIComponent(p.id), 'data-test': 'product-card' },
-    photo ? el('img', { class: 'th-lg', src: photo, alt: '' }) : el('span', { class: 'th-lg ph', 'aria-hidden': 'true' }, '📦'),
+    photoSlot(p.id, 'th-lg'),
     el('span', { class: 'pc-main' },
       el('b', {}, p.name),
       el('span', { class: 'sub' }, [p.sku, p.barcode, catName[p.category_id]].filter(Boolean).join(' · ')),
@@ -80,9 +79,10 @@ export async function productsView(c) {
   const load = async () => {
     list.replaceChildren(loading());
     try {
+      // The totals need only each line's product and quantity. The product list is kept for a minute (api.js).
       const [products, stock] = await Promise.all([
-        queryAll('products', (q) => q.order('sku').order('id')),
-        queryAll('v_stock', (q) => q.order('product_id').order('location_id')),
+        allProducts(),
+        queryAll('v_stock', (q) => q.order('product_id').order('location_id'), 'product_id,qty'),
       ]);
       const totals = new Map();
       for (const r of stock) totals.set(r.product_id, (totals.get(r.product_id) || 0) + Number(r.qty));
@@ -95,13 +95,14 @@ export async function productsView(c) {
       const match = (p) => !term || [p.name, p.sku, p.barcode].some((x) => String(x || '').toLowerCase().includes(term));
       const rows = products.filter((p) => pass(p) && match(p));
       const shown = rows.slice(0, 300);
-      const [photos, rate] = await Promise.all([photosFor(shown.map((r) => r.id)), latestRate()]);
+      // The pictures are not read here: each card reads its own when it comes into view (photos.js).
+      const rate = await latestRate();
       chipBox.replaceChildren(...[['all', t('Hammasi'), counts.all], ['low', t('Kam qolgan'), counts.low],
         ['zero', t('Qoldig‘i yo‘q'), counts.zero], ['inactive', t('Nofaol'), counts.inactive]].map(([key, label, n]) =>
         el('button', { class: 'chip', type: 'button', 'aria-pressed': String(st.filter === key), 'data-filter': key,
           onclick: () => { st.filter = key; load(); } }, `${label} (${n})`)));
       list.replaceChildren(shown.length
-        ? el('div', { class: 'cards', 'data-test': 'product-list' }, shown.map((p) => productCard(p, totals, catName, photos, rate)),
+        ? el('div', { class: 'cards', 'data-test': 'product-list' }, shown.map((p) => productCard(p, totals, catName, rate)),
             rows.length > shown.length ? el('p', { class: 'muted' }, t('Yana {n} ta tovar bor — qidiruvni aniqlashtiring', { n: rows.length - shown.length })) : null)
         : el('div', { class: 'empty' }, t('Tovar topilmadi')));
     } catch (e) { list.replaceChildren(errorBox(e)); }

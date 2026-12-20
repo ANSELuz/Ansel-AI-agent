@@ -70,27 +70,69 @@ export function describeError(err) {
   return e.message;
 }
 
-export async function rpc(name, args = {}) {
-  const { data, error } = await sb.rpc(name, args);
-  if (error) throw toAppError(error);
-  return data;
+// Functions that only read: their answers may be kept for a moment. Every other function may change data.
+const READ_RPCS = new Set(['server_usage', 'stock_analytics', 'stock_value_by_warehouse', 'qr_tag_lookup', 'preview_stock_restore']);
+
+// Lists that many screens read and that change rarely are kept for a minute (see allProducts). Every write through
+// rpc() clears them, and so does signing out, so the user's own changes show at once.
+const KEEP_MS = 60000;
+const kept = new Map();
+function cached(key, load) {
+  const hit = kept.get(key);
+  if (hit && Date.now() - hit.at < KEEP_MS) return hit.value;
+  const value = Promise.resolve().then(load);
+  kept.set(key, { at: Date.now(), value });
+  value.catch(() => { if (kept.get(key)?.value === value) kept.delete(key); });
+  return value;
 }
 
-// build(q) adds filters, ordering and limits to a select on a table or view.
-export async function query(relation, build = (q) => q) {
-  const { data, error } = await build(sb.from(relation).select('*'));
+// Clears the kept lists and the kept pictures (photos.js listens for the event).
+export function forgetCache() {
+  kept.clear();
+  window.dispatchEvent(new Event('wms:data-changed'));
+}
+
+export async function rpc(name, args = {}) {
+  try {
+    const { data, error } = await sb.rpc(name, args);
+    if (error) throw toAppError(error);
+    return data;
+  } finally {
+    if (!READ_RPCS.has(name)) forgetCache();
+  }
+}
+
+// build(q) adds filters, ordering and limits to a select on a table or view. columns picks the fields (all by default).
+export async function query(relation, build = (q) => q, columns = '*') {
+  const { data, error } = await build(sb.from(relation).select(columns));
   if (error) throw toAppError(error);
   return data || [];
 }
 
-// The API returns at most 1000 rows per request, so full lists are read in pages.
-// build must add a stable order (for example order('id')), or pages could overlap.
-export async function queryAll(relation, build = (q) => q, pageSize = 1000) {
+// The API returns at most 1000 rows per request, so full lists are read in pages: the first page alone (a short list
+// costs one request), then four pages at a time. build must add a stable order (for example order('id')), or pages
+// could overlap.
+const PAGE_ROWS = 1000;
+const MAX_ROWS = 1000000;
+export async function queryAll(relation, build = (q) => q, columns = '*') {
+  const page = (start) => query(relation, (q) => build(q).range(start, start + PAGE_ROWS - 1), columns);
   const rows = [];
-  for (let from = 0; from < 1000000; from += pageSize) {
-    const page = await query(relation, (q) => build(q).range(from, from + pageSize - 1));
-    rows.push(...page);
-    if (page.length < pageSize) return rows;
+  let from = 0;
+  let batch = 1;
+  while (from < MAX_ROWS) {
+    const pages = await Promise.all(Array.from({ length: batch }, (_, i) => page(from + i * PAGE_ROWS)));
+    for (const part of pages) {
+      rows.push(...part);
+      if (part.length < PAGE_ROWS) return rows;
+    }
+    from += batch * PAGE_ROWS;
+    batch = 4;
   }
   throw new AppError('invalid_input', t("Ma'lumotlar juda ko'p. Filtr qo'llang."));
 }
+
+// The product list (all products, by sku), kept for a minute: the catalogue and the stock screens read it often.
+// A screen that edits a product reads that product again first, so the version it saves against is the current one.
+export const allProducts = () => cached('products', () => queryAll('products', (q) => q.order('sku').order('id')));
+// The names of the people (profiles), kept for a minute.
+export const allPeople = () => cached('people', () => queryAll('profiles', (q) => q.order('id')));
