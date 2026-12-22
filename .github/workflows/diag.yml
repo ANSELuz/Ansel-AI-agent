@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   look:
-    name: Look at API ${{ matrix.api }}
+    name: Look at API ${{ matrix.api }} ${{ matrix.device }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -22,6 +22,7 @@ jobs:
       matrix:
         include:
           - { api: '28', image: default, device: pixel_2, webview: android-14.0.0_r1 }
+          - { api: '28', image: default, device: pixel_3, webview: android-14.0.0_r1 }
           - { api: '27', image: default, device: pixel, webview: android-14.0.0_r1 }
           - { api: '30', image: default, device: pixel_4, webview: android-14.0.0_r1 }
     env:
@@ -80,5 +81,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: diag-${{ matrix.api }}
+          name: diag-${{ matrix.api }}-${{ matrix.device }}
           path: /tmp/shots

@@ -145,6 +145,26 @@ async function strip(name, save = false) {
 const font = (n) => sh(`settings put system font_scale ${n}`);
 const cold = async () => { sh(`am force-stop ${APP}`); start(); corner = null; await connect(); };
 
+const FIX = {
+  'hech narsa': '', 'chegara yoq': '#tabs{border-top:0!important}', 'fon boshqa': '#tabs{background:#ffeecc!important}', 'alohida qatlam': '#tabs{will-change:transform!important}',
+  'fixed emas': '#tabs{position:sticky!important}', 'baland': '#tabs a{min-height:90px!important}', 'yozuv yoq': '#tabs a{font-size:0!important}', 'belgi yoq': '#tabs svg{display:none!important}',
+};
+const css = (text) => js((t) => { let el = document.getElementById('tajriba'); if (!el) { el = document.createElement('style'); el.id = 'tajriba'; document.head.append(el); } el.textContent = t; }, text);
+let explored = 0;
+async function explore() { // bo'sh menyu ushlandi: nima uni qaytaradi
+  if ((explored += 1) > 2) return;
+  console.log('--- bo\'sh menyu ustida tajriba');
+  console.log(quiet("logcat -d | grep -iE 'chromium|cr_|WebView|OpenGLRenderer|GLES|EGL' | grep -v eglMakeCurrent | tail -25"));
+  for (const [name, text] of Object.entries(FIX)) { await css(text); await strip(`   ${name}`); }
+  await css('');
+  await strip('   tajribadan keyin');
+  await js(() => { scrollBy(0, 40); }); await strip('   surilgandan keyin');
+  sh('input keyevent 3'); await sleep(1500); start(); await strip('   yigib ochilganda');
+  sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await sleep(2000); corner = null; await strip('   yotiq'); sh('settings put system user_rotation 0'); await sleep(2000); corner = null; await strip('   tik');
+  console.log(quiet(`dumpsys meminfo ${APP} | grep -E 'GL|EGL|Graphics|TOTAL' `));
+  console.log('---');
+}
+
 (async () => {
   sh('input keyevent 82');
   for (const name of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) sh(`settings put global ${name} 0`);
@@ -153,36 +173,24 @@ const cold = async () => { sh(`am force-stop ${APP}`); start(); corner = null; a
   await connect();
   await js(() => document.querySelector('[data-act="start-empty"]').click());
   await until(() => js(() => document.querySelector('.guide') !== null), 'bosh sahifa');
-  console.log(quiet('dumpsys webviewupdate | grep -i current'));
-  await strip('1.0 yangi ochilgan', true);
-  font(1.3); await sleep(3000); corner = null; await connect();
-  for (const page of ['bosh', 'sotuv', 'menyu']) { await go(page); await strip(`1.3 ishlab turganda ${page}`, page === 'bosh'); }
-  await cold(); await strip('1.3 sovuq ochilish', true);
-  await go('sotuv'); await strip('1.3 sovuq, sotuv');
-  for (const n of ['1.0', '1.15', '1.3', '1.5']) { font(n); await sleep(2000); await cold(); await strip(`${n} sovuq`); }
-  font(1.3); await sleep(2000); await cold();
-  const looks = await strip('1.3 tajribadan oldin');
-  const tries = {
-    'chegara yoq': '#tabs{border-top:0!important}',
-    'belgilar yoq': '#tabs svg{display:none!important}',
-    'yozuv yoq': '#tabs a{font-size:0!important}',
-    'alohida qatlam': '#tabs{will-change:transform!important}',
-    'z-index yoq': '#tabs{z-index:auto!important}',
-    'fon boshqa': '#tabs{background:#ffeecc!important}',
-    'fon shaffof': '#tabs{background:transparent!important}',
-    'fixed emas': '#tabs{position:sticky!important}',
-    'baland': '#tabs a{min-height:90px!important}',
-    'soya': '#tabs{box-shadow:0 -1px 4px rgba(0,0,0,.2)!important}',
+  const seen = {};
+  const count = async (kind, name) => { const ok = await strip(name); seen[kind] = seen[kind] || [0, 0]; seen[kind][ok ? 0 : 1] += 1; if (!ok) await explore(); };
+  let scale = 1.0;
+  const flip = async () => { scale = scale === 1.0 ? 1.3 : 1.0; font(scale); await sleep(1800); corner = null; await connect(); };
+  const before = {
+    'oddiy': async () => {},
+    'tungi': async () => { quiet('cmd uimode night yes'); await go('bosh'); await sleep(700); quiet('cmd uimode night no'); },
+    'klaviatura': async () => { await go('katalog'); await js(() => document.querySelector('.page-head .btn.primary').click()); await sleep(500); const r = await js(() => { const b = document.getElementById('f-name').getBoundingClientRect(); return [(b.x + 40) * devicePixelRatio, (b.y + 10) * devicePixelRatio]; }); const [l, t] = await where(); sh(`input tap ${Math.round(l + r[0])} ${Math.round(t + r[1])}`); await sleep(900); },
+    'yigilgan': async () => { sh('input keyevent 3'); await sleep(900); },
   };
-  for (const [name, css] of Object.entries(tries)) {
-    await js((text) => { let el = document.getElementById('tajriba'); if (!el) { el = document.createElement('style'); el.id = 'tajriba'; document.head.append(el); } el.textContent = text; }, css);
-    await strip(`tajriba ${name}`);
+  for (let i = 0; i < 6; i++) for (const [kind, work] of Object.entries(before)) {
+    await work();
+    await flip();
+    if (kind === 'yigilgan') { start(); await sleep(800); corner = null; await connect(); }
+    await js(() => { for (const dlg of [...UI.dialogs].reverse()) dlg.close(); document.activeElement.blur(); });
+    await count(`qayta qurish, ${kind}`, `${i + 1}. ${kind} ${scale}`);
   }
-  await js(() => { document.getElementById('tajriba').textContent = ''; });
-  await strip('tajribadan keyin');
-  await js(() => { scrollBy(0, 40); }); await strip('surilgandan keyin');
-  sh('input keyevent 3'); await sleep(1500); start(); await strip('yigib qayta ochilganda');
-  console.log(quiet(`dumpsys gfxinfo ${APP} | head -40`));
-  console.log(quiet("logcat -d | grep -iE 'chromium|cr_|WebView|OpenGLRenderer|GLES' | tail -40"));
-  process.exit(looks ? 0 : 0);
+  for (let i = 0; i < 16; i++) { if (i === 8) { font(1.0); await sleep(1500); } await cold(); await count('sovuq ochilish', `${i + 1}. sovuq`); }
+  console.log('JAMI [bor, bo\'sh]:', JSON.stringify(seen));
+  process.exit(0);
 })().catch((err) => { console.error('XATO', err); picture('XATO'); process.exit(1); });
