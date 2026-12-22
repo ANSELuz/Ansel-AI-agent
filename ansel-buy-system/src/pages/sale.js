@@ -26,7 +26,7 @@
 
   function addToCart(id) {
     const item = product(id);
-    const left = Core.stockOf(App.state, id);
+    const left = Core.available(App.state, item);
     if (inCart(id) + 1 > left) {
       toast(left > 0 ? `${item.name}: omborda ${Fmt.qty(left)} ${item.unit} bor, hammasi chekda` : `${item.name} tugagan. Yangi kelgan bo'lsa, avval Tovarlar bo'limida kirim qiling`, true);
       return;
@@ -44,12 +44,12 @@
     const words = Fmt.key(view.q).split(' ').filter(Boolean);
     const code = view.q.trim();
     const sold = Core.popularity(state);
-    const rank = (p) => (Core.stockOf(state, p.id) > 0 ? 1e6 : 0) + (sold.get(p.id) || 0);
+    const rank = (p) => (Core.available(state, p) > 0 ? 1e6 : 0) + (sold.get(p.id) || 0);
     return Core.activeProducts(state)
       .filter((p) => {
         if (view.cat && p.category !== view.cat) return false;
         if (code && p.barcode === code) return true;
-        const text = Fmt.key(`${p.name} ${p.category}`);
+        const text = Fmt.key(`${p.name} ${p.category} ${p.sku}`);
         return words.every((word) => text.includes(word));
       })
       .sort((a, b) => rank(b) - rank(a));
@@ -65,25 +65,33 @@
     }
     return html`
       <div class="tiles">${list.slice(0, TILE_LIMIT).map((p) => {
-        const left = Core.stockOf(state, p.id);
+        const left = Core.available(state, p);
         const count = inCart(p.id);
         return html`
           <button type="button" class="tile ${count ? 'on' : ''} ${left > 0 ? '' : 'out'}" data-act="cart-add" data-id="${p.id}">
             <span class="name">${p.name}</span>
             <span class="price">${money(p.price)}</span>
-            <span class="left ${left <= p.minQty ? 'low' : ''}">${left > 0 ? `${Fmt.qty(left)} ${p.unit} bor` : 'tugagan'}</span>
+            <span class="left ${left <= p.minQty ? 'low' : ''}">${left === Infinity ? 'xizmat' : left > 0 ? `${Fmt.qty(left)} ${p.unit} bor` : 'tugagan'}</span>
             ${count ? html`<b class="count">${Fmt.qty(count)}</b>` : ''}
           </button>`;
       })}</div>
       ${list.length > TILE_LIMIT ? html`<p class="mute">Yana ${list.length - TILE_LIMIT} ta tovar bor. Nomini yozib qidiring.</p>` : ''}`;
   }
 
+  // Chekdagi kod o'qilsa (S125), shu sotuv ochiladi
+  function saleByCode(code) {
+    const no = /^s(\d+)$/i.test(code) ? Number(code.slice(1)) : 0;
+    return no ? [...App.state.sales.values()].find((s) => s.no === no) : null;
+  }
+
   // Qidiruvda Enter: shtrix-kod to'liq mos kelsa o'sha tovar, bo'lmasa ro'yxatdagi birinchisi
   function enterSearch(input) {
     const code = view.q.trim();
     if (!code) return;
+    const sale = saleByCode(code);
+    if (sale) { view.q = ''; input.value = ''; App.refresh('tiles'); openSale(sale.id); return; }
     const exact = Core.activeProducts(App.state).find((p) => p.barcode && p.barcode === code);
-    const found = exact || (/^\d{6,}$/.test(code) ? null : matches().find((p) => Core.stockOf(App.state, p.id) > 0));
+    const found = exact || (/^\d{6,}$/.test(code) ? null : matches().find((p) => Core.available(App.state, p) > 0));
     if (!found) { toast(`Topilmadi: ${code}`, true); input.select(); return; }
     view.q = '';
     input.value = '';
@@ -91,26 +99,8 @@
     App.refresh('tiles');
   }
 
-  // Skaner klaviaturadek yozadi, faqat odamdan ancha tez, oxirida Enter bosadi. Kursor chekdagi
-  // miqdor yoki narxda qolgan bo'lsa, kod o'sha songa qo'shilib ketmasligi kerak: maydon eski holiga
-  // qaytadi. Shunday kod o'qilgan bo'lsa, o'shani qaytaradi.
-  const scan = { code: '', start: 0, last: 0, field: null, before: '' };
-  function scannedIntoField(event) {
-    const now = event.timeStamp;
-    const together = now - scan.last < 100 && !event.repeat; // bosib turilgan tugma skaner emas
-    if (event.key.length === 1) {
-      if (!together || !scan.code) Object.assign(scan, { code: '', start: now, field: event.target, before: event.target.value });
-      scan.code += event.key;
-      scan.last = now;
-    }
-    if (event.key !== 'Enter') return '';
-    const { code } = scan;
-    scan.code = '';
-    if (!together || code.length < 6 || (now - scan.start) / code.length > 50 || !scan.field.dataset.cart) return '';
-    scan.field.value = scan.before;
-    scan.field.dispatchEvent(new Event('input', { bubbles: true }));
-    return code;
-  }
+  // Kursor chekdagi miqdor yoki narxda qolgan bo'lsa ham skaner ishlasin
+  const scannedIntoField = UI.scanner((el) => Boolean(el.dataset.cart));
 
   // ---------- Chek ----------
 
@@ -185,7 +175,7 @@
     if (lines().length === 0) { toast('Avval tovar tanlang', true); return; }
     const bad = lines().find((line) => !line.qty || line.price === null);
     if (bad) { toast(`${product(bad.productId).name}: miqdor va narxni kiriting`, true); return; }
-    const { total } = totals();
+    let { total } = totals();
     if (total < 0) { toast("Chegirma chek summasidan katta bo'lmaydi", true); return; }
 
     const picker = UI.customerPicker(() => App.state, {
@@ -214,6 +204,29 @@
       sync(self);
     };
 
+    // Mijoz chegirmasi bor guruhda bo'lsa, shu yerda taklif qilinadi
+    const offerOf = () => {
+      const group = picker.id && Core.discountOf(App.state, App.state.customers.get(picker.id));
+      return group ? { group, cut: Math.round((totals().subtotal * group.discount) / 100) } : null;
+    };
+    const offer = () => {
+      const deal = offerOf();
+      if (!deal) return '';
+      const on = App.cart.discount === deal.cut;
+      return html`<div class="offer"><span>${deal.group.name}: ${UI.percent(deal.group.discount)} chegirma, <b>−${money(deal.cut)}</b></span><button type="button" class="btn small" data-act="offer">${on ? 'Olib tashlash' : "Qo'llash"}</button></div>`;
+    };
+    const useOffer = (el, dlg) => {
+      const { cut } = offerOf();
+      const method = dlg.el.querySelector('[data-act="pay-with"][aria-pressed="true"]');
+      App.cart.discount = App.cart.discount === cut ? null : cut;
+      App.saveCart();
+      App.render();
+      total = totals().total;
+      dlg.el.querySelector('.pay-total strong').textContent = som(total);
+      dlg.refresh();
+      if (method && method.dataset.id !== 'debt') setPay(dlg, method.dataset.id); else sync(dlg);
+    };
+
     const self = UI.dialog({
       title: "To'lov", size: 'wide',
       body: html`
@@ -223,13 +236,13 @@
         </div>
         <div class="three">${UI.methodOptions.map(([key, label]) => field(label, UI.moneyInput(key, key === 'cash' ? total : null, 'placeholder="0"')))}</div>
         <div class="pay-result" aria-live="polite"></div>
-        <div class="field"><span class="label">Mijoz <small>(qarzga sotilsa, albatta tanlang)</small></span>${picker.view}</div>
+        <div class="field"><span class="label">Mijoz <small>(qarzga sotilsa, albatta tanlang)</small></span>${picker.view}<div data-live="offer"></div></div>
         <div class="due-box" hidden>${UI.dueField('Qarzni qachon qaytaradi', Fmt.addDays(Fmt.dayKey(), 30))}</div>
         ${field('Izoh', UI.textInput('note', '', 'maxlength="300" placeholder="Ixtiyoriy"'))}`,
       foot: html`<button type="submit" class="btn primary big wide">${icon('check')} Sotuvni yakunlash</button>`,
-      live: picker.live,
+      live: { ...picker.live, offer },
       actions: {
-        ...picker.actions, ...UI.dueActions,
+        ...picker.actions, ...UI.dueActions, offer: useOffer,
         'pay-with': (el, dlg) => {
           setPay(dlg, el.dataset.id);
           if (el.dataset.id === 'debt' && !picker.id) dlg.el.querySelector('#customer-search').focus();
@@ -459,9 +472,7 @@
         return;
       }
       if (event.key === 'F4') { event.preventDefault(); openCheckout(); return; }
-      // Skaner har qayerdan ishlasin: kursor maydonda bo'lmasa, yozuv qidiruvga tushadi
-      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
-      if (!typing && event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey) input.focus();
+      if (UI.isLooseKey(event)) input.focus(); // skaner har qayerdan ishlasin
     },
   };
 
@@ -473,7 +484,7 @@
       if (next <= 0) lines().splice(Number(el.dataset.id), 1);
       else {
         const p = product(line.productId);
-        const left = Core.stockOf(App.state, p.id);
+        const left = Core.available(App.state, p);
         if (Number(el.dataset.step) > 0 && inCart(p.id) + 1 > left) { toast(`Omborda ${Fmt.qty(left)} ${p.unit} bor`, true); return; }
         line.qty = next;
       }

@@ -1,4 +1,4 @@
-// Ansel BUY SYSTEM — ma'lumot qayerda turishi.
+// Ansel Buy System — ma'lumot qayerda turishi.
 //
 // Dasturning qolgan qismi faqat shu to'rtta funksiyani biladi:
 //   load()              — hamma yozuvni o'qiydi
@@ -13,6 +13,7 @@ const Store = ((Core) => {
   'use strict';
 
   const DB_NAME = Core.APP_ID;
+  const DB_VERSION = 2; // Core.COLLECTIONS ga jadval qo'shilsa, bittaga oshiriladi
   const REV = 'rev'; // har yozuvda bittaga oshadi: ikki oyna ochiq bo'lsa, biri ikkinchisini bosib ketmaydi
 
   class ConflictError extends Error {
@@ -30,9 +31,11 @@ const Store = ((Core) => {
   });
 
   function open() {
-    const request = indexedDB.open(DB_NAME, 1);
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    // Yangi versiya faqat yetishmayotgan jadvallarni qo'shadi, bor yozuvlarga tegmaydi
     request.onupgradeneeded = () => {
-      for (const name of Core.COLLECTIONS) request.result.createObjectStore(name, { keyPath: 'id' });
+      const db = request.result;
+      for (const name of Core.COLLECTIONS) if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
     };
     return result(request);
   }

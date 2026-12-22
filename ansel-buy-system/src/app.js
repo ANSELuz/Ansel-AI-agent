@@ -1,9 +1,9 @@
-// Ansel BUY SYSTEM — dastur qobig'i: sahifalar orasida yurish, amalni saqlash, zaxira, ishga tushish.
+// Ansel Buy System — dastur qobig'i: menyu, sahifalar orasida yurish, amalni saqlash, zaxira, ishga tushish.
 
-const App = ((Core, Fmt, Store, Demo, UI) => {
+const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
   'use strict';
 
-  const { html, icon, toast } = UI;
+  const { html, raw, icon, toast } = UI;
   const main = document.getElementById('page');
   const CART_KEY = 'ansel-buy-system:chek';
 
@@ -13,36 +13,57 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
     // Fayl boshqa sahifa ichida ko'rsatilmoqda (ko'rib chiqish): u yerda chop etish va fayl saqlash ishlamaydi
     preview: window.self !== window.top,
     cart: { lines: [], discount: null },
-    pages: {}, actions: {}, forms: {}, commit, attempt, go, render, refresh, backup, saveCart, startDemo, startEmpty, restoreFile,
+    pages: {}, actions: {}, changes: {}, forms: {}, commit, attempt, go, render, refresh, backup, saveCart, startDemo, startEmpty, restoreFile,
   };
 
-  const NAV = [
-    ['bosh', 'Bosh sahifa', 'home'],
-    ['sotuv', 'Sotuv', 'cart'],
-    ['tovarlar', 'Tovarlar', 'box'],
-    ['mijozlar', 'Mijozlar', 'users'],
-    ['qarzlar', 'Qarzlar', 'debt'],
-    ['kassa', 'Kassa', 'wallet'],
-    ['hisobot', 'Hisobot', 'chart'],
-    ['sozlamalar', 'Sozlamalar', 'gear'],
+  // Menyu: [sahifa, nomi, belgisi] yoki [guruh nomi, belgisi, ichidagi sahifalar]
+  const MENU = [
+    { page: 'bosh', label: 'Bosh sahifa', icon: 'home' },
+    { page: 'sotuv', label: 'Sotuv', icon: 'cart' },
+    { page: 'tranzaksiyalar', label: 'Tranzaksiyalar', icon: 'receipt' },
+    {
+      label: 'Tovarlar', icon: 'box', items: [
+        ['katalog', 'Katalog'], ['kirim', 'Kirim'], ['inventarizatsiya', 'Inventarizatsiya'],
+        ['narxlar', 'Qayta baholash'], ['chiqim', 'Hisobdan chiqarish'], ['yetkazuvchilar', 'Yetkazib beruvchilar'],
+      ],
+    },
+    { label: 'Mijozlar', icon: 'users', items: [['mijozlar', 'Barcha mijozlar'], ['guruhlar', 'Guruhlar']] },
+    { page: 'qarzlar', label: 'Qarzlar', icon: 'debt' },
+    { label: 'Kassa', icon: 'wallet', items: [['kassa', 'Kirim va chiqim'], ['smenalar', 'Smenalar'], ['toifalar', 'Kirim-chiqim turlari']] },
+    {
+      label: 'Hisobotlar', icon: 'chart', items: [
+        ['hisobot', 'Kunlik hisobot'], ['umumiy', 'Umumiy'], ['tovar-hisoboti', 'Tovarlar'],
+        ['sotuvchi-hisoboti', 'Sotuvchilar'], ['mijoz-hisoboti', 'Mijozlar'], ['moliya', 'Foyda va zarar'],
+      ],
+    },
+    { label: 'Sozlamalar', icon: 'gear', items: [['sozlamalar', "Do'kon va chek"], ['xodimlar', 'Xodimlar'], ['zaxira', 'Zaxira nusxa']] },
   ];
-  const TABS = ['sotuv', 'tovarlar', 'qarzlar', 'kassa']; // telefonda pastki qatorda, qolgani "Menyu"da
+  // Telefonda pastki qator
+  const TABS = [['bosh', 'Bosh', 'home'], ['katalog', 'Katalog', 'box'], ['sotuv', 'Sotuv', 'cart'], ['tranzaksiyalar', 'Tarix', 'receipt'], ['menyu', 'Menyu', 'menu']];
 
   // ---------- Amalni bajarish ----------
 
-  let saving = false;
+  let queue = Promise.resolve(); // amallar navbat bilan yoziladi
+  let saving = 0;
 
   // plan(state) amalning yozuvlarini tayyorlaydi. Avval xotiraga yoziladi, keyin ekranda ko'rinadi:
-  // ekranda ko'ringan narsa har doim saqlangan bo'ladi.
-  async function commit(plan) {
-    if (saving) throw new Core.UserError('Oldingi amal saqlanmoqda, bir zum kuting');
-    saving = true;
+  // ekranda ko'ringan narsa har doim saqlangan bo'ladi. quiet — ekran qayta chizilmaydi (qoralama yozilayotganda).
+  function commit(plan, { quiet = false } = {}) {
+    saving += 1;
+    const work = queue.then(() => save(plan, quiet)).finally(() => { saving -= 1; });
+    queue = work.catch(() => {});
+    return work;
+  }
+
+  async function save(plan, quiet) {
     try {
       const result = plan(app.state);
       await app.store.commit(result.changes);
       Core.apply(app.state, result.changes);
-      render();
-      for (const dlg of UI.dialogs) dlg.refresh();
+      if (!quiet) {
+        render();
+        for (const dlg of UI.dialogs) dlg.refresh();
+      }
       return result;
     } catch (err) {
       if (err instanceof Store.ConflictError) {
@@ -50,8 +71,6 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
         throw new Core.UserError("Dastur boshqa oynada ham ochiq va u yerda yozuv qo'shilgan. Ma'lumot yangilandi, amalni qaytadan bajaring");
       }
       throw err;
-    } finally {
-      saving = false;
     }
   }
 
@@ -68,21 +87,29 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
   // ---------- Sahifalar ----------
 
   let route = { page: 'bosh', param: null };
+  let hash = '';
+  let previous = '';
+  let linked = false; // havola bosildi (brauzerning "orqaga" tugmasi emas)
+  const scrolls = new Map(); // "orqaga" qaytilganda ro'yxat o'sha joyida ochilsin
 
+  // Bitta yozuvning sahifasi: tovar-<id>, hujjat-<id>, mijoz-<id>, yetkazuvchi-<id>
   function parseHash() {
-    const hash = location.hash.slice(1);
-    if (hash.startsWith('mijoz-')) return { page: 'mijoz', param: hash.slice(6) };
-    return { page: app.pages[hash] ? hash : 'bosh', param: null };
+    hash = decodeURIComponent(location.hash.slice(1));
+    const [, name, id] = /^(tovar|hujjat|mijoz|yetkazuvchi)-(.+)$/.exec(hash) || [];
+    if (app.pages[hash]) return { page: hash, param: null };
+    return name ? { page: name, param: id } : { page: 'bosh', param: null };
   }
 
-  function go(hash) {
-    if (location.hash === `#${hash}`) { render(); window.scrollTo(0, 0); } else location.hash = hash;
+  function go(next) {
+    if (hash === next) { render(); window.scrollTo(0, 0); return; }
+    linked = true;
+    location.hash = next;
   }
 
   const page = () => app.pages[route.page];
-  function refresh(name) {
-    const { live } = page();
-    UI.refresh(main, name ? { [name]: live[name] } : live);
+  function refresh(...names) {
+    const { live = {} } = page();
+    UI.refresh(main, names.length ? Object.fromEntries(names.map((name) => [name, live[name]])) : live);
   }
 
   function render() {
@@ -93,27 +120,59 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
     if (shown.live) refresh();
     renderShell();
     window.scrollTo(0, scroll);
-    if (shown.onShow) shown.onShow();
+    if (shown.onShow) shown.onShow(route.param);
   }
 
-  const link = ([name, label, iconName], badge = 0) => {
-    const active = route.page === name || (name === 'mijozlar' && route.page === 'mijoz');
-    return html`<a href="#${name}" ${UI.raw(active ? 'aria-current="page"' : '')}>${icon(iconName, 22)}<span>${label}</span>${badge ? html`<b class="count">${badge}</b>` : ''}</a>`;
-  };
+  // Menyuda qaysi bo'lim belgilanadi: ichki sahifalarda — ularning ro'yxati
+  const section = () => { const { parent } = page(); return typeof parent === 'function' ? parent(route.param) : parent || route.page; };
+
+  // Muddati o'tgan qarzdorlar soni
+  function lateBadge() {
+    const late = Core.debtors(app.state, Fmt.dayKey()).filter((d) => d.overdue > 0).length;
+    return late ? html`<b class="count">${late}</b>` : '';
+  }
 
   function renderShell() {
-    const today = Fmt.dayKey();
-    const late = Core.debtors(app.state, today).filter((d) => d.overdue > 0).length;
-    const badge = (item) => link(item, item[0] === 'qarzlar' ? late : 0);
-    document.getElementById('nav').innerHTML = html`${NAV.map(badge)}`;
-    document.getElementById('tabs').innerHTML = html`
-      ${NAV.filter(([name]) => TABS.includes(name)).map(badge)}
-      <button type="button" data-act="menu" ${UI.raw(TABS.includes(route.page) ? '' : 'aria-current="page"')}>${icon('menu', 22)}<span>Menyu</span></button>`;
+    const here = section();
+    const late = lateBadge();
+    const current = (name) => raw(here === name ? 'aria-current="page"' : '');
+    document.getElementById('nav').innerHTML = html`${MENU.map((item) => {
+      if (item.page) return html`<a href="#${item.page}" ${current(item.page)}>${icon(item.icon, 21)}<span>${item.label}</span>${item.page === 'qarzlar' ? late : ''}</a>`;
+      const open = item.items.some(([name]) => name === here);
+      return html`
+        <a href="#${item.items[0][0]}" class="head" aria-expanded="${String(open)}">${icon(item.icon, 21)}<span>${item.label}</span>${icon('chevron', 16)}</a>
+        ${open ? html`<div class="sub">${item.items.map(([name, label]) => html`<a href="#${name}" ${current(name)}>${label}</a>`)}</div>` : ''}`;
+    })}`;
+    const active = document.querySelector('#nav [aria-current]');
+    if (active) active.scrollIntoView({ block: 'nearest' }); // past ekranda menyu sig'masa, tanlangani ko'rinib tursin
+    const tab = TABS.some(([name]) => name === here) ? here : 'menyu';
+    document.getElementById('tabs').innerHTML = html`${TABS.map(([name, label, iconName]) => html`
+      <a href="#${name}" ${raw(tab === name ? 'aria-current="page"' : '')}>${icon(iconName, 23)}<span>${label}</span>${name === 'menyu' ? late : ''}</a>`)}`;
     document.getElementById('side-foot').innerHTML = html`
-      <p>${Fmt.dateFull(today)}</p>
-      <button type="button" data-act="backup" class="only-local">${icon('save', 18)}<span>Zaxira olish<small>${backupLabel()}</small></span></button>`;
-    document.title = `${page().title} — Ansel BUY SYSTEM`;
+      ${sellerButton()}
+      <button type="button" data-act="backup" class="only-local">${icon('save', 18)}<span>Zaxira olish<small>${app.backupLabel()}</small></span></button>`;
+    document.title = `${page().title} — Ansel Buy System`;
   }
+
+  const initials = app.initials = (name) => name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+  function sellerButton() {
+    if (Core.active(app.state, 'sellers').length === 0) return '';
+    const seller = Core.sellerNow(app.state);
+    return html`<button type="button" data-act="seller-pick">${seller ? html`<b class="face">${initials(seller.name)}</b>` : icon('user', 18)}<span>${seller ? seller.name : 'Kim ishlayapti?'}<small>${seller ? 'hozir ishlayapti' : 'xodimni tanlang'}</small></span></button>`;
+  }
+
+  const menuLink = (iconName, name, label) => html`<a href="#${name}">${icon(iconName, 20)}<span>${label}</span>${name === 'qarzlar' ? lateBadge() : ''}${icon('chevron', 16)}</a>`;
+
+  // Telefondagi "Menyu": hamma bo'limlar
+  app.pages.menyu = {
+    title: 'Menyu',
+    render: () => html`
+      <div class="page-head"><h1>Menyu</h1></div>
+      <div class="menu-side">${sellerButton()}<button type="button" class="only-local" data-act="backup">${icon('save', 18)}<span>Zaxira olish<small>${app.backupLabel()}</small></span></button></div>
+      <section class="card menu">${MENU.filter((item) => item.page).map((item) => menuLink(item.icon, item.page, item.label))}</section>
+      ${MENU.filter((item) => item.items).map((item) => html`
+        <h3>${item.label}</h3><section class="card menu">${item.items.map(([name, label]) => menuLink(item.icon, name, label))}</section>`)}`,
+  };
 
   // Sahifa tepasidagi ogohlantirishlar
   function notices() {
@@ -139,10 +198,10 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
 
   // ---------- Zaxira ----------
 
-  function backupLabel() {
+  app.backupLabel = () => {
     const { lastBackup } = Core.flagsOf(app.state);
     return lastBackup ? `oxirgisi: ${Fmt.dateNear(Fmt.dayKey(lastBackup))}` : 'hali olinmagan';
-  }
+  };
 
   // Necha kundan beri zaxira olinmagan (yozuv bo'lmasa 0)
   app.backupAge = () => {
@@ -153,10 +212,12 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
     return Fmt.daysBetween(Fmt.dayKey(since), Fmt.dayKey());
   };
 
+  const saveBackup = (name, state, now) => UI.saveFile(`Ansel-Buy-System-${name}-${Fmt.dayKey(now)}.json`, new Blob([JSON.stringify(Core.exportData(state, now))], { type: 'application/json' }));
+
   async function backup() {
     const now = Date.now();
     await commit((state) => Core.saveMeta(state, 'flags', { lastBackup: now }));
-    UI.saveFile(`Ansel-BUY-SYSTEM-zaxira-${Fmt.dayKey(now)}.json`, JSON.stringify(Core.exportData(app.state, now)));
+    saveBackup('zaxira', app.state, now);
   }
 
   async function restoreFile(file) {
@@ -170,7 +231,7 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
         ${hasData ? "Hozirgi ma'lumotlar uning o'rniga almashtiriladi. Ehtiyot uchun hozirgi holat avval faylga saqlanadi." : ''}`,
     });
     if (!ok) return false;
-    if (hasData) UI.saveFile(`Ansel-BUY-SYSTEM-tiklashdan-oldin-${Fmt.dayKey()}.json`, JSON.stringify(Core.exportData(state)));
+    if (hasData) saveBackup('tiklashdan-oldin', state, Date.now());
     const flags = (data.meta.find((m) => m.id === 'flags') || {}).value;
     data.meta = [...data.meta.filter((m) => m.id !== 'flags'), { id: 'flags', value: { ...flags, started: true } }];
     await replaceAll(data);
@@ -231,22 +292,28 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
       const ok = await UI.ask({ title: 'Namunani tozalash', text: "Namuna tovar, mijoz va sotuvlar o'chadi. Keyin o'z ma'lumotingizni kiritasiz.", ok: 'Tozalash' });
       if (ok) { await startEmpty(); go('bosh'); }
     }),
-    menu() {
-      UI.dialog({
-        title: 'Menyu', size: 'narrow',
-        body: html`<nav class="menu">${NAV.map((item) => link(item))}</nav>
-          <button type="button" class="btn only-local" data-act="backup">${icon('save', 18)} Zaxira olish (${backupLabel()})</button>`,
-      });
-    },
     'view-set': (el) => {
       const { key, value } = el.dataset;
-      page().view[key] = key === 'limit' ? Number(value) : value;
+      const { view } = page();
+      view[key] = key === 'limit' ? Number(value) : value;
       render();
+    },
+    // Jadval ustuni bo'yicha tartiblash: birinchi bosishda kattasi tepada, ikkinchisida aksincha
+    sort: (el) => {
+      const { view } = page();
+      const by = Number(el.dataset.id);
+      Object.assign(view, view.sortBy === by ? { sortUp: !view.sortUp } : { sortBy: by, sortUp: false });
+      render();
+    },
+    excel: () => {
+      const [name, cols, rows] = page().excel(route.param);
+      UI.saveFile(`${name} ${Fmt.dayKey()}.xlsx`, Xlsx.build({ name, ...UI.sheet(cols, rows) }));
+      toast(`${rows.length} ta qator Excel fayliga saqlandi`);
     },
     copy: (el) => UI.copyText(el.dataset.text),
   });
 
-  const changes = {
+  Object.assign(app.changes, {
     'range-date': (el) => {
       if (!Fmt.isDay(el.value)) return;
       const { view } = page();
@@ -260,7 +327,7 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
       el.value = '';
       if (file && await restoreFile(file)) { document.body.classList.remove('welcome'); go('bosh'); }
     }),
-  };
+  });
 
   // ---------- Hodisalar ----------
 
@@ -270,7 +337,8 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
       event.preventDefault();
       if (document.body.classList.contains('welcome')) return;
       for (const dlg of [...UI.dialogs].reverse()) dlg.close();
-      go(anchor.getAttribute('href').slice(1));
+      const next = anchor.getAttribute('href').slice(1);
+      if (anchor.classList.contains('back') && previous === next) window.history.back(); else go(next);
       return;
     }
     const el = event.target.closest('[data-act]');
@@ -282,8 +350,8 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
   });
 
   document.addEventListener('change', (event) => {
-    const change = changes[event.target.dataset.actChange];
-    if (change) change(event.target);
+    const change = app.changes[event.target.dataset.actChange];
+    if (change) change(event.target, UI.dialogs.find((d) => d.el === event.target.closest('dialog')));
   });
 
   // Sahifadagi (oynadan tashqari) maydonlar: data-bind — ko'rinish filtri
@@ -308,22 +376,26 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
     if (page().onKey) page().onKey(event);
   });
 
+  window.history.scrollRestoration = 'manual';
   window.addEventListener('hashchange', () => {
     if (document.body.classList.contains('welcome')) return;
+    if (page().onLeave) page().onLeave(route.param);
+    scrolls.set(hash, window.scrollY);
+    previous = hash;
     route = parseHash();
     render();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, linked ? 0 : scrolls.get(hash) || 0);
+    linked = false;
   });
+  window.addEventListener('pagehide', () => { if (app.store && page().onLeave) page().onLeave(route.param); });
 
   // Boshqa oynada yozuv qo'shilgan bo'lsa yoki yangi kun boshlangan bo'lsa, ekran yangilanadi.
   let shownDay = Fmt.dayKey();
   async function wake() {
     if (document.hidden || saving || !app.store || document.body.classList.contains('welcome')) return;
     if (await app.store.changedElsewhere().catch(() => false)) {
-      if (saving) return;
-      saving = true; // yangilanib bo'lguncha yozuv qo'shilmasin
-      await attempt(reload);
-      saving = false;
+      // Navbatga turadi: yangilanib bo'lguncha yozuv qo'shilmaydi
+      queue = queue.then(async () => { if (await app.store.changedElsewhere()) await reload(); }).catch((err) => toast(UI.errorText(err), true));
     } else if (Fmt.dayKey() !== shownDay && !UI.topDialog()) render();
     shownDay = Fmt.dayKey();
   }
@@ -360,4 +432,4 @@ const App = ((Core, Fmt, Store, Demo, UI) => {
   };
 
   return app;
-})(Core, Fmt, Store, Demo, UI);
+})(Core, Fmt, Store, Demo, UI, Xlsx);

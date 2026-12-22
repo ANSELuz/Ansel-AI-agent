@@ -3,32 +3,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Core = require('../src/core.js');
+const Goods = require('../src/goods.js');
+const Stats = require('../src/stats.js');
 const Fmt = require('../src/format.js');
-
-// Test uchun kichik do'kon: amalni bajaradi va darhol holatga qo'llaydi.
-function shop(start = new Date(2026, 11, 22, 9, 0).getTime()) {
-  const state = Core.createState();
-  let now = start;
-  const run = (op, input) => {
-    now += 1000;
-    const result = Core[op](state, input, Core.context(now));
-    Core.apply(state, result.changes);
-    return result;
-  };
-  const nextDay = () => { now += 86400000; };
-  return { state, run, nextDay, today: () => Fmt.dayKey(now) };
-}
-
-function furnished() {
-  const s = shop();
-  s.chair = s.run('saveProduct', { name: 'Stul', cost: 300000, price: 450000, qty: 10, minQty: 2 }).product;
-  s.table = s.run('saveProduct', { name: 'Stol', cost: 1000000, price: 1500000, qty: 3 }).product;
-  s.cloth = s.run('saveProduct', { name: 'Mato', unit: 'metr', cost: 40000, price: 65000, qty: 20 }).product;
-  s.aziz = s.run('saveCustomer', { name: 'Aziz', phone: '+998 90 555 01 01' }).customer;
-  return s;
-}
-
-const fails = (fn, pattern) => assert.throws(fn, (err) => err instanceof Core.UserError && pattern.test(err.message));
+const { shop, furnished, fails } = require('./shop.js');
 
 // ---------- Sotuv ----------
 
@@ -182,54 +160,27 @@ test("qaytarishda kassada pul yetmasa ruxsat berilmaydi", () => {
 
 // ---------- Ombor ----------
 
-test("tovar kirimi: o'rtacha tan narx, kassadan to'lov, bekor qilish", () => {
+test("bitta tovarni sanash va noto'g'ri yozilgan boshlang'ich qoldiqni bekor qilish", () => {
   const s = furnished();
-  fails(() => s.run('stockIn', { productId: s.chair.id, qty: 10, cost: 400000, method: 'cash' }), /pul yetmaydi/);
-  s.run('addCash', { category: 'opening', method: 'cash', amount: 5000000 });
-  const { move } = s.run('stockIn', { productId: s.chair.id, qty: 10, cost: 400000, price: 520000, method: 'cash', supplier: 'Mebel Zavod' });
-  const chair = () => s.state.products.get(s.chair.id);
-  assert.equal(chair().cost, 350000);
-  assert.equal(chair().price, 520000);
-  assert.equal(s.state.kassa.cash, 1000000);
-  assert.equal(Core.stockOf(s.state, s.chair.id), 20);
-
-  s.run('cancelStockMove', move.id);
-  assert.equal(chair().cost, 300000);
-  assert.equal(s.state.kassa.cash, 5000000);
-  assert.equal(Core.stockOf(s.state, s.chair.id), 10);
-  fails(() => s.run('cancelStockMove', move.id), /allaqachon/);
-});
-
-test("noma'lum (0) kelish narxi o'rtachani buzmaydi", () => {
-  const s = shop();
-  const { product } = s.run('saveProduct', { name: 'Kreslo', cost: 0, price: 900000, qty: 5 });
-  s.run('stockIn', { productId: product.id, qty: 5, cost: 600000 });
-  assert.equal(s.state.products.get(product.id).cost, 600000);
-  s.run('stockIn', { productId: product.id, qty: 5, cost: 0 });
-  assert.equal(s.state.products.get(product.id).cost, 600000);
-});
-
-test("chiqim, sanash va sotilgan kirimni bekor qilmaslik", () => {
-  const s = furnished();
-  s.run('stockOut', { productId: s.chair.id, qty: 1, reason: 'Yaroqsiz, singan' });
-  assert.equal(Core.stockOf(s.state, s.chair.id), 9);
-  fails(() => s.run('stockOut', { productId: s.chair.id, qty: 10, reason: 'Boshqa' }), /9 dona bor/);
   s.run('stockCount', { productId: s.chair.id, qty: 7 });
   assert.equal(Core.stockOf(s.state, s.chair.id), 7);
   fails(() => s.run('stockCount', { productId: s.chair.id, qty: 7 }), /farq yo'q/);
   assert.equal(Core.report(s.state, s.today()).losses, 3 * 300000);
 
-  s.run('sell', { items: [{ productId: s.chair.id, qty: 5, price: 450000 }], pay: { cash: 2250000 } });
   const opening = s.state.stockMoves.find((m) => m.productId === s.chair.id && m.type === 'opening');
-  fails(() => s.run('cancelStockMove', opening.id), /sotilgan/);
+  fails(() => s.run('cancelStockMove', opening.id), /sotilgan/); // 10 ta kelgan, 7 ta qolgan
+  s.run('cancelStockMove', s.state.stockMoves.find((m) => m.type === 'count').id);
+  s.run('cancelStockMove', opening.id);
+  assert.equal(Core.stockOf(s.state, s.chair.id), 0);
+  fails(() => s.run('cancelStockMove', opening.id), /allaqachon/);
 });
 
-test('tovar nomi va shtrix-kodi takrorlanmaydi; qoldiq bor tovar o\'chmaydi', () => {
+test('tovar nomi va shtrix-kodi takrorlanmaydi; qoldig\'i bor tovar nofaol bo\'lmaydi', () => {
   const s = furnished();
   fails(() => s.run('saveProduct', { name: ' stul ', cost: 1, price: 2 }), /nomli tovar bor/);
   s.run('saveProduct', { ...s.chair, barcode: '478 001' });
   fails(() => s.run('saveProduct', { name: 'Yangi', cost: 1, price: 2, barcode: '478001' }), /shtrix-kod/);
-  fails(() => s.run('archiveProduct', s.chair.id), /10 dona bor/);
+  fails(() => s.run('archiveProduct', s.chair.id), /10 dona Stul bor/);
   fails(() => s.run('saveProduct', { name: 'Narxsiz', cost: 1, price: null }), /Sotuv narxini kiriting/);
 });
 
@@ -346,7 +297,7 @@ test('zaxira: saqlab, qayta tiklasa hammasi bir xil', () => {
   assert.deepEqual(back.kassa, s.state.kassa);
   assert.deepEqual([...back.qty], [...s.state.qty]);
   assert.deepEqual([...back.debt], [...s.state.debt]);
-  assert.equal(back.lastSaleNo, 1);
+  assert.deepEqual(back.lastNo, s.state.lastNo);
   assert.equal(JSON.stringify(Core.exportData(back).data), JSON.stringify(Core.exportData(s.state).data));
 });
 
@@ -386,7 +337,7 @@ test('sana va sonlarni yozish-o\'qish', () => {
 
 test("3000 ta tasodifiy amaldan keyin ham kassa, qarz va ombor bir-biriga mos", () => {
   let seed = 7;
-  const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
   const pick = (list) => list[rnd(list.length)];
   const s = shop(new Date(2026, 9, 1, 9, 0).getTime());
   const { state } = s;
@@ -398,6 +349,7 @@ test("3000 ta tasodifiy amaldan keyin ham kassa, qarz va ombor bir-biriga mos", 
   const products = () => [...state.products.values()];
   const customers = () => [...state.customers.values()];
   const amount = (p) => (p.unit === 'metr' ? (rnd(40) + 1) / 8 : rnd(4) + 1);
+  const someProducts = () => products().filter(() => rnd(3) === 0);
 
   const actions = [
     () => {
@@ -415,8 +367,20 @@ test("3000 ta tasodifiy amaldan keyin ham kassa, qarz va ombor bir-biriga mos", 
       const sale = pick([...state.sales.values()]);
       return ['returnSale', { saleId: sale.id, method: 'cash', picks: sale.items.map((item, index) => ({ index, qty: rnd(2) ? Math.min(item.qty, 1) : 0 })) }];
     },
-    () => { const p = pick(products()); return ['stockIn', { productId: p.id, qty: amount(p) * 3, cost: p.cost + rnd(2000), method: pick([null, 'cash', 'card']) }]; },
-    () => { const p = pick(products()); return ['stockOut', { productId: p.id, qty: 1, reason: 'Boshqa' }]; },
+    () => {
+      const lines = someProducts().map((p) => ({ productId: p.id, qty: amount(p) * 3, cost: p.cost + rnd(2000), price: p.price + rnd(3) * 100 }));
+      const total = Core.sum(lines, (l) => Core.lineSum(l.qty, l.cost));
+      return ['receive', { lines, supplier: pick(['', 'Mebel sexi', 'Import savdo']), pay: { cash: rnd(3) ? 0 : rnd(total + 1), card: rnd(3) ? 0 : total } }];
+    },
+    () => ['writeOff', { lines: someProducts().map((p) => ({ productId: p.id, qty: 1 })), reason: pick(Goods.OUT_REASONS), supplier: 'Mebel sexi' }],
+    () => {
+      const lines = someProducts().map((p) => ({ productId: p.id, expected: Core.stockOf(state, p.id) + rnd(2), counted: rnd(40) }));
+      return ['finishCount', { lines, rest: rnd(9) ? 'keep' : 'zero' }];
+    },
+    () => ['reprice', { lines: someProducts().map((p) => ({ productId: p.id, price: p.price + rnd(500) })) }],
+    () => ['cancelDoc', pick([...state.docs.values()]).id],
+    () => ['paySupplier', { supplierId: pick(Goods.activeSuppliers(state)).id, method: pick(Core.METHODS), amount: rnd(200000) + 1 }],
+    () => ['cancelSupplierMove', pick(state.supplierMoves).id],
     () => { const p = pick(products()); return ['stockCount', { productId: p.id, qty: rnd(40) }]; },
     () => ['addCash', { category: pick(['rent', 'salary', 'otherIn', 'owner', 'otherOut']), method: pick(Core.METHODS), amount: rnd(300000) + 1 }],
     () => ['moveCash', { from: pick(Core.METHODS), to: pick(Core.METHODS), amount: rnd(200000) + 1 }],
@@ -448,6 +412,7 @@ test("3000 ta tasodifiy amaldan keyin ham kassa, qarz va ombor bir-biriga mos", 
   const again = Core.createState(JSON.parse(JSON.stringify(Core.exportData(state).data)));
   assert.deepEqual(again.kassa, state.kassa);
   assert.deepEqual([...again.debt].sort(), [...state.debt].sort());
+  assert.deepEqual([...again.supplierDebt].sort(), [...state.supplierDebt].sort());
   assert.doesNotThrow(() => Core.importData(JSON.stringify(Core.exportData(state))));
 
   // Kunlik hisobotlar zanjiri: kechagi oxiri = bugungi boshi, yig'indisi = davr hisoboti
@@ -460,6 +425,34 @@ test("3000 ta tasodifiy amaldan keyin ham kassa, qarz va ombor bir-biriga mos", 
   assert.equal(Core.sum(all.products, (p) => p.profit), all.profit);
   assert.equal(Core.sum(all.days, (d) => d.total), all.net);
   assert.equal(all.paid.cash + all.paid.card + all.paid.transfer + all.credit, all.total);
+  assert.equal(all.supplierDebtEnd, Goods.totalSupplierDebt(state));
+
+  // Tahlil hisobotlari ham shu raqamlarga so'mma-so'm teng
+  const [first, last] = ['2026-10-01', to];
+  const total = Stats.overview(state, first, last);
+  assert.deepEqual([total.count, total.net, total.profit, total.discount], [all.count, all.net, all.profit, all.discount]);
+  for (const rows of [Stats.productRows(state, first, last), Stats.sellerRows(state, first, last), Stats.series(state, first, last).rows.map((r) => r.now)]) {
+    assert.equal(Core.sum(rows, (r) => r.net), all.net);
+    assert.equal(Core.sum(rows, (r) => r.profit), all.profit);
+  }
+  const buyers = Stats.customerRows(state, first, last);
+  assert.equal(buyers.fresh.net + buyers.regular.net + buyers.unknown.net, all.net);
+  assert.deepEqual(Stats.stockFlow(state, first, last).map((r) => [r.product.id, r.end]).sort(), [...state.qty].filter(([, n]) => n).sort());
+  for (const r of Stats.stockFlow(state, '2026-10-20', last)) {
+    assert.equal(Core.round3(r.start + r.in + r.sold + r.back + r.out + r.count), r.end);
+  }
+  const flow = Stats.cashFlow(state, first, last);
+  assert.equal(flow.inTotal - flow.outTotal, Core.kassaTotal(state));
+  const months = Stats.months(state, 12, last);
+  assert.equal(Core.sum(months, (m) => m.netProfit), all.netProfit);
+  const shifts = Stats.shifts(state);
+  assert.equal(shifts.length, state.closings.length + 1);
+  assert.equal(Core.sum(shifts, (r) => r.net), all.net);
+  for (const r of shifts) assert.equal(r.opening + r.in.cash - r.out.cash, r.closing ? r.closing.expected : state.kassa.cash);
+  for (const id of state.suppliers.keys()) {
+    const rows = Goods.supplierLedger(state, id);
+    if (rows.length) assert.equal(rows.at(-1).balance, Goods.supplierDebtOf(state, id));
+  }
   let previous = 0;
   let net = 0;
   for (let day = '2026-10-01'; day <= to; day = Fmt.addDays(day, 1)) {

@@ -1,4 +1,4 @@
-// Hisobot: kun (yoki davr) savdosi, umumiy kassa, foyda; kun oxirida kunni yopish.
+// Kunlik hisobot: kun (yoki davr) savdosi, umumiy kassa, foyda; kun oxirida kunni yopish.
 
 (() => {
   'use strict';
@@ -8,20 +8,10 @@
   const view = { range: 'today' };
 
   // Bo'lak ranglari to'lov turiga bog'langan, summaga qarab almashmaydi (style.css: --pay-…)
-  const payParts = (r) => [...Core.METHODS.map((m) => [m, Core.METHOD_LABELS[m], r.paid[m]]), ['debt', 'Qarzga', r.credit]];
-
-  function paySplit(r) {
-    const parts = payParts(r);
-    const share = (n) => (r.total ? Math.round((n / r.total) * 100) : 0);
-    return html`
-      <div class="split" aria-hidden="true">${parts.filter(([, , n]) => n > 0).map(([key, , n]) => html`<i class="pay-${key}" style="flex-grow:${n}"></i>`)}</div>
-      <dl class="sums">${parts.map(([key, label, n]) => html`
-        <div class="${n ? '' : 'zero'}"><dt><i class="dot pay-${key}"></i>${label}</dt><dd>${money(n)}${n ? html` <small>${share(n)}%</small>` : ''}</dd></div>`)}
-        <div class="strong"><dt>Jami savdo</dt><dd>${som(r.total)}</dd></div>
-        ${r.returned ? html`<div class="bad"><dt>Qaytgan tovar</dt><dd>−${money(r.returned)}</dd></div><div class="strong"><dt>Sof savdo</dt><dd>${som(r.net)}</dd></div>` : ''}
-        ${r.discount ? html`<div class="mute"><dt>Berilgan chegirma (jamidan ayrilgan)</dt><dd>${money(r.discount)}</dd></div>` : ''}
-      </dl>`;
-  }
+  App.paySplit = (r) => UI.split([...Core.METHODS.map((m) => [`pay-${m}`, Core.METHOD_LABELS[m], r.paid[m]]), ['pay-debt', 'Qarzga', r.credit]], r.total, html`
+    <div class="strong"><dt>Jami savdo</dt><dd>${som(r.total)}</dd></div>
+    ${r.returned ? html`<div class="bad"><dt>Qaytgan tovar</dt><dd>−${money(r.returned)}</dd></div><div class="strong"><dt>Sof savdo</dt><dd>${som(r.net)}</dd></div>` : ''}
+    ${r.discount ? html`<div class="mute"><dt>Berilgan chegirma (jamidan ayrilgan)</dt><dd>${money(r.discount)}</dd></div>` : ''}`);
 
   function kassaTable(r) {
     const single = r.from === r.to;
@@ -52,6 +42,7 @@
       <div><dt>Qarzga berildi</dt><dd>${money(r.credit)}</dd></div>
       <div><dt>Qarz qaytdi</dt><dd>${money(r.debtPaid)}</dd></div>
       <div class="strong debt"><dt>Mijozlar qarzi jami</dt><dd>${som(r.debtEnd)}</dd></div>
+      ${r.supplierDebtEnd > 0 ? html`<div><dt>Yetkazib beruvchilarga qarzimiz</dt><dd>${som(r.supplierDebtEnd)}</dd></div>` : ''}
     </dl>`;
 
   // ---------- Davr grafigi ----------
@@ -66,34 +57,12 @@
     const months = new Map();
     for (const d of days) {
       const key = d.day.slice(0, 7);
-      const row = months.get(key) || { count: 0, total: 0, debt: 0, profit: 0, diff: null, name: `${Fmt.monthName(key)} ${key.slice(0, 4)}`, tick: Fmt.monthName(key).replace(/^(\w{3})\w{2,}$/, '$1') };
+      const row = months.get(key) || { count: 0, total: 0, debt: 0, profit: 0, diff: null, name: `${Fmt.monthName(key)} ${key.slice(0, 4)}`, tick: Fmt.monthShort(key) };
       for (const name of ['count', 'total', 'debt', 'profit']) row[name] += d[name];
       if (d.diff !== null) row.diff = (row.diff || 0) + d.diff;
       months.set(key, row);
     }
     return [...months.values()];
-  }
-
-  function niceTop(value) {
-    const step = 10 ** Math.floor(Math.log10(Math.max(value, 1)));
-    return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map((n) => n * step).find((n) => n >= value);
-  }
-
-  function chart(rows) {
-    const top = niceTop(Math.max(1, ...rows.map((d) => d.total)));
-    const every = rows.length <= 14 ? 1 : rows.length <= 31 ? 5 : 10;
-    return html`
-      <figure class="chart">
-        <div class="plot">
-          ${[1, 0.5, 0].map((n) => html`<span class="grid" style="bottom:${n * 100}%"><em>${n ? Fmt.short(top * n) : '0'}</em></span>`)}
-          <ol>${rows.map((d) => html`
-            <li><button type="button" ${d.day ? UI.raw('data-act="report-day"') : ''} data-id="${d.day || ''}" aria-label="${d.name}: ${som(d.total)}">
-              <i style="height:${d.total > 0 ? Math.max(1, (d.total / top) * 100) : 0}%"></i>
-              <span class="tip"><b>${som(d.total)}</b>${d.name}, ${d.count} ta sotuv</span></button></li>`)}
-          </ol>
-        </div>
-        <div class="ticks" aria-hidden="true">${rows.map((d, i) => html`<span>${i % every === 0 ? d.tick : ''}</span>`)}</div>
-      </figure>`;
   }
 
   const dayTable = (rows) => html`
@@ -118,16 +87,16 @@
     const now = r.to === Fmt.dayKey();
     const { state } = App;
     const credits = r.sales.filter((s) => s.debt > 0);
-    const spent = single ? state.cashMoves.filter((m) => m.day === r.from && Core.CATEGORIES[m.category].group === 'expense') : [];
+    const spent = single ? state.cashMoves.filter((m) => m.day === r.from && Core.cashType(state, m.category).group === 'expense') : [];
     const rows = single ? [] : chartRows(r);
     return html`
       <div class="leads">
         <div class="lead sale"><span>${single ? 'Kunlik savdo' : 'Shu davrdagi savdo'}</span><strong>${money(r.net)} <small>so'm</small></strong><p>${r.count} ta sotuv</p></div>
         <div class="lead cash"><span>Umumiy kassa, ${now ? 'hozir' : single ? 'kun oxirida' : 'davr oxirida'}</span><strong>${money(r.kassa.closing.total)} <small>so'm</small></strong><p>${UI.byMethod(r.kassa.closing)}</p></div>
       </div>
-      ${single ? '' : html`<section class="card"><h2>${rows[0].day ? 'Kunlar' : 'Oylar'} bo'yicha savdo</h2>${chart(rows)}</section>`}
+      ${single ? '' : html`<section class="card"><h2>${rows[0].day ? 'Kunlar' : 'Oylar'} bo'yicha savdo</h2>${UI.chart(rows.map((d) => ({ name: d.name, tick: d.tick, value: d.total, note: `${d.count} ta sotuv`, day: d.day })))}</section>`}
       <div class="columns">
-        <section class="card"><h2>Savdo qanday to'landi</h2>${paySplit(r)}</section>
+        <section class="card"><h2>Savdo qanday to'landi</h2>${App.paySplit(r)}</section>
         <div class="stack">
           <section class="card"><h2>Foyda</h2>${profitList(r)}</section>
           <section class="card"><h2>Qarz</h2>${debtSummary(r)}</section>
@@ -163,6 +132,15 @@
           </table>
         </section>` : ''}
       ${spent.length ? html`<section class="card"><h2>Xarajatlar</h2>${App.cashTable(spent, false, false)}</section>` : ''}
+      ${r.received.docs.length ? html`
+        <section class="card"><h2>Kelgan tovarlar</h2>
+          ${UI.table([
+            { label: 'Hujjat', role: 'main', view: (d) => html`<a class="link" href="#hujjat-${d.id}">${Goods.titleOf(d)}</a>` },
+            { label: 'Yetkazib beruvchi', view: (d) => (d.supplierId ? state.suppliers.get(d.supplierId).name : UI.nil) },
+            { label: "To'landi", as: 'money', get: (d) => d.paid },
+            { label: 'Summa', as: 'money', role: 'sum', view: (d) => html`<b>${money(d.total)}</b>` },
+          ], r.received.docs)}
+        </section>` : ''}
       ${single && r.sales.length ? html`<section class="card"><h2>Hamma sotuvlar</h2>${App.salesTable(r.sales)}</section>` : ''}
       ${single ? '' : html`<section class="card"><h2>${rows[0].day ? 'Har bir kun' : 'Har bir oy'}</h2>${dayTable(rows)}</section>`}`;
   }
@@ -196,7 +174,7 @@
       out.className = `pay-result ${counted === null ? '' : diff < 0 ? 'bad' : 'ok'}`;
       out.innerHTML = counted === null ? html`<span>Sanab chiqilgan pulni yozing</span>`
         : html`<span>${diff === 0 ? "To'g'ri chiqdi" : diff < 0 ? 'Kam chiqdi' : 'Ortiqcha chiqdi'}</span><strong>${diff ? som(Math.abs(diff)) : ''}</strong>`;
-      self.el.querySelector('.stay').textContent = `Ertaga kassada ${som(Math.max(0, (counted || 0) - (taken || 0)))} bilan boshlanadi.`;
+      self.el.querySelector('.stay').textContent = counted === null ? '' : `Ertaga kassada ${som(Math.max(0, (counted || 0) - (taken || 0)))} bilan boshlanadi.`;
     };
     const self = UI.dialog({
       title: 'Kunni yopish',
@@ -242,7 +220,7 @@
   const chosen = (el) => (el.dataset.id ? [el.dataset.id, el.dataset.id] : UI.rangeOf(view));
 
   App.pages.hisobot = {
-    title: 'Hisobot',
+    title: 'Kunlik hisobot',
     view,
     render() {
       const [from, to] = UI.rangeOf(view);
@@ -254,7 +232,7 @@
             <button type="button" class="btn only-local" data-act="report-print">${icon('print')} Chop etish</button>
           </div>
         </div>
-        <div class="toolbar">${UI.rangeBar(view)}</div>
+        <div class="toolbar">${UI.rangeBar(view, UI.LONG_RANGES)}</div>
         ${from === to ? closeStrip(from) : ''}
         ${sheet(Core.report(App.state, from, to))}`;
     },

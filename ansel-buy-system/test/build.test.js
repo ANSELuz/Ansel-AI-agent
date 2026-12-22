@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { build, OUT } = require('../build.js');
 
-test('Ansel-BUY-SYSTEM.html yangi', () => {
+test('Ansel-Buy-System.html yangi', () => {
   assert.ok(fs.readFileSync(OUT, 'utf8') === build(), 'node build.js ni ishga tushiring');
 });
 

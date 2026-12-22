@@ -1,4 +1,4 @@
-// Ansel BUY SYSTEM — sana, pul va miqdorni o'qish hamda yozish.
+// Ansel Buy System — sana, pul va miqdorni o'qish hamda yozish.
 // Brauzerda ham, Node testlarida ham ishlaydi.
 
 const Fmt = (() => {
@@ -88,7 +88,7 @@ const Fmt = (() => {
   // "22-dekabr 2026, seshanba"
   function dateFull(day) {
     const [y, m, d] = parts(day);
-    return `${d}-${MONTHS[m - 1]} ${y}, ${WEEKDAYS[new Date(y, m - 1, d, 12).getDay()]}`;
+    return `${d}-${MONTHS[m - 1]} ${y}, ${weekday(day)}`;
   }
 
   // "bugun", "kecha" yoki sana
@@ -99,6 +99,8 @@ const Fmt = (() => {
   }
 
   const monthName = (month) => MONTHS[Number(month.split('-')[1]) - 1];
+  const monthShort = (month) => monthName(month).replace(/^(\w{3})\w{2,}$/, '$1'); // "yan", "iyun", "iyul"
+  const weekday = (day) => { const [y, m, d] = parts(day); return WEEKDAYS[new Date(y, m - 1, d, 12).getDay()]; };
 
   // ---------- Qidiruv ----------
 
@@ -113,7 +115,7 @@ const Fmt = (() => {
 
   return {
     NBSP, money, som, short, qty, parseMoney, parseQty,
-    dayKey, addDays, daysBetween, isDay, time, dateShort, dateLong, dateFull, dateNear, monthName,
+    dayKey, addDays, daysBetween, isDay, time, dateShort, dateLong, dateFull, dateNear, monthName, monthShort, weekday,
     key, phoneDigits,
   };
 })();

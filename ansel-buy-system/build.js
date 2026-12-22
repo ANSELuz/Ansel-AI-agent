@@ -1,4 +1,4 @@
-// src/ dagi fayllarni bitta HTML faylga yig'adi: Ansel-BUY-SYSTEM.html
+// src/ dagi fayllarni bitta HTML faylga yig'adi: Ansel-Buy-System.html
 // Shu fayl dasturning o'zi: internet, server va o'rnatish kerak emas.
 //
 //   node build.js
@@ -7,14 +7,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SRC = path.join(__dirname, 'src');
-const OUT = path.join(__dirname, 'Ansel-BUY-SYSTEM.html');
+const OUT = path.join(__dirname, 'Ansel-Buy-System.html');
+const TYPES = { '.png': 'image/png', '.woff2': 'font/woff2' };
 
 function build() {
   const text = (file) => fs.readFileSync(path.join(SRC, file), 'utf8');
-  const image = (file) => `data:image/png;base64,${fs.readFileSync(path.join(SRC, file)).toString('base64')}`;
+  const inline = (file) => `data:${TYPES[path.extname(file)]};base64,${fs.readFileSync(path.join(SRC, file)).toString('base64')}`;
+  const css = (file) => text(file).replace(/url\("([\w/-]+\.woff2)"\)/g, (_, font) => `url("${inline(font)}")`);
   return text('index.html')
-    .replace(/(src|href)="([\w-]+\.png)"/g, (_, attr, file) => `${attr}="${image(file)}"`)
-    .replace(/<link rel="stylesheet" href="(.+?)">/g, (_, file) => `<style>\n${text(file)}</style>`)
+    .replace(/(src|href)="([\w-]+\.png)"/g, (_, attr, file) => `${attr}="${inline(file)}"`)
+    .replace(/<link rel="stylesheet" href="(.+?)">/g, (_, file) => `<style>\n${css(file)}</style>`)
     .replace(/<script src="(.+?)"><\/script>/g, (_, file) => `<script>\n${text(file).replace(/<\/(script)/gi, '<\\/$1')}</script>`);
 }
 

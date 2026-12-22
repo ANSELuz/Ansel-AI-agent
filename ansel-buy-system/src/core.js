@@ -1,4 +1,5 @@
-// Ansel BUY SYSTEM — hisob-kitob mantiqi: sotuv, ombor, kassa, qarz, hisobot.
+// Ansel Buy System — hisob-kitob mantiqi: tovar, mijoz, sotuv, qarz, kassa, kunlik hisobot, zaxira.
+// Tovar hujjatlari va yetkazib beruvchilar goods.js da, tahlil hisobotlari stats.js da.
 //
 // Bu yerda ekran ham, xotira ham yo'q. Har bir amal holatni o'zgartirmaydi, faqat
 // "qanday yozuvlar qo'shilishi kerak" ro'yxatini (changes) qaytaradi. Chaqiruvchi uni avval
@@ -12,8 +13,12 @@ const Core = ((Fmt) => {
   'use strict';
 
   const APP_ID = 'ansel-buy-system';
-  const DATA_VERSION = 1;
-  const COLLECTIONS = ['products', 'customers', 'sales', 'returns', 'stockMoves', 'cashMoves', 'debtMoves', 'closings', 'meta'];
+  const DATA_VERSION = 2;
+  // Ma'lumotnomalar va hujjatlar: yozuv id bo'yicha almashtiriladi
+  const RECORDS = ['products', 'photos', 'suppliers', 'docs', 'customers', 'groups', 'notes', 'sellers', 'cashTypes', 'sales', 'returns', 'meta'];
+  // Harakatlar: faqat qo'shiladi
+  const MOVES = ['stockMoves', 'cashMoves', 'debtMoves', 'supplierMoves', 'closings'];
+  const COLLECTIONS = [...RECORDS, ...MOVES];
 
   const METHODS = ['cash', 'card', 'transfer'];
   const METHOD_LABELS = { cash: 'Naqd', card: 'Karta', transfer: "O'tkazma" };
@@ -21,9 +26,8 @@ const Core = ((Fmt) => {
   const UNITS = ['dona', 'komplekt', 'juft', 'quti', 'metr', 'm²', 'kg', 'litr'];
   const WHOLE_UNITS = new Set(['dona', 'komplekt', 'juft', 'quti']);
 
-  const OUT_REASONS = ['Yaroqsiz, singan', "Yo'qolgan", "Do'kon ehtiyojiga ishlatildi", 'Boshqa'];
-
   // Kassa harakati turlari. group — hisobotda qaysi qatorga tushishi, manual — qo'lda kiritiladi.
+  // Foydalanuvchi o'zi qo'shgan turlar cashTypes da turadi (cashType funksiyasiga qarang).
   const CATEGORIES = {
     sale: { kind: 'in', group: 'sale', label: 'Savdo' },
     debt: { kind: 'in', group: 'debt', label: "Qarz to'lovi" },
@@ -63,6 +67,7 @@ const Core = ((Fmt) => {
 
   const DEFAULT_SETTINGS = {
     shopName: 'ANSEL', phone: '', address: '', receiptNote: 'Xaridingiz uchun rahmat!', receiptWidth: 80,
+    receiptLogo: true, receiptCode: true, plan: 0,
   };
 
   // Foydalanuvchiga aynan shu matn ko'rsatiladigan xato.
@@ -90,7 +95,10 @@ const Core = ((Fmt) => {
     ].join('-');
   }
 
-  const context = (now = Date.now()) => ({ now, day: Fmt.dayKey(now), id: () => newId(now) });
+  // by — amalni bajargan xodim (dasturda hozir tanlangani)
+  const context = (now = Date.now(), by = null) => ({ now, day: Fmt.dayKey(now), by, id: () => newId(now) });
+  const contextOf = (state) => { const seller = sellerNow(state); return context(Date.now(), seller && seller.id); };
+  const stamp = (ctx) => ({ id: ctx.id(), ts: ctx.now, day: ctx.day, by: ctx.by || null });
 
   function cleanText(value, label, max = 200, required = true) {
     const text = String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -106,6 +114,12 @@ const Core = ((Fmt) => {
     }
     if (value > 1e12) throw new UserError(`${label} juda katta, nollar sonini tekshiring`);
     return value;
+  }
+
+  function cleanPercent(value, label) {
+    if (!value) return 0;
+    if (!Number.isFinite(value) || value < 0 || value > 100) throw new UserError(`${label} 0 dan 100 gacha bo'lsin`);
+    return Math.round(value * 100) / 100;
   }
 
   function cleanQty(value, unit, label = 'Miqdor', allowZero = false) {
@@ -132,54 +146,62 @@ const Core = ((Fmt) => {
 
   // ---------- Holat ----------
 
+  // Dasturning birinchi versiyasida bu maydonlar yo'q edi
+  const PRODUCT = { kind: 'goods', sku: '', color: '', size: '', brand: '', note: '', photos: [], supplierId: null };
+  const CUSTOMER = { phone2: '', birthday: null, groupIds: [] };
+
   function createState(data) {
     const state = {
-      products: new Map(), customers: new Map(), sales: new Map(), returns: new Map(), meta: new Map(),
-      stockMoves: [], cashMoves: [], debtMoves: [], closings: [],
-      // Quyidagilar yuqoridagilardan hisoblab chiqariladi
-      qty: new Map(), debt: new Map(), kassa: { cash: 0, card: 0, transfer: 0 },
+      // Quyidagilar yozuvlardan hisoblab chiqariladi, saqlanmaydi
+      qty: new Map(), debt: new Map(), supplierDebt: new Map(), kassa: { cash: 0, card: 0, transfer: 0 },
       reversed: new Set(), returnsBySale: new Map(), debtsByCustomer: new Map(),
-      lastSaleNo: 0, cache: new Map(),
+      lastNo: { sale: 0, return: 0, in: 0, out: 0, count: 0, price: 0 }, cache: new Map(),
     };
+    for (const name of RECORDS) state[name] = new Map();
+    for (const name of MOVES) state[name] = [];
     return data ? apply(state, data) : state;
   }
 
+  const addTo = (map, key, amount) => map.set(key, (map.get(key) || 0) + amount);
+
   function apply(state, changes) {
-    for (const p of changes.products || []) state.products.set(p.id, p);
-    for (const c of changes.customers || []) state.customers.set(c.id, c);
-    for (const m of changes.meta || []) state.meta.set(m.id, m);
+    const { lastNo } = state;
+    for (const p of changes.products || []) state.products.set(p.id, { ...PRODUCT, ...p });
+    for (const c of changes.customers || []) state.customers.set(c.id, { ...CUSTOMER, ...c });
+    for (const name of ['photos', 'suppliers', 'groups', 'notes', 'sellers', 'cashTypes', 'meta']) {
+      for (const record of changes[name] || []) state[name].set(record.id, record);
+    }
+    for (const d of changes.docs || []) {
+      state.docs.set(d.id, d);
+      lastNo[d.type] = Math.max(lastNo[d.type], d.no);
+    }
     for (const s of changes.sales || []) {
       state.sales.set(s.id, s);
-      state.lastSaleNo = Math.max(state.lastSaleNo, s.no);
+      lastNo.sale = Math.max(lastNo.sale, s.no);
     }
     for (const r of changes.returns || []) {
       state.returns.set(r.id, r);
       push(state.returnsBySale, r.saleId, r);
+      lastNo.return = Math.max(lastNo.return, r.no || 0);
     }
-    for (const m of changes.stockMoves || []) {
-      state.stockMoves.push(m);
-      state.qty.set(m.productId, round3(stockOf(state, m.productId) + m.qty));
-      if (m.reversalOf) state.reversed.add(m.reversalOf);
-    }
-    for (const m of changes.cashMoves || []) {
-      state.cashMoves.push(m);
-      state.kassa[m.method] += signed(m);
-      if (m.reversalOf) state.reversed.add(m.reversalOf);
-    }
+    for (const m of changes.stockMoves || []) state.qty.set(m.productId, round3(stockOf(state, m.productId) + m.qty));
+    for (const m of changes.cashMoves || []) state.kassa[m.method] += signed(m);
     for (const m of changes.debtMoves || []) {
-      state.debtMoves.push(m);
-      state.debt.set(m.customerId, debtOf(state, m.customerId) + m.amount);
+      addTo(state.debt, m.customerId, m.amount);
       push(state.debtsByCustomer, m.customerId, m);
-      if (m.reversalOf) state.reversed.add(m.reversalOf);
     }
-    for (const c of changes.closings || []) state.closings.push(c);
+    for (const m of changes.supplierMoves || []) addTo(state.supplierDebt, m.supplierId, m.amount);
+    for (const name of MOVES) {
+      for (const m of changes[name] || []) {
+        state[name].push(m);
+        if (m.reversalOf) state.reversed.add(m.reversalOf);
+      }
+    }
     state.cache.clear();
     return state;
   }
 
-  const draft = () => ({
-    products: [], customers: [], sales: [], returns: [], stockMoves: [], cashMoves: [], debtMoves: [], closings: [], meta: [],
-  });
+  const draft = () => Object.fromEntries(COLLECTIONS.map((name) => [name, []]));
 
   // Og'ir hisoblar holat o'zgarmaguncha qayta bajarilmaydi.
   function memo(state, key, compute) {
@@ -192,34 +214,48 @@ const Core = ((Fmt) => {
   const kassaTotal = (state) => state.kassa.cash + state.kassa.card + state.kassa.transfer;
   const settingsOf = (state) => ({ ...DEFAULT_SETTINGS, ...(state.meta.get('settings') || {}).value });
   const flagsOf = (state) => ({ ...(state.meta.get('flags') || {}).value });
+  const isService = (product) => product.kind === 'service'; // xizmat: ombori yo'q, har doim sotiladi
+  const available = (state, product) => (isService(product) ? Infinity : stockOf(state, product.id));
 
-  const activeProducts = (state) => memo(state, 'products', () => [...state.products.values()]
-    .filter((p) => !p.archived).sort((a, b) => a.name.localeCompare(b.name)));
-  const activeCustomers = (state) => memo(state, 'customers', () => [...state.customers.values()]
-    .filter((c) => !c.archived).sort((a, b) => a.name.localeCompare(b.name)));
+  // Hozir kim ishlayapti: savdo va boshqa yozuvlar shu xodim nomiga tushadi
+  function sellerNow(state) {
+    const seller = state.sellers.get(flagsOf(state).seller);
+    return seller && !seller.archived ? seller : null;
+  }
 
-  function mustProduct(state, id) {
-    const product = state.products.get(id);
-    if (!product || product.archived) throw new UserError('Tovar topilmadi');
-    return product;
+  // Kassa harakatining turi: dasturdagi yoki foydalanuvchi qo'shgani
+  function cashType(state, key) {
+    if (CATEGORIES[key]) return CATEGORIES[key];
+    const own = state.cashTypes.get(key);
+    return own && { kind: own.kind, group: own.kind === 'in' ? 'income' : 'expense', label: own.label, manual: true };
   }
-  function mustCustomer(state, id) {
-    const customer = state.customers.get(id);
-    if (!customer || customer.archived) throw new UserError('Mijoz topilmadi');
-    return customer;
-  }
+  const manualCashTypes = (state, kind) => [
+    ...Object.entries(CATEGORIES).filter(([, c]) => c.manual && c.kind === kind).map(([key, c]) => ({ key, label: c.label, own: false })),
+    ...[...state.cashTypes.values()].filter((t) => !t.archived && t.kind === kind).map((t) => ({ key: t.id, label: t.label, own: true })),
+  ];
+
+  const active = (state, name, by = 'name') => memo(state, `active:${name}`, () => [...state[name].values()]
+    .filter((r) => !r.archived).sort((a, b) => a[by].localeCompare(b[by])));
+  const activeProducts = (state) => active(state, 'products');
+  const activeCustomers = (state) => active(state, 'customers');
+  const categories = (state) => memo(state, 'categories', () => [...new Set(activeProducts(state).map((p) => p.category).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b)));
+
+  const mustHave = (name, label) => (state, id) => {
+    const record = state[name].get(id);
+    if (!record || record.archived) throw new UserError(`${label} topilmadi`);
+    return record;
+  };
+  const mustProduct = mustHave('products', 'Tovar');
+  const mustCustomer = mustHave('customers', 'Mijoz');
 
   // ---------- Yozuv yasash ----------
 
-  const stockMove = (ctx, productId, type, qty, cost, extra) => ({
-    id: ctx.id(), ts: ctx.now, day: ctx.day, productId, type, qty, cost, note: '', ...extra,
-  });
+  const stockMove = (ctx, productId, type, qty, cost, extra) => ({ ...stamp(ctx), productId, type, qty, cost, note: '', ...extra });
   const cashMove = (ctx, category, method, amount, extra) => ({
-    id: ctx.id(), ts: ctx.now, day: ctx.day, kind: CATEGORIES[category].kind, category, method, amount, note: '', ...extra,
+    ...stamp(ctx), kind: (CATEGORIES[category] || extra).kind, category, method, amount, note: '', ...extra,
   });
-  const debtMove = (ctx, customerId, type, amount, extra) => ({
-    id: ctx.id(), ts: ctx.now, day: ctx.day, customerId, type, amount, note: '', ...extra,
-  });
+  const debtMove = (ctx, customerId, type, amount, extra) => ({ ...stamp(ctx), customerId, type, amount, note: '', ...extra });
 
   function ensureFunds(state, method, amount) {
     if (state.kassa[method] < amount) {
@@ -230,7 +266,7 @@ const Core = ((Fmt) => {
   // Teskari yozuv: turi o'sha, summasi manfiy. Shunda hisobotdagi jami ham to'g'rilanadi.
   function reverseCash(state, move, ctx) {
     if (signed(move) > 0) ensureFunds(state, move.method, move.amount);
-    return { ...move, id: ctx.id(), ts: ctx.now, day: ctx.day, amount: -move.amount, reversalOf: move.id };
+    return { ...move, ...stamp(ctx), amount: -move.amount, reversalOf: move.id };
   }
 
   function ensureOpen(state, move) {
@@ -248,88 +284,112 @@ const Core = ((Fmt) => {
 
   // ---------- Tovarlar ----------
 
-  function saveProduct(state, input, ctx = context()) {
-    const old = input.id ? mustProduct(state, input.id) : null;
+  // Kiritilgan maydonlardan tovar yozuvini tekshirib yasaydi (rasmlari changes ga qo'shiladi)
+  function buildProduct(input, old, changes, ctx) {
+    const service = (old ? old.kind : input.kind) === 'service';
     const unit = UNITS.includes(input.unit) ? input.unit : 'dona';
-    const product = {
+    const text = (name, label, max) => cleanText(input[name] ?? (old ? old[name] : ''), label, max, false);
+    return {
       id: old ? old.id : ctx.id(),
-      name: cleanText(input.name, 'Tovar nomi', 120),
-      category: cleanText(input.category, 'Tovar turi', 60, false),
+      kind: service ? 'service' : 'goods',
+      name: cleanText(input.name, service ? 'Xizmat nomi' : 'Tovar nomi', 120),
+      category: text('category', 'Tovar turi', 60),
       unit,
-      barcode: cleanText(input.barcode, 'Shtrix-kod', 64, false).replace(/\s/g, ''),
-      cost: cleanMoney(input.cost, 'Kelish narxi'),
+      sku: text('sku', 'Artikul', 40),
+      barcode: text('barcode', 'Shtrix-kod', 64).replace(/\s/g, ''),
+      cost: service && !input.cost ? 0 : cleanMoney(input.cost, 'Kelish narxi'),
       price: cleanMoney(input.price, 'Sotuv narxi', 1),
-      minQty: input.minQty ? cleanQty(input.minQty, unit, 'Kam qoldiq chegarasi') : 0,
+      minQty: input.minQty && !service ? cleanQty(input.minQty, unit, 'Kam qoldiq chegarasi') : 0,
+      color: text('color', 'Rangi', 60),
+      size: text('size', "O'lchami", 60),
+      brand: text('brand', 'Ishlab chiqaruvchi', 60),
+      note: text('note', 'Tavsif', 500),
+      photos: input.photos ? savePhotos(changes, old ? old.photos : [], input.photos, ctx) : old ? old.photos : [],
+      supplierId: old ? old.supplierId : null,
       archived: false,
       createdAt: old ? old.createdAt : ctx.now,
       updatedAt: ctx.now,
     };
+  }
+
+  function saveProduct(state, input, ctx = contextOf(state)) {
+    const old = input.id ? mustProduct(state, input.id) : null;
+    const changes = draft();
+    const product = buildProduct(input, old, changes, ctx);
+    const { unit } = product;
+    ensureUnique(state, product);
+    if (old && WHOLE_UNITS.has(unit) && !Number.isInteger(stockOf(state, old.id))) {
+      throw new UserError(`Qoldiq butun son emas, o'lchovni "${unit}" qilib bo'lmaydi`);
+    }
+    changes.products.push(product);
+    if (!old && input.qty && !isService(product)) {
+      changes.stockMoves.push(stockMove(ctx, product.id, 'opening', cleanQty(input.qty, unit, 'Qoldiq'), product.cost));
+    }
+    // Narx tarixi yo'qolmasin: tahrirlash oynasida o'zgargan narx ham "Qayta baholash" ro'yxatiga tushadi
+    if (old && old.price !== product.price) {
+      changes.docs.push({
+        ...stamp(ctx), type: 'price', no: state.lastNo.price + 1, name: '', status: 'done', auto: true, doneAt: ctx.now,
+        note: '', lines: [{ productId: old.id, old: old.price, price: product.price, cost: product.cost }],
+      });
+    }
+    return { changes, product };
+  }
+
+  function ensureUnique(state, product) {
     for (const other of activeProducts(state)) {
       if (other.id === product.id) continue;
       if (Fmt.key(other.name) === Fmt.key(product.name)) throw new UserError(`"${other.name}" nomli tovar bor`);
       if (product.barcode && other.barcode === product.barcode) throw new UserError(`Bu shtrix-kod "${other.name}" tovariga yozilgan`);
     }
-    if (old && WHOLE_UNITS.has(unit) && !Number.isInteger(stockOf(state, old.id))) {
-      throw new UserError(`Qoldiq butun son emas, o'lchovni "${unit}" qilib bo'lmaydi`);
-    }
-    const changes = draft();
-    changes.products.push(product);
-    if (!old && input.qty) {
-      changes.stockMoves.push(stockMove(ctx, product.id, 'opening', cleanQty(input.qty, unit, 'Qoldiq'), product.cost));
-    }
-    return { changes, product };
   }
 
-  function archiveProduct(state, id, ctx = context()) {
+  const MAX_PHOTOS = 4;
+  const isImage = (text) => /^data:image\/[\w+.-]+[;,]/.test(text) && text.length < 600000;
+  // list — eski rasm id si yoki yangi rasm { data, thumb } (thumb — ro'yxatlar uchun kichigi).
+  // Olib tashlangan rasm o'rnini bo'shatadi.
+  function savePhotos(changes, before, list, ctx) {
+    if (list.length > MAX_PHOTOS) throw new UserError(`Bitta tovarga ko'pi bilan ${MAX_PHOTOS} ta rasm qo'yiladi`);
+    const ids = list.map((item) => {
+      if (before.includes(item)) return item;
+      if (!isImage(item.data) || !isImage(item.thumb)) throw new UserError("Rasm fayli to'g'ri kelmadi, boshqasini tanlang");
+      const photo = { id: ctx.id(), data: item.data, thumb: item.thumb };
+      changes.photos.push(photo);
+      return photo.id;
+    });
+    for (const id of before) if (!ids.includes(id)) changes.photos.push({ id, data: '', thumb: '' });
+    return ids;
+  }
+  const photosOf = (state, product) => product.photos.map((id) => state.photos.get(id)).filter((photo) => photo && photo.data);
+
+  // Nofaol tovar sotuvda ko'rinmaydi, tarixi va eski hisobotlari turadi.
+  function archiveProduct(state, id, ctx = contextOf(state)) {
     const product = mustProduct(state, id);
     const left = stockOf(state, id);
-    if (left > 0) throw new UserError(`Omborda ${Fmt.qty(left)} ${product.unit} bor. Avval chiqim qiling, keyin o'chirasiz`);
+    if (left > 0) throw new UserError(`Omborda ${Fmt.qty(left)} ${product.unit} ${product.name} bor. Avval hisobdan chiqaring, keyin nofaol qilasiz`);
     const changes = draft();
     changes.products.push({ ...product, archived: true, updatedAt: ctx.now });
     return { changes };
   }
 
-  // Tovar keldi. method berilsa, puli kassadan chiqadi.
-  function stockIn(state, input, ctx = context()) {
-    const product = mustProduct(state, input.productId);
-    const qty = cleanQty(input.qty, product.unit);
-    const cost = cleanMoney(input.cost, 'Kelish narxi');
-    const price = input.price === undefined ? product.price : cleanMoney(input.price, 'Sotuv narxi', 1);
-    const total = lineSum(qty, cost);
-    const supplier = cleanText(input.supplier, 'Kimdan', 120, false);
-    const move = stockMove(ctx, product.id, 'in', qty, cost, { supplier, note: cleanText(input.note, 'Izoh', 300, false) });
+  function restoreProduct(state, id, ctx = contextOf(state)) {
+    const product = state.products.get(id);
+    if (!product) throw new UserError('Tovar topilmadi');
+    ensureUnique(state, product);
     const changes = draft();
-    changes.products.push({
-      ...product, price, cost: averageCost(stockOf(state, product.id), product.cost, qty, cost), updatedAt: ctx.now,
-    });
-    if (input.method && total > 0) {
-      ensureFunds(state, cleanMethod(input.method), total);
-      const cash = cashMove(ctx, 'purchase', input.method, total, {
-        stockMoveId: move.id,
-        note: `${product.name}, ${Fmt.qty(qty)} ${product.unit}${supplier ? ` — ${supplier}` : ''}`,
-      });
-      move.cashMoveId = cash.id;
-      changes.cashMoves.push(cash);
-    }
-    changes.stockMoves.push(move);
-    return { changes, move };
-  }
-
-  // Sotuvsiz chiqim: singan, yo'qolgan va hokazo.
-  function stockOut(state, input, ctx = context()) {
-    const product = mustProduct(state, input.productId);
-    const qty = cleanQty(input.qty, product.unit);
-    const left = stockOf(state, product.id);
-    if (qty > left) throw new UserError(`Omborda ${Fmt.qty(left)} ${product.unit} bor, ko'proq chiqim qilib bo'lmaydi`);
-    const changes = draft();
-    changes.stockMoves.push(stockMove(ctx, product.id, 'out', -qty, product.cost, {
-      reason: cleanText(input.reason, 'Sabab', 60), note: cleanText(input.note, 'Izoh', 300, false),
-    }));
+    changes.products.push({ ...product, archived: false, updatedAt: ctx.now });
     return { changes };
   }
 
-  // Sanab chiqildi: dasturdagi qoldiq haqiqiysiga tenglashtiriladi.
-  function stockCount(state, input, ctx = context()) {
+  // Bir nechta tovarning turi birdan o'zgaradi (yoki tur nomi hammasida almashadi)
+  function setCategory(state, ids, category, ctx = contextOf(state)) {
+    const name = cleanText(category, 'Tovar turi', 60, false);
+    const changes = draft();
+    for (const id of ids) changes.products.push({ ...state.products.get(id), category: name, updatedAt: ctx.now });
+    return { changes };
+  }
+
+  // Bitta tovar sanab chiqildi: dasturdagi qoldiq haqiqiysiga tenglashtiriladi.
+  function stockCount(state, input, ctx = contextOf(state)) {
     const product = mustProduct(state, input.productId);
     const actual = cleanQty(input.qty, product.unit, 'Haqiqiy qoldiq', true);
     const diff = round3(actual - stockOf(state, product.id));
@@ -341,36 +401,34 @@ const Core = ((Fmt) => {
     return { changes, diff };
   }
 
-  const STOCK_CANCELABLE = new Set(['opening', 'in', 'out', 'count']);
+  // Hujjatga bog'lanmagan yozuv: boshlang'ich qoldiq yoki bitta tovarni sanash
+  const canCancelStock = (state, move) => (move.type === 'opening' || move.type === 'count')
+    && !move.docId && !move.reversalOf && !state.reversed.has(move.id) && !state.products.get(move.productId).archived;
 
-  function cancelStockMove(state, id, ctx = context()) {
+  function cancelStockMove(state, id, ctx = contextOf(state)) {
     const move = ensureOpen(state, state.stockMoves.find((m) => m.id === id));
-    if (!STOCK_CANCELABLE.has(move.type)) throw new UserError('Bu sotuv yozuvi. Sotuvni ochib, "Qaytarish yoki bekor qilish"ni bosing');
+    if (move.saleId) throw new UserError('Bu sotuv yozuvi. Sotuvni ochib, "Qaytarish yoki bekor qilish"ni bosing');
+    if (!canCancelStock(state, move)) throw new UserError("Bu yozuvni bekor qilib bo'lmaydi");
     const product = mustProduct(state, move.productId);
-    const left = round3(stockOf(state, product.id) - move.qty);
-    if (left < 0) throw new UserError("Bu kirimdagi tovarning bir qismi sotilgan, bekor qilib bo'lmaydi");
+    if (stockOf(state, product.id) < move.qty) throw new UserError("Bu tovarning bir qismi sotilgan, bekor qilib bo'lmaydi");
     const changes = draft();
-    changes.stockMoves.push({ ...move, id: ctx.id(), ts: ctx.now, day: ctx.day, qty: -move.qty, reversalOf: move.id });
-    if (move.type === 'in' && move.cost > 0 && left > 0) {
-      const cost = Math.round((stockOf(state, product.id) * product.cost - move.qty * move.cost) / left);
-      if (cost > 0) changes.products.push({ ...product, cost, updatedAt: ctx.now });
-    }
-    if (move.cashMoveId) {
-      changes.cashMoves.push(reverseCash(state, state.cashMoves.find((m) => m.id === move.cashMoveId), ctx));
-    }
+    changes.stockMoves.push({ ...move, ...stamp(ctx), qty: -move.qty, reversalOf: move.id });
     return { changes };
   }
 
   // ---------- Mijozlar ----------
 
-  function saveCustomer(state, input, ctx = context()) {
+  function saveCustomer(state, input, ctx = contextOf(state)) {
     const old = input.id ? mustCustomer(state, input.id) : null;
     const customer = {
       id: old ? old.id : ctx.id(),
       name: cleanText(input.name, 'Mijoz ismi', 120),
       phone: cleanText(input.phone, 'Telefon', 40, false),
+      phone2: cleanText(input.phone2 ?? (old ? old.phone2 : ''), 'Ikkinchi telefon', 40, false),
       address: cleanText(input.address, 'Manzil', 200, false),
       note: cleanText(input.note, 'Izoh', 300, false),
+      birthday: input.birthday === undefined ? (old ? old.birthday : null) : cleanBirthday(input.birthday, ctx.day),
+      groupIds: input.groupIds === undefined ? (old ? old.groupIds : []) : input.groupIds.filter((id) => state.groups.has(id)),
       archived: false,
       createdAt: old ? old.createdAt : ctx.now,
       updatedAt: ctx.now,
@@ -389,7 +447,13 @@ const Core = ((Fmt) => {
     return { changes, customer };
   }
 
-  function archiveCustomer(state, id, ctx = context()) {
+  function cleanBirthday(value, today) {
+    if (!value) return null;
+    if (!Fmt.isDay(value) || value > today) throw new UserError("Tug'ilgan kun noto'g'ri");
+    return value;
+  }
+
+  function archiveCustomer(state, id, ctx = contextOf(state)) {
     const customer = mustCustomer(state, id);
     if (debtOf(state, id) !== 0) throw new UserError(`${customer.name} — ${Fmt.som(debtOf(state, id))} qarzi bor, o'chirib bo'lmaydi`);
     const changes = draft();
@@ -397,8 +461,92 @@ const Core = ((Fmt) => {
     return { changes };
   }
 
+  // ---------- Kichik ro'yxatlar: mijoz guruhi, eslatma, xodim, kassa turi ----------
+
+  // Yangi yozuv yaratadi yoki borini yangilaydi; nomi takrorlanmasin
+  function saveRecord(state, name, input, fields, label, by = 'name') {
+    const old = input.id ? mustHave(name, label)(state, input.id) : null;
+    return (ctx) => {
+      const record = { ...old, id: old ? old.id : ctx.id(), ...fields, archived: false, createdAt: old ? old.createdAt : ctx.now };
+      if (by) {
+        const same = active(state, name, by).find((r) => r.id !== record.id && Fmt.key(r[by]) === Fmt.key(record[by]) && r.kind === record.kind);
+        if (same) throw new UserError(`"${same[by]}" allaqachon bor`);
+      }
+      const changes = draft();
+      changes[name].push(record);
+      return { changes, record };
+    };
+  }
+  function archiveRecord(state, name, id) {
+    const changes = draft();
+    changes[name].push({ ...state[name].get(id), archived: true });
+    return { changes };
+  }
+
+  // Guruhdagi mijozga to'lov oynasida shuncha foiz chegirma taklif qilinadi
+  const saveGroup = (state, input, ctx = contextOf(state)) => saveRecord(state, 'groups', input, {
+    name: cleanText(input.name, 'Guruh nomi', 40), discount: cleanPercent(input.discount, 'Chegirma'),
+  }, 'Guruh')(ctx);
+
+  // Guruh a'zolari: ro'yxatdagi mijozlar guruhga kiradi, qolganlari chiqadi
+  function setMembers(state, groupId, ids, ctx = contextOf(state)) {
+    mustHave('groups', 'Guruh')(state, groupId);
+    const wanted = new Set(ids);
+    const changes = draft();
+    for (const c of activeCustomers(state)) {
+      if (c.groupIds.includes(groupId) === wanted.has(c.id)) continue;
+      const groupIds = wanted.has(c.id) ? [...c.groupIds, groupId] : c.groupIds.filter((id) => id !== groupId);
+      changes.customers.push({ ...c, groupIds, updatedAt: ctx.now });
+    }
+    return { changes };
+  }
+
+  const groupsOf = (state, customer) => customer.groupIds.map((id) => state.groups.get(id)).filter((g) => g && !g.archived);
+  // Mijozning eng katta guruh chegirmasi
+  const discountOf = (state, customer) => groupsOf(state, customer).reduce((best, g) => (g.discount > (best ? best.discount : 0) ? g : best), null);
+
+  const saveSeller = (state, input, ctx = contextOf(state)) => saveRecord(state, 'sellers', input, {
+    name: cleanText(input.name, 'Xodim ismi', 80), phone: cleanText(input.phone, 'Telefon', 40, false), percent: cleanPercent(input.percent, 'Savdodan foiz'),
+  }, 'Xodim')(ctx);
+
+  const saveCashType = (state, input, ctx = contextOf(state)) => {
+    const label = cleanText(input.label, 'Tur nomi', 60);
+    const old = input.id && state.cashTypes.get(input.id);
+    const kind = (old || input).kind === 'in' ? 'in' : 'out'; // yozuvlari bor turning yo'nalishi almashmaydi
+    if (Object.values(CATEGORIES).some((c) => c.kind === kind && Fmt.key(c.label) === Fmt.key(label))) throw new UserError(`"${label}" allaqachon bor`);
+    return saveRecord(state, 'cashTypes', input, { label, kind }, 'Tur', 'label')(ctx);
+  };
+
+  // Mijoz haqidagi qayd yoki kunga qo'yilgan eslatma (dueDay bo'lsa, bosh sahifada chiqadi)
+  function saveNote(state, input, ctx = contextOf(state)) {
+    if (input.customerId) mustCustomer(state, input.customerId);
+    if (input.dueDay && !Fmt.isDay(input.dueDay)) throw new UserError("Eslatma sanasi noto'g'ri");
+    const fields = {
+      text: cleanText(input.text, 'Matn', 500), customerId: input.customerId || null, dueDay: input.dueDay || null,
+    };
+    if (!input.id) Object.assign(fields, { ts: ctx.now, day: ctx.day, by: ctx.by || null, doneAt: null });
+    return saveRecord(state, 'notes', input, fields, 'Eslatma', '')(ctx);
+  }
+  function markNote(state, id, done, ctx = contextOf(state)) {
+    const changes = draft();
+    changes.notes.push({ ...mustHave('notes', 'Eslatma')(state, id), doneAt: done ? ctx.now : null });
+    return { changes };
+  }
+  // Bajarilmagan eslatmalar, sanasi yaqini birinchi
+  const openNotes = (state) => memo(state, 'openNotes', () => [...state.notes.values()]
+    .filter((n) => !n.archived && n.dueDay && !n.doneAt).sort((a, b) => a.dueDay.localeCompare(b.dueDay) || a.ts - b.ts));
+
+  // Yaqin kunlarda tug'ilgan kuni bor mijozlar
+  function birthdays(state, today = Fmt.dayKey(), ahead = 3) {
+    const days = new Map(Array.from({ length: ahead + 1 }, (_, i) => { const day = Fmt.addDays(today, i); return [day.slice(5), day]; }));
+    return activeCustomers(state).filter((c) => c.birthday && days.has(c.birthday.slice(5)))
+      .map((customer) => ({ customer, day: days.get(customer.birthday.slice(5)) })).sort((a, b) => a.day.localeCompare(b.day));
+  }
+
+  // ---------- Eski qarz ----------
+
   // Dasturdan oldingi (daftardagi) qarz. Kassaga ta'sir qilmaydi.
-  function addOldDebt(state, input, ctx = context()) {
+  function addOldDebt(state, input, ctx = contextOf(state)) {
     const customer = mustCustomer(state, input.customerId);
     const amount = cleanMoney(input.amount, 'Qarz summasi', 1);
     if (input.sinceDay && (!Fmt.isDay(input.sinceDay) || input.sinceDay > ctx.day)) {
@@ -415,7 +563,7 @@ const Core = ((Fmt) => {
 
   // ---------- Sotuv ----------
 
-  function sell(state, input, ctx = context()) {
+  function sell(state, input, ctx = contextOf(state)) {
     if (!input.items || input.items.length === 0) throw new UserError("Chek bo'sh, tovar tanlang");
     const customer = input.customerId ? mustCustomer(state, input.customerId) : null;
 
@@ -424,7 +572,7 @@ const Core = ((Fmt) => {
       const product = mustProduct(state, line.productId);
       const qty = cleanQty(line.qty, product.unit, `${product.name} — miqdor`);
       const price = cleanMoney(line.price, `${product.name} — narx`);
-      need.set(product.id, round3((need.get(product.id) || 0) + qty));
+      if (!isService(product)) need.set(product.id, round3((need.get(product.id) || 0) + qty));
       return {
         productId: product.id, name: product.name, unit: product.unit, qty, price, cost: product.cost, sum: lineSum(qty, price),
       };
@@ -449,7 +597,7 @@ const Core = ((Fmt) => {
     if (debt > 0 && !customer) throw new UserError('Qarzga sotish uchun mijozni tanlang');
 
     const sale = {
-      id: ctx.id(), no: state.lastSaleNo + 1, ts: ctx.now, day: ctx.day,
+      ...stamp(ctx), no: state.lastNo.sale + 1,
       customerId: customer ? customer.id : null,
       items, subtotal, discount, total, paid, given: given.cash, change, debt,
       dueDay: debt > 0 ? cleanDueDay(input.dueDay, ctx.day) : null,
@@ -457,7 +605,9 @@ const Core = ((Fmt) => {
     };
     const changes = draft();
     changes.sales.push(sale);
-    for (const item of items) changes.stockMoves.push(stockMove(ctx, item.productId, 'sale', -item.qty, item.cost, { saleId: sale.id }));
+    for (const item of items) {
+      if (need.has(item.productId)) changes.stockMoves.push(stockMove(ctx, item.productId, 'sale', -item.qty, item.cost, { saleId: sale.id }));
+    }
     for (const method of METHODS) {
       if (paid[method] > 0) changes.cashMoves.push(cashMove(ctx, 'sale', method, paid[method], { saleId: sale.id, customerId: sale.customerId }));
     }
@@ -511,7 +661,7 @@ const Core = ((Fmt) => {
   }
 
   // Mijoz tovarni qaytardi: tovar omborga, puli qarzdan yoki kassadan.
-  function returnSale(state, input, ctx = context()) {
+  function returnSale(state, input, ctx = contextOf(state)) {
     const sale = state.sales.get(input.saleId);
     if (!sale) throw new UserError('Sotuv topilmadi');
     const { items, total } = planReturn(state, sale, input.picks || []);
@@ -524,7 +674,7 @@ const Core = ((Fmt) => {
     const moneyPart = total - debtPart;
 
     const ret = {
-      id: ctx.id(), ts: ctx.now, day: ctx.day, saleId: sale.id, customerId: sale.customerId,
+      ...stamp(ctx), no: state.lastNo.return + 1, saleId: sale.id, customerId: sale.customerId,
       items, total, debtPart, moneyPart, method: moneyPart > 0 ? cleanMethod(input.method) : null,
       note: cleanText(input.note, 'Izoh', 300, false),
     };
@@ -534,6 +684,7 @@ const Core = ((Fmt) => {
     const products = new Map();
     const added = new Map();
     for (const item of items) {
+      if (isService(state.products.get(item.productId))) continue;
       changes.stockMoves.push(stockMove(ctx, item.productId, 'return', item.qty, item.cost, { saleId: sale.id, returnId: ret.id }));
       const product = products.get(item.productId) || state.products.get(item.productId);
       const before = round3(stockOf(state, item.productId) + (added.get(item.productId) || 0));
@@ -629,7 +780,7 @@ const Core = ((Fmt) => {
   const totalDebt = (state) => sum([...state.debt.values()], (n) => n);
 
   // method: naqd/karta/o'tkazma, yoki 'forgive' — qarzdan kechildi, kassaga pul tushmaydi.
-  function payDebt(state, input, ctx = context()) {
+  function payDebt(state, input, ctx = contextOf(state)) {
     const customer = mustCustomer(state, input.customerId);
     const amount = cleanMoney(input.amount, 'Summa', 1);
     const target = input.targetId ? customerDebts(state, customer.id).find((row) => row.id === input.targetId) : null;
@@ -653,7 +804,7 @@ const Core = ((Fmt) => {
   }
 
   // Qaytarish muddati o'zgardi (yoki olib tashlandi). Qarz summasi o'sha-o'sha.
-  function moveDueDay(state, input, ctx = context()) {
+  function moveDueDay(state, input, ctx = contextOf(state)) {
     const customer = mustCustomer(state, input.customerId);
     const target = customerDebts(state, customer.id).find((row) => row.id === input.targetId);
     if (!target || target.left <= 0) throw new UserError('Bu qarz topilmadi');
@@ -664,12 +815,12 @@ const Core = ((Fmt) => {
 
   const DEBT_CANCELABLE = new Set(['payment', 'writeoff', 'opening']);
 
-  function cancelDebtMove(state, id, ctx = context()) {
+  function cancelDebtMove(state, id, ctx = contextOf(state)) {
     const move = ensureOpen(state, state.debtMoves.find((m) => m.id === id));
     if (!DEBT_CANCELABLE.has(move.type)) throw new UserError('Bu sotuv yozuvi. Sotuvni ochib, "Qaytarish yoki bekor qilish"ni bosing');
     if (debtOf(state, move.customerId) - move.amount < 0) throw new UserError("Bu qarzning bir qismi to'langan, bekor qilib bo'lmaydi");
     const changes = draft();
-    changes.debtMoves.push({ ...move, id: ctx.id(), ts: ctx.now, day: ctx.day, amount: -move.amount, reversalOf: move.id });
+    changes.debtMoves.push({ ...move, ...stamp(ctx), amount: -move.amount, reversalOf: move.id });
     if (move.cashMoveId) {
       changes.cashMoves.push(reverseCash(state, state.cashMoves.find((m) => m.id === move.cashMoveId), ctx));
     }
@@ -678,19 +829,19 @@ const Core = ((Fmt) => {
 
   // ---------- Kassa ----------
 
-  function addCash(state, input, ctx = context()) {
-    const category = CATEGORIES[input.category];
-    if (!category || !category.manual) throw new UserError('Nima uchunligini tanlang');
+  function addCash(state, input, ctx = contextOf(state)) {
+    const type = cashType(state, input.category);
+    if (!type || !type.manual) throw new UserError('Nima uchunligini tanlang');
     const amount = cleanMoney(input.amount, 'Summa', 1);
     const method = cleanMethod(input.method);
-    if (category.kind === 'out') ensureFunds(state, method, amount);
+    if (type.kind === 'out') ensureFunds(state, method, amount);
     const changes = draft();
-    changes.cashMoves.push(cashMove(ctx, input.category, method, amount, { note: cleanText(input.note, 'Izoh', 300, false) }));
+    changes.cashMoves.push(cashMove(ctx, input.category, method, amount, { kind: type.kind, note: cleanText(input.note, 'Izoh', 300, false) }));
     return { changes };
   }
 
   // Masalan, kassadagi naqd pul kartaga qo'yildi. Umumiy kassa o'zgarmaydi.
-  function moveCash(state, input, ctx = context()) {
+  function moveCash(state, input, ctx = contextOf(state)) {
     const from = cleanMethod(input.from);
     const to = cleanMethod(input.to);
     if (from === to) throw new UserError('Ikki xil kassani tanlang');
@@ -706,16 +857,16 @@ const Core = ((Fmt) => {
     return { changes };
   }
 
-  // Qo'lda kiritilgan yoki tovar kirimi / qarz to'loviga bog'langan kassa yozuvini bekor qilish
+  // Qo'lda kiritilgan yozuv, o'tkazma yoki mijoz qarzi to'lovi. Tovar hujjati va yetkazib
+  // beruvchiga to'lov goods.js da bekor qilinadi.
   function canCancelCash(state, move) {
     if (move.reversalOf || state.reversed.has(move.id) || move.closingId) return false;
-    return Boolean(CATEGORIES[move.category].manual || move.pairId || move.stockMoveId || move.debtMoveId);
+    return Boolean(cashType(state, move.category).manual || move.pairId || move.debtMoveId);
   }
 
-  function cancelCash(state, id, ctx = context()) {
+  function cancelCash(state, id, ctx = contextOf(state)) {
     const move = ensureOpen(state, state.cashMoves.find((m) => m.id === id));
     if (!canCancelCash(state, move)) throw new UserError("Bu yozuvni bekor qilib bo'lmaydi");
-    if (move.stockMoveId) return cancelStockMove(state, move.stockMoveId, ctx);
     if (move.debtMoveId) return cancelDebtMove(state, move.debtMoveId, ctx);
     const changes = draft();
     const group = move.pairId ? state.cashMoves.filter((m) => m.pairId === move.pairId) : [move];
@@ -724,13 +875,13 @@ const Core = ((Fmt) => {
   }
 
   // Kun oxirida naqd pul sanaladi. Farq chiqsa yozib qo'yiladi va ertaga haqiqiy puldan boshlanadi.
-  function closeDay(state, input, ctx = context()) {
+  function closeDay(state, input, ctx = contextOf(state)) {
     const counted = cleanMoney(input.counted, 'Sanab chiqilgan naqd pul');
     const taken = cleanMoney(input.taken || 0, 'Kassadan olinadigan pul');
     if (taken > counted) throw new UserError("Kassadan olinadigan pul sanab chiqilganidan ko'p bo'lmaydi");
     const expected = state.kassa.cash;
     const note = cleanText(input.note, 'Izoh', 300, false);
-    const closing = { id: ctx.id(), ts: ctx.now, day: ctx.day, expected, counted, diff: counted - expected, taken, note };
+    const closing = { ...stamp(ctx), expected, counted, diff: counted - expected, taken, note };
     const changes = draft();
     changes.closings.push(closing);
     if (closing.diff !== 0) {
@@ -759,7 +910,7 @@ const Core = ((Fmt) => {
     const groups = new Map(KASSA_ROWS.map((row) => [row.key, emptyKassa()]));
     for (const move of state.cashMoves) {
       if (move.day < from) opening[move.method] += signed(move);
-      else if (move.day <= to) groups.get(CATEGORIES[move.category].group)[move.method] += signed(move);
+      else if (move.day <= to) groups.get(cashType(state, move.category).group)[move.method] += signed(move);
     }
     const closing = { ...opening };
     const rows = KASSA_ROWS.map((row) => {
@@ -781,6 +932,7 @@ const Core = ((Fmt) => {
     const returns = [...state.returns.values()].filter(inRange);
     const cash = state.cashMoves.filter(inRange);
     const debts = state.debtMoves.filter(inRange);
+    const received = [...state.docs.values()].filter((d) => d.type === 'in' && d.status === 'done' && inRange({ day: d.doneDay }));
 
     const total = sum(sales, (s) => s.total);
     const returned = sum(returns, (r) => r.total);
@@ -788,16 +940,16 @@ const Core = ((Fmt) => {
 
     const expensesByCategory = new Map();
     for (const move of cash) {
-      if (CATEGORIES[move.category].group !== 'expense') continue;
+      if (cashType(state, move.category).group !== 'expense') continue;
       expensesByCategory.set(move.category, (expensesByCategory.get(move.category) || 0) + move.amount);
     }
-    const expenses = [...expensesByCategory].map(([category, amount]) => ({ category, label: CATEGORIES[category].label, amount }))
+    const expenses = [...expensesByCategory].map(([category, amount]) => ({ category, label: cashType(state, category).label, amount }))
       .filter((row) => row.amount !== 0).sort((a, b) => b.amount - a.amount);
     const expenseTotal = sum(expenses, (row) => row.amount);
 
     // Yo'qotishlar: hisobdan chiqarilgan tovar, sanashdagi farqlar, kechilgan qarz
     const lostStock = 0 - sum(state.stockMoves.filter((m) => inRange(m) && (m.type === 'out' || m.type === 'count')), (m) => Math.sign(m.qty) * lineSum(Math.abs(m.qty), m.cost));
-    const lostCash = 0 - sum(cash.filter((m) => CATEGORIES[m.category].group === 'diff'), signed);
+    const lostCash = 0 - sum(cash.filter((m) => m.category === 'extra' || m.category === 'short'), signed);
     const lostDebt = 0 - sum(debts.filter((m) => m.type === 'writeoff'), (m) => m.amount);
     const losses = lostStock + lostCash + lostDebt;
 
@@ -840,7 +992,9 @@ const Core = ((Fmt) => {
       },
       credit: sum(sales, (s) => s.debt),
       profit, expenses, expenseTotal, losses, netProfit: profit - expenseTotal - losses,
-      unknownCost: sales.some((s) => s.items.some((item) => item.cost === 0)),
+      unknownCost: sales.some((s) => s.items.some((item) => item.cost === 0 && !isService(state.products.get(item.productId)))),
+      received: { docs: received, total: sum(received, (d) => d.total) },
+      supplierDebtEnd: sum(state.supplierMoves.filter((m) => m.day <= to), (m) => m.amount),
       debtPayments: debts.filter((m) => m.type === 'payment'),
       debtPaid: 0 - sum(debts.filter((m) => m.type === 'payment'), (m) => m.amount),
       debtEnd: sum(state.debtMoves.filter((m) => m.day <= to), (m) => m.amount),
@@ -878,6 +1032,8 @@ const Core = ((Fmt) => {
       '', 'QARZ',
       line("Qaytgan qarz", data.debtPaid),
       line('Mijozlar qarzi jami', data.debtEnd),
+      ...(data.supplierDebtEnd > 0 ? [line('Yetkazib beruvchilarga qarzimiz', data.supplierDebtEnd)] : []),
+      ...(data.received.total ? ['', 'OMBOR', line('Kelgan tovar', data.received.total)] : []),
     ];
     return out.join('\n').replaceAll(NBSP, ' ');
   }
@@ -912,6 +1068,7 @@ const Core = ((Fmt) => {
   const stockSummary = (state) => memo(state, 'stockSummary', () => {
     const result = { kinds: 0, cost: 0, price: 0, low: [], units: new Map() };
     for (const product of activeProducts(state)) {
+      if (isService(product)) continue;
       const left = stockOf(state, product.id);
       result.kinds += 1;
       result.cost += lineSum(left, product.cost);
@@ -956,6 +1113,9 @@ const Core = ((Fmt) => {
       address: cleanText(input.address, 'Manzil', 120, false),
       receiptNote: cleanText(input.receiptNote, 'Chek matni', 120, false),
       receiptWidth: Number(input.receiptWidth) === 58 ? 58 : 80,
+      receiptLogo: Boolean(input.receiptLogo ?? true),
+      receiptCode: Boolean(input.receiptCode ?? true),
+      plan: input.plan ? cleanMoney(input.plan, 'Oylik reja') : 0,
     });
   }
 
@@ -970,7 +1130,7 @@ const Core = ((Fmt) => {
     let file;
     try { file = JSON.parse(text); } catch { throw new UserError("Bu fayl zaxira nusxa emas yoki buzilgan"); }
     if (!file || file.app !== APP_ID || typeof file.data !== 'object' || !file.data) {
-      throw new UserError("Bu fayl Ansel BUY SYSTEM zaxirasi emas");
+      throw new UserError("Bu fayl Ansel Buy System zaxirasi emas");
     }
     if (!(file.version <= DATA_VERSION)) throw new UserError('Zaxira dasturning yangiroq versiyasida olingan. Avval dasturni yangilang');
     const broken = (where) => new UserError(`Zaxira fayli buzilgan (${where})`);
@@ -981,7 +1141,7 @@ const Core = ((Fmt) => {
       data[name] = [...list].sort((a, b) => (a.id < b.id ? -1 : 1));
     }
     const has = (name) => { const ids = new Set(data[name].map((r) => r.id)); return (id) => ids.has(id); };
-    const [isProduct, isCustomer, isSale] = [has('products'), has('customers'), has('sales')];
+    const [isProduct, isCustomer, isSale, isSupplier, isCashType] = ['products', 'customers', 'sales', 'suppliers', 'cashTypes'].map(has);
     const isMoney = (n) => Number.isSafeInteger(n);
     const check = (name, ok) => { if (!data[name].every((r) => { try { return ok(r); } catch { return false; } })) throw broken(name); };
     check('products', (p) => typeof p.name === 'string' && isMoney(p.cost) && isMoney(p.price) && Number.isFinite(p.minQty));
@@ -990,18 +1150,32 @@ const Core = ((Fmt) => {
       && METHODS.every((m) => isMoney(s.paid[m])) && s.items.every((i) => isProduct(i.productId) && Number.isFinite(i.qty) && isMoney(i.price)));
     check('returns', (r) => Fmt.isDay(r.day) && isSale(r.saleId) && isMoney(r.total) && Array.isArray(r.items));
     check('stockMoves', (m) => Fmt.isDay(m.day) && isProduct(m.productId) && Number.isFinite(m.qty) && isMoney(m.cost));
-    check('cashMoves', (m) => Fmt.isDay(m.day) && Boolean(CATEGORIES[m.category]) && METHODS.includes(m.method) && isMoney(m.amount));
+    check('photos', (p) => p.data === '' || (isImage(p.data) && isImage(p.thumb)));
+    check('suppliers', (r) => typeof r.name === 'string');
+    check('docs', (d) => ['in', 'out', 'count', 'price'].includes(d.type) && Number.isInteger(d.no) && Array.isArray(d.lines) && d.lines.every((l) => isProduct(l.productId)));
+    check('cashTypes', (t) => typeof t.label === 'string' && ['in', 'out'].includes(t.kind));
+    for (const name of ['groups', 'sellers']) check(name, (r) => typeof r.name === 'string');
+    check('notes', (n) => typeof n.text === 'string' && (!n.customerId || isCustomer(n.customerId)));
+    check('cashMoves', (m) => Fmt.isDay(m.day) && (Boolean(CATEGORIES[m.category]) || isCashType(m.category)) && METHODS.includes(m.method) && isMoney(m.amount));
+    check('supplierMoves', (m) => Fmt.isDay(m.day) && isSupplier(m.supplierId) && isMoney(m.amount));
     check('debtMoves', (m) => Fmt.isDay(m.day) && isCustomer(m.customerId) && isMoney(m.amount));
     check('closings', (c) => Fmt.isDay(c.day) && isMoney(c.counted));
     return { data, exportedAt: file.exportedAt };
   }
 
+  // goods.js va stats.js uchun ichki yordamchilar
+  const kit = {
+    sum, push, memo, draft, active, stamp, contextOf, cleanText, cleanMoney, cleanQty, cleanMethod, cleanDueDay, mustHave, mustProduct,
+    buildProduct, stockMove, cashMove, ensureFunds, reverseCash, ensureOpen, averageCost, saveRecord, archiveRecord, saleCost, lineShares, cashType,
+  };
+
   return {
-    APP_ID, COLLECTIONS, METHODS, METHOD_LABELS, UNITS, WHOLE_UNITS, OUT_REASONS, CATEGORIES, DEFAULT_SETTINGS, UserError,
-    context, createState, apply, signed, round3, sum, lineSum,
-    stockOf, debtOf, kassaTotal, totalDebt, settingsOf, flagsOf, activeProducts, activeCustomers,
-    saveProduct, archiveProduct, stockIn, stockOut, stockCount, cancelStockMove, STOCK_CANCELABLE,
+    APP_ID, COLLECTIONS, METHODS, METHOD_LABELS, UNITS, WHOLE_UNITS, CATEGORIES, DEFAULT_SETTINGS, UserError, kit,
+    context, createState, apply, signed, round3, sum, lineSum, isService, available, sellerNow,
+    stockOf, debtOf, kassaTotal, totalDebt, settingsOf, flagsOf, active, activeProducts, activeCustomers, categories, cashType, manualCashTypes,
+    saveProduct, archiveProduct, restoreProduct, setCategory, photosOf, MAX_PHOTOS, stockCount, canCancelStock, cancelStockMove,
     saveCustomer, archiveCustomer, addOldDebt, payDebt, moveDueDay, cancelDebtMove, DEBT_CANCELABLE,
+    archiveRecord, saveGroup, setMembers, groupsOf, discountOf, saveSeller, saveCashType, saveNote, markNote, openNotes, birthdays,
     sell, returnedQty, planReturn, returnSale, customerDebts, saleDebtLeft, openDebts, debtors,
     addCash, moveCash, canCancelCash, cancelCash, closeDay, lastClosing, changedAfterClosing,
     report, reportText, customerStats, popularity, stockSummary, ledger,
