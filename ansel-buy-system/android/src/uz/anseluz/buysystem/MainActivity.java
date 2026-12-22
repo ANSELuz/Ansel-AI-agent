@@ -20,6 +20,7 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -199,6 +200,9 @@ public final class MainActivity extends Activity {
         window.setStatusBarColor(Color.TRANSPARENT);
         window.setNavigationBarColor(Color.TRANSPARENT);
         window.setNavigationBarContrastEnforced(false);
+        WindowManager.LayoutParams place = window.getAttributes();
+        place.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS; // yotiq holatda kamera tomoni qora qolmasin
+        window.setAttributes(place);
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets edge = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             view.setPadding(edge.left, edge.top, edge.right, edge.bottom);
@@ -232,20 +236,22 @@ public final class MainActivity extends Activity {
         if (take(intent) && web != null) web.evaluateJavascript("App.openFile()", null);
     }
 
-    @SuppressWarnings("deprecation")
     private synchronized boolean take(Intent intent) {
-        Uri uri = Intent.ACTION_VIEW.equals(intent.getAction()) ? intent.getData()
-            : Intent.ACTION_SEND.equals(intent.getAction()) ? intent.getParcelableExtra(Intent.EXTRA_STREAM) : null;
-        if (uri == null) return false;
-        given = uri;
+        boolean again = (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0; // oxirgi ilovalar ro'yxatidan qaytildi
+        if (again || !Intent.ACTION_VIEW.equals(intent.getAction()) || intent.getData() == null) return false;
+        given = intent.getData();
         reading = null;
         return true;
     }
 
     /** Faylning navbatdagi bo'lagi; fayl yo'q yoki tugagan bo'lsa — "". Dastur uni tiklashdan oldin odamdan so'raydi. */
     synchronized String readGiven() throws IOException {
-        if (given == null) return "";
-        if (reading == null) reading = new InputStreamReader(getContentResolver().openInputStream(given), StandardCharsets.UTF_8);
+        if (reading == null) {
+            if (given == null) return "";
+            Uri uri = given;
+            given = null; // fayl bir marta ochiladi, ochilmasa ham
+            reading = new InputStreamReader(getContentResolver().openInputStream(uri), StandardCharsets.UTF_8);
+        }
         char[] part = new char[500_000];
         int size = 0;
         for (int n = 0; n >= 0 && size < part.length - 1; size += Math.max(n, 0)) n = reading.read(part, size, part.length - 1 - size);
@@ -253,7 +259,6 @@ public final class MainActivity extends Activity {
         if (size == 0) {
             reading.close();
             reading = null;
-            given = null;
         }
         return new String(part, 0, size);
     }

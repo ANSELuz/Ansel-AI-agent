@@ -1,8 +1,8 @@
 // Android ilovasini yig'adi: Ansel-Buy-System.html + telefon qobig'i (src/, res/) = bitta APK.
 // Kutubxona va Gradle yo'q, faqat JDK (17 yoki yangi) va Android SDK: platforms;android-36, build-tools;36.0.0.
 //
-//   ANDROID_HOME=~/Android/Sdk node android/build.js            tarqatiladigan APK
-//   ANDROID_HOME=~/Android/Sdk node android/build.js --debug    sinov APK: ichidagi sahifani kompyuterdan tekshirish mumkin
+//   ANDROID_HOME=~/Android/Sdk node android/build.js            odamlarga beriladigan ../Ansel-Buy-System.apk
+//   ANDROID_HOME=~/Android/Sdk node android/build.js --debug    out/ ichida sinov APK: sahifasini kompyuterdan tekshirsa bo'ladi
 //
 // Imzo kaliti repoda yo'q (repo ochiq). Uning joyi: ANSEL_KEY=/yo'l/ansel-buy-system.jks, paroli: ANSEL_KEY_PASSWORD.
 // Har versiya aynan shu kalit bilan imzolanadi, boshqasi bilan imzolangani eski ilova ustiga o'rnatilmaydi.
@@ -46,7 +46,7 @@ if (debug) {
   run('keytool', '-genkeypair', '-keystore', 'sinov.jks', '-storepass', 'sinovkaliti', '-alias', 'sinov', '-keyalg', 'RSA', '-validity', '10000', '-dname', 'CN=Sinov');
   key = [path.join(OUT, 'sinov.jks'), 'pass:sinovkaliti'];
 } else { env('ANSEL_KEY'); env('ANSEL_KEY_PASSWORD'); }
-const apk = path.join(OUT, `Ansel-Buy-System-${version}${debug ? '-sinov' : ''}.apk`);
-tool('apksigner', 'sign', '--ks', key[0], '--ks-pass', key[1], '--out', apk, 'aligned.apk');
+const apk = debug ? path.join(OUT, `Ansel-Buy-System-${version}-sinov.apk`) : path.join(HERE, '..', 'Ansel-Buy-System.apk');
+tool('apksigner', 'sign', '--ks', key[0], '--ks-pass', key[1], '--v4-signing-enabled', 'false', '--out', apk, 'aligned.apk');
 tool('apksigner', 'verify', '--print-certs', apk);
 console.log(`${apk}: ${Math.round(fs.statSync(apk).size / 1024)} KB, versiya ${version} (${code})`);

@@ -1,14 +1,24 @@
 # Ansel Buy System
 
-Do'kon uchun sotuv dasturi: sotuv, ombor, mijozlar bazasi, qarzlar, kassa va hisobotlar. Dastur bitta fayldan iborat: `Ansel-Buy-System.html`. Internet, server va o'rnatish kerak emas.
+Do'kon uchun sotuv dasturi: sotuv, ombor, mijozlar bazasi, qarzlar, kassa va hisobotlar. Internet va server kerak emas. Kompyuterda bitta fayl (`Ansel-Buy-System.html`), Android telefonda ilova (APK), iPhone'da bosh ekranga qo'shiladigan sahifa.
 
-## Ishga tushirish
+## Kompyuterda ishga tushirish
 
 1. `Ansel-Buy-System.html` faylini kompyuterga saqlang (masalan, ish stoliga).
 2. Uni Google Chrome yoki Microsoft Edge'da oching.
 3. **Ishni boshlash**ni bosing. Avval ko'rib chiqmoqchi bo'lsangiz, **Avval namuna bilan ko'rish**ni tanlang.
 
 Har doim **bitta kompyuterda, bitta brauzerda** oching. Ma'lumot shu brauzerda turadi, boshqa brauzerda dastur bo'sh ochiladi. Maxfiy (incognito) oynada ochmang.
+
+## Telefonda
+
+**Android.** `Ansel-Buy-System.apk` faylini telefonga yuboring va bosing. Telefon "noma'lum manbadan o'rnatish"ga ruxsat so'raydi, ruxsat bering. Yangi versiya chiqsa, uni eskisining ustidan o'rnatasiz: yozuvlar joyida qoladi. Android 7 va undan yangi telefonlarda ishlaydi.
+
+**iPhone.** iPhone APK faylni o'rnatmaydi. Dastur internetdagi manzilga qo'yiladi, Safari'da ochiladi va "Ulashish" → "На экран «Домой»" orqali bosh ekranga qo'shiladi. Keyin internetsiz ham ishlaydi.
+
+**Telefon va kompyuterning yozuvlari alohida.** Server ulanmaguncha ular bir-birini ko'rmaydi, shuning uchun savdoni bitta qurilmada yuriting. Yozuvlarni ko'chirish: kompyuterda zaxira oling, faylni Telegram orqali telefonga yuboring. Android'da uni Telegramning o'zida bosib, Ansel Buy System'da oching. iPhone'da faylni "Fayllar"ga saqlab, dasturda **Zaxiradan tiklash**ni bosing. Ko'chirilganda telefondagi yozuvlar o'rniga fayldagilari yoziladi.
+
+**Zaxira telefonda.** Kun yopilganda fayl telefonning Download → `Ansel Buy System` papkasiga tushadi, uni **Yuborish** tugmasi bilan Telegramga (o'zingizga) yuboring. Ilova o'chirilsa, ichidagi yozuvlar ham o'chadi, Download papkasidagi zaxiralar esa qoladi.
 
 ## Birinchi kun
 
@@ -79,12 +89,25 @@ node --test test/*.test.js     # testlar (Playwright bo'lsa, brauzer sinovlari h
 | `src/core.js` | Hisob-kitob: sotuv, ombor, kassa, qarz, kunlik hisobot. Ekran va xotiradan mustaqil |
 | `src/goods.js` | Tovar hujjatlari (kirim, sanash, qayta baholash, chiqim), yetkazib beruvchilar, Excel'dan yuklash |
 | `src/stats.js` | Tahliliy hisobotlar: grafik, tovar, xodim, mijoz, pul oqimi, smenalar |
-| `src/store.js` | Ma'lumot qayerda turishi (hozir IndexedDB) |
+| `src/store.js` | Ma'lumot qayerda turishi: brauzerda IndexedDB, Android ilovasida SQLite |
+| `src/phone.js` | Telefondagi farqlar: fayl saqlash va yuborish, chop etish |
 | `src/xlsx.js`, `src/code.js` | Excel fayli va shtrix-kod |
 | `src/app.js`, `src/ui.js`, `src/pages/` | Ekranlar |
 | `src/print.js` | Chek, yorliq, hujjat va hisobotni chop etish |
 | `src/demo.js` | Namuna ma'lumot |
 
 Ombor, kassa va qarz harakatlari faqat qo'shiladi, tahrirlanmaydi. Xato yozuv teskari yozuv (`reversalOf`) bilan bekor qilinadi, qoldiqlar harakatlar yig'indisidan chiqadi. Pul butun so'mda saqlanadi.
+
+**Android ilovasi** (`android/`) shu bitta HTML faylni WebView'da ko'rsatadi. Gradle va kutubxona yo'q, faqat JDK va Android SDK kerak:
+
+```sh
+ANDROID_HOME=~/Android/Sdk ANSEL_KEY=~/ansel-buy-system.jks ANSEL_KEY_PASSWORD=… node android/build.js
+```
+
+Natija — `Ansel-Buy-System.apk`. Versiya `package.json` dan olinadi, har yangi APK oldidan uni oshiring. Imzo kaliti repoda yo'q: u egasida turadi va yo'qolsa, yangi versiyani eskisining ustidan o'rnatib bo'lmaydi. Yozuvlar ilovaning o'z bazasida (`Records.java`), chunki brauzer xotirasini telefon joy qolmaganda o'zi o'chirishi mumkin. Ilovada internet ruxsati yo'q; server ulanganda `AndroidManifest.xml` ga qo'shiladi.
+
+**iPhone varianti** (`web/`): `node web/build.js <papka>` xuddi shu dasturni sayt qilib beradi (manifest, ikonkalar, internetsiz ochilish uchun `sw.js`). Papkani https manzilga qo'yish kerak.
+
+**Telefon sinovlari.** `.github/workflows/ansel-buy-system.yml` har push'da APK'ni Android 7 dan 17 gacha emulyatorlarda, iPhone variantini simulyatorda ishlatib ko'radi va ekran rasmlarini saqlaydi.
 
 **Server ulash.** Dastur ma'lumot bilan faqat `Store` dagi to'rtta funksiya orqali ishlaydi: `load`, `commit`, `replaceAll`, `changedElsewhere`. Shularning server varianti yoziladi, qolgan kodga tegilmaydi. Bu ishda hal qilinadigan narsalar: xodimlar uchun kirish, bir vaqtda ikki joydan sotilganda qoldiq va chek raqamini serverda tekshirish, hozirgi bazani zaxira fayldan serverga ko'chirish.

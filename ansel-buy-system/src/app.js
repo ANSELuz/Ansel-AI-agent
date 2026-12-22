@@ -349,6 +349,10 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     install: installGuide,
     'start-empty': () => started(startEmpty),
     'start-demo': () => started(startDemo),
+    'base-reset': () => attempt(async () => {
+      const ok = await UI.ask({ title: 'Zaxiradan tiklash', ok: 'Davom etish', danger: true, text: "Dastur bo'sh ochiladi va zaxira faylini so'raydi. Oxirgi zaxiradan keyin yozilganlar unda bo'lmaydi." });
+      if (ok) { Phone.reset(); window.location.reload(); }
+    }),
     backup: () => attempt(async () => {
       UI.fileSaved(await backup(), "Zaxira fayli saqlandi. Uni fleshka yoki Telegramga ham ko'chirib qo'ying", {
         title: 'Zaxira tayyor', text: "Telefon yo'qolsa yoki buzilsa, ma'lumotni faqat shu fayldan qaytarib bo'ladi. Uni Telegramga (o'zingizga) yuborib qo'ying.", open: false,
@@ -488,9 +492,10 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
       console.error(err);
       hello(html`
           <h1>Dastur xotirani ocha olmadi</h1>
-          <p>${Phone.app ? "Telefon xotirasida joy qolmagan bo'lishi mumkin. Joy bo'shatib, ilovani qayta oching."
+          <p>${Phone.app ? "Telefon xotirasida joy qolmagan bo'lishi mumkin. Joy bo'shatib, ilovani qayta oching. Yordam bermasa, oxirgi zaxiradan tiklang."
             : Phone.web ? "Brauzer ma'lumot saqlashga ruxsat bermayapti. Sahifani oddiy (maxfiy emas) oynada oching."
               : "Brauzer bu faylga ma'lumot saqlashga ruxsat bermayapti. Faylni Google Chrome yoki Microsoft Edge'da, oddiy (maxfiy emas) oynada oching."}</p>
+          ${Phone.app ? html`<button type="button" class="btn big" data-act="base-reset">Zaxiradan tiklash</button>` : ''}
           <p class="mute">Xato: ${err && err.message ? err.message : String(err)}</p>`);
       return;
     }

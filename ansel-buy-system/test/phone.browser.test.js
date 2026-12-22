@@ -15,6 +15,7 @@ function androidShell() {
   const say = (name) => { const text = told.answer[name] || ''; delete told.answer[name]; return text; };
   window.AnselPhone = {
     dbRead: (kind, after) => {
+      if (base().buzilgan) throw new Error('Java exception was raised during method invocation');
       const records = base()[kind] || {};
       return `[${Object.keys(records).filter((id) => id > after).sort().slice(0, 5).map((id) => records[id]).join(',')}]`; // bo'laklab
     },
@@ -29,6 +30,7 @@ function androidShell() {
       draft = null;
       return say('dbEnd');
     },
+    dbReset: () => { told.calls.push('dbReset'); window.name = 'toza'; return say('dbReset'); },
     fileBegin: (name, type) => { file = { name, type, text: '' }; return say('fileBegin'); },
     fileAdd: (part) => { file.text += atob(part); return say('fileAdd'); },
     fileEnd: () => { told.files.push(file); file = null; return say('fileEnd'); },
@@ -188,6 +190,21 @@ inBrowser('telefonda', {
     await page.evaluate(() => { window.told.given = ['{"boshqa":1}']; App.openFile(); });
     await page.waitForSelector('#toast.error');
     assert.equal(await page.evaluate(() => App.state.sales.size), 68);
+    await shop.done();
+  },
+
+  "Android: baza ochilmasa, dastur tushuntiradi va zaxirani so'raydi": async (open) => {
+    const shop = await open('empty', { ...PHONE, init: [androidShell] });
+    const { page } = shop;
+    await page.addInitScript(() => { window.base = window.name === 'toza' ? {} : { buzilgan: true }; });
+    await page.reload();
+    await becomes(() => shop.text('.hello h1'), 'Dastur xotirani ocha olmadi');
+    shop.expect(/Java exception/);
+    await page.tap('[data-act="base-reset"]');
+    assert.match(await shop.text('dialog'), /Oxirgi zaxiradan keyin yozilganlar unda bo'lmaydi/);
+    await shop.save();
+    await becomes(() => shop.text('.hello h1'), 'Xush kelibsiz');
+    assert.equal(await page.locator('.hello input[type=file]').count(), 1);
     await shop.done();
   },
 

@@ -9,6 +9,7 @@ import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
+import android.widget.Toast;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -61,6 +62,10 @@ final class Bridge {
 
     @JavascriptInterface public String dbEnd(boolean ok) {
         return attempt(() -> records.end(ok));
+    }
+
+    @JavascriptInterface public String dbReset() {
+        return attempt(records::reset);
     }
 
     // ---------- Fayl ----------
@@ -120,12 +125,21 @@ final class Bridge {
 
     // ---------- Chop etish ----------
 
-    /** Qog'oz o'lchami mm da; 0 bo'lsa — A4. */
+    /**
+     * Qog'oz o'lchami mm da; 0 bo'lsa — A4. Chek uchun (bo'yi 200) tayyor o'lchamlardan eng yaqini, 90 × 205 olinadi:
+     * "PDF qilib saqlash" o'zi bilmagan o'lchamni katta varaqqa almashtiradi. Chek printeri esa o'z qog'ozini o'zi aytadi.
+     */
     @JavascriptInterface public void print(String title, int width, int height) {
-        PrintAttributes.MediaSize size = width > 0
-            ? new PrintAttributes.MediaSize("ansel", width + " × " + height + " mm", mils(width), mils(height)) : PrintAttributes.MediaSize.ISO_A4;
+        PrintAttributes.MediaSize size = width == 0 ? PrintAttributes.MediaSize.ISO_A4 : height == 200 ? PrintAttributes.MediaSize.JPN_CHOU4
+            : new PrintAttributes.MediaSize("ansel", width + " × " + height + " mm", mils(width), mils(height));
         PrintAttributes paper = new PrintAttributes.Builder().setMediaSize(size).build();
-        app.runOnUiThread(() -> ((PrintManager) app.getSystemService(Context.PRINT_SERVICE)).print(title, app.printable(title), paper));
+        app.runOnUiThread(() -> {
+            try {
+                ((PrintManager) app.getSystemService(Context.PRINT_SERVICE)).print(title, app.printable(title), paper);
+            } catch (RuntimeException e) { // ba'zi arzon telefonlarda chop etish qismi umuman yo'q
+                Toast.makeText(app, "Bu telefonda chop etish xizmati yo'q", Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private static int mils(int mm) { // dyuymning mingdan biri

@@ -217,7 +217,9 @@ const UI = ((Core, Fmt, Xlsx, Phone) => {
     el.showModal();
     placeToast();
     const target = focus && el.querySelector(focus);
-    if (target) { target.focus(); if (target.select && target.value) target.select(); }
+    // Telefonda tahrirlash klaviaturasiz ochiladi: u ekranning yarmini yopadi, bexosdan bosilgan harf esa nomni o'chirib yuboradi
+    const editing = target && Phone.here && target.value && !target.dataset.type;
+    if (target && !editing) { target.focus(); if (target.select && target.value) target.select(); }
     return self;
   }
 

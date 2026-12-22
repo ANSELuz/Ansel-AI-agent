@@ -1,18 +1,18 @@
-name: Ansel Buy System phone checks
+name: Ansel Buy System on Android
 
-# Uses the program on phones, from the oldest supported Android to the newest and on two iPhone simulators, and keeps
-# the screenshots. Test only: nothing is published and no signing key is used here (the test APK is signed with a
-# throwaway key).
+# Uses the app on emulators, from the oldest supported Android to the newest, and keeps the screenshots. Test only:
+# nothing is published and no signing key is used here (the test APK is signed with a throwaway key). The signed APK
+# that people install, Ansel-Buy-System.apk, is used too, once it is in the repository.
 on:
   push:
     branches: [claude/gallant-rubin-sh8vzz]
-    paths: ['ansel-buy-system/**', '.github/workflows/ansel-buy-system.yml']
+    paths: ['ansel-buy-system/**', '!ansel-buy-system/web/**', '!**.md', '.github/workflows/ansel-buy-system.yml']
 
 permissions:
   contents: read
 
 concurrency:
-  group: ansel-buy-system-${{ github.ref }}
+  group: ansel-buy-system-android-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,7 +32,7 @@ jobs:
           - { api: '28', image: default, device: pixel_2, webview: android-14.0.0_r1 }
           - { api: '26', image: default, device: pixel, webview: android-14.0.0_r1 }
           # Left as it is: the app must ask for a newer WebView instead of failing
-          - { api: '24', image: default, device: pixel, old: eski }
+          - { api: '24', image: default, device: pixel, old: eski, memory: 2048 }
     env:
       ANDROID_AVD_HOME: /tmp/avd
       SHOTS: /tmp/shots
@@ -58,9 +58,10 @@ jobs:
       - name: Start the phone
         run: |
           "$ANDROID_HOME/emulator/emulator" -avd sinov -no-window -no-audio -no-snapshot -no-boot-anim -writable-system \
-            -gpu swiftshader_indirect -camera-back emulated -memory 4096 > "$SHOTS/emulator.txt" 2>&1 &
+            -gpu swiftshader_indirect -camera-back emulated -memory ${{ matrix.memory || 4096 }} > "$SHOTS/emulator.txt" 2>&1 &
           timeout 300 adb wait-for-device
-          timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' ||
+            { tail -5 "$SHOTS/emulator.txt"; adb shell getprop | grep -E "boot|init.svc|gles"; timeout 20 adb logcat -d > "$SHOTS/logcat.txt"; tail -40 "$SHOTS/logcat.txt"; exit 1; }
 
       - name: Give it a newer WebView
         if: matrix.webview
@@ -77,76 +78,20 @@ jobs:
           adb shell "mount -o bind /data/local/tmp/webview $folder && setprop sys.boot_completed 0 && stop && sleep 3 && start"
           timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
           sleep 10
-          adb shell dumpsys package com.android.webview | grep -m2 versionName
+          adb shell cmd webviewupdate set-webview-implementation com.android.webview || true
+          sleep 5
+          adb shell dumpsys webviewupdate
 
       - name: Use the app
         run: node ansel-buy-system/android/test/emulator.js ansel-buy-system/android/out/*-sinov.apk "$SHOTS" ${{ matrix.old }}
+
+      - name: Use the signed app
+        if: ${{ !cancelled() && !matrix.old && hashFiles('ansel-buy-system/Ansel-Buy-System.apk') != '' }}
+        run: node ansel-buy-system/android/test/emulator.js ansel-buy-system/Ansel-Buy-System.apk "$SHOTS/imzolangan" tayyor
 
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: android-${{ matrix.api }}
-          path: /tmp/shots
-
-  iphone:
-    name: iPhone on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-26]
-    env:
-      SHOTS: /tmp/shots
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Serve the iPhone version on this machine
-        run: |
-          mkdir -p "$SHOTS"
-          node ansel-buy-system/web/build.js /tmp/site/buy
-          nohup node ansel-buy-system/web/test/server.js /tmp/site 8080 "$SHOTS/internet-yoq" > "$SHOTS/server.txt" 2>&1 &
-          sleep 2
-          curl -fsS http://localhost:8080/buy/ | head -c 100
-
-      - name: Start an iPhone
-        run: |
-          xcodebuild -version
-          xcrun simctl list devices available | tee "$SHOTS/devices.txt" | tail -40
-          udid="$(xcrun simctl list devices available -j | node -e '
-            const { devices } = JSON.parse(require("fs").readFileSync(0));
-            const version = (key) => key.match(/iOS-(\d+)-(\d+)/).slice(1).map(Number);
-            const [newest] = Object.keys(devices).filter((key) => /iOS-/.test(key) && devices[key].length).sort((a, b) => version(b)[0] - version(a)[0] || version(b)[1] - version(a)[1]);
-            const phones = devices[newest].filter((d) => /^iPhone \d+( Pro)?$/.test(d.name));
-            console.log((phones[0] || devices[newest].find((d) => /iPhone/.test(d.name))).udid);')"
-          echo "UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b | tail -2
-
-      - name: Open every page in Safari
-        run: |
-          sudo safaridriver --enable
-          safaridriver -p 4444 > "$SHOTS/safaridriver.txt" 2>&1 &
-          sleep 3
-          node ansel-buy-system/web/test/safari.js "$UDID" http://localhost:8080/buy/ "$SHOTS"
-
-      - name: Add it to the Home Screen and use it from there
-        if: always()
-        working-directory: ansel-buy-system/web/test/ios
-        run: |
-          brew install xcodegen > /dev/null
-          xcodegen generate
-          TEST_RUNNER_SHOTS="$SHOTS" TEST_RUNNER_SITE=http://localhost:8080 xcodebuild test -project Sinov.xcodeproj -scheme BoshEkran \
-            -destination "id=$UDID" -derivedDataPath /tmp/derived > "$SHOTS/xcodebuild.txt" 2>&1 || { grep -E "error:|topilmadi|failed|FAILED" "$SHOTS/xcodebuild.txt" | head -30; exit 1; }
-          grep -E "passed|Executed" "$SHOTS/xcodebuild.txt" | tail -3
-
-      - name: Keep the screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: iphone-${{ matrix.os }}
           path: /tmp/shots

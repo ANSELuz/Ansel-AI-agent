@@ -85,7 +85,12 @@ const Phone = (() => {
   function given() {
     if (!app) return null;
     const parts = [];
-    for (let part = app.givenRead(); part; part = app.givenRead()) parts.push(part);
+    try {
+      for (let part = app.givenRead(); part; part = app.givenRead()) parts.push(part);
+    } catch (err) {
+      console.error(err);
+      throw new Core.UserError("Faylni ochib bo'lmadi. Uni telefonga saqlab oling va Zaxira nusxa sahifasida \"Zaxiradan tiklash\"ni bosing");
+    }
     return parts.length ? new File(parts, 'zaxira.json', { type: 'application/json' }) : null;
   }
 
@@ -104,5 +109,6 @@ const Phone = (() => {
   return {
     app, web, ios, here, installed, sends, must, save, given, sendText, print,
     bars: (color) => { if (app) app.bars(color); },
+    reset: () => must(app.dbReset()), // Android: ochilmay qolgan bazani chetga oladi, keyin dastur bo'sh ochiladi
   };
 })();
