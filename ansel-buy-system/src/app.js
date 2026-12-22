@@ -14,7 +14,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     preview: window.self !== window.top,
     cart: { lines: [], discount: null },
     version: document.documentElement.dataset.version,
-    pages: {}, actions: {}, changes: {}, forms: {}, commit, attempt, go, back, render, refresh, backup, keepCopy, saveCart, startDemo, startEmpty, restoreFile,
+    pages: {}, actions: {}, changes: {}, forms: {}, commit, attempt, go, back, render, refresh, backup, keepCopy, openFile, saveCart, startDemo, startEmpty,
   };
 
   // Menyu: [sahifa, nomi, belgisi] yoki [guruh nomi, belgisi, ichidagi sahifalar]
@@ -201,7 +201,8 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
       list.push(html`
         <div class="notice">${icon('alert')}
           <p><strong>Namuna ma'lumotlar.</strong> Tovar, mijoz va summalar o'ylab topilgan. ${app.preview ? "Do'konda ishlatish uchun faylni kompyuterga saqlab, brauzerda oching." : ''}</p>
-          <button type="button" class="btn small" data-act="demo-clear">Tozalab, o'zimnikini boshlash</button>
+          ${onlyLook ? html`<button type="button" class="btn small" data-act="install">iPhone'ga o'rnatish</button>`
+            : html`<button type="button" class="btn small" data-act="demo-clear">Tozalab, o'zimnikini boshlash</button>`}
         </div>`);
     }
     const lastTs = Math.max(0, ...[state.cashMoves, state.stockMoves, state.debtMoves].map((moves) => (moves.length ? moves.at(-1).ts : 0)));
@@ -243,6 +244,15 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     const file = await saveBackup(name, Date.now());
     if (!file.saved && !await file.send()) throw new Core.UserError("Avval hozirgi ma'lumotning zaxirasini saqlang");
   }
+
+  async function restore(file) {
+    if (!file || !await restoreFile(file)) return;
+    leaveHello();
+    go('bosh');
+  }
+
+  // Zaxira fayli boshqa ilovadan ochildi: Telegramda faylni bosib, shu dastur tanlandi (MainActivity.java chaqiradi)
+  function openFile() { return attempt(() => restore(Phone.given())); }
 
   async function restoreFile(file) {
     const { data, exportedAt } = Core.importData(await file.text());
@@ -301,7 +311,25 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     Phone.bars('#ffffff');
   }
 
+  // iPhone'da dastur bosh ekrandan ochiladi. Safari oynasida faqat namuna ko'riladi: u yerda yozilganlar bosh ekrandagi
+  // ilovaga o'tmaydi, bir hafta ochilmasa Safari ularni o'chirib ham yuboradi.
+  const onlyLook = Phone.ios && !Phone.installed;
+
+  function installGuide() {
+    hello(html`
+        <h1>iPhone'ga o'rnatish</h1>
+        <p>Dastur bosh ekranda oddiy ilovadek turadi va internetsiz ishlaydi. App Store kerak emas.</p>
+        <ol class="steps">
+          <li>Sahifa Safari'da ochiq bo'lsin. Telegram ichida ochgan bo'lsangiz, avval Safari'da oching.</li>
+          <li>Ulashish tugmasini bosing: ${icon('share', 20)} U ko'rinmasa, <b>•••</b> ichida.</li>
+          <li>Ro'yxatdan <b>На экран «Домой»</b> ni tanlang (inglizchada <b>Add to Home Screen</b>), keyin <b>Добавить</b> (<b>Add</b>).</li>
+          <li>Bosh ekranda chiqqan <b>Ansel Buy</b> belgisini oching va ishni o'sha yerda boshlang.</li>
+        </ol>
+        <button type="button" class="btn big" data-act="start-demo">Avval namuna bilan ko'rish</button>`);
+  }
+
   function welcome() {
+    if (onlyLook) { installGuide(); return; }
     hello(html`
         <h1>Xush kelibsiz</h1>
         <p>Sotuv, ombor, mijozlar qarzi va kassa bitta dasturda. Ma'lumotlar shu ${Phone.here ? 'telefonda' : 'kompyuterda'} saqlanadi, internet kerak emas.</p>
@@ -309,7 +337,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
         <button type="button" class="btn big" data-act="start-demo">Avval namuna bilan ko'rish</button>
         <label class="btn big">Zaxiradan tiklash<input type="file" accept=".json,application/json" data-act-change="restore" class="hidden-file"></label>
         <p class="mute">${Phone.here
-          ? "Kompyuterdagi yozuvlar bu yerga o'zi o'tmaydi. Ularni ko'chirish uchun kompyuterda zaxira oling, faylni Telegram orqali telefonga yuboring va shu yerda \"Zaxiradan tiklash\"ni bosing."
+          ? `Kompyuterdagi yozuvlar bu yerga o'zi o'tmaydi. Ko'chirish uchun kompyuterda zaxira oling va faylni Telegram orqali telefonga yuboring. ${Phone.app ? "Keyin faylni Telegramda bosib, Ansel Buy System'da oching." : 'Keyin uni Fayllarga saqlab, shu yerda "Zaxiradan tiklash"ni bosing.'}`
           : "Dasturni oldin ishlatgan bo'lsangiz-u bu oyna chiqqan bo'lsa, ehtimol uni boshqa brauzerda ochgansiz. Har doim bitta brauzerdan foydalaning."}</p>`);
   }
   const started = (work) => attempt(async () => { leaveHello(); await work(); go('bosh'); });
@@ -318,6 +346,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
 
   Object.assign(app.actions, {
     'close-dialog': (el, self) => self.close(),
+    install: installGuide,
     'start-empty': () => started(startEmpty),
     'start-demo': () => started(startDemo),
     backup: () => attempt(async () => {
@@ -361,7 +390,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     restore: (el) => attempt(async () => {
       const [file] = el.files;
       el.value = '';
-      if (file && await restoreFile(file)) { leaveHello(); go('bosh'); }
+      await restore(file);
     }),
   });
 
@@ -467,12 +496,13 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if (!Core.flagsOf(app.state).started) {
-      if (!app.preview) { welcome(); return; }
+      if (!app.preview) { welcome(); openFile(); return; }
       await startDemo();
       return;
     }
     restoreCart();
     render();
+    openFile();
   };
 
   return app;

@@ -9,8 +9,10 @@ const Phone = (() => {
 
   const app = window.AnselPhone || null; // Android ilovasi beradigan funksiyalar: android/src/uz/anseluz/buysystem/Bridge.java
   const web = !app && window.self === window.top && /^https?:$/.test(location.protocol);
-  const ios = web && Boolean(navigator.share) && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const ios = web && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)); // yangi iPad o'zini Mac deb tanitadi
   const here = Boolean(app) || (web && window.matchMedia('(pointer: coarse)').matches);
+  const installed = Boolean(app) || navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const sends = Boolean(app) || (ios && Boolean(navigator.share));
 
   // Ilova funksiyasi bajarilmasa, sababini qaytaradi
   function must(answer) {
@@ -71,12 +73,20 @@ const Phone = (() => {
       queue = work.catch(() => {});
       return work;
     }
-    if (ios) {
+    if (sends) {
       const files = [new File([blob], name, { type: blob.type })];
       if (navigator.canShare && navigator.canShare({ files })) return { saved: false, send: () => share({ files }) };
     }
     download(name, blob);
     return { saved: true };
+  }
+
+  // Boshqa ilovadan (Telegramdan) shu dasturda ochilgan fayl; yo'q bo'lsa null
+  function given() {
+    if (!app) return null;
+    const parts = [];
+    for (let part = app.givenRead(); part; part = app.givenRead()) parts.push(part);
+    return parts.length ? new File(parts, 'zaxira.json', { type: 'application/json' }) : null;
   }
 
   // Matnni Telegram yoki SMS orqali yuborish oynasi. Kompyuterda bunday oyna yo'q, u yerda matndan nusxa olinadi
@@ -92,9 +102,7 @@ const Phone = (() => {
   }
 
   return {
-    app, web, ios, here, must, save, sendText, print,
-    sends: Boolean(app) || ios,
-    installed: Boolean(app) || navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches,
+    app, web, ios, here, installed, sends, must, save, given, sendText, print,
     bars: (color) => { if (app) app.bars(color); },
   };
 })();

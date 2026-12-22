@@ -10,6 +10,7 @@ import android.print.PrintManager;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -110,6 +111,11 @@ final class Bridge {
 
     @JavascriptInterface public String textSend(String text) {
         return attempt(() -> app.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)));
+    }
+
+    /** Boshqa ilovadan (Telegramdan) ochilgan zaxira faylining navbatdagi bo'lagi, tugaganda "". */
+    @JavascriptInterface public String givenRead() throws IOException {
+        return app.readGiven();
     }
 
     // ---------- Chop etish ----------

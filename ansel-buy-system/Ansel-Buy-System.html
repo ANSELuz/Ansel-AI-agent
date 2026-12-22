@@ -729,6 +729,10 @@ summary { padding: 6px 0; color: var(--blue); font-weight: 600; cursor: pointer;
 .hello h1 { font-size: 24px; }
 .hello p { margin-bottom: 6px; }
 .hello .mute { margin: 6px 0 0; font-size: 14px; }
+.steps { display: grid; gap: 12px; margin-bottom: 8px; counter-reset: step; }
+.steps li { position: relative; padding-left: 38px; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 26px; border-radius: 13px; background: var(--blue-soft); color: var(--blue); font-weight: 700; line-height: 26px; text-align: center; }
+.steps .icon { display: inline-block; vertical-align: -4px; color: var(--blue); }
 
 /* ---------- Telefon ---------- */
 
@@ -3379,8 +3383,10 @@ const Phone = (() => {
 
   const app = window.AnselPhone || null; // Android ilovasi beradigan funksiyalar: android/src/uz/anseluz/buysystem/Bridge.java
   const web = !app && window.self === window.top && /^https?:$/.test(location.protocol);
-  const ios = web && Boolean(navigator.share) && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  const ios = web && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)); // yangi iPad o'zini Mac deb tanitadi
   const here = Boolean(app) || (web && window.matchMedia('(pointer: coarse)').matches);
+  const installed = Boolean(app) || navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const sends = Boolean(app) || (ios && Boolean(navigator.share));
 
   // Ilova funksiyasi bajarilmasa, sababini qaytaradi
   function must(answer) {
@@ -3441,12 +3447,20 @@ const Phone = (() => {
       queue = work.catch(() => {});
       return work;
     }
-    if (ios) {
+    if (sends) {
       const files = [new File([blob], name, { type: blob.type })];
       if (navigator.canShare && navigator.canShare({ files })) return { saved: false, send: () => share({ files }) };
     }
     download(name, blob);
     return { saved: true };
+  }
+
+  // Boshqa ilovadan (Telegramdan) shu dasturda ochilgan fayl; yo'q bo'lsa null
+  function given() {
+    if (!app) return null;
+    const parts = [];
+    for (let part = app.givenRead(); part; part = app.givenRead()) parts.push(part);
+    return parts.length ? new File(parts, 'zaxira.json', { type: 'application/json' }) : null;
   }
 
   // Matnni Telegram yoki SMS orqali yuborish oynasi. Kompyuterda bunday oyna yo'q, u yerda matndan nusxa olinadi
@@ -3462,9 +3476,7 @@ const Phone = (() => {
   }
 
   return {
-    app, web, ios, here, must, save, sendText, print,
-    sends: Boolean(app) || ios,
-    installed: Boolean(app) || navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches,
+    app, web, ios, here, installed, sends, must, save, given, sendText, print,
     bars: (color) => { if (app) app.bars(color); },
   };
 })();
@@ -3903,6 +3915,7 @@ const UI = ((Core, Fmt, Xlsx, Phone) => {
     check: '<path d="m5 12.6 4.6 4.6L19.2 7.6"/>',
     print: '<path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/>',
     copy: '<path d="M9 9h10v11H9z"/><path d="M15 9V4H5v11h4"/>',
+    share: '<path d="M12 15.5v-12m0 0 3.8 3.8M12 3.5 8.2 7.3M8.5 10.5h-3v10h13v-10h-3"/>',
     send: '<path d="M20.5 3.5 10.2 13.8M20.5 3.5l-6.3 17-4-6.7-6.7-4z"/>',
     save: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19.5h14"/>',
     back: '<path d="M8.5 6 4 10.5 8.5 15"/><path d="M4 10.5h10.5a5 5 0 0 1 0 10H9"/>',
@@ -4501,7 +4514,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     preview: window.self !== window.top,
     cart: { lines: [], discount: null },
     version: document.documentElement.dataset.version,
-    pages: {}, actions: {}, changes: {}, forms: {}, commit, attempt, go, back, render, refresh, backup, keepCopy, saveCart, startDemo, startEmpty, restoreFile,
+    pages: {}, actions: {}, changes: {}, forms: {}, commit, attempt, go, back, render, refresh, backup, keepCopy, openFile, saveCart, startDemo, startEmpty,
   };
 
   // Menyu: [sahifa, nomi, belgisi] yoki [guruh nomi, belgisi, ichidagi sahifalar]
@@ -4688,7 +4701,8 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
       list.push(html`
         <div class="notice">${icon('alert')}
           <p><strong>Namuna ma'lumotlar.</strong> Tovar, mijoz va summalar o'ylab topilgan. ${app.preview ? "Do'konda ishlatish uchun faylni kompyuterga saqlab, brauzerda oching." : ''}</p>
-          <button type="button" class="btn small" data-act="demo-clear">Tozalab, o'zimnikini boshlash</button>
+          ${onlyLook ? html`<button type="button" class="btn small" data-act="install">iPhone'ga o'rnatish</button>`
+            : html`<button type="button" class="btn small" data-act="demo-clear">Tozalab, o'zimnikini boshlash</button>`}
         </div>`);
     }
     const lastTs = Math.max(0, ...[state.cashMoves, state.stockMoves, state.debtMoves].map((moves) => (moves.length ? moves.at(-1).ts : 0)));
@@ -4730,6 +4744,15 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     const file = await saveBackup(name, Date.now());
     if (!file.saved && !await file.send()) throw new Core.UserError("Avval hozirgi ma'lumotning zaxirasini saqlang");
   }
+
+  async function restore(file) {
+    if (!file || !await restoreFile(file)) return;
+    leaveHello();
+    go('bosh');
+  }
+
+  // Zaxira fayli boshqa ilovadan ochildi: Telegramda faylni bosib, shu dastur tanlandi (MainActivity.java chaqiradi)
+  function openFile() { return attempt(() => restore(Phone.given())); }
 
   async function restoreFile(file) {
     const { data, exportedAt } = Core.importData(await file.text());
@@ -4788,7 +4811,25 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     Phone.bars('#ffffff');
   }
 
+  // iPhone'da dastur bosh ekrandan ochiladi. Safari oynasida faqat namuna ko'riladi: u yerda yozilganlar bosh ekrandagi
+  // ilovaga o'tmaydi, bir hafta ochilmasa Safari ularni o'chirib ham yuboradi.
+  const onlyLook = Phone.ios && !Phone.installed;
+
+  function installGuide() {
+    hello(html`
+        <h1>iPhone'ga o'rnatish</h1>
+        <p>Dastur bosh ekranda oddiy ilovadek turadi va internetsiz ishlaydi. App Store kerak emas.</p>
+        <ol class="steps">
+          <li>Sahifa Safari'da ochiq bo'lsin. Telegram ichida ochgan bo'lsangiz, avval Safari'da oching.</li>
+          <li>Ulashish tugmasini bosing: ${icon('share', 20)} U ko'rinmasa, <b>•••</b> ichida.</li>
+          <li>Ro'yxatdan <b>На экран «Домой»</b> ni tanlang (inglizchada <b>Add to Home Screen</b>), keyin <b>Добавить</b> (<b>Add</b>).</li>
+          <li>Bosh ekranda chiqqan <b>Ansel Buy</b> belgisini oching va ishni o'sha yerda boshlang.</li>
+        </ol>
+        <button type="button" class="btn big" data-act="start-demo">Avval namuna bilan ko'rish</button>`);
+  }
+
   function welcome() {
+    if (onlyLook) { installGuide(); return; }
     hello(html`
         <h1>Xush kelibsiz</h1>
         <p>Sotuv, ombor, mijozlar qarzi va kassa bitta dasturda. Ma'lumotlar shu ${Phone.here ? 'telefonda' : 'kompyuterda'} saqlanadi, internet kerak emas.</p>
@@ -4796,7 +4837,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
         <button type="button" class="btn big" data-act="start-demo">Avval namuna bilan ko'rish</button>
         <label class="btn big">Zaxiradan tiklash<input type="file" accept=".json,application/json" data-act-change="restore" class="hidden-file"></label>
         <p class="mute">${Phone.here
-          ? "Kompyuterdagi yozuvlar bu yerga o'zi o'tmaydi. Ularni ko'chirish uchun kompyuterda zaxira oling, faylni Telegram orqali telefonga yuboring va shu yerda \"Zaxiradan tiklash\"ni bosing."
+          ? `Kompyuterdagi yozuvlar bu yerga o'zi o'tmaydi. Ko'chirish uchun kompyuterda zaxira oling va faylni Telegram orqali telefonga yuboring. ${Phone.app ? "Keyin faylni Telegramda bosib, Ansel Buy System'da oching." : 'Keyin uni Fayllarga saqlab, shu yerda "Zaxiradan tiklash"ni bosing.'}`
           : "Dasturni oldin ishlatgan bo'lsangiz-u bu oyna chiqqan bo'lsa, ehtimol uni boshqa brauzerda ochgansiz. Har doim bitta brauzerdan foydalaning."}</p>`);
   }
   const started = (work) => attempt(async () => { leaveHello(); await work(); go('bosh'); });
@@ -4805,6 +4846,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
 
   Object.assign(app.actions, {
     'close-dialog': (el, self) => self.close(),
+    install: installGuide,
     'start-empty': () => started(startEmpty),
     'start-demo': () => started(startDemo),
     backup: () => attempt(async () => {
@@ -4848,7 +4890,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     restore: (el) => attempt(async () => {
       const [file] = el.files;
       el.value = '';
-      if (file && await restoreFile(file)) { leaveHello(); go('bosh'); }
+      await restore(file);
     }),
   });
 
@@ -4954,12 +4996,13 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     if (!Core.flagsOf(app.state).started) {
-      if (!app.preview) { welcome(); return; }
+      if (!app.preview) { welcome(); openFile(); return; }
       await startDemo();
       return;
     }
     restoreCart();
     render();
+    openFile();
   };
 
   return app;

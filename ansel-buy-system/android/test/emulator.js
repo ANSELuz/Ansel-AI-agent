@@ -239,7 +239,7 @@ const steps = {
     await tapNative({ id: /print_button/ }, 8000);
     await tapNative({ id: /button1|action_menu_save/ }, 10000).catch(() => tapNative(/^save$/i, 5000));
     await until(inApp, 'chop etishdan qaytish', 20000);
-    const pdf = await until(() => quiet('find /sdcard -name "Chek*.pdf" 2>/dev/null').split('\n')[0], 'PDF fayl', 15000);
+    const pdf = await until(() => quiet('find /sdcard/ -name "Chek*.pdf" 2>/dev/null').split('\n')[0], 'PDF fayl', 15000);
     adb('pull', pdf, path.join(out, 'chek.pdf'));
     await back();
     await gone('dialog');
@@ -255,7 +255,7 @@ const steps = {
     await tapNative({ id: /print_button/ }, 8000);
     await tapNative({ id: /button1|action_menu_save/ }, 10000).catch(() => tapNative(/^save$/i, 5000));
     await until(inApp, 'chop etishdan qaytish', 20000);
-    const pdf = await until(() => quiet('find /sdcard -name "Kunlik*.pdf" 2>/dev/null').split('\n')[0], 'PDF fayl', 15000);
+    const pdf = await until(() => quiet('find /sdcard/ -name "Kunlik*.pdf" 2>/dev/null').split('\n')[0], 'PDF fayl', 15000);
     adb('pull', pdf, path.join(out, 'hisobot.pdf'));
   },
 
@@ -404,6 +404,28 @@ const steps = {
     check(files().some((name) => name.includes('tiklashdan-oldin')), `eski holat faylga saqlanmadi: ${files()}`);
   },
 
+  "zaxira faylini Telegramdan ochish": async () => {
+    await js(() => App.commit((s) => Core.saveProduct(s, { name: 'Ortiqcha', cost: 1, price: 2, qty: 1, unit: 'dona' })).then(() => 1));
+    // Boshqa ilovaning fayli: ilova uni faqat berilgan ruxsat bilan o'qiy oladi
+    adb('push', path.join(out, 'zaxira.json'), '/sdcard/Documents/telegramdan.json');
+    quiet('content call --uri content://media --method scan_file --arg /sdcard/Documents/telegramdan.json');
+    quiet('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Documents/telegramdan.json');
+    const id = await until(() => (/_id=(\d+)/.exec(quiet('content query --uri content://media/external/file --projection _id:_data | grep telegramdan')) || [])[1], 'fayl raqami');
+    const open = `am start -W -a android.intent.action.VIEW -t application/json --grant-read-uri-permission -d content://media/external/file/${id}`;
+    sh(`${open} -n ${APP}/.MainActivity`);
+    await shown('dialog');
+    await shot('telegramdan');
+    await tap('dialog button[type="submit"]');
+    await until(async () => (await sizes()).mahsulot === 1, 'tiklanish');
+    // Ilova yopiq bo'lganda ham
+    sh(`am force-stop ${APP}`);
+    sh(`${open} -n ${APP}/.MainActivity`);
+    await connect();
+    await shown('dialog');
+    await tap('dialog [data-act="close-dialog"]');
+    await gone('dialog');
+  },
+
   "katta baza: 20 000 sotuv": async () => {
     const took = await js(async () => {
       const count = 20000;
@@ -458,7 +480,7 @@ const steps = {
   sh('input keyevent 82');
   for (const name of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) sh(`settings put global ${name} 0`);
   sh('settings put secure show_ime_with_hard_keyboard 1');
-  adb('logcat', '-c');
+  quiet('logcat -c');
   const log = fs.createWriteStream(path.join(out, 'telefon-jurnali.txt'));
   const cat = spawn('adb', ['logcat', '-v', 'time']);
   cat.stdout.pipe(log);
@@ -475,6 +497,7 @@ const steps = {
       bad += 1;
       line = `XATO  ${name} — ${err.message} [oldinda: ${front()}]`;
       await shot('XATO').catch(() => {});
+      fs.writeFileSync(path.join(out, `${String(pictures).padStart(2, '0')}-XATO.txt`), `${line}\n\n${screen().filter((n) => n.text || n.desc || n.id).map((n) => `${n.pkg} ${n.cls} id=${n.id} "${n.text}" (${n.desc}) ${n.x1},${n.y1}-${n.x2},${n.y2}`).join('\n')}\n`);
       if (!socket) { lines.push(line); console.log(line); break; } // ilova ochilmadi, qolganini sinab bo'lmaydi
       // Keyingi qadam toza joydan boshlansin
       for (let i = 0; i < 4 && !inApp(); i++) await back();

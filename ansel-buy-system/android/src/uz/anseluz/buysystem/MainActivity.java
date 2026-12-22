@@ -36,6 +36,9 @@ import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -64,6 +67,8 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> picking;
     private Uri photo;
     private CountDownLatch asked = new CountDownLatch(0);
+    private Uri given; // boshqa ilovadan ochilgan zaxira fayli
+    private Reader reading;
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -86,6 +91,7 @@ public final class MainActivity extends Activity {
         }
         prepare();
         root.addView(web);
+        if (saved == null) take(getIntent()); // qayta tiklangan ilovada eski so'rov takrorlanmasin
         String page = saved == null ? null : saved.getString("page");
         web.loadUrl(page == null ? HOME : page);
     }
@@ -217,6 +223,39 @@ public final class MainActivity extends Activity {
             dark |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         }
         decor.setSystemUiVisibility(light ? dark : 0);
+    }
+
+    // ---------- Boshqa ilovadan ochilgan fayl ----------
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (take(intent) && web != null) web.evaluateJavascript("App.openFile()", null);
+    }
+
+    @SuppressWarnings("deprecation")
+    private synchronized boolean take(Intent intent) {
+        Uri uri = Intent.ACTION_VIEW.equals(intent.getAction()) ? intent.getData()
+            : Intent.ACTION_SEND.equals(intent.getAction()) ? intent.getParcelableExtra(Intent.EXTRA_STREAM) : null;
+        if (uri == null) return false;
+        given = uri;
+        reading = null;
+        return true;
+    }
+
+    /** Faylning navbatdagi bo'lagi; fayl yo'q yoki tugagan bo'lsa — "". Dastur uni tiklashdan oldin odamdan so'raydi. */
+    synchronized String readGiven() throws IOException {
+        if (given == null) return "";
+        if (reading == null) reading = new InputStreamReader(getContentResolver().openInputStream(given), StandardCharsets.UTF_8);
+        char[] part = new char[500_000];
+        int size = 0;
+        for (int n = 0; n >= 0 && size < part.length - 1; size += Math.max(n, 0)) n = reading.read(part, size, part.length - 1 - size);
+        if (size > 0 && Character.isHighSurrogate(part[size - 1])) part[size++] = (char) reading.read(); // belgi ikkiga bo'linmasin
+        if (size == 0) {
+            reading.close();
+            reading = null;
+            given = null;
+        }
+        return new String(part, 0, size);
     }
 
     // ---------- Fayl va rasm tanlash ----------

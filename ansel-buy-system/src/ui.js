@@ -40,6 +40,7 @@ const UI = ((Core, Fmt, Xlsx, Phone) => {
     check: '<path d="m5 12.6 4.6 4.6L19.2 7.6"/>',
     print: '<path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/>',
     copy: '<path d="M9 9h10v11H9z"/><path d="M15 9V4H5v11h4"/>',
+    share: '<path d="M12 15.5v-12m0 0 3.8 3.8M12 3.5 8.2 7.3M8.5 10.5h-3v10h13v-10h-3"/>',
     send: '<path d="M20.5 3.5 10.2 13.8M20.5 3.5l-6.3 17-4-6.7-6.7-4z"/>',
     save: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19.5h14"/>',
     back: '<path d="M8.5 6 4 10.5 8.5 15"/><path d="M4 10.5h10.5a5 5 0 0 1 0 10H9"/>',

@@ -11,7 +11,7 @@ function androidShell() {
   const base = () => window.base || (window.base = {}); // ilova bazasi
   let draft = null;
   let file = null;
-  const told = window.told = { calls: [], files: [], answer: {} }; // answer: { funksiya: 'xato' } — keyingi javobi
+  const told = window.told = { calls: [], files: [], answer: {}, given: window.given || [] }; // answer: { funksiya: 'xato' } — keyingi javobi
   const say = (name) => { const text = told.answer[name] || ''; delete told.answer[name]; return text; };
   window.AnselPhone = {
     dbRead: (kind, after) => {
@@ -36,15 +36,17 @@ function androidShell() {
     fileCount: () => told.files.length,
     fileSend: (index) => { told.calls.push(`fileSend ${index}`); return say('fileSend'); },
     fileOpen: (index) => { told.calls.push(`fileOpen ${index}`); return say('fileOpen'); },
+    givenRead: () => told.given.shift() || '',
     textSend: (text) => { told.calls.push(text); return say('textSend'); },
     print: (title, width, height) => { told.calls.push(`print ${title} ${width}x${height}`); },
     bars: () => {},
   };
 }
 
-// iPhone: Safari'dagi yuborish oynasi
+// iPhone: bosh ekrandan ochilgan sahifa va Safari'ning yuborish oynasi
 function iphone() {
   const told = window.told = { shared: [], cancel: false };
+  Object.defineProperty(navigator, 'standalone', { value: true });
   Object.defineProperty(navigator, 'canShare', { value: () => true });
   Object.defineProperty(navigator, 'share', {
     value: async ({ files, text }) => {
@@ -158,6 +160,34 @@ inBrowser('telefonda', {
     assert.equal(files.length, 1);
     assert.equal(calls[0], 'fileSend 0');
     assert.match(clean(calls[1]), /kunlik hisobot/i);
+    await shop.done();
+  },
+
+  'Android: zaxira fayli Telegramdan ochiladi': async (open) => {
+    const other = await open('demo', { ...PHONE, init: [androidShell] });
+    const file = await other.page.evaluate(() => JSON.stringify(Core.exportData(App.state, Date.now())));
+    await other.done();
+
+    const shop = await open('empty', { ...PHONE, init: [androidShell] });
+    const { page, dialog } = shop;
+    await addProduct(page);
+    const give = () => page.evaluate((text) => { window.told.given = text.match(/[^]{1,50000}/g); App.openFile(); }, file);
+    await give();
+    await page.waitForSelector('dialog');
+    assert.match(await shop.text('dialog'), /Zaxiradan tiklash.*17 ta tovar, 7 ta mijoz, 68 ta sotuv/);
+    await dialog.locator('[data-act="close-dialog"]').first().tap();
+    await shop.noDialog();
+    assert.equal(await page.evaluate(() => App.state.products.size), 1);
+    await give();
+    await shop.save();
+    await becomes(() => page.evaluate(() => App.state.sales.size), 68);
+    assert.match((await told(page)).files[0].name, /tiklashdan-oldin/);
+    await shop.noDialog();
+
+    // Boshqa fayl ochilsa, hech narsa o'zgarmaydi
+    await page.evaluate(() => { window.told.given = ['{"boshqa":1}']; App.openFile(); });
+    await page.waitForSelector('#toast.error');
+    assert.equal(await page.evaluate(() => App.state.sales.size), 68);
     await shop.done();
   },
 

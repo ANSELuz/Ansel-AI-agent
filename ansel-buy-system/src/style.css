@@ -719,6 +719,10 @@ summary { padding: 6px 0; color: var(--blue); font-weight: 600; cursor: pointer;
 .hello h1 { font-size: 24px; }
 .hello p { margin-bottom: 6px; }
 .hello .mute { margin: 6px 0 0; font-size: 14px; }
+.steps { display: grid; gap: 12px; margin-bottom: 8px; counter-reset: step; }
+.steps li { position: relative; padding-left: 38px; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 26px; border-radius: 13px; background: var(--blue-soft); color: var(--blue); font-weight: 700; line-height: 26px; text-align: center; }
+.steps .icon { display: inline-block; vertical-align: -4px; color: var(--blue); }
 
 /* ---------- Telefon ---------- */
 
