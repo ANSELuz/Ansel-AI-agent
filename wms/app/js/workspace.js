@@ -166,7 +166,6 @@ async function createProduct(fd) {
       sku, barcode: '', name, unit_code: String(fd.get('unit_code') || 'dona'), category_id: null,
       min_stock: amount(fd.get('min_stock'), { label: t('Minimal qoldiq') }),
       cost_price: amount(fd.get('cost_price'), { label: t('Tan narxi') }),
-      sale_price: amount(fd.get('sale_price'), { label: t('Sotuv narxi') }),
       description: String(fd.get('description') || '').trim().slice(0, 2000),
       active: true,
     },
@@ -214,13 +213,12 @@ async function itemDialog(ctx, loc, s) {
   const unit = selectEl('unit_code', ctx.units.map((u) => [u.code, u.name]), editing ? p.unit_code : 'dona', { 'data-test': 'item-unit' });
   const minQty = el('input', { class: 'input', name: 'min_stock', type: 'number', step: 'any', min: '0', inputmode: 'decimal', value: editing ? num(p.min_stock) : '0' });
   const cost = el('input', { class: 'input', name: 'cost_price', type: 'number', step: 'any', min: '0', inputmode: 'decimal', value: editing ? num(p.cost_price) : '0' });
-  const sale = el('input', { class: 'input', name: 'sale_price', type: 'number', step: 'any', min: '0', inputmode: 'decimal', value: editing ? num(p.sale_price) : '0' });
   const desc = el('textarea', { class: 'input', name: 'description', rows: 2, maxlength: 2000 }, editing ? p.description : '');
   const details = el('div', { class: 'grid2', 'data-test': 'item-details' },
     el('div', { class: 'span2' }, preview, rmPhoto, field(t('Surat (JPG yoki PNG)'), photoInput)),
     field(t('Nomi *'), name), field(t('Kod / artikul'), sku), field(t('Birlik'), unit),
     field(t('Minimal qoldiq (shundan kamaysa ogohlantiradi)'), minQty),
-    field(t("Tan narxi (bir birlik, so'm)"), cost), field(t("Sotuv narxi (bir birlik, so'm)"), sale),
+    field(t("Tan narxi (bir birlik, so'm)"), cost),
     el('div', { class: 'span2' }, field(t('Izoh'), desc)));
   // For a product that is already in the catalogue, only the quantity and the place matter: the details stay hidden.
   const newBlock = el('div', { 'data-test': 'item-new' }, details);
@@ -255,14 +253,13 @@ async function itemDialog(ctx, loc, s) {
       const newUnit = String(fd.get('unit_code') || p.unit_code);
       const minV = amount(fd.get('min_stock'), { label: t('Minimal qoldiq') });
       const costV = amount(fd.get('cost_price'), { label: t('Tan narxi') });
-      const saleV = amount(fd.get('sale_price'), { label: t('Sotuv narxi') });
       const descV = String(fd.get('description') || '').trim().slice(0, 2000);
       const changed = newName !== p.name || newSku !== p.sku || newUnit !== p.unit_code || minV !== Number(p.min_stock)
-        || costV !== Number(p.cost_price) || saleV !== Number(p.sale_price) || descV !== (p.description || '');
+        || costV !== Number(p.cost_price) || descV !== (p.description || '');
       if (changed) {
         await rpc('save_product', { p_id: p.id, p_expected_version: p.version, p_data: {
           sku: newSku, barcode: p.barcode || '', name: newName, unit_code: newUnit, category_id: p.category_id || null,
-          min_stock: minV, cost_price: costV, sale_price: saleV, description: descV, active: p.active } });
+          min_stock: minV, cost_price: costV, sale_price: p.sale_price, description: descV, active: p.active } }); // the sale price is not shown; a saved one is kept
       }
       const file = fd.get('photo');
       if (file && file.size) await rpc('set_product_photo', { p_product: p.id, p_photo: await photoToDataUrl(file) });
@@ -656,7 +653,7 @@ const TABS = {
 const COUNT_TABLES = [
   ['warehouses', () => t('Skladlar')], ['locations', () => t('Qatorlar')], ['products', () => t('Tovarlar')],
   ['stock_balances', () => t('Qoldiq yozuvlari')], ['stock_documents', () => t('Hujjatlar')], ['stock_transactions', () => t('Harakatlar')],
-  ['partners', () => t('Hamkorlar')], ['activity_log', () => t('Faollik jurnali')], ['stock_snapshots', () => t('Haftalik ostatka')],
+  ['partners', () => t("Ta'minotchilar")], ['activity_log', () => t('Faollik jurnali')], ['stock_snapshots', () => t('Haftalik ostatka')],
   ['product_photos', () => t('Tovar suratlari')],
 ];
 const BACKUP_TABLES = [

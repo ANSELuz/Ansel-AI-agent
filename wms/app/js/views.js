@@ -5,19 +5,17 @@ import { el, field, selectEl, table, openDialog, toast, fmtQty, fmtDate, errorBo
 import { t } from './i18n.js';
 import { ROLES, can, roleLabel } from './roles.js';
 import { WORKSPACE_ROUTES } from './workspace.js';
-import { memo, loading, activeBadge, title, productLink, partnerLink } from './common.js';
+import { loading, activeBadge, title, productLink, partnerLink } from './common.js';
 import { productsView, productView } from './catalog.js';
 import { scanView, tagView } from './tags.js';
 import { serverUsage, storageCard } from './storage.js';
 
-// ---------- partners ----------
-function partnerDialog(p, kind, done) {
+// ---------- suppliers ----------
+// The table `partners` can also hold customers. Nothing is sold in this app, so it reads and saves suppliers only.
+function partnerDialog(p, done) {
   const v = (k, d = '') => (p && p[k] !== null && p[k] !== undefined ? p[k] : d);
-  const isSupplier = (p ? p.kind : kind) === 'supplier';
   openDialog({
-    title: p
-      ? (isSupplier ? t("Ta'minotchini tahrirlash") : t('Mijozni tahrirlash'))
-      : (isSupplier ? t("Yangi ta'minotchi") : t('Yangi mijoz')),
+    title: p ? t("Ta'minotchini tahrirlash") : t("Yangi ta'minotchi"),
     body: el('div', { class: 'grid2' },
       field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 20, required: true })),
       field(t('Nomi *'), el('input', { class: 'input', name: 'name', value: v('name'), maxlength: 160, required: true })),
@@ -29,7 +27,7 @@ function partnerDialog(p, kind, done) {
       el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol'))),
     onSubmit: async (fd) => {
       await rpc('save_partner', { p_id: p ? p.id : null, p_expected_version: p ? p.version : null,
-        p_data: { kind: p ? p.kind : kind, code: fd.get('code'), name: fd.get('name'), phone: fd.get('phone') || '',
+        p_data: { kind: 'supplier', code: fd.get('code'), name: fd.get('name'), phone: fd.get('phone') || '',
           email: fd.get('email') || '', address: fd.get('address') || '', tax_id: fd.get('tax_id') || '',
           note: fd.get('note') || '', active: fd.has('active') } });
       toast(t('Saqlandi'));
@@ -39,13 +37,12 @@ function partnerDialog(p, kind, done) {
 }
 
 async function partnersView(c) {
-  const st = memo.partners ??= { kind: 'supplier' };
   const canEdit = can(c.role, 'manager');
   const list = el('div');
   const load = async () => {
     list.replaceChildren(loading());
     try {
-      const rows = await query('partners', (q) => q.eq('kind', st.kind).order('name', { ascending: true }).limit(1000));
+      const rows = await query('partners', (q) => q.eq('kind', 'supplier').order('name', { ascending: true }).limit(1000));
       list.replaceChildren(table([
         { label: t('Kod'), render: (r) => el('b', {}, r.code) },
         { label: t('Nomi'), render: (r) => partnerLink(r.id, r.name, 'partner-link') },
@@ -53,32 +50,28 @@ async function partnersView(c) {
         { label: 'Email', render: (r) => r.email || '—' },
         { label: 'STIR', render: (r) => r.tax_id || '—' },
         { label: t('Holat'), render: (r) => activeBadge(r.active) },
-        { label: '', render: (r) => (canEdit ? el('button', { class: 'btn small', type: 'button', onclick: () => partnerDialog(r, st.kind, load) }, t('Tahrirlash')) : '') },
-      ], rows, { empty: t("Hamkor yo'q") }));
+        { label: '', render: (r) => (canEdit ? el('button', { class: 'btn small', type: 'button', onclick: () => partnerDialog(r, load) }, t('Tahrirlash')) : '') },
+      ], rows, { empty: t("Ta'minotchi yo'q") }));
     } catch (e) { list.replaceChildren(errorBox(e)); }
   };
-  const tab = (kind, label) => el('button', { type: 'button', 'aria-pressed': st.kind === kind ? 'true' : 'false',
-    onclick: () => { st.kind = kind; c.reload(); } }, label);
   load();
   return el('section', {},
-    title(t('Hamkorlar'), canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-partner',
-      onclick: () => partnerDialog(null, st.kind, load) }, t('+ Yangi')) : null),
-    el('div', { class: 'tabs' }, tab('supplier', t("Ta'minotchilar")), tab('customer', t('Mijozlar'))), list);
+    title(t("Ta'minotchilar"), canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-partner',
+      onclick: () => partnerDialog(null, load) }, t('+ Yangi')) : null),
+    list);
 }
 
-// The page of one customer or supplier: who they are, how much of each product they took or brought, and every movement.
-// Only the movements that name them are here. Naming one is optional, so a dispatch saved without a customer is in nobody's history.
+// The page of one supplier: who they are, how much of each product they brought, and every receipt that names them.
+// Naming one is optional, so a receipt saved without a supplier is in nobody's history.
 const PARTNER_ROWS = 300;
 async function partnerView(c) {
   const [rows, moves] = await Promise.all([
-    query('partners', (q) => q.eq('id', c.arg).limit(1)),
+    query('partners', (q) => q.eq('id', c.arg).eq('kind', 'supplier').limit(1)),
     queryAll('v_transactions', (q) => q.eq('partner_id', c.arg).order('created_at', { ascending: false }).order('id', { ascending: false }),
       'created_at,doc_no,reference,note,created_by_name,product_id,sku,product_name,unit_code,warehouse_name,location_code,qty'),
   ]);
   const p = rows[0];
-  if (!p) return el('section', {}, title(t('Hamkor')), errorBox(t('Hamkor topilmadi')));
-  const isSupplier = p.kind === 'supplier';
-  memo.partners = { kind: p.kind }; // "← Hamkorlar" opens the list this partner is in
+  if (!p) return el('section', {}, title(t("Ta'minotchi")), errorBox(t("Ta'minotchi topilmadi")));
 
   // How much of each product, over all the movements; the list below shows only the newest ones.
   const totals = new Map();
@@ -93,21 +86,21 @@ async function partnerView(c) {
 
   const known = [[t('Telefon'), p.phone], ['Email', p.email], [t('Manzil'), p.address], ['STIR / INN', p.tax_id], [t('Izoh'), p.note]];
   const details = el('section', { class: 'card', 'data-test': 'partner-details' },
-    el('div', { class: 'eyebrow' }, `${isSupplier ? t("Ta'minotchi") : t('Mijoz')} · ${p.code}`),
+    el('div', { class: 'eyebrow' }, `${t("Ta'minotchi")} · ${p.code}`),
     known.filter(([, value]) => value).map(([label, value]) => el('div', { class: 'kv' }, el('span', { class: 'sub' }, label), el('b', {}, value))),
     p.active ? null : el('div', { class: 'row-wrap' }, activeBadge(false)),
     can(c.role, 'manager') ? el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', 'data-test': 'edit-partner',
-      onclick: () => partnerDialog(p, p.kind, () => c.reload()) }, t('Tahrirlash'))) : null);
+      onclick: () => partnerDialog(p, () => c.reload()) }, t('Tahrirlash'))) : null);
 
   const history = moves.length
     ? [
       el('section', { class: 'card', 'data-test': 'partner-totals' },
-        el('h2', {}, isSupplier ? t('Keltirgan tovarlari') : t('Olgan tovarlari')),
+        el('h2', {}, t('Keltirgan tovarlari')),
         table([product, amount(t('Jami')),
           { label: t('Necha marta'), num: true, render: (r) => r.docs.size },
         ], [...totals.values()])),
       el('section', { class: 'card', 'data-test': 'partner-history' },
-        el('h2', {}, isSupplier ? t('Kirimlar tarixi ({n})', { n: moves.length }) : t('Chiqimlar tarixi ({n})', { n: moves.length })),
+        el('h2', {}, t('Kirimlar tarixi ({n})', { n: moves.length })),
         table([
           { label: t('Vaqt'), render: (r) => fmtDate(r.created_at) },
           product, amount(t('Miqdor')),
@@ -116,13 +109,12 @@ async function partnerView(c) {
         ], moves.slice(0, PARTNER_ROWS)),
         moves.length > PARTNER_ROWS ? el('p', { class: 'muted' }, t("Oxirgi 300 ta harakat ko'rsatilgan.")) : null),
     ]
-    : el('div', { class: 'empty', 'data-test': 'partner-empty' }, isSupplier
-      ? t("Hali kirim yo'q. Kirim qilishda shu ta'minotchi tanlansa, tovarlar shu yerda ko'rinadi.")
-      : t("Hali chiqim yo'q. Chiqim qilishda shu mijoz tanlansa, tovarlar shu yerda ko'rinadi."));
+    : el('div', { class: 'empty', 'data-test': 'partner-empty' },
+      t("Hali kirim yo'q. Kirim qilishda shu ta'minotchi tanlansa, tovarlar shu yerda ko'rinadi."));
 
   return el('section', {},
     el('div', { class: 'crumb mt' }, el('button', { type: 'button', class: 'btn ghost sm', 'data-test': 'partner-back',
-      onclick: () => { location.hash = '#/partners'; } }, t('← Hamkorlar'))),
+      onclick: () => { location.hash = '#/partners'; } }, t("← Ta'minotchilar"))),
     title(p.name), details, history);
 }
 
@@ -254,8 +246,8 @@ export const ROUTES = [
   { id: 'product', get title() { return t('Tovar'); }, min: 'viewer', detail: true, render: productView },
   { id: 'scan', get title() { return t('Skaner'); }, min: 'viewer', render: scanView },
   { id: 'tag', get title() { return t('QR yorliq'); }, min: 'viewer', detail: true, render: tagView },
-  { id: 'partners', get title() { return t('Hamkorlar'); }, min: 'viewer', render: partnersView },
-  { id: 'partner', get title() { return t('Hamkor'); }, min: 'viewer', detail: true, render: partnerView },
+  { id: 'partners', get title() { return t("Ta'minotchilar"); }, min: 'viewer', render: partnersView },
+  { id: 'partner', get title() { return t("Ta'minotchi"); }, min: 'viewer', detail: true, render: partnerView },
   { id: 'server', get title() { return t('Server hajmi'); }, min: 'manager', render: serverView },
   { id: 'settings', get title() { return t('Sozlamalar'); }, min: 'manager', render: settingsView },
   { id: 'users', get title() { return t('Foydalanuvchilar'); }, min: 'admin', render: usersView },

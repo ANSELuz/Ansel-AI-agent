@@ -308,7 +308,7 @@ span.ph { width: 44px; height: 44px; }
 .field input, .field select, .field textarea { margin-top: 0; font-weight: 400; }
 /* Full width: the file field's own width is wider than a phone and pushed every field of the dialog off its right edge. */
 .field input[type="file"] { width: 100%; padding: 6px; }
-/* A list is as wide as its longest option, so a long customer or warehouse name would do the same. */
+/* A list is as wide as its longest option, so a long supplier or warehouse name would do the same. */
 .field select { max-width: 100%; }
 .grid2 > * { min-width: 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
@@ -429,7 +429,6 @@ span.ph { width: 44px; height: 44px; }
 .pc-main { display: flex; flex-direction: column; min-width: 0; }
 .pc-main b { overflow-wrap: anywhere; }
 .pc-right { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-.pc-money .sub { display: block; }
 .scan-frame { position: relative; aspect-ratio: 4 / 3; background: #0b1220; border-radius: 16px; overflow: hidden; }
 .scan-video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .scan-corners { position: absolute; inset: 14%; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 14px; pointer-events: none; }

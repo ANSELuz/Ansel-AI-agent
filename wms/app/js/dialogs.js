@@ -64,13 +64,12 @@ const placeLabel = (l) => `${l.code}${l.name ? ' · ' + l.name : ''}`;
 // Used from the product page and from the warehouse rows. Each movement is a stock document, so it stays in the history.
 // The server checks the rules again; the form shows the balance of the chosen place as a hint.
 export async function moveDialog({ kind, productId, presetWh = '', presetLoc = '', done }) {
-  const partnerKind = { in: 'supplier', out: 'customer' }[kind];
-  const [products, warehouses, locations, stock, partners] = await Promise.all([
+  const [products, warehouses, locations, stock, suppliers] = await Promise.all([
     query('products', (q) => q.eq('id', productId).limit(1)),
     query('warehouses', (q) => q.eq('active', true).order('name', { ascending: true }).limit(200)),
     queryAll('locations', (q) => q.eq('active', true).order('code').order('id')),
     query('v_stock', (q) => q.eq('product_id', productId).limit(500)),
-    partnerKind ? queryAll('partners', (q) => q.eq('kind', partnerKind).eq('active', true).order('name').order('id')) : Promise.resolve([]),
+    kind === 'in' ? queryAll('partners', (q) => q.eq('kind', 'supplier').eq('active', true).order('name').order('id')) : Promise.resolve([]),
   ]);
   const p = products[0];
   if (!p) throw new AppError('not_found', t('Tovar topilmadi'));
@@ -123,10 +122,8 @@ export async function moveDialog({ kind, productId, presetWh = '', presetLoc = '
   }
 
   const sideHead = (label) => el('p', { class: 'span2 sub' }, el('b', {}, label));
-  // A receipt may name its supplier and the invoice number, and a dispatch its customer. Each is optional and stays on the document.
-  const partnerSel = partnerKind ? selectEl('partner_id', [['', t('— tanlang (ixtiyoriy)')], ...partners.map((x) => [x.id, `${x.name} (${x.code})`])], '', { 'data-test': 'mv-partner' }) : null;
-  const partnerField = partnerKind ? field(kind === 'in' ? t("Ta'minotchi") : t('Mijoz'), partnerSel,
-    partners.length ? null : t("Ro'yxat bo'sh. Uni menejer yoki administrator Menyu → Hamkorlar bo'limida to'ldiradi.")) : null;
+  // A receipt may name its supplier and the invoice number; both are optional and stay on the document.
+  const partnerSel = kind === 'in' ? selectEl('partner_id', [['', t('— tanlang (ixtiyoriy)')], ...suppliers.map((x) => [x.id, `${x.name} (${x.code})`])], '', { 'data-test': 'mv-partner' }) : null;
   const ref = kind === 'in' ? el('input', { class: 'input', maxlength: 80, placeholder: t('Faktura, buyurtma yoki hujjat raqami'), 'data-test': 'mv-reference' }) : null;
   const fields = kind === 'move'
     ? [sideHead(t('Qayerdan *')), field(t('Sklad *'), from.whSel), field(t('Qator *'), from.locSel), hint,
@@ -137,7 +134,10 @@ export async function moveDialog({ kind, productId, presetWh = '', presetLoc = '
         field(t("O'zgarish (+ yoki −) *"), delta), field(t('Sabab *'), reason)]
       : [field(t('Sklad *'), from.whSel), field(t('Qator *'), from.locSel), hint,
         field(t('Miqdor *'), qty),
-        partnerField, ref ? field(t('Faktura / hujjat raqami'), ref) : null,
+        ...(partnerSel ? [
+          field(t("Ta'minotchi"), partnerSel, suppliers.length ? null
+            : t("Ro'yxat bo'sh. Uni menejer yoki administrator Menyu → Ta'minotchilar bo'limida to'ldiradi.")),
+          field(t('Faktura / hujjat raqami'), ref)] : []),
         field(t('Izoh'), note)];
 
   const submitLabel = { in: t('Kirim qilish'), out: t('Chiqim qilish'), move: t("Ko'chirish"), fix: t('Saqlash') }[kind];
@@ -171,7 +171,7 @@ export async function moveDialog({ kind, productId, presetWh = '', presetLoc = '
         } else if (kind === 'out') {
           if (q > have) throw new AppError('invalid_input', t('Joyda faqat {qty} {unit} bor.', { qty: fmtQty(have), unit }));
           res = await post({ p_doc_type: 'dispatch', p_lines: [{ product_id: p.id, location_id: src, qty: q }],
-            p_partner_id: partnerSel.value || null, p_reference: '', p_note: String(note.value || '').trim() });
+            p_partner_id: null, p_reference: '', p_note: String(note.value || '').trim() });
         } else {
           const dst = to.locSel.value;
           if (!dst) throw new AppError('invalid_input', noRowsText);

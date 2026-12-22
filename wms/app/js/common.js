@@ -23,12 +23,12 @@ export const badge = (text, cls) => el('span', { class: 'badge ' + cls }, text);
 export const activeBadge = (active) => (active ? badge(t('Faol'), 'ok') : badge(t('Nofaol'), 'gray'));
 export const title = (text, ...actions) => el('div', { class: 'toolbar' }, el('h1', { class: 'grow' }, text), actions);
 
-// The name of a product, a customer or a supplier opens its page, with its history of who moved what.
+// The name of a product or a supplier opens its page, with its history of who moved what.
 export const productLink = (id, name, test) => el('a', { href: '#/product/' + encodeURIComponent(id), class: 'linkbtn', 'data-test': test }, name);
 export const partnerLink = (id, name, test) => el('a', { href: '#/partner/' + encodeURIComponent(id), class: 'linkbtn', 'data-test': test }, name);
-// Who a movement names: the supplier of a receipt or the customer of a dispatch. Nothing when none was chosen.
-export const partnerLine = (m) => (m.partner_id
-  ? el('div', {}, el('small', {}, `${m.doc_type === 'receipt' ? t("Ta'minotchi") : t('Mijoz')}: `), partnerLink(m.partner_id, m.partner_name, 'move-partner'))
+// The supplier that a receipt names; nothing when none was chosen.
+export const partnerLine = (m) => (m.partner_id && m.doc_type === 'receipt'
+  ? el('div', {}, el('small', {}, `${t("Ta'minotchi")}: `), partnerLink(m.partner_id, m.partner_name, 'move-partner'))
   : null);
 
 // Searches text fields with ilike and, when the term looks like a barcode, also matches it exactly.

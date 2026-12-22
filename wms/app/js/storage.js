@@ -72,7 +72,7 @@ const TABLE_NAME = {
   stock_balances: () => t('Qoldiqlar'),
   stock_snapshots: () => t('Haftalik nusxalar'),
   locations: () => t('Qatorlar'),
-  partners: () => t('Hamkorlar'),
+  partners: () => t("Ta'minotchilar"),
   profiles: () => t('Foydalanuvchilar'),
   server_settings: () => t('Server sozlamalari'),
 };

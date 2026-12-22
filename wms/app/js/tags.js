@@ -148,7 +148,6 @@ export async function tagView(c) {
         el('h2', {}, product.name),
         el('p', { class: 'sub' }, `SKU ${product.sku}${product.barcode ? ' · ' + product.barcode : ''}`),
         el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Tan narxi')), el('b', {}, ...moneyPair(product.cost_price, rate))),
-        el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Sotuv narxi')), el('b', {}, ...moneyPair(product.sale_price, rate))),
         el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Birlik')), el('b', {}, unit)))));
 
   // The label itself.

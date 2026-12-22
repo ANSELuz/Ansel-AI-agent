@@ -29,7 +29,6 @@ function productDialog(p, lookups, done) {
     field(t('Kategoriya'), selectEl('category_id', [['', '—'], ...lookups.categories.map((c) => [c.id, c.name])], v('category_id', ''))),
     field(t('Minimal qoldiq'), el('input', { class: 'input', name: 'min_stock', type: 'number', step: 'any', min: '0', value: v('min_stock', 0) })),
     field(t("Tan narxi (so'm)"), el('input', { class: 'input', name: 'cost_price', type: 'number', step: '0.01', min: '0', value: v('cost_price', 0) })),
-    field(t("Sotuv narxi (so'm)"), el('input', { class: 'input', name: 'sale_price', type: 'number', step: '0.01', min: '0', value: v('sale_price', 0) })),
     field(t('Izoh'), el('textarea', { class: 'input span2', name: 'description', maxlength: 2000 }, v('description'))),
     el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol')));
   openDialog({
@@ -41,7 +40,7 @@ function productDialog(p, lookups, done) {
         p_data: {
           sku: fd.get('sku'), barcode: fd.get('barcode'), name: fd.get('name'), unit_code: fd.get('unit_code'),
           category_id: fd.get('category_id') || null, min_stock: fd.get('min_stock') || '0',
-          cost_price: fd.get('cost_price') || '0', sale_price: fd.get('sale_price') || '0',
+          cost_price: fd.get('cost_price') || '0', sale_price: p ? p.sale_price : '0', // not shown; a saved one is kept
           description: fd.get('description') || '', active: fd.has('active'),
         },
       });
@@ -51,7 +50,7 @@ function productDialog(p, lookups, done) {
   });
 }
 
-function productCard(p, totals, catName, rate) {
+function productCard(p, totals, catName) {
   const total = totals.get(p.id) || 0;
   return el('a', { class: 'pcard', href: '#/product/' + encodeURIComponent(p.id), 'data-test': 'product-card' },
     photoSlot(p.id, 'th-lg'),
@@ -60,8 +59,7 @@ function productCard(p, totals, catName, rate) {
       el('span', { class: 'sub' }, [p.sku, p.barcode, catName[p.category_id]].filter(Boolean).join(' · ')),
       p.active ? null : badge(t('Nofaol'), 'gray')),
     el('span', { class: 'pc-right' },
-      el('b', { class: total <= 0 ? 'minus' : '' }, fmtQty(total) + ' ' + p.unit_code),
-      el('span', { class: 'pc-money' }, ...moneyPair(p.sale_price, rate))));
+      el('b', { class: total <= 0 ? 'minus' : '' }, fmtQty(total) + ' ' + p.unit_code)));
 }
 
 // ---------- catalog ----------
@@ -96,13 +94,12 @@ export async function productsView(c) {
       const rows = products.filter((p) => pass(p) && match(p));
       const shown = rows.slice(0, 300);
       // The pictures are not read here: each card reads its own when it comes into view (photos.js).
-      const rate = await latestRate();
       chipBox.replaceChildren(...[['all', t('Hammasi'), counts.all], ['low', t('Kam qolgan'), counts.low],
         ['zero', t('Qoldig‘i yo‘q'), counts.zero], ['inactive', t('Nofaol'), counts.inactive]].map(([key, label, n]) =>
         el('button', { class: 'chip', type: 'button', 'aria-pressed': String(st.filter === key), 'data-filter': key,
           onclick: () => { st.filter = key; load(); } }, `${label} (${n})`)));
       list.replaceChildren(shown.length
-        ? el('div', { class: 'cards', 'data-test': 'product-list' }, shown.map((p) => productCard(p, totals, catName, rate)),
+        ? el('div', { class: 'cards', 'data-test': 'product-list' }, shown.map((p) => productCard(p, totals, catName)),
             rows.length > shown.length ? el('p', { class: 'muted' }, t('Yana {n} ta tovar bor — qidiruvni aniqlashtiring', { n: rows.length - shown.length })) : null)
         : el('div', { class: 'empty' }, t('Tovar topilmadi')));
     } catch (e) { list.replaceChildren(errorBox(e)); }
@@ -194,7 +191,7 @@ export async function productView(c) {
       { label: t('Kim o‘chirdi / spisdi'), render: (r) => r.deleted_by_name || r.written_off_by_name || '—' },
     ], tags, { empty: t('QR yorliq yo‘q') }));
 
-  // Details: the picture, the codes, the prices in so'm and dollars.
+  // Details: the picture, the codes, the cost price in so'm and dollars.
   const details = el('section', { class: 'card', 'data-test': 'product-details' },
     el('div', { class: 'tag-prod' },
       photo ? el('img', { class: 'photo-lg', src: photo, alt: '' }) : el('div', { class: 'photo-lg ph' }, '📦'),
@@ -205,7 +202,6 @@ export async function productView(c) {
         el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Birlik')), el('b', {}, unit)),
         el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Minimal qoldiq')), el('b', {}, fmtQty(p.min_stock))),
         el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Tan narxi')), el('b', {}, ...moneyPair(p.cost_price, rate))),
-        el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Sotuv narxi')), el('b', {}, ...moneyPair(p.sale_price, rate))),
         el('div', { class: 'row-wrap' }, activeBadge(p.active)))),
     p.description ? el('p', { class: 'desc' }, p.description) : null,
     canEdit ? el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', 'data-test': 'edit-product',

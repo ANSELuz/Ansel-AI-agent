@@ -1,10 +1,12 @@
 # ANSEL UZ — Warehouse Management System (WMS), Phase 1
 
 Core inventory system: products with unique SKU and barcode, categories and units, goods receiving, taking goods out of a row,
-transfers, adjustments, suppliers and customers, real-time quantities by warehouse and location,
+transfers, adjustments, suppliers, real-time quantities by warehouse and location,
 complete stock history with who took or added what and when, analytics (how fast goods leave, how long the stock lasts,
 stock value at cost), weekly stock snapshots, product photos, activity log, role-based access, and backups.
 The main screen follows the design of the ANSEL UZ "Sklad" artifact (section 15).
+It keeps stock only: goods come in and goods are taken out. Nothing is sold here, so the app has no customers and
+shows no sale price (the database still has both, see section 15).
 
 - **Frontend:** static files in `app/` (no build step). Works on desktop, laptop, tablet and phone.
 - **Database:** PostgreSQL on Supabase (`supabase/migrations/`). All stock changes go through one posting
@@ -186,7 +188,7 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races, analytics, workspace (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 97 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && npm install && node run.mjs            # 98 checks: real app in Chromium, test gateway, API security
 cd tests/e2e && BROWSER=webkit node run.mjs            # the same checks in WebKit, the engine of Safari and the iPhone (CI runs this)
 cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. mobile/www
 cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
@@ -224,9 +226,11 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
   tab and the stock list shows the new quantity. A viewer sees the banner and no write buttons or manager tabs.
 - Movement history (tab Tarix): who added, took or moved what, when, and the balance after each line; filters by
   warehouse and action. Viewers can read it; each line shows who made it.
-- Customers: "− Chiqim" offers the active customers only and keeps the chosen one on the document; the customer's page
-  adds up each product (also 0.1 + 0.2 kg) and lists every movement; a dispatch without a customer is in nobody's
-  history; a customer that is switched off keeps the history and is no longer offered; a 155-letter name fits a phone.
+- Suppliers: "＋ Kirim" offers the active suppliers only and keeps the chosen one on the document; the supplier's page
+  adds up each product (also 0.1 + 0.2 kg) and lists every receipt; a receipt without a supplier is in nobody's
+  history; a supplier that is switched off keeps the history and is no longer offered; a 153-letter name fits a phone.
+- No selling: "− Chiqim" asks for the place, the quantity and a note only; no screen or form shows a sale price or a
+  customer, and a sale price that is already in the database survives an edit in both product forms.
 - AI yordamchi tab (managers and administrators): stock value at cost, how many units of each product were taken out
   in the period, the daily average, the days the stock lasts, the suggested order and unusual movements, with a CSV report.
   The SQL suite checks the numbers against the ledger tables directly; viewers and operators are refused both in the
@@ -479,7 +483,7 @@ no shelves or products yet. The products are not in the new database until the o
 **Screens (tabs):**
 - **Qatorlar (rows):** the rows of the chosen warehouse as cards. Inside a row: the products, with "＋ Kirim" (receipt),
   "− Chiqim" (take out), "⇄" (move to another warehouse), "✎" (edit) and "📜" (the product page). The product name opens
-  the product page too. A receipt can name the supplier and the invoice number, and a dispatch can name the customer (all optional). A row can be renamed, and
+  the product page too. A receipt can name the supplier and the invoice number (both optional); who took the goods can be written in the note of a dispatch. A row can be renamed, and
   it can be removed only when it is empty (it is then deactivated; its history stays).
 - **Ostatka:** all stock of the chosen warehouse by row, with search, a "only low or empty" filter and CSV downloads
   (this warehouse, or all warehouses).
@@ -489,7 +493,7 @@ no shelves or products yet. The products are not in the new database until the o
   movements, and a CSV report. The method is in section 11 ("How the AI tab calculates").
 - **Tarix:** three views. **Harakatlar**: who added, took or moved what, when, and the balance after each line; filters
   by warehouse and action; write-offs are shown as "Spisanie". **QR yorliqlar**: every label, with who made it and what
-  happened to it. A movement also names its customer or supplier; the name opens their page.
+  happened to it. A receipt also names its supplier; the name opens the supplier's page.
   **Jurnal** (managers and administrators): the activity journal. The former screens Hujjatlar, Faollik
   jurnali and the label log are inside Tarix.
 - **Zaxira (managers and administrators):** the number of records in each table and one JSON download of the whole
@@ -497,16 +501,20 @@ no shelves or products yet. The products are not in the new database until the o
 
 **Product page** (the product name, the "📜" button, or a line of the history): the actions Kirim, Chiqim, Ko'chirish
 and, for managers, Tuzatish; then where the goods are (warehouse first, place by place), the QR labels, the details
-(photo, codes, prices in so'm and dollars; managers edit them), and the history: totals per person (received, taken out,
+(photo, codes, cost price in so'm and dollars; managers edit them), and the history: totals per person (received, taken out,
 adjusted) and every movement with the balance after it.
 
-**Customers and suppliers** (Menyu → Hamkorlar; the name opens the page): phone, address and the other details (managers
-and administrators edit them), how much of each product the customer took or the supplier brought, and every movement
-with the date, the place, the document and the person who made it. The page is built from the documents that name the
-partner. A posted document never changes, so a dispatch saved without a customer, or with the wrong one, stays as it is.
+**Suppliers** (Menyu → Ta'minotchilar; the name opens the page): phone, address and the other details (managers and
+administrators edit them), how much of each product the supplier brought, and every receipt with the date, the place,
+the document and the person who made it. The page is built from the receipts that name the supplier. A posted document
+never changes, so a receipt saved without a supplier, or with the wrong one, stays as it is.
+
+**No selling:** the database can also hold customers (`partners.kind = 'customer'`, optional on a dispatch) and a sale
+price (`products.sale_price`), but the app neither shows nor asks for them. When a product is edited, a sale price that
+is already saved is sent back unchanged, because `save_product` would otherwise set it to 0.
 
 **Bottom bar:** Bosh sahifa (the warehouse rows, and the stock value for managers), Katalog, Skaner, Tarix and Menyu.
-**Side menu (☰ Menyu):** Hamkorlar, Server hajmi (managers and administrators), and by role Sozlamalar (managers and administrators) and Foydalanuvchilar
+**Side menu (☰ Menyu):** Ta'minotchilar, Server hajmi (managers and administrators), and by role Sozlamalar (managers and administrators) and Foydalanuvchilar
 (administrators). The forms Kirim, Chiqim, Ko'chirish and Tuzatish open from the rows and from the product page. The
 separate screens Hujjatlar, Skladlar va joylar, Tuzatish, Kirim, Ko'chirish and Faollik jurnali left the menu; old links
 to them open the nearest screen.
@@ -527,7 +535,7 @@ to them open the nearest screen.
    a form could silently overwrite a count, so it is not offered.
 9. **Row "Qo'shgan":** rows have no creator field, so the row shows its creation date only.
 10. **Administration screens:** warehouses and places are managed on the rows tab (the warehouse chips and "+ Qator
-    qo'shish"); the drawer keeps Hamkorlar, Server hajmi, Sozlamalar and Foydalanuvchilar.
+    qo'shish"); the drawer keeps Ta'minotchilar, Server hajmi, Sozlamalar and Foydalanuvchilar.
 11. **Russian texts:** the new texts are written by the developer (see section 11).
 
 **Open decisions for the owner:**
@@ -581,7 +589,7 @@ Rules and limits:
 - **The product list** is kept in memory for one minute (`allProducts` in `api.js`). Every write through `rpc()`, and signing out, clears it. Editing a product reads that product again first, so the version it saves against is the current one.
 - **Full tables** (`queryAll`) read the first page alone, then four pages at a time. The catalogue totals read only the product and the quantity of each stock line.
 - **Start-up**: the Supabase script is deferred, and the QR libraries (about 320 KB) load when a label or the camera is opened.
-- **The page of a customer or a supplier** reads every movement that names them (only the columns it shows), adds them up on the phone and draws the newest 300. With 365,000 movements in the database, a customer with 820 of them was read in 16 ms, and one with 18,250 took 4.4 s in 19 requests (local PostgreSQL). At that size the totals should be added up on the server.
+- **The page of a supplier** reads every receipt that names them (only the columns it shows), adds them up on the phone and draws the newest 300. With 365,000 movements in the database, a partner with 820 of them was read in 16 ms, and one with 18,250 took 4.4 s in 19 requests (local PostgreSQL). At that size the totals should be added up on the server.
 - **Long lists** (the rows search, the Ostatka list, the Hammasi list) draw at most 400 rows and say how many there are. The CSV files always contain every row.
 - **Measuring**: `tests/e2e/perf-check.mjs` (test only) seeds 1,500 products on 12 places with 18,000 stock lines and 300 pictures, opens each screen on a computer and on a phone with a 4G-like connection, and prints the time, the number of requests and the data size. Run it with `LABEL=after OUT=<folder> node tests/e2e/perf-check.mjs` from `wms/`.
 - **Not yet**: the Qatorlar and Ostatka screens still read every stock line of the warehouse. Server-side totals and paged lists would fix that; they change the database and are planned in `docs/YAXSHILASH-REJASI.md`.

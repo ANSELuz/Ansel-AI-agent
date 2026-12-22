@@ -82,7 +82,7 @@ Things that work and are kept: live updates, per-item history, search, weekly CS
 | `categories` | Product categories | optional parent |
 | `units` | Units of measure (dona, kg, metr, …) | seeded with the artifact's list |
 | `products` | Catalogue | `sku` unique (case-insensitive), `barcode` unique when set, unit, category, min stock, prices, versioned |
-| `partners` | Suppliers and customers in one table, `kind` = `supplier` or `customer` (fixed after creation) | code unique, versioned |
+| `partners` | Suppliers and customers in one table, `kind` = `supplier` or `customer` (fixed after creation); the app uses suppliers only, as nothing is sold | code unique, versioned |
 | `stock_balances` | Quantity per product per location | `qty >= 0`; written only by the posting function |
 | `stock_documents` | A posted document: receipt, dispatch, transfer, adjustment (the opening balance of imported stock is an adjustment with reference `ARTIFACT-IMPORT`) | `doc_no` unique, `idempotency_key` unique, partner, reference, note; immutable |
 | `stock_transactions` | Each stock line: signed qty and `balance_after` | immutable; unique `(document_id, line_no)` |
@@ -95,7 +95,7 @@ Views (security invoker, so RLS applies): `v_stock` (balances with product, loca
 | Document | Who | Effect |
 |---|---|---|
 | receipt (kirim) | operator, manager, admin | +qty at location; optional supplier |
-| dispatch (chiqim) | operator, manager, admin | −qty at location; optional customer; fails if not enough stock |
+| dispatch (chiqim) | operator, manager, admin | −qty at location; optional customer (the app sends none); fails if not enough stock |
 | transfer (ko'chirish) | operator, manager, admin | −qty at source, +qty at destination, one document |
 | adjustment (tuzatish) | manager, admin | signed qty; a reason is required |
 | opening (boshlang'ich qoldiq) | admin, import only | used by the artifact data migration |
