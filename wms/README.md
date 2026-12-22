@@ -186,7 +186,8 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races, analytics, workspace (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 76 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && npm install && node run.mjs            # 89 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && BROWSER=webkit node run.mjs            # the same checks in WebKit, the engine of Safari and the iPhone (CI runs this)
 cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. mobile/www
 cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
 cd tests/e2e && node import-test.mjs                   # 10 checks: artifact import, chunks, repeat safety
@@ -255,8 +256,10 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
 - The apps on a real phone or tablet. The build machine has no hardware virtualisation (no emulator), so the APK
   was built and checked, but never started. Not tested: the hardware back button, the status bar and home
   indicator spacing, the keyboard, and the WebView on different Android versions.
-- The iOS app. There is no Mac here, so the iOS project was generated and checked but never compiled, signed or run.
-  Expect small Xcode issues on the first build (signing, bundle identifier); section 14 lists the steps.
+- The iOS app on a real iPhone or iPad. GitHub Actions (`.github/workflows/ios-simulator-check.yml`) builds it without
+  signing and starts it in an iPhone simulator; it was never signed or installed on a device. The browser checks pass in
+  WebKit (WebKitGTK 2.52 on Linux); the camera and sharing a file were not tested on an iPhone. Expect small questions
+  in Xcode at the first signed build (team, bundle identifier); section 14 lists the steps.
 - The publishable key (`sb_publishable_…`) in the browser client. The REST and Auth endpoints of a real project accepted it
   in both headers (checked with curl), but the bundled supabase-js 2.120.1 with it was not tested in a browser against
   a real project. Use the legacy anon key if the sign-in fails with a publishable key, and report it.

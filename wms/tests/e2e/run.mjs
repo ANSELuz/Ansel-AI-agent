@@ -969,6 +969,23 @@ async function main() {
       await mph.ctx.close();
     });
 
+    await check('phone: the dialogs with a photo field fit the screen (nothing runs off the right edge)', async () => {
+      const dph = await openAs(browser, 'manager@test.local', null, { viewport: { width: 390, height: 844 }, isMobile: true, dsf: 2 });
+      const D = dph.page;
+      const over = () => D.evaluate(() => { const d = document.getElementById('dlg'); return d.scrollWidth - d.clientWidth; });
+      await openRow(D, 'Qator A, 3-rafa');
+      await D.locator('[data-test=item-row]', { hasText: 'Test tovar' }).locator('[data-test=act-edit]').click();
+      await D.waitForSelector('#dlg[open] [data-test=item-photo]');
+      const product = await over();
+      await D.click('#dlg button:has-text("Bekor qilish")');
+      await go(D, 'scan', 'Skaner');
+      await D.click('[data-test=new-tag]');
+      await D.waitForSelector('#dlg[open] [data-test=tag-photo]');
+      const label = await over();
+      await dph.ctx.close();
+      expect(product <= 0 && label <= 0, `wider than the dialog: product ${product}px, label ${label}px`);
+    });
+
     await check('native shell: the back button closes the menu, goes to the rows tab, then leaves the app', async () => {
       // Imitates the Capacitor App plugin that the Android shell provides (window.Capacitor.Plugins.App).
       const nativeMock = () => {
