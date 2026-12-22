@@ -14,17 +14,18 @@ concurrency:
 
 jobs:
   look:
-    name: Look at API ${{ matrix.api }} ${{ matrix.device }}
+    name: Look at API ${{ matrix.api }} ${{ matrix.gpu }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: '28', image: default, device: pixel_2, webview: android-14.0.0_r1 }
-          - { api: '28', image: default, device: pixel_3, webview: android-14.0.0_r1 }
-          - { api: '27', image: default, device: pixel, webview: android-14.0.0_r1 }
-          - { api: '30', image: default, device: pixel_4, webview: android-14.0.0_r1 }
+          - { api: '28', image: default, device: pixel_2, webview: android-14.0.0_r1, gpu: swiftshader_indirect }
+          - { api: '28', image: default, device: pixel_2, webview: android-14.0.0_r1, gpu: swangle_indirect }
+          - { api: '30', image: default, device: pixel_4, webview: android-14.0.0_r1, gpu: swiftshader_indirect }
+          - { api: '30', image: default, device: pixel_4, webview: android-14.0.0_r1, gpu: swangle_indirect }
+          - { api: '34', image: google_apis, device: pixel_7, gpu: swiftshader_indirect }
     env:
       ANDROID_AVD_HOME: /tmp/avd
       SHOTS: /tmp/shots
@@ -45,12 +46,14 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
       - name: Build the test APK
-        run: node ansel-buy-system/android/build.js --debug
+        run: |
+          sed -i 's/|fontScale//' ansel-buy-system/android/AndroidManifest.xml # avvalgi holat: harf o'lchami o'zgarsa, oyna qayta quriladi
+          node ansel-buy-system/android/build.js --debug
 
       - name: Start the phone
         run: |
           "$ANDROID_HOME/emulator/emulator" -avd sinov -no-window -no-audio -no-snapshot -no-boot-anim -writable-system \
-            -gpu swiftshader_indirect -camera-back emulated -memory ${{ matrix.memory || 4096 }} > "$SHOTS/emulator.txt" 2>&1 &
+            -gpu ${{ matrix.gpu }} -camera-back emulated -memory ${{ matrix.memory || 4096 }} > "$SHOTS/emulator.txt" 2>&1 &
           timeout 300 adb wait-for-device
           timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' ||
             { tail -5 "$SHOTS/emulator.txt"; adb shell getprop | grep -E "boot|init.svc|gles"; timeout 20 adb logcat -d > "$SHOTS/logcat.txt"; tail -40 "$SHOTS/logcat.txt"; exit 1; }
@@ -81,5 +84,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: diag-${{ matrix.api }}-${{ matrix.device }}
+          name: diag-${{ matrix.api }}-${{ matrix.gpu }}
           path: /tmp/shots

@@ -1,169 +1,91 @@
-// Vaqtinchalik tekshiruv: Android 9 da yirik harf bilan pastki menyu nega chizilmaydi
-const { execFileSync, spawn } = require('node:child_process');
+// Vaqtinchalik tekshiruv: ilova oynasi qayta qurilganda pastki menyu nega ba'zan chizilmaydi
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const [apk, out, mode] = process.argv.slice(2);
+const [apk, out, rounds = '4'] = process.argv.slice(2);
 const APP = 'uz.anseluz.buysystem';
-const FOLDER = '/sdcard/Download/Ansel Buy System';
 const PORT = 9333;
 fs.mkdirSync(out, { recursive: true });
-
 const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
 const sh = (command) => adb('shell', command).trim();
 const quiet = (command) => { try { return sh(command); } catch (err) { return String(err.stdout || ''); } };
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
-const API = Number(sh('getprop ro.build.version.sdk'));
-
-// ---------- Kutish ----------
-
-async function until(read, what, ms = 15000) {
+async function until(read, what, ms = 20000) {
   const end = Date.now() + ms;
   let last;
   for (;;) {
     try { last = await read(); if (last) return last; } catch (err) { last = err.message; }
-    if (Date.now() > end) throw new Error(`kutildi: ${what} (oxirgi javob: ${String(last).slice(0, 200)})`);
-    await sleep(250);
+    if (Date.now() > end) throw new Error(`kutildi: ${what} (${String(last).slice(0, 200)})`);
+    await sleep(200);
   }
 }
-const check = (ok, what) => { if (!ok) throw new Error(what); };
-const same = (got, want, what) => check(JSON.stringify(got) === JSON.stringify(want), `${what}: ${JSON.stringify(got)}, kerak: ${JSON.stringify(want)}`);
-
-// ---------- Ilova ichidagi sahifa (DevTools orqali, faqat sinov APK'sida ochiq) ----------
 
 let socket = null;
 let serial = 0;
 const waiting = new Map();
-const errors = [];
-
-async function connect() {
-  if (socket) socket.close();
-  const page = await until(async () => {
-    const pid = sh(`pidof ${APP}`);
-    adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${pid}`);
-    const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-    return list.find((item) => item.type === 'page' && item.url.startsWith('https://appassets'));
-  }, 'ilova sahifasi', 40000);
-  socket = new WebSocket(page.webSocketDebuggerUrl);
-  socket.onmessage = ({ data }) => {
-    const message = JSON.parse(data);
-    if (message.id) {
-      const answer = waiting.get(message.id);
-      waiting.delete(message.id);
-      if (answer) answer(message);
-      return;
-    }
-    const { method, params } = message;
-    if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception ? params.exceptionDetails.exception.description : params.exceptionDetails.text);
-    if (method === 'Runtime.consoleAPICalled' && params.type === 'error') errors.push(params.args.map((a) => a.description || a.value).join(' '));
-  };
-  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = () => reject(new Error('DevTools ulanmadi')); });
-  await send('Runtime.enable');
-  await until(() => js(() => document.querySelector('.hello, .page-head') !== null), 'dastur ochilishi');
-}
-
-const send = (method, params = {}) => new Promise((resolve, reject) => {
+const send = (method, params = {}, ms = 8000) => new Promise((resolve, reject) => {
   const id = serial += 1;
-  const timer = setTimeout(() => { waiting.delete(id); reject(new Error(`${method}: javob yo'q`)); }, 60000);
+  const timer = setTimeout(() => { waiting.delete(id); reject(new Error(`${method}: javob yo'q`)); }, ms);
   waiting.set(id, ({ result, error }) => { clearTimeout(timer); if (error) reject(new Error(error.message)); else resolve(result); });
   socket.send(JSON.stringify({ id, method, params }));
 });
-
+const pagesOpen = async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).filter((item) => item.type === 'page');
+async function attach() {
+  if (socket) socket.close();
+  const pid = sh(`pidof ${APP}`);
+  adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${pid}`);
+  const page = await until(async () => (await pagesOpen()).find((item) => item.url.startsWith('https://appassets')), 'sahifa');
+  const mine = socket = new WebSocket(page.webSocketDebuggerUrl);
+  mine.onmessage = ({ data }) => { const m = JSON.parse(data); const answer = waiting.get(m.id); if (answer) { waiting.delete(m.id); answer(m); } };
+  mine.onclose = () => { if (socket === mine) for (const [id, answer] of waiting) { waiting.delete(id); answer({ error: { message: 'sahifa yopildi' } }); } };
+  await new Promise((resolve, reject) => { mine.onopen = resolve; mine.onerror = () => reject(new Error('ulanmadi')); });
+  await send('Runtime.enable');
+  await until(() => js(() => document.querySelector('.hello, .page-head') !== null), 'dastur ochilishi');
+}
+async function connect() {
+  let fails = 0;
+  for (;;) {
+    try { await attach(); return fails; } catch (err) { console.log(`       ulanish: ${err.message}; ochiq sahifalar: ${JSON.stringify((await pagesOpen().catch(() => [])).map((p) => [p.id.slice(0, 6), p.url.slice(-12), p.description.slice(0, 140)]))}`); if ((fails += 1) > 5) throw err; await sleep(500); }
+  }
+}
 async function js(work, ...args) {
-  const { result, exceptionDetails } = await send('Runtime.evaluate', {
-    expression: `(${work})(${args.map((a) => JSON.stringify(a)).join(',')})`, awaitPromise: true, returnByValue: true,
-  });
+  const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: `(${work})(${args.map((a) => JSON.stringify(a)).join(',')})`, awaitPromise: true, returnByValue: true });
   if (exceptionDetails) throw new Error(exceptionDetails.exception ? exceptionDetails.exception.description : exceptionDetails.text);
   return result.value;
 }
 
-// ---------- Telefon ekrani ----------
-
-function screen() {
-  for (let i = 0; i < 4; i++) {
-    const said = quiet('uiautomator dump /sdcard/oyna.xml');
-    if (/dumped/.test(said)) break;
-  }
-  const xml = quiet('cat /sdcard/oyna.xml');
-  return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
-    // Matnda qo'shtirnoq bo'lsa, eski Android qiymatni bittalik tirnoqqa oladi
-    const get = (name) => ((new RegExp(` ${name}=(?:"([^"]*)"|'([^']*)')`).exec(node) || []).slice(1).find(Boolean) || '').replace(/&#(\d+);/g, (all, code) => String.fromCodePoint(code)).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-    const [x1, y1, x2, y2] = get('bounds').match(/-?\d+/g).map(Number);
-    return { text: get('text'), desc: get('content-desc'), id: get('resource-id'), cls: get('class'), pkg: get('package'), x1, y1, x2, y2 };
-  });
-}
-const find = (what) => screen().find((n) => (what.id ? what.id.test(n.id) : what.test(n.text) || what.test(n.desc)));
-const middle = (node) => [Math.round((node.x1 + node.x2) / 2), Math.round((node.y1 + node.y2) / 2)];
-const press = (node) => sh(`input tap ${middle(node).join(' ')}`);
-// Android 11 ning fayl tanlash oynasi "input tap"ni barmoq deb bilmaydi: bosish emulyatorning o'z ekrani orqali beriladi
-async function pressFinger(node) {
-  try {
-    for (const down of ['1', '0']) { adb('emu', 'event', 'mouse', ...middle(node).map(String), '0', down); await sleep(80); }
-  } catch { press(node); }
-}
-async function tapNative(what, ms = 15000) {
-  const node = await until(() => find(what), `ekranda ${what.id || what}`, ms);
-  press(node);
-  await sleep(500);
-  return node;
-}
-const front = () => (/(?:mResumedActivity|topResumedActivity|ResumedActivity)[:=]\s*(?:ActivityRecord\{\S+ \S+ )?([\w.]+\/[\w.$]+)/.exec(sh('dumpsys activity activities')) || ['', ''])[1];
-const inApp = () => front().startsWith(APP);
-const back = async () => { sh('input keyevent 4'); await sleep(700); };
-
-let corner = null; // sahifaning ekrandagi chap tepa burchagi
-async function where() {
-  if (!corner) {
-    const web = await until(() => screen().find((n) => n.cls === 'android.webkit.WebView'), 'WebView');
-    corner = [web.x1, web.y1];
-  }
-  return corner;
-}
-
-
 const start = () => sh(`am start -W -n ${APP}/.MainActivity`);
-const go = async (page) => { await js((name) => App.go(name), page); await until(() => js((name) => document.querySelector('main').dataset.page === name, page), page); };
+const font = (n) => sh(`settings put system font_scale ${n}`);
 let pictures = 0;
 const picture = (name) => fs.writeFileSync(path.join(out, `${String(pictures += 1).padStart(2, '0')}-${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
+const corner = () => { quiet('uiautomator dump /sdcard/oyna.xml'); const m = /android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(quiet('cat /sdcard/oyna.xml')); return m ? m.slice(1).map(Number) : null; };
 
-// Pastki menyu turgan joyda ekranda nechta rang bor. 1-2 ta bo'lsa, u chizilmagan
-async function strip(name, save = false) {
-  await sleep(900);
-  const [left, top] = await where();
-  const info = await js(() => { const r = document.getElementById('tabs').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, dpr: devicePixelRatio, inner: [innerWidth, innerHeight], view: visualViewport ? [visualViewport.width, visualViewport.height, visualViewport.scale, visualViewport.offsetTop] : null, text: document.getElementById('tabs').innerText.replace(/\s+/g, ' '), font: getComputedStyle(document.querySelector('#tabs a')).fontSize, page: document.querySelector('main').dataset.page }; });
+// Ekrandagi pastki menyu joyida nechta rang bor; 1-3 ta bo'lsa chizilmagan. Sahifa javob bermasa ham o'lchanadi
+async function look(name) {
+  await sleep(1200);
+  const info = await js(() => { const r = document.getElementById('tabs').getBoundingClientRect(); return { y: r.y, h: r.height, dpr: devicePixelRatio, inner: [innerWidth, innerHeight], font: getComputedStyle(document.querySelector('#tabs a')).fontSize, page: document.querySelector('main').dataset.page }; });
+  const box = corner() || [0, 0, 0, 0];
   const raw = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 28 });
   const [w, h] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
   const skip = raw.length - w * h * 4;
-  const colors = new Map();
-  const [x1, x2] = [Math.round(left + info.x * info.dpr) + 2, Math.min(w, Math.round(left + (info.x + info.w) * info.dpr)) - 2];
-  const [y1, y2] = [Math.round(top + info.y * info.dpr) + 6, Math.min(h, Math.round(top + (info.y + info.h) * info.dpr)) - 4];
-  for (let y = y1; y < y2; y += 2) for (let x = x1; x < x2; x += 2) { const c = raw.readUInt32LE(skip + (y * w + x) * 4); colors.set(c, (colors.get(c) || 0) + 1); }
-  console.log(`${colors.size > 3 ? 'bor   ' : 'BO\'SH '} ${name} — ranglar ${colors.size}, joyi y=${y1}..${y2} (ekran ${w}x${h}, burchak ${left},${top}), ${JSON.stringify(info)}`);
-  if (save || colors.size <= 3) picture(name.replace(/[^\w.]+/g, '-'));
-  return colors.size > 3;
+  const colors = new Set();
+  const [y1, y2] = [Math.round(box[1] + info.y * info.dpr) + 6, Math.min(h, Math.round(box[1] + (info.y + info.h) * info.dpr)) - 4];
+  for (let y = y1; y < y2; y += 2) for (let x = 2; x < w - 2; x += 2) colors.add(raw.readUInt32LE(skip + (y * w + x) * 4));
+  const log = quiet('logcat -d');
+  const count = (re) => (log.match(re) || []).length;
+  const ok = colors.size > 3;
+  console.log(`${ok ? 'bor   ' : "BO'SH "} ${name} — ranglar ${colors.size}, y=${y1}..${y2}, WebView ${box}, ${JSON.stringify(info)}, glBindSampler ${count(/glBindSampler/g)}, GL xato ${count(/GL error 0x/g)}, chromium xato ${count(/ E chromium/g)}`);
+  if (!ok) { picture(name.replace(/[^\w.]+/g, '-')); fs.writeFileSync(path.join(out, `${String(pictures).padStart(2, '0')}-jurnal.txt`), log); }
+  return ok;
 }
-const font = (n) => sh(`settings put system font_scale ${n}`);
-const cold = async () => { sh(`am force-stop ${APP}`); start(); corner = null; await connect(); };
 
-const FIX = {
-  'hech narsa': '', 'chegara yoq': '#tabs{border-top:0!important}', 'fon boshqa': '#tabs{background:#ffeecc!important}', 'alohida qatlam': '#tabs{will-change:transform!important}',
-  'fixed emas': '#tabs{position:sticky!important}', 'baland': '#tabs a{min-height:90px!important}', 'yozuv yoq': '#tabs a{font-size:0!important}', 'belgi yoq': '#tabs svg{display:none!important}',
-};
 const css = (text) => js((t) => { let el = document.getElementById('tajriba'); if (!el) { el = document.createElement('style'); el.id = 'tajriba'; document.head.append(el); } el.textContent = t; }, text);
-let explored = 0;
-async function explore() { // bo'sh menyu ushlandi: nima uni qaytaradi
-  if ((explored += 1) > 2) return;
-  console.log('--- bo\'sh menyu ustida tajriba');
-  console.log(quiet("logcat -d | grep -iE 'chromium|cr_|WebView|OpenGLRenderer|GLES|EGL' | grep -v eglMakeCurrent | tail -25"));
-  for (const [name, text] of Object.entries(FIX)) { await css(text); await strip(`   ${name}`); }
-  await css('');
-  await strip('   tajribadan keyin');
-  await js(() => { scrollBy(0, 40); }); await strip('   surilgandan keyin');
-  sh('input keyevent 3'); await sleep(1500); start(); await strip('   yigib ochilganda');
-  sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); await sleep(2000); corner = null; await strip('   yotiq'); sh('settings put system user_rotation 0'); await sleep(2000); corner = null; await strip('   tik');
-  console.log(quiet(`dumpsys meminfo ${APP} | grep -E 'GL|EGL|Graphics|TOTAL' `));
-  console.log('---');
-}
+const cures = [
+  ['sahifa almashsa', () => js(() => App.go('katalog'))],
+  ['ustiga nuqta', () => css('#tabs{opacity:.999}')],
+  ['qayta chizish', () => js(() => { const t = document.getElementById('tabs'); t.style.display = 'none'; return new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => { t.style.display = ''; done(1); })); }); })],
+];
 
 (async () => {
   sh('input keyevent 82');
@@ -173,24 +95,31 @@ async function explore() { // bo'sh menyu ushlandi: nima uni qaytaradi
   await connect();
   await js(() => document.querySelector('[data-act="start-empty"]').click());
   await until(() => js(() => document.querySelector('.guide') !== null), 'bosh sahifa');
-  const seen = {};
-  const count = async (kind, name) => { const ok = await strip(name); seen[kind] = seen[kind] || [0, 0]; seen[kind][ok ? 0 : 1] += 1; if (!ok) await explore(); };
-  let scale = 1.0;
-  const flip = async () => { scale = scale === 1.0 ? 1.3 : 1.0; font(scale); await sleep(1800); corner = null; await connect(); };
-  const before = {
-    'oddiy': async () => {},
-    'tungi': async () => { quiet('cmd uimode night yes'); await go('bosh'); await sleep(700); quiet('cmd uimode night no'); },
-    'klaviatura': async () => { await go('katalog'); await js(() => document.querySelector('.page-head .btn.primary').click()); await sleep(500); const r = await js(() => { const b = document.getElementById('f-name').getBoundingClientRect(); return [(b.x + 40) * devicePixelRatio, (b.y + 10) * devicePixelRatio]; }); const [l, t] = await where(); sh(`input tap ${Math.round(l + r[0])} ${Math.round(t + r[1])}`); await sleep(900); },
-    'yigilgan': async () => { sh('input keyevent 3'); await sleep(900); },
+  const ways = {
+    harf: async (k) => { font(k % 2 ? 1.3 : 1.0); await sleep(1500); },
+    faoliyat: async () => { sh('settings put global always_finish_activities 1'); sh('input keyevent 3'); await sleep(1200); start(); await sleep(600); },
+    qulash: async () => { await send('Page.crash').catch(() => {}); await sleep(2500); },
   };
-  for (let i = 0; i < 6; i++) for (const [kind, work] of Object.entries(before)) {
-    await work();
-    await flip();
-    if (kind === 'yigilgan') { start(); await sleep(800); corner = null; await connect(); }
-    await js(() => { for (const dlg of [...UI.dialogs].reverse()) dlg.close(); document.activeElement.blur(); });
-    await count(`qayta qurish, ${kind}`, `${i + 1}. ${kind} ${scale}`);
+  const seen = {};
+  for (let i = 1; i <= Number(rounds); i++) for (const [way, work] of Object.entries(ways)) {
+    font(1.0); sh('settings put global always_finish_activities 0');
+    sh(`am force-stop ${APP}`); quiet('logcat -c');
+    start();
+    await connect();
+    const count = (kind, ok) => { seen[kind] = seen[kind] || [0, 0]; seen[kind][ok ? 0 : 1] += 1; };
+    count('sovuq', await look(`${i} ${way}: sovuq ochilish`));
+    const before = sh(`pidof ${APP}`);
+    for (let k = 1; k <= 2; k++) {
+      quiet('logcat -c');
+      try {
+        await work(k);
+        await connect();
+        const ok = await look(`${i} ${way}: ${k}-qayta qurish${sh(`pidof ${APP}`) === before ? '' : ' (YANGI JARAYON)'}`);
+        count(`${way} ${k}`, ok);
+        if (!ok) for (const [cure, heal] of cures) { await heal(); if (await look(`      ${cure}`)) { count(`davo: ${cure}`, true); break; } count(`davo: ${cure}`, false); }
+      } catch (err) { console.log(`XATO  ${i} ${way} ${k}: ${err.message}`); picture(`XATO-${i}-${way}-${k}`); fs.writeFileSync(path.join(out, `XATO-${i}-${way}-${k}.txt`), quiet('logcat -d')); count(`${way} ${k} xato`, false); }
+    }
   }
-  for (let i = 0; i < 16; i++) { if (i === 8) { font(1.0); await sleep(1500); } await cold(); await count('sovuq ochilish', `${i + 1}. sovuq`); }
-  console.log('JAMI [bor, bo\'sh]:', JSON.stringify(seen));
+  console.log("JAMI [bor, bo'sh]:", JSON.stringify(seen, null, 1));
   process.exit(0);
 })().catch((err) => { console.error('XATO', err); picture('XATO'); process.exit(1); });
