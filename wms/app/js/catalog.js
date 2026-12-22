@@ -4,7 +4,7 @@ import { rpc, query, queryAll, allProducts } from './api.js';
 import { el, field, selectEl, table, openDialog, toast, errorBox, fmtQty, fmtDate, debounce } from './ui.js';
 import { t } from './i18n.js';
 import { can } from './roles.js';
-import { memo, loading, title, badge, activeBadge, docLabel } from './common.js';
+import { memo, loading, title, badge, activeBadge, docLabel, partnerLine } from './common.js';
 import { latestRate, moneyPair } from './value.js';
 import { photoSlot, photosFor } from './photos.js';
 import { moveDialog } from './dialogs.js';
@@ -224,7 +224,7 @@ export async function productView(c) {
     el('h2', { class: 'mt' }, t('Harakatlar tarixi ({n})', { n: history.length })),
     table([
       { label: t('Vaqt'), render: (r) => fmtDate(r.created_at) },
-      { label: t('Hujjat'), render: (r) => [r.doc_no, el('span', { class: 'sub' }, docLabel(r.doc_type))] },
+      { label: t('Hujjat'), render: (r) => [r.doc_no, el('span', { class: 'sub' }, docLabel(r.doc_type)), partnerLine(r)] },
       { label: t('Joy'), render: (r) => `${r.warehouse_name} · ${r.location_code}` },
       { label: t('Miqdor'), num: true, render: (r) => el('b', { class: Number(r.qty) < 0 ? 'minus' : 'plus' },
         (Number(r.qty) > 0 ? '+' : '') + fmtQty(r.qty) + ' ' + unit) },

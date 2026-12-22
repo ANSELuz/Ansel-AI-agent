@@ -454,6 +454,16 @@ async function main() {
       await waitDb(() => dbStock('A-01'), 10, 'A-01 after receipt');
     });
 
+    await check('row A-01: with no customers yet, "− Chiqim" offers none (not the supplier either) and says who adds them', async () => {
+      await openRow(O, 'Qator A, 1-rafa');
+      await O.locator('[data-test=item-row]', { hasText: 'Test tovar' }).locator('[data-test=act-out]').click();
+      await O.waitForSelector('#dlg[open] [data-test=mv-partner]');
+      const options = await O.locator('#dlg [data-test=mv-partner] option').allTextContents();
+      expect(options.length === 1, `the customer list offers: ${options.join(' | ')}`);
+      await waitText(O, '#dlg [data-test=move-out]', /administrator Menyu → Hamkorlar/);
+      await O.click('#dlg button:has-text("Bekor qilish")');
+    });
+
     await check('row A-01: "− Chiqim" takes 4 of TEST-1 out; the stock goes to 6 and the document is a dispatch', async () => {
       await openRow(O, 'Qator A, 1-rafa');
       await O.locator('[data-test=item-row]', { hasText: 'Test tovar' }).locator('[data-test=act-out]').click();
@@ -1541,6 +1551,143 @@ async function main() {
       await openProduct(O, 'TEST-1');
       const where = await O.textContent('[data-test=product-where]');
       expect(where.includes('Qator A, 1-rafa') && !where.includes('Qator A, 2-rafa'), `the product page lists: ${where.slice(0, 200)}`);
+    });
+
+    // ---------- 12. customers: chosen on a dispatch, and what each one took ----------
+    // Posts one line through the API; the checks below look at what the app shows of it.
+    const postLine = async (type, sku, place, qty, partner, token, note = '') => {
+      const r = await rpc('post_stock_document', { p_doc_type: type, p_idempotency_key: randomUUID(),
+        p_lines: [{ product_id: await productIdOf(sku), location_id: await placeIdOf(place), qty }],
+        p_partner_id: partner ? await idOf('partners', 'code', partner) : null, p_reference: '', p_note: note }, token);
+      expect(r.status === 200, `${type} of ${qty} ${sku}: ${r.status} ${JSON.stringify(r.json)}`);
+    };
+    const openCustomers = async (page) => {
+      await go(page, 'partners', 'Hamkorlar');
+      await page.click('#view .tabs button:text-is("Mijozlar")');
+      await page.waitForSelector('#view .tabs button[aria-pressed=true]:text-is("Mijozlar")');
+    };
+
+    await check('the administrator adds customers; the page of a new one says that it has no dispatches yet', async () => {
+      await openCustomers(A);
+      for (const [code, custName, phone, active] of [['MIJ-1', 'Birinchi mijoz', '+998 90 000 00 01', true], ['MIJ-2', 'Nofaol mijoz', '', false]]) {
+        await A.click('button:text-is("+ Yangi")');
+        await A.waitForSelector('#dlg[open] input[name=code]');
+        await A.fill('#dlg input[name=code]', code);
+        await A.fill('#dlg input[name=name]', custName);
+        await A.fill('#dlg input[name=phone]', phone);
+        if (!active) await A.uncheck('#dlg input[name=active]');
+        await finishDialog(A);
+        await A.waitForSelector(`#view td:has-text("${code}")`);
+      }
+      await A.locator('[data-test=partner-link]', { hasText: 'Birinchi mijoz' }).click();
+      await waitText(A, '[data-test=partner-empty]', /Hali chiqim yo'q/);
+      await A.click('[data-test=partner-back]');
+      await A.waitForSelector('#view .tabs button[aria-pressed=true]:text-is("Mijozlar")');
+    });
+
+    await check('Chiqim offers the active customers only; the chosen one is kept on the document', async () => {
+      await postLine('receipt', 'TEST-1', 'A-01', 10, null, mgT);
+      const before = await dbStock('A-01');
+      await openProduct(O, 'TEST-1');
+      await O.click('[data-test=product-actions] [data-test=act-out]');
+      await O.waitForSelector('#dlg[open] [data-test=mv-partner]');
+      const options = await O.locator('#dlg [data-test=mv-partner] option').allTextContents();
+      expect(options.length === 2 && options[1] === 'Birinchi mijoz (MIJ-1)', `the customer list offers: ${options.join(' | ')}`);
+      await O.selectOption('#dlg [data-test=mv-wh]', await idOf('warehouses', 'code', 'M1'));
+      await O.selectOption('#dlg [data-test=mv-loc]', await idOf('locations', 'code', 'A-01'));
+      await O.fill('#dlg [data-test=mv-qty]', '2');
+      await O.selectOption('#dlg [data-test=mv-partner]', await idOf('partners', 'code', 'MIJ-1'));
+      await clearToast(O);
+      await finishDialog(O);
+      await waitText(O, '#toast', /Saqlandi: CHQ-/);
+      await waitDb(() => dbStock('A-01'), before - 2, 'A-01 after the dispatch to a customer');
+      const docs = await db.query("select pa.code from stock_documents d join partners pa on pa.id = d.partner_id where d.doc_type = 'dispatch'");
+      expect(docs.rows.length === 1 && docs.rows[0].code === 'MIJ-1', `dispatches with a customer: ${JSON.stringify(docs.rows)}`);
+    });
+
+    await check("the customer's page: how much of each product they took, and every movement with the date, the place and the person", async () => {
+      const made = await rpc('save_product', { p_id: null, p_expected_version: null, p_data: { sku: 'MATO-1', name: 'Mebel matosi', unit_code: 'kg' } }, mgT);
+      expect(made.status === 200, `save_product: ${made.status} ${JSON.stringify(made.json)}`);
+      await postLine('receipt', 'MATO-1', 'A-01', 5, null, mgT);
+      await postLine('dispatch', 'MATO-1', 'A-01', 0.1, 'MIJ-1', opT);
+      await postLine('dispatch', 'MATO-1', 'A-01', 0.2, 'MIJ-1', opT);
+      await postLine('dispatch', 'MATO-1', 'A-01', 1, null, opT); // no customer: it must not be in anyone's history
+      await postLine('dispatch', 'TEST-1', 'A-01', 1, 'MIJ-1', opT, 'Yetkazib berildi');
+      await openCustomers(O);
+      await O.locator('[data-test=partner-link]', { hasText: 'Birinchi mijoz' }).click();
+      await O.waitForSelector('[data-test=partner-history]');
+      const cells = (box) => O.evaluate((name) => [...document.querySelectorAll(`[data-test=${name}] tbody tr`)]
+        .map((r) => [...r.cells].map((c) => c.innerText.replace(/\s+/g, ' ').trim())), box);
+      const totals = await cells('partner-totals');
+      const { name: testName } = (await db.query("select name from products where sku = 'TEST-1'")).rows[0]; // renamed by a check above
+      expect(JSON.stringify(totals) === JSON.stringify([[`${testName} TEST-1`, '3 dona', '2'], ['Mebel matosi MATO-1', '0,3 kg', '2']]), `totals: ${JSON.stringify(totals)}`);
+      const moves = await cells('partner-history');
+      expect(moves.map((m) => m[2]).join(' | ') === '1 dona | 0,2 kg | 0,1 kg | 2 dona', `quantities, newest first: ${JSON.stringify(moves)}`);
+      const [when, , , where, person] = moves[0];
+      const { at } = (await db.query('select max(created_at) as at from stock_transactions')).rows[0];
+      const two = (n) => String(n).padStart(2, '0');
+      const posted = `${two(at.getDate())}.${two(at.getMonth() + 1)}.${at.getFullYear()} ${two(at.getHours())}:${two(at.getMinutes())}`;
+      expect(when === posted && /^Asosiy sklad A-01 · CHQ-\S+ · Yetkazib berildi$/.test(where) && person === 'Operator Test', `the newest movement: ${JSON.stringify(moves[0])}`);
+      await waitText(O, '[data-test=partner-history] h2', /^Chiqimlar tarixi \(4\)$/);
+      await waitText(O, '[data-test=partner-details]', /Mijoz · MIJ-1.*\+998 90 000 00 01/);
+      expect(await O.locator('[data-test=edit-partner]').count() === 0, 'the operator sees the edit button');
+    });
+
+    await check('Tarix and the product page name the customer and the supplier of a movement; the name opens their page', async () => {
+      await go(V, 'history', 'Tarix');
+      await V.selectOption('[data-test=log-act]', 'dispatch');
+      const given = V.locator('[data-test=hist-row]', { hasText: 'Mijoz: Birinchi mijoz' });
+      await given.first().waitFor({ timeout: 8000 });
+      expect(await given.count() === 4, `dispatches that name the customer: ${await given.count()}, expected 4`);
+      await given.first().locator('[data-test=move-partner]').click();
+      await waitText(V, '[data-test=partner-history] h2', /^Chiqimlar tarixi \(4\)$/);
+      expect(await V.locator('[data-test=edit-partner]').count() === 0, 'the viewer sees the edit button');
+      await openProduct(V, 'TEST-1');
+      await V.locator('[data-test=product-history] tr', { hasText: "Ta'minotchi: Test ta'minotchi" }).locator('[data-test=move-partner]').click();
+      await waitText(V, '[data-test=partner-history] h2', /^Kirimlar tarixi \(1\)$/);
+      await waitText(V, '[data-test=partner-totals]', /TEST-1.*10 dona/);
+      await waitText(V, '[data-test=partner-history]', /A-01 · KIR-\S+ · FAK-1/);
+    });
+
+    await check('a customer switched off on their page keeps the history, and Chiqim no longer offers them', async () => {
+      await go(A, 'partners', 'Hamkorlar');
+      await A.locator('[data-test=partner-link]', { hasText: 'Birinchi mijoz' }).click();
+      await A.click('[data-test=edit-partner]');
+      await A.waitForSelector('#dlg[open] input[name=active]');
+      await A.uncheck('#dlg input[name=active]');
+      await finishDialog(A);
+      await waitText(A, '[data-test=partner-details]', /Nofaol/);
+      await waitText(A, '[data-test=partner-history] h2', /^Chiqimlar tarixi \(4\)$/);
+      await openProduct(O, 'TEST-1');
+      await O.click('[data-test=product-actions] [data-test=act-out]');
+      await O.waitForSelector('#dlg[open] [data-test=mv-partner]');
+      expect(await O.locator('#dlg [data-test=mv-partner] option').count() === 1, 'a customer that is switched off is still offered');
+      await O.click('#dlg button:has-text("Bekor qilish")');
+    });
+
+    await check('phone: a very long customer name does not push Chiqim, the customer page or Tarix off the screen', async () => {
+      const longName = 'Juda uzun nomli savdo uyi '.repeat(6).trim();
+      const made = await rpc('save_partner', { p_id: null, p_expected_version: null, p_data: { kind: 'customer', code: 'MIJ-UZUN', name: longName } }, mgT);
+      expect(made.status === 200, `save_partner: ${made.status} ${JSON.stringify(made.json)}`);
+      const cph = await openAs(browser, 'operator@test.local', null, { viewport: { width: 390, height: 844 }, isMobile: true, dsf: 2 });
+      const C = cph.page;
+      const sideways = () => C.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      await openProduct(C, 'TEST-1');
+      await C.click('[data-test=product-actions] [data-test=act-out]');
+      await C.waitForSelector('#dlg[open] [data-test=mv-partner]');
+      await C.fill('#dlg [data-test=mv-qty]', '1');
+      await C.selectOption('#dlg [data-test=mv-partner]', made.json.id);
+      const dialog = await C.evaluate(() => { const d = document.getElementById('dlg'); return d.scrollWidth - d.clientWidth; });
+      await finishDialog(C);
+      await go(C, 'history', 'Tarix');
+      await C.waitForSelector('[data-test=move-partner]');
+      const history = await sideways();
+      await C.locator('[data-test=move-partner]', { hasText: longName }).click();
+      await C.waitForSelector('[data-test=partner-history]');
+      const customer = await sideways();
+      await shot(C, 'phone-customer.png');
+      await cph.ctx.close();
+      expect(dialog <= 0 && history <= 1 && customer <= 1, `cut off on the right: Chiqim by ${dialog}px, Tarix by ${history}px, the customer page by ${customer}px`);
     });
 
     await q1.ctx.close();

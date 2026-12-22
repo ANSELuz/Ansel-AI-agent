@@ -1,11 +1,11 @@
 // Screens. Each screen returns a DOM node. Reads come from views and tables; writes only from public.* functions.
 // Every text the user sees goes through t() (see i18n.js), so the Uzbek and Russian screens share one code path.
 import { rpc, query, queryAll, describeError } from './api.js';
-import { el, field, selectEl, table, openDialog, toast, fmtQty, errorBox, busy } from './ui.js';
+import { el, field, selectEl, table, openDialog, toast, fmtQty, fmtDate, errorBox, busy } from './ui.js';
 import { t } from './i18n.js';
 import { ROLES, can, roleLabel } from './roles.js';
 import { WORKSPACE_ROUTES } from './workspace.js';
-import { memo, loading, activeBadge, title } from './common.js';
+import { memo, loading, activeBadge, title, productLink, partnerLink } from './common.js';
 import { productsView, productView } from './catalog.js';
 import { scanView, tagView } from './tags.js';
 import { serverUsage, storageCard } from './storage.js';
@@ -48,7 +48,7 @@ async function partnersView(c) {
       const rows = await query('partners', (q) => q.eq('kind', st.kind).order('name', { ascending: true }).limit(1000));
       list.replaceChildren(table([
         { label: t('Kod'), render: (r) => el('b', {}, r.code) },
-        { label: t('Nomi'), render: (r) => r.name },
+        { label: t('Nomi'), render: (r) => partnerLink(r.id, r.name, 'partner-link') },
         { label: t('Telefon'), render: (r) => r.phone || '—' },
         { label: 'Email', render: (r) => r.email || '—' },
         { label: 'STIR', render: (r) => r.tax_id || '—' },
@@ -64,6 +64,66 @@ async function partnersView(c) {
     title(t('Hamkorlar'), canEdit ? el('button', { class: 'btn pri', type: 'button', 'data-test': 'new-partner',
       onclick: () => partnerDialog(null, st.kind, load) }, t('+ Yangi')) : null),
     el('div', { class: 'tabs' }, tab('supplier', t("Ta'minotchilar")), tab('customer', t('Mijozlar'))), list);
+}
+
+// The page of one customer or supplier: who they are, how much of each product they took or brought, and every movement.
+// Only the movements that name them are here. Naming one is optional, so a dispatch saved without a customer is in nobody's history.
+const PARTNER_ROWS = 300;
+async function partnerView(c) {
+  const [rows, moves] = await Promise.all([
+    query('partners', (q) => q.eq('id', c.arg).limit(1)),
+    queryAll('v_transactions', (q) => q.eq('partner_id', c.arg).order('created_at', { ascending: false }).order('id', { ascending: false }),
+      'created_at,doc_no,reference,note,created_by_name,product_id,sku,product_name,unit_code,warehouse_name,location_code,qty'),
+  ]);
+  const p = rows[0];
+  if (!p) return el('section', {}, title(t('Hamkor')), errorBox(t('Hamkor topilmadi')));
+  const isSupplier = p.kind === 'supplier';
+  memo.partners = { kind: p.kind }; // "← Hamkorlar" opens the list this partner is in
+
+  // How much of each product, over all the movements; the list below shows only the newest ones.
+  const totals = new Map();
+  for (const m of moves) {
+    const sum = totals.get(m.product_id) || { ...m, qty: 0, docs: new Set() };
+    sum.qty = Math.round((sum.qty + Math.abs(Number(m.qty))) * 1000) / 1000;
+    sum.docs.add(m.doc_no);
+    totals.set(m.product_id, sum);
+  }
+  const product = { label: t('Tovar'), render: (r) => [productLink(r.product_id, r.product_name, 'partner-product'), el('span', { class: 'sub' }, r.sku)] };
+  const amount = (label) => ({ label, num: true, render: (r) => el('b', {}, `${fmtQty(Math.abs(Number(r.qty)))} ${r.unit_code}`) });
+
+  const known = [[t('Telefon'), p.phone], ['Email', p.email], [t('Manzil'), p.address], ['STIR / INN', p.tax_id], [t('Izoh'), p.note]];
+  const details = el('section', { class: 'card', 'data-test': 'partner-details' },
+    el('div', { class: 'eyebrow' }, `${isSupplier ? t("Ta'minotchi") : t('Mijoz')} · ${p.code}`),
+    known.filter(([, value]) => value).map(([label, value]) => el('div', { class: 'kv' }, el('span', { class: 'sub' }, label), el('b', {}, value))),
+    p.active ? null : el('div', { class: 'row-wrap' }, activeBadge(false)),
+    can(c.role, 'manager') ? el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', 'data-test': 'edit-partner',
+      onclick: () => partnerDialog(p, p.kind, () => c.reload()) }, t('Tahrirlash'))) : null);
+
+  const history = moves.length
+    ? [
+      el('section', { class: 'card', 'data-test': 'partner-totals' },
+        el('h2', {}, isSupplier ? t('Keltirgan tovarlari') : t('Olgan tovarlari')),
+        table([product, amount(t('Jami')),
+          { label: t('Necha marta'), num: true, render: (r) => r.docs.size },
+        ], [...totals.values()])),
+      el('section', { class: 'card', 'data-test': 'partner-history' },
+        el('h2', {}, isSupplier ? t('Kirimlar tarixi ({n})', { n: moves.length }) : t('Chiqimlar tarixi ({n})', { n: moves.length })),
+        table([
+          { label: t('Vaqt'), render: (r) => fmtDate(r.created_at) },
+          product, amount(t('Miqdor')),
+          { label: t('Sklad / tafsilot'), render: (r) => [r.warehouse_name, el('span', { class: 'sub' }, [r.location_code, r.doc_no, r.reference, r.note].filter(Boolean).join(' · '))] },
+          { label: t('Xodim'), render: (r) => r.created_by_name || '—' },
+        ], moves.slice(0, PARTNER_ROWS)),
+        moves.length > PARTNER_ROWS ? el('p', { class: 'muted' }, t("Oxirgi 300 ta harakat ko'rsatilgan.")) : null),
+    ]
+    : el('div', { class: 'empty', 'data-test': 'partner-empty' }, isSupplier
+      ? t("Hali kirim yo'q. Kirim qilishda shu ta'minotchi tanlansa, tovarlar shu yerda ko'rinadi.")
+      : t("Hali chiqim yo'q. Chiqim qilishda shu mijoz tanlansa, tovarlar shu yerda ko'rinadi."));
+
+  return el('section', {},
+    el('div', { class: 'crumb mt' }, el('button', { type: 'button', class: 'btn ghost sm', 'data-test': 'partner-back',
+      onclick: () => { location.hash = '#/partners'; } }, t('← Hamkorlar'))),
+    title(p.name), details, history);
 }
 
 // ---------- users (admin) ----------
@@ -195,6 +255,7 @@ export const ROUTES = [
   { id: 'scan', get title() { return t('Skaner'); }, min: 'viewer', render: scanView },
   { id: 'tag', get title() { return t('QR yorliq'); }, min: 'viewer', detail: true, render: tagView },
   { id: 'partners', get title() { return t('Hamkorlar'); }, min: 'viewer', render: partnersView },
+  { id: 'partner', get title() { return t('Hamkor'); }, min: 'viewer', detail: true, render: partnerView },
   { id: 'server', get title() { return t('Server hajmi'); }, min: 'manager', render: serverView },
   { id: 'settings', get title() { return t('Sozlamalar'); }, min: 'manager', render: settingsView },
   { id: 'users', get title() { return t('Foydalanuvchilar'); }, min: 'admin', render: usersView },

@@ -13,7 +13,7 @@ const $ = (id) => document.getElementById(id);
 // The first screen is the warehouse workspace (rows); the drawer lists only the administration screens.
 const HOME = 'rows';
 // Read-only screens refresh themselves when stock changes.
-const LIVE_ROUTES = ['rows', 'stock', 'history', 'ai', 'products', 'product', 'tag'];
+const LIVE_ROUTES = ['rows', 'stock', 'history', 'ai', 'products', 'product', 'tag', 'partner'];
 // The bottom tab bar. The scanner is the centre button; the last tab opens the menu (the drawer with the rest).
 const TABS = [
   { route: 'rows', icon: '⌂', label: () => t('Bosh sahifa') },

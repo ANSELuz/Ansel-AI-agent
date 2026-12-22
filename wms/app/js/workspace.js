@@ -14,6 +14,7 @@ import { saveFile, csvText } from './files.js';
 import { xlsxBytes, XLSX_MIME } from './xlsx.js';
 import { PERIODS, loadAnalysis, analysisBody, saveAnalysisReport } from './analysis.js';
 import { newId } from './ids.js';
+import { productLink, partnerLine } from './common.js';
 
 // Screen state kept while the app is open (the same filters come back after switching tabs).
 const ws = { tab: '', wh: '', row: '', q: '', low: false, logWh: '', logAct: '', logMode: 'moves', ana: { days: 30 } };
@@ -46,8 +47,6 @@ const holatText = (s) => (isZero(s) ? t('Tugagan') : isLow(s) ? t('Kam') : t('Ye
 const holat = (s) => el('span', { class: 'badge ' + (isZero(s) ? 'bad' : isLow(s) ? 'warn' : 'ok') }, holatText(s));
 const badge = (text, cls) => el('span', { class: 'badge ' + cls }, text);
 const empty = (text) => el('div', { class: 'empty' }, text);
-// The product's name opens its page: where it is, its history with who moved what, and its actions.
-const productLink = (id, name, test) => el('a', { href: '#/product/' + encodeURIComponent(id), class: 'linkbtn', 'data-test': test }, name);
 const productPage = (id) => { location.hash = '#/product/' + encodeURIComponent(id); };
 const qtyClass = (q) => (Number(q) > 0 ? 'plus' : Number(q) < 0 ? 'minus' : '');
 const signed = (q, unit) => `${Number(q) > 0 ? '+' : Number(q) < 0 ? '−' : ''}${fmtQty(Math.abs(Number(q)))} ${unit || ''}`.trim();
@@ -847,7 +846,7 @@ function movesBody(ctx, data) {
         el('td', {}, fmtDate(l.created_at)),
         el('td', {}, el('b', {}, l.created_by_name || '—')),
         el('td', {}, badge(isWriteoff(l) ? t('Spisanie') : moveText(l.doc_type), isWriteoff(l) ? 'bad' : MOVE_CLASS[l.doc_type] || 'gray')),
-        el('td', {}, productLink(l.product_id, l.product_name, 'hist-item'), el('br'), el('small', {}, l.sku || '')),
+        el('td', {}, productLink(l.product_id, l.product_name, 'hist-item'), el('br'), el('small', {}, l.sku || ''), partnerLine(l)),
         el('td', { class: 'r ' + qtyClass(l.qty) }, el('b', {}, signed(l.qty, l.unit_code))),
         el('td', {}, l.warehouse_name || '', el('br'), el('small', {}, [l.location_code, l.doc_no, l.reference, l.note].filter(Boolean).join(' · ')))))) : empty(t("Tarix bo'sh")),
     data.cut ? el('p', { class: 'muted' }, t("Oxirgi 300 ta amal ko'rsatilgan. Filtr bilan aniqlashtiring.")) : null);
