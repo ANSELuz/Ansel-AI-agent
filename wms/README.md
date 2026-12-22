@@ -186,7 +186,7 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races, analytics, workspace (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 89 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && npm install && node run.mjs            # 90 checks: real app in Chromium, test gateway, API security
 cd tests/e2e && BROWSER=webkit node run.mjs            # the same checks in WebKit, the engine of Safari and the iPhone (CI runs this)
 cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. mobile/www
 cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
@@ -240,6 +240,8 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
   `index.html` (no server headers), which is the case inside the apps.
 - Android back button: a stand-in for the Capacitor App plugin closes the menu, returns to the rows tab, then leaves.
 - Side menu: closed it is hidden (not only moved off the screen); phone, tablet and desktop widths.
+- A lost request: an iPhone loses a request it sends on a connection the server has just closed. A label lookup lost
+  this way is sent again by itself (`rpc()` in `app/js/api.js`); a server that stays away gives the usual message.
 - Artifact import and the backup round trip (see section 10).
 - Android: the release APK builds with Capacitor 8 (target SDK 36), is signed with the same key as version 1.0.0
   (APK signature v2 verified), and asks only for the Internet permission. Its web files are identical to `mobile/www`,

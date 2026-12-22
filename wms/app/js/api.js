@@ -94,12 +94,16 @@ export function forgetCache() {
 }
 
 export async function rpc(name, args = {}) {
+  const reads = READ_RPCS.has(name);
   try {
-    const { data, error } = await sb.rpc(name, args);
+    let { data, error } = await sb.rpc(name, args);
+    // An iPhone loses a request that it sends on a connection the server has just closed. The library and the phone
+    // repeat only a lost GET, and a function call is a POST. A reading function changes nothing, so it is asked again.
+    if (error && reads && toAppError(error).code === 'network') ({ data, error } = await sb.rpc(name, args));
     if (error) throw toAppError(error);
     return data;
   } finally {
-    if (!READ_RPCS.has(name)) forgetCache();
+    if (!reads) forgetCache();
   }
 }
 

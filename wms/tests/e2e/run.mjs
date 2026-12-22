@@ -39,6 +39,18 @@ async function check(name, fn) {
     results.push(false);
     failures.push(name);
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 5).join('\n      ')}`);
+    await printScreens();
+  }
+}
+
+// What the open pages show after a failed check, so a failure on a CI machine can be understood from its log.
+async function printScreens() {
+  for (const { email, page } of sessions) {
+    if (!page || page.isClosed()) continue;
+    const seen = page.evaluate(() => `${location.hash} | ${(document.querySelector('dialog[open]') || document.getElementById('view'))
+      ?.textContent.replace(/\s+/g, ' ').trim().slice(0, 110)}`);
+    const text = await Promise.race([seen, new Promise((resolve) => setTimeout(resolve, 2000, 'no answer in 2 s'))]).catch(() => 'not readable');
+    console.log(`      on screen, ${email}: ${text}`);
   }
 }
 
@@ -51,10 +63,24 @@ let gw;
 let gwSetup;
 let db;
 
+// Before a screenshot in WebKit, Playwright puts a <style> of its own into the page. The app's CSP blocks it, and WebKit
+// says so in the console. Only that message, and only while a picture is taken, is not counted as an error of the app.
+const posing = new Set();
+async function shot(page, file) {
+  posing.add(page);
+  try {
+    await page.screenshot({ path: path.join(shots, file) });
+  } finally {
+    posing.delete(page);
+  }
+}
+
 async function watch(page, errors, label) {
   page.on('pageerror', (e) => errors.push(`[${label}] pageerror: ${e.message}`));
   page.on('console', (m) => {
-    if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`[${label}] console: ${m.text()}`);
+    if (m.type() !== 'error' || /Failed to load resource/.test(m.text())) return;
+    if (posing.has(page) && /^Refused to apply a stylesheet/.test(m.text())) return;
+    errors.push(`[${label}] console: ${m.text()}`);
   });
   // Expected 4xx answers from the API are fine; a missing app file (404) or a server error is not.
   page.on('response', (r) => {
@@ -77,7 +103,7 @@ async function openAs(browser, email, password, opts = {}) {
   if (opts.initScript) await ctx.addInitScript(opts.initScript);
   const page = await ctx.newPage();
   const errors = [];
-  sessions.push({ email, errors });
+  sessions.push({ email, errors, page });
   await watch(page, errors, email);
   await page.goto(gw.url + '/');
   await page.waitForSelector('[data-test=email]');
@@ -788,7 +814,7 @@ async function main() {
       await M.reload();
       await M.waitForSelector('#app:not([hidden])', { timeout: 15000 });
       expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'dark theme was not kept after a reload');
-      await M.screenshot({ path: path.join(shots, 'manager-rows-dark.png') });
+      await shot(M, 'manager-rows-dark.png');
     });
 
     await check('layout: no sideways scrolling on a phone, a tablet or a computer, in both themes', async () => {
@@ -806,7 +832,7 @@ async function main() {
             await M.waitForFunction(() => !/Yuklanmoqda/.test(document.getElementById('view')?.textContent || ''), null, { timeout: 15000 });
             const over = await M.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             if (over > 1) problems.push(`${theme} ${name} ${route} is ${over} px wider than the screen`);
-            if (name === 'phone' && route === 'rows') await M.screenshot({ path: path.join(shots, `phone-rows-${theme}.png`) });
+            if (name === 'phone' && route === 'rows') await shot(M, `phone-rows-${theme}.png`);
           }
         }
       }
@@ -935,7 +961,7 @@ async function main() {
       const o1 = await sideways();
       expect(o1 <= 1, `rows page is ${o1}px wider than the phone screen`);
       await navHidden(P);
-      await P.screenshot({ path: path.join(shots, 'phone-rows.png') });
+      await shot(P, 'phone-rows.png');
       await openMenu(P);
       await P.click('#nav a[data-route="partners"]');
       await go(P, 'partners', 'Hamkorlar');
@@ -944,7 +970,7 @@ async function main() {
       await P.waitForSelector('[data-test=stock-row]');
       const o2 = await sideways();
       expect(o2 <= 1, `stock page is ${o2}px wider than the phone screen`);
-      await P.screenshot({ path: path.join(shots, 'phone-stock.png') });
+      await shot(P, 'phone-stock.png');
       await go(P, 'history', 'Tarix');
       await P.waitForSelector('[data-test=hist-row]');
       const o3 = await sideways();
@@ -954,7 +980,7 @@ async function main() {
       await P.waitForSelector('[data-test=item-row]');
       const o4 = await sideways();
       expect(o4 <= 1, `warehouse row is ${o4}px wider than the phone screen`);
-      await P.screenshot({ path: path.join(shots, 'phone-row.png') });
+      await shot(P, 'phone-row.png');
       await ph.ctx.close();
     });
 
@@ -965,7 +991,7 @@ async function main() {
       await MP.waitForSelector('[data-test=ai-panel]');
       const over = await MP.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(over <= 1, `AI page is ${over}px wider than the phone screen`);
-      await MP.screenshot({ path: path.join(shots, 'phone-ai.png') });
+      await shot(MP, 'phone-ai.png');
       await mph.ctx.close();
     });
 
@@ -1024,7 +1050,7 @@ async function main() {
       expect(await dk.page.isVisible('#menuBtn'), 'the menu button should be on desktop too');
       await navHidden(dk.page);
       await openMenu(dk.page);
-      await dk.page.screenshot({ path: path.join(shots, 'desktop-stock.png') });
+      await shot(dk.page, 'desktop-stock.png');
       await dk.ctx.close();
     });
 
@@ -1170,7 +1196,7 @@ async function main() {
       expect(await PH.isVisible('#tabbar a[data-route="scan"]'), 'the scanner tab is not visible');
       await PH.click('#tabbar [data-tab=menu]');
       await PH.waitForSelector('#nav.open');
-      await PH.screenshot({ path: path.join(shots, 'phone-tabs.png') });
+      await shot(PH, 'phone-tabs.png');
       await PH.evaluate(() => document.querySelector('.nav-scrim')?.click()); // the open drawer covers the backdrop's centre; its click closes the menu
       await navHidden(PH);
       await PH.click('#tabbar a[data-route="scan"]');
@@ -1212,6 +1238,22 @@ async function main() {
       await onTag(Q, 'ANS-0000000000');
       await Q.waitForSelector('#view [role=alert]');
       expect((await Q.textContent('#view [role=alert]')).trim().length > 0, 'an unknown code shows no message');
+    });
+
+    await check('a label lookup lost on the way is sent again by itself: the label opens, no error is shown', async () => {
+      const lookup = '**/rest/v1/rpc/qr_tag_lookup';
+      let sent = 0;
+      await Q.route(lookup, (route) => {
+        sent += 1;
+        return sent === 1 ? route.abort('connectionreset') : route.continue();
+      });
+      try {
+        await onTag(Q, labelCode);
+        await waitText(Q, '#view [data-test=tag-code]', new RegExp(labelCode));
+        expect(sent === 2, `the lookup was sent ${sent} times`);
+      } finally {
+        await Q.unroute(lookup);
+      }
     });
 
     await check('transfer between warehouses: the operator moves the label from A-03 (Asosiy sklad) to B-01 (Ikkinchi sklad); both places change; the history names the operator', async () => {
@@ -1314,12 +1356,12 @@ async function main() {
       await openMenu(MQ);
       expect((await MQ.locator('#nav a[data-route=server]').count()) === 1, 'the manager menu has no "Server hajmi" item');
       await MQ.waitForTimeout(500); // the drawer finishes sliding in before the picture is taken
-      await MQ.screenshot({ path: path.join(shots, 'menu-manager.png') });
+      await shot(MQ, 'menu-manager.png');
       await MQ.click('#nav a[data-route=server]');
       await MQ.waitForSelector('[data-test=server-view] [data-test=storage-card]');
       await navHidden(MQ);
       await MQ.waitForTimeout(300);
-      await MQ.screenshot({ path: path.join(shots, 'server-page.png') });
+      await shot(MQ, 'server-page.png');
       expect((await MQ.locator('#nav a[data-route=server]').count()) === 1, 'the menu item disappeared');
       expect((await O.locator('#nav a[data-route=server]').count()) === 0, 'the operator sees "Server hajmi" in the menu');
       expect((await O.locator('#nav a[data-route=settings]').count()) === 0, 'the operator sees the settings in the menu');
@@ -1507,7 +1549,8 @@ async function main() {
 
     await check('no uncaught errors, no failed app files and no console errors in any session', async () => {
       const all = sessions.flatMap((s) => s.errors);
-      expect(all.length === 0, `${all.length} problems:\n${all.slice(0, 10).join('\n')}`);
+      const kinds = [...new Set(all)].map((m) => `${all.filter((x) => x === m).length} x ${m}`);
+      expect(all.length === 0, `${all.length} problems:\n${kinds.join('\n')}`);
     });
   } finally {
     if (browser) await browser.close();

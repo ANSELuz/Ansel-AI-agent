@@ -295,6 +295,9 @@ export async function startGateway({ dbConfig, appDir, headersFile, users, overr
     }
   });
 
+  // Node closes an idle connection after 6 seconds, and Safari loses a POST sent at that moment. Real hosts wait for
+  // minutes, so this server does too; what the app does with a lost request has a check of its own.
+  server.keepAliveTimeout = 120000;
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
 
