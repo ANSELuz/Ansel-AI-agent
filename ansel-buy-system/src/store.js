@@ -6,10 +6,10 @@
 //   replaceAll(data)    — bazani butunlay almashtiradi (zaxiradan tiklash, tozalash)
 //   changedElsewhere()  — boshqa oyna yozuv qo'shganmi
 //
-// Hozir ular shu kompyuterdagi brauzer xotirasi (IndexedDB) bilan ishlaydi. Server ulanganda
-// shu to'rttasining server varianti yoziladi, boshqa fayllarga tegilmaydi.
+// Hozir ular kompyuterda va iPhone'da brauzer xotirasi (IndexedDB), Android ilovasida esa ilovaning o'z bazasi
+// bilan ishlaydi. Server ulanganda shu to'rttasining server varianti yoziladi, boshqa fayllarga tegilmaydi.
 
-const Store = ((Core) => {
+const Store = ((Core, Phone) => {
   'use strict';
 
   const DB_NAME = Core.APP_ID;
@@ -98,6 +98,54 @@ const Store = ((Core) => {
     };
   }
 
+  // Android ilovasi. Yozuvlar uning bazasida (android/.../Records.java): brauzer xotirasini telefon joy
+  // qolmaganda o'zi o'chirib yuborishi mumkin, ilova bazasiga esa tegmaydi.
+  function phoneStore({ app, must }) {
+    function write(lists, clear) {
+      must(app.dbBegin(clear));
+      try {
+        let part = [];
+        let size = 0;
+        const flush = () => { must(app.dbPut(JSON.stringify(part))); part = []; size = 0; };
+        for (const name of Core.COLLECTIONS) {
+          for (const record of lists[name] || []) {
+            const text = JSON.stringify(record);
+            part.push(name, record.id, text);
+            size += text.length;
+            if (size > 500000) flush();
+          }
+        }
+        flush();
+        must(app.dbEnd(true));
+      } catch (err) {
+        app.dbEnd(false);
+        throw err;
+      }
+    }
+
+    return {
+      persistent: true,
+
+      async load() {
+        const data = {};
+        for (const name of Core.COLLECTIONS) {
+          data[name] = [];
+          for (let after = ''; ;) {
+            const part = JSON.parse(app.dbRead(name, after));
+            if (!part.length) break;
+            for (const record of part) data[name].push(record);
+            after = part.at(-1).id;
+          }
+        }
+        return data;
+      },
+
+      commit: async (changes) => write(changes, false),
+      replaceAll: async (data) => write(data, true),
+      changedElsewhere: async () => false, // ilova bitta oynada ishlaydi
+    };
+  }
+
   // Dastur boshqa sahifa ichida ko'rsatilayotganda (ko'rib chiqish): hech narsa saqlanmaydi,
   // sahifa yopilsa hammasi ketadi.
   function memoryStore() {
@@ -110,5 +158,5 @@ const Store = ((Core) => {
     };
   }
 
-  return { connect: async (preview) => (preview ? memoryStore() : browserStore()), ConflictError };
-})(Core);
+  return { connect: async (preview) => (preview ? memoryStore() : Phone.app ? phoneStore(Phone) : browserStore()), ConflictError };
+})(Core, Phone);

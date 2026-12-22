@@ -195,7 +195,7 @@
       const plan = planCard(state, today);
       return html`
         <div class="page-head"><div><h1>Bosh sahifa</h1><p class="mute">${Fmt.dateFull(today)}</p></div><a class="btn primary" href="#sotuv">${icon('plus')} Yangi sotuv <kbd>F2</kbd></a></div>
-        ${age >= 3 ? html`<div class="notice">${icon('save')}<p><strong>${age} kundan beri zaxira olinmagan.</strong> Kompyuter buzilsa yoki brauzer tozalansa, ma'lumot yo'qoladi.</p><button type="button" class="btn small" data-act="backup">Zaxira olish</button></div>` : ''}
+        ${age >= 3 ? html`<div class="notice">${icon('save')}<p><strong>${age} kundan beri zaxira olinmagan.</strong> ${Phone.here ? "Telefon yo'qolsa yoki dastur o'chirilsa" : 'Kompyuter buzilsa yoki brauzer tozalansa'}, ma'lumot yo'qoladi.</p><button type="button" class="btn small" data-act="backup">Zaxira olish</button></div>` : ''}
         ${guide(state)}
         <div class="board" style="--rows:${side.length}">${salesCard(state, today)}${side}</div>
         ${plan}

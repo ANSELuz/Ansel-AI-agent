@@ -1,6 +1,6 @@
 // Ansel Buy System — dastur qobig'i: menyu, sahifalar orasida yurish, amalni saqlash, zaxira, ishga tushish.
 
-const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
+const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
   'use strict';
 
   const { html, raw, icon, toast } = UI;
@@ -13,7 +13,8 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
     // Fayl boshqa sahifa ichida ko'rsatilmoqda (ko'rib chiqish): u yerda chop etish va fayl saqlash ishlamaydi
     preview: window.self !== window.top,
     cart: { lines: [], discount: null },
-    pages: {}, actions: {}, changes: {}, forms: {}, commit, attempt, go, render, refresh, backup, saveCart, startDemo, startEmpty, restoreFile,
+    version: document.documentElement.dataset.version,
+    pages: {}, actions: {}, changes: {}, forms: {}, commit, attempt, go, back, render, refresh, backup, keepCopy, saveCart, startDemo, startEmpty, restoreFile,
   };
 
   // Menyu: [sahifa, nomi, belgisi] yoki [guruh nomi, belgisi, ichidagi sahifalar]
@@ -90,6 +91,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
   let hash = '';
   let previous = '';
   let linked = false; // havola bosildi (brauzerning "orqaga" tugmasi emas)
+  let steps = 0; // necha marta orqaga qaytsa bo'ladi
   const scrolls = new Map(); // "orqaga" qaytilganda ro'yxat o'sha joyida ochilsin
 
   // Bitta yozuvning sahifasi: tovar-<id>, hujjat-<id>, mijoz-<id>, yetkazuvchi-<id>
@@ -104,6 +106,17 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
     if (hash === next) { render(); window.scrollTo(0, 0); return; }
     linked = true;
     location.hash = next;
+  }
+
+  // Android telefonining "orqaga" tugmasi (MainActivity.java chaqiradi): ochiq oynani yopadi yoki oldingi sahifaga
+  // qaytadi. Pastki qatordagi bo'limlardan bosh sahifaga, u yerda false qaytadi va ilova yig'iladi.
+  function back() {
+    const top = UI.topDialog();
+    if (top) { top.close(); return true; }
+    if (document.body.classList.contains('cart-shown')) { document.body.classList.remove('cart-shown'); return true; }
+    if (document.body.classList.contains('welcome') || route.page === 'bosh') return false;
+    if (steps > 0 && !TABS.some(([name]) => name === route.page)) window.history.back(); else go('bosh');
+    return true;
   }
 
   const page = () => app.pages[route.page];
@@ -161,6 +174,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
     return html`<button type="button" data-act="seller-pick">${seller ? html`<b class="face">${initials(seller.name)}</b>` : icon('user', 18)}<span>${seller ? seller.name : 'Kim ishlayapti?'}<small>${seller ? 'hozir ishlayapti' : 'xodimni tanlang'}</small></span></button>`;
   }
 
+  const versionLine = app.versionLine = () => html`<p class="mute version">Ansel Buy System, ${app.version}-versiya</p>`;
   const menuLink = (iconName, name, label) => html`<a href="#${name}">${icon(iconName, 20)}<span>${label}</span>${name === 'qarzlar' ? lateBadge() : ''}${icon('chevron', 16)}</a>`;
 
   // Telefondagi "Menyu": hamma bo'limlar
@@ -171,7 +185,8 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
       <div class="menu-side">${sellerButton()}<button type="button" class="only-local" data-act="backup">${icon('save', 18)}<span>Zaxira olish<small>${app.backupLabel()}</small></span></button></div>
       <section class="card menu">${MENU.filter((item) => item.page).map((item) => menuLink(item.icon, item.page, item.label))}</section>
       ${MENU.filter((item) => item.items).map((item) => html`
-        <h3>${item.label}</h3><section class="card menu">${item.items.map(([name, label]) => menuLink(item.icon, name, label))}</section>`)}`,
+        <h3>${item.label}</h3><section class="card menu">${item.items.map(([name, label]) => menuLink(item.icon, name, label))}</section>`)}
+      ${versionLine()}`,
   };
 
   // Sahifa tepasidagi ogohlantirishlar
@@ -191,7 +206,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
     }
     const lastTs = Math.max(0, ...[state.cashMoves, state.stockMoves, state.debtMoves].map((moves) => (moves.length ? moves.at(-1).ts : 0)));
     if (lastTs - Date.now() > 3600000) {
-      list.push(html`<div class="notice bad">${icon('alert')}<p><strong>Kompyuter sanasini tekshiring.</strong> Hozir ${Fmt.dateShort(Fmt.dayKey())}, oxirgi yozuv esa ${Fmt.dateShort(Fmt.dayKey(lastTs))} kuni qilingan. Sana noto'g'ri bo'lsa, hisobot ham noto'g'ri chiqadi.</p></div>`);
+      list.push(html`<div class="notice bad">${icon('alert')}<p><strong>${Phone.here ? 'Telefon' : 'Kompyuter'} sanasini tekshiring.</strong> Hozir ${Fmt.dateShort(Fmt.dayKey())}, oxirgi yozuv esa ${Fmt.dateShort(Fmt.dayKey(lastTs))} kuni qilingan. Sana noto'g'ri bo'lsa, hisobot ham noto'g'ri chiqadi.</p></div>`);
     }
     return list;
   }
@@ -212,12 +227,21 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
     return Fmt.daysBetween(Fmt.dayKey(since), Fmt.dayKey());
   };
 
-  const saveBackup = (name, state, now) => UI.saveFile(`Ansel-Buy-System-${name}-${Fmt.dayKey(now)}.json`, new Blob([JSON.stringify(Core.exportData(state, now))], { type: 'application/json' }));
+  const saveBackup = (name, now) => UI.saveFile(`Ansel-Buy-System-${name}-${Fmt.dayKey(now)}.json`, new Blob([JSON.stringify(Core.exportData(app.state, now))], { type: 'application/json' }));
 
+  // Natija — Phone.save dagidek. iPhone'da faylni odamning o'zi saqlaydi, shuning uchun zaxira olingani o'sha paytda belgilanadi.
   async function backup() {
     const now = Date.now();
-    await commit((state) => Core.saveMeta(state, 'flags', { lastBackup: now }));
-    saveBackup('zaxira', app.state, now);
+    const mark = () => commit((state) => Core.saveMeta(state, 'flags', { lastBackup: now }));
+    const file = await saveBackup('zaxira', now);
+    if (file.saved) { await mark(); return file; }
+    return { ...file, send: async () => { const sent = await file.send(); if (sent) await mark(); return sent; } };
+  }
+
+  // Baza almashtirilishi yoki tozalanishidan oldin: hozirgi holat faylga saqlanmasa, amal bajarilmaydi
+  async function keepCopy(name) {
+    const file = await saveBackup(name, Date.now());
+    if (!file.saved && !await file.send()) throw new Core.UserError("Avval hozirgi ma'lumotning zaxirasini saqlang");
   }
 
   async function restoreFile(file) {
@@ -231,7 +255,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
         ${hasData ? "Hozirgi ma'lumotlar uning o'rniga almashtiriladi. Ehtiyot uchun hozirgi holat avval faylga saqlanadi." : ''}`,
     });
     if (!ok) return false;
-    if (hasData) saveBackup('tiklashdan-oldin', state, Date.now());
+    if (hasData) await keepCopy('tiklashdan-oldin');
     const flags = (data.meta.find((m) => m.id === 'flags') || {}).value;
     data.meta = [...data.meta.filter((m) => m.id !== 'flags'), { id: 'flags', value: { ...flags, started: true } }];
     await replaceAll(data);
@@ -267,19 +291,28 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
 
   // ---------- Birinchi ochilish ----------
 
-  function welcome() {
+  function hello(content) {
     document.body.classList.add('welcome');
-    main.innerHTML = html`
-      <section class="hello">
+    Phone.bars('#13458a'); // style.css dagi --navy
+    main.innerHTML = html`<section class="hello">${content}</section>`;
+  }
+  function leaveHello() {
+    document.body.classList.remove('welcome');
+    Phone.bars('#ffffff');
+  }
+
+  function welcome() {
+    hello(html`
         <h1>Xush kelibsiz</h1>
-        <p>Sotuv, ombor, mijozlar qarzi va kassa bitta dasturda. Ma'lumotlar shu kompyuterda saqlanadi, internet kerak emas.</p>
+        <p>Sotuv, ombor, mijozlar qarzi va kassa bitta dasturda. Ma'lumotlar shu ${Phone.here ? 'telefonda' : 'kompyuterda'} saqlanadi, internet kerak emas.</p>
         <button type="button" class="btn primary big" data-act="start-empty">Ishni boshlash</button>
         <button type="button" class="btn big" data-act="start-demo">Avval namuna bilan ko'rish</button>
         <label class="btn big">Zaxiradan tiklash<input type="file" accept=".json,application/json" data-act-change="restore" class="hidden-file"></label>
-        <p class="mute">Dasturni oldin ishlatgan bo'lsangiz-u bu oyna chiqqan bo'lsa, ehtimol uni boshqa brauzerda ochgansiz. Har doim bitta brauzerdan foydalaning.</p>
-      </section>`;
+        <p class="mute">${Phone.here
+          ? "Kompyuterdagi yozuvlar bu yerga o'zi o'tmaydi. Ularni ko'chirish uchun kompyuterda zaxira oling, faylni Telegram orqali telefonga yuboring va shu yerda \"Zaxiradan tiklash\"ni bosing."
+          : "Dasturni oldin ishlatgan bo'lsangiz-u bu oyna chiqqan bo'lsa, ehtimol uni boshqa brauzerda ochgansiz. Har doim bitta brauzerdan foydalaning."}</p>`);
   }
-  const started = (work) => attempt(async () => { document.body.classList.remove('welcome'); await work(); go('bosh'); });
+  const started = (work) => attempt(async () => { leaveHello(); await work(); go('bosh'); });
 
   // ---------- Umumiy amallar ----------
 
@@ -287,7 +320,11 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
     'close-dialog': (el, self) => self.close(),
     'start-empty': () => started(startEmpty),
     'start-demo': () => started(startDemo),
-    backup: () => attempt(async () => { await backup(); toast("Zaxira fayli saqlandi. Uni fleshka yoki Telegramga ham ko'chirib qo'ying"); }),
+    backup: () => attempt(async () => {
+      UI.fileSaved(await backup(), "Zaxira fayli saqlandi. Uni fleshka yoki Telegramga ham ko'chirib qo'ying", {
+        title: 'Zaxira tayyor', text: "Telefon yo'qolsa yoki buzilsa, ma'lumotni faqat shu fayldan qaytarib bo'ladi. Uni Telegramga (o'zingizga) yuborib qo'ying.", open: false,
+      });
+    }),
     'demo-clear': () => attempt(async () => {
       const ok = await UI.ask({ title: 'Namunani tozalash', text: "Namuna tovar, mijoz va sotuvlar o'chadi. Keyin o'z ma'lumotingizni kiritasiz.", ok: 'Tozalash' });
       if (ok) { await startEmpty(); go('bosh'); }
@@ -305,12 +342,11 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
       Object.assign(view, view.sortBy === by ? { sortUp: !view.sortUp } : { sortBy: by, sortUp: false });
       render();
     },
-    excel: () => {
+    excel: () => attempt(async () => {
       const [name, cols, rows] = page().excel(route.param);
-      UI.saveFile(`${name} ${Fmt.dayKey()}.xlsx`, Xlsx.build({ name, ...UI.sheet(cols, rows) }));
-      toast(`${rows.length} ta qator Excel fayliga saqlandi`);
-    },
-    copy: (el) => UI.copyText(el.dataset.text),
+      const file = await UI.saveFile(`${name} ${Fmt.dayKey()}.xlsx`, Xlsx.build({ name, ...UI.sheet(cols, rows) }));
+      UI.fileSaved(file, `${rows.length} ta qator Excel fayliga saqlandi`, { title: 'Excel fayl tayyor', text: `${name}: ${rows.length} ta qator.` });
+    }),
   });
 
   Object.assign(app.changes, {
@@ -325,7 +361,7 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
     restore: (el) => attempt(async () => {
       const [file] = el.files;
       el.value = '';
-      if (file && await restoreFile(file)) { document.body.classList.remove('welcome'); go('bosh'); }
+      if (file && await restoreFile(file)) { leaveHello(); go('bosh'); }
     }),
   });
 
@@ -362,6 +398,12 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
     if (page().onInput) page().onInput(el);
   });
 
+  // Telefonda klaviatura ekranning yarmini yopadi: qidiruv maydoni tepaga chiqadi, topilganlar ko'rinib turadi
+  main.addEventListener('focusin', (event) => {
+    const box = Phone.here && event.target.closest('.search');
+    if (box) setTimeout(() => window.scrollTo(0, box.getBoundingClientRect().top + window.scrollY - 12), 300);
+  });
+
   document.addEventListener('keydown', (event) => {
     // Skaner koddan keyin Enter bosadi, tovar oynasi to'lmasdan yopilib qolmasin
     if (event.key === 'Enter' && event.target.name === 'barcode') { event.preventDefault(); return; }
@@ -385,9 +427,12 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
     route = parseHash();
     render();
     window.scrollTo(0, linked ? 0 : scrolls.get(hash) || 0);
+    steps = linked ? steps + 1 : Math.max(0, steps - 1);
     linked = false;
   });
   window.addEventListener('pagehide', () => { if (app.store && page().onLeave) page().onLeave(route.param); });
+  // Telefonda dastur yopilmaydi, fonga o'tadi va tizim uni o'sha yerda o'chirishi mumkin
+  document.addEventListener('visibilitychange', () => { if (document.hidden && app.store && page().onHide) page().onHide(); });
 
   // Boshqa oynada yozuv qo'shilgan bo'lsa yoki yangi kun boshlangan bo'lsa, ekran yangilanadi.
   let shownDay = Fmt.dayKey();
@@ -412,13 +457,12 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
       app.state = Core.createState(await app.store.load());
     } catch (err) {
       console.error(err);
-      document.body.classList.add('welcome');
-      main.innerHTML = html`
-        <section class="hello">
+      hello(html`
           <h1>Dastur xotirani ocha olmadi</h1>
-          <p>Brauzer bu faylga ma'lumot saqlashga ruxsat bermayapti. Faylni Google Chrome yoki Microsoft Edge'da, oddiy (maxfiy emas) oynada oching.</p>
-          <p class="mute">Xato: ${err && err.message ? err.message : String(err)}</p>
-        </section>`;
+          <p>${Phone.app ? "Telefon xotirasida joy qolmagan bo'lishi mumkin. Joy bo'shatib, ilovani qayta oching."
+            : Phone.web ? "Brauzer ma'lumot saqlashga ruxsat bermayapti. Sahifani oddiy (maxfiy emas) oynada oching."
+              : "Brauzer bu faylga ma'lumot saqlashga ruxsat bermayapti. Faylni Google Chrome yoki Microsoft Edge'da, oddiy (maxfiy emas) oynada oching."}</p>
+          <p class="mute">Xato: ${err && err.message ? err.message : String(err)}</p>`);
       return;
     }
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -432,4 +476,4 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx) => {
   };
 
   return app;
-})(Core, Fmt, Store, Demo, UI, Xlsx);
+})(Core, Fmt, Store, Demo, UI, Xlsx, Phone);

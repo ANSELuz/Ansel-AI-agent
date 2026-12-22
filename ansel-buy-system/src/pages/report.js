@@ -147,6 +147,8 @@
 
   const diffWords = (diff) => (diff === 0 ? "naqd pul to'g'ri chiqdi" : diff < 0 ? `${som(-diff)} kam chiqdi` : `${som(diff)} ortiqcha chiqdi`);
 
+  const sendButton = (day = '') => html`<button type="button" class="btn" data-act="report-send" data-id="${day}">${icon(Phone.sends ? 'send' : 'copy')} ${Phone.sends ? 'Telegramga yuborish' : 'Telegramga nusxa'}</button>`;
+
   // ---------- Kunni yopish ----------
 
   function closeStrip(day) {
@@ -189,16 +191,22 @@
       onInput: (el, dlg) => sync(dlg),
       onSubmit: async (values) => {
         const { closing } = await App.commit((s) => Core.closeDay(s, values));
-        if (!App.preview && !Core.flagsOf(App.state).demo) await App.attempt(App.backup);
-        setTimeout(() => closed(closing), 0);
+        const file = App.preview || Core.flagsOf(App.state).demo ? null : await App.attempt(App.backup);
+        setTimeout(() => closed(closing, file), 0);
       },
       focus: '#f-counted',
     });
     sync(self);
   }
 
-  function closed(closing) {
+  // file — kun yopilganda olingan zaxira (App.backup)
+  function closed(closing, file) {
     const r = Core.report(App.state, closing.day);
+    const backup = !file ? ''
+      : !file.send ? html`<p class="mute">Zaxira fayli "Yuklanmalar" (Downloads) papkasiga saqlandi. Uni fleshka yoki Telegramga ham ko'chirib qo'ying.</p>`
+        : html`
+          <div class="close-strip">${icon('save', 24)}<p><strong>${file.saved ? 'Zaxira telefonga saqlandi.' : 'Bugungi zaxirani saqlang.'}</strong> Telefon yo'qolsa ham yozuvlar qolishi uchun uni Telegramga (o'zingizga) yuboring.</p>
+            <button type="button" class="btn" data-act="backup-send">${icon('send', 18)} ${file.saved ? 'Yuborish' : 'Saqlash yoki yuborish'}</button></div>`;
     UI.dialog({
       title: 'Kun yopildi', size: 'wide',
       body: html`
@@ -207,11 +215,12 @@
           <div class="lead cash"><span>Umumiy kassa</span><strong>${money(r.kassa.closing.total)}</strong><p>${UI.byMethod(r.kassa.closing)}</p></div>
         </div>
         <p>Sanaganda ${diffWords(closing.diff)}.${closing.taken ? ` Kassadan ${som(closing.taken)} olindi.` : ''}</p>
-        ${App.preview || Core.flagsOf(App.state).demo ? '' : html`<p class="mute">Zaxira fayli "Yuklanmalar" (Downloads) papkasiga saqlandi. Uni fleshka yoki Telegramga ham ko'chirib qo'ying.</p>`}`,
+        ${backup}`,
       foot: html`
-        <button type="button" class="btn" data-act="report-copy" data-id="${closing.day}">${icon('copy')} Telegramga nusxa</button>
+        ${sendButton(closing.day)}
         <button type="button" class="btn only-local" data-act="report-print" data-id="${closing.day}">${icon('print')} Chop etish</button>
         <button type="submit" class="btn primary">Tayyor</button>`,
+      actions: { 'backup-send': () => App.attempt(file.send) },
     });
   }
 
@@ -228,7 +237,7 @@
         <div class="page-head">
           <div><h1>${from === to ? 'Kunlik hisobot' : 'Davr hisoboti'}</h1><p class="mute">${UI.rangeTitle(from, to)}</p></div>
           <div class="btn-row">
-            <button type="button" class="btn" data-act="report-copy">${icon('copy')} Telegramga nusxa</button>
+            ${sendButton()}
             <button type="button" class="btn only-local" data-act="report-print">${icon('print')} Chop etish</button>
           </div>
         </div>
@@ -240,7 +249,7 @@
 
   Object.assign(App.actions, {
     'day-close': openClose,
-    'report-copy': (el) => UI.copyText(Core.reportText(App.state, Core.report(App.state, ...chosen(el)))),
+    'report-send': (el) => UI.sendText(Core.reportText(App.state, Core.report(App.state, ...chosen(el)))),
     'report-print': (el) => {
       const [from, to] = chosen(el);
       Print.sheet(`${from === to ? 'Kunlik hisobot' : 'Davr hisoboti'}, ${UI.rangeTitle(from, to)}`, sheet(Core.report(App.state, from, to)));

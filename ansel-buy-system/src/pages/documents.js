@@ -565,6 +565,7 @@
       if (input && !work.doc.lines.length && window.matchMedia('(pointer: fine)').matches && !UI.topDialog()) input.focus({ preventScroll: true });
       if (!input && work && work.doc.id === id) work = null;
     },
+    onHide: () => { if (work) App.attempt(save); },
     onLeave() {
       if (work) App.attempt(save);
       Object.assign(finder, { q: '', at: 0 });

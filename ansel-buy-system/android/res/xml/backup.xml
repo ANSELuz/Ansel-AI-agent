@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mijozlar va qarzlar Google bulutiga yuborilmaydi. Yangi telefonga simsiz yoki kabel bilan ko'chirilganda esa baza ham o'tadi. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="ansel.db" />
+    </device-transfer>
+</data-extraction-rules>

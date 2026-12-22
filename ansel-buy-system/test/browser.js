@@ -25,7 +25,8 @@ async function becomes(read, want) {
 }
 
 // Har bir sinov o'zining bo'sh brauzerida: { page, dialog, save, ... }
-async function open(browser, start, options = {}) {
+// url — fayldan boshqa manzil, init — sahifadan oldin ishlaydigan kod, context — brauzer sozlamalari
+async function open(browser, start, { url = APP, init = [], ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true, ...options });
   const errors = [];
   const watch = (page) => {
@@ -36,7 +37,9 @@ async function open(browser, start, options = {}) {
   };
   const page = watch(await context.newPage());
   await page.addInitScript(() => { window.print = () => { window.printed = (window.printed || 0) + 1; }; });
-  await page.goto(APP);
+  for (const code of init) await context.addInitScript(code);
+  await page.route('https://ansel.test/**', (route) => route.fulfill({ path: OUT, contentType: 'text/html' })); // iPhone varianti sayt bo'lib ochiladi
+  await page.goto(url);
   await page.click(`[data-act="start-${start}"]`);
   await page.waitForSelector('.board');
   const keyboard = await context.newCDPSession(page);
@@ -55,6 +58,8 @@ async function open(browser, start, options = {}) {
     scan: (code) => Promise.all([...code, 'Enter'].map((key) => keyboard.send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key === 'Enter' ? '\r' : key }))),
     kassa: () => page.evaluate(() => [App.state.kassa.cash, App.state.kassa.card, App.state.kassa.transfer]),
     stock: (name) => page.evaluate((x) => { const p = [...App.state.products.values()].find((item) => item.name === x); return Core.stockOf(App.state, p.id); }, name),
+    // Sinov ataylab chiqargan bitta xato
+    expect: (what) => { assert.match(errors.shift() || 'xato chiqmadi', what); },
     done: async () => { assert.deepEqual(errors, []); await context.close(); },
   };
 }

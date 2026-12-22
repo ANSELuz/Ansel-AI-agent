@@ -122,6 +122,9 @@
 
   // ---------- Zaxira ----------
 
+  const WHERE = Phone.here ? "Hamma ma'lumot shu telefonda, dasturning ichida turadi. Telefon yo'qolsa yoki dastur o'chirilsa,"
+    : "Hamma ma'lumot shu kompyuterdagi brauzerda turadi. Kompyuter buzilsa yoki brauzer tozalansa,";
+
   App.pages.zaxira = {
     title: 'Zaxira nusxa',
     render() {
@@ -132,7 +135,7 @@
           <section class="card">
             <h2>Zaxira olish va tiklash</h2>
             ${App.preview ? html`<p>Zaxira dasturni kompyuterdagi fayldan ochganingizda ishlaydi.</p>` : html`
-              <p>Hamma ma'lumot shu kompyuterdagi brauzerda turadi. Kompyuter buzilsa yoki brauzer tozalansa, uni faqat zaxira fayldan qaytarib bo'ladi. Kunni yopganingizda zaxira o'zi saqlanadi.</p>
+              <p>${WHERE} uni faqat zaxira fayldan qaytarib bo'ladi. ${Phone.ios ? 'Kunni yopganingizda ham zaxira olish taklif qilinadi.' : "Kunni yopganingizda zaxira o'zi saqlanadi."}</p>
               <p class="mute">Oxirgi zaxira: ${lastBackup ? `${Fmt.dateNear(Fmt.dayKey(lastBackup))}, ${Fmt.time(lastBackup)}` : 'hali olinmagan'}</p>
               <div class="btn-row">
                 <button type="button" class="btn primary" data-act="backup">${icon('save')} Zaxira olish</button>
@@ -144,7 +147,8 @@
             <p>Hamma tovar, mijoz, sotuv va kassa yozuvlari o'chadi.</p>
             <button type="button" class="btn ghost-bad" data-act="wipe">${icon('trash', 18)} Hammasini o'chirish</button>
           </section>
-        </div>`;
+        </div>
+        ${App.versionLine()}`;
     },
   };
 
@@ -172,7 +176,7 @@
         foot: html`<button type="submit" class="btn bad wide">Hammasini o'chirish</button>`,
         onSubmit: async ({ word }) => {
           if (Fmt.key(word) !== 'ochirish') throw new Core.UserError("O'CHIRISH so'zini yozing");
-          if (!App.preview && !Core.flagsOf(state).demo && state.products.size) await App.backup();
+          if (!App.preview && !Core.flagsOf(state).demo && state.products.size) await App.keepCopy('tozalashdan-oldin');
           await App.startEmpty();
           App.go('bosh');
           toast('Baza tozalandi');

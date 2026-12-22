@@ -8,13 +8,14 @@ const Print = (() => {
   const box = document.getElementById('print');
   const labelPage = document.head.appendChild(document.createElement('style'));
 
-  async function run(kind, content, style = '') {
+  // title — chop etish ro'yxatida va PDF fayl nomida ko'rinadi, paper — qog'oz o'lchami mm da (A4 bo'lmasa)
+  async function run(kind, content, { title, paper, style = '' }) {
     if (App.preview) { UI.toast('Chop etish kompyuterdagi faylda ishlaydi', true); return; }
     box.className = kind;
     box.style.cssText = style;
     box.innerHTML = content;
     await Promise.all([...box.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
-    window.print();
+    Phone.print(title, paper);
   }
 
   const logo = () => document.querySelector('.brand img').src;
@@ -84,14 +85,17 @@ const Print = (() => {
     };
     const vars = ['w', 'h', 'small', 'name', 'price', 'bars', 'pad'].map((key) => `--${key}:${s[key]}mm`).join(';');
     if (!s.sheet) labelPage.textContent = `@page label { size: ${s.w}mm ${s.h}mm; margin: 0; }`;
-    return run(`labels ${s.sheet ? 'sheets' : 'roll'}`, html`${list.map((row) => Array(row.qty).fill(view(row)))}`, vars);
+    return run(`labels ${s.sheet ? 'sheets' : 'roll'}`, html`${list.map((row) => Array(row.qty).fill(view(row)))}`, { title: 'Narx yorliqlari', style: vars, paper: s.sheet ? undefined : [s.w, s.h] });
   }
 
   return {
     LABELS, saleCode, receiptView, labels,
-    receipt: (state, sale) => run(`receipt w${Core.settingsOf(state).receiptWidth}`, receiptView(state, sale)),
+    receipt: (state, sale) => {
+      const width = Core.settingsOf(state).receiptWidth;
+      return run(`receipt w${width}`, receiptView(state, sale), { title: `Chek ${sale.no}`, paper: [width, 200] });
+    },
     sheet: (title, content) => run('a4', html`
       <header><img src="${logo()}" alt=""><div><h1>${Core.settingsOf(App.state).shopName}</h1><p>${title}</p></div></header>${content}
-      <footer>Ansel Buy System · ${Fmt.dateShort(Fmt.dayKey())} ${Fmt.time(Date.now())}</footer>`),
+      <footer>Ansel Buy System · ${Fmt.dateShort(Fmt.dayKey())} ${Fmt.time(Date.now())}</footer>`, { title }),
   };
 })();

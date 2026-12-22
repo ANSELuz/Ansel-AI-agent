@@ -402,7 +402,7 @@
         <label class="btn primary">${icon('upload', 18)} Fayl tanlash<input type="file" accept=".xlsx,.xls,.csv" data-act-change="import-file" class="hidden-file"></label>
         <button type="button" class="btn only-local" data-act="import-sample">${icon('download', 18)} Namuna fayl</button>
       </div>
-      ${field("Yoki Excel'dan nusxalab, shu yerga qo'ying", UI.textArea('paste', '', 'placeholder="Jadvalni belgilang, Ctrl+C, keyin shu yerda Ctrl+V"'))}`);
+      ${field("Yoki Excel'dan nusxalab, shu yerga qo'ying", UI.textArea('paste', '', `placeholder="${Phone.here ? "Jadvalni belgilab, nusxa oling va shu yerga qo'ying" : 'Jadvalni belgilang, Ctrl+C, keyin shu yerda Ctrl+V'}"`))}`);
     const result = () => {
       if (!rows) return '';
       const bad = rows.length - good().length;
@@ -427,10 +427,10 @@
       live: { source, result, button: () => (rows ? `${good().length} ta tovarni yuklash` : 'Yuklash') },
       actions: {
         'import-again': (el, dlg) => { rows = null; dlg.refresh(); },
-        'import-sample': () => UI.saveFile('Tovarlar namunasi.xlsx', Xlsx.build({
+        'import-sample': () => App.attempt(async () => UI.fileSaved(await UI.saveFile('Tovarlar namunasi.xlsx', Xlsx.build({
           name: 'Tovarlar', head: ['Nomi', 'Turi', 'Soni', "O'lchov", 'Kelish narxi', 'Sotuv narxi', 'Artikul', 'Shtrix-kod', 'Rangi', "O'lchami"],
           rows: [['Stul Milano', 'Stullar', 20, 'dona', 290000, 420000, 'STU-0001', '', "Yong'oq", ''], ['Mebel mato', 'Mato', 35.5, 'metr', 65000, 98000, '', '', 'Pushti', '']],
-        })),
+        })), 'Namuna fayl saqlandi', { title: 'Namuna fayl tayyor', text: "Shu jadvalni o'z tovarlaringiz bilan to'ldirib, keyin shu yerdan yuklang." })),
       },
       onInput: (el, dlg) => { if (el.name === 'paste' && el.value.trim()) read(dlg, () => Xlsx.readText(el.value)); },
       onSubmit: async ({ update }) => {

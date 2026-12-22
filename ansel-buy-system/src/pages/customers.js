@@ -180,7 +180,7 @@
 
   const cols = () => [
     { label: 'Mijoz', role: 'main', get: (c) => c.name, view: (c) => html`<a class="link" href="#mijoz-${c.id}">${c.name}</a>${c.address ? html`<small>${c.address}</small>` : ''}` },
-    { label: 'Telefon', get: (c) => c.phone, cls: 'nowrap' },
+    { label: 'Telefon', get: (c) => c.phone, view: (c) => UI.phone(c.phone) || UI.nil, cls: 'nowrap' },
     { label: "Qo'shimcha telefon", get: (c) => c.phone2, screen: false },
     { label: 'Manzil', get: (c) => c.address, screen: false },
     ...(Core.active(App.state, 'groups').length ? [{ label: 'Guruhi', get: groupNames, opt: true }] : []),
@@ -301,7 +301,7 @@
       const open = Core.openDebts(state).filter((row) => row.customer.id === id);
       const groups = Core.groupsOf(state, c);
       const info = [
-        ['Telefon', c.phone], ["Qo'shimcha telefon", c.phone2], ['Manzil', c.address], ["Tug'ilgan kuni", c.birthday && Fmt.dateLong(c.birthday)],
+        ['Telefon', UI.phone(c.phone)], ["Qo'shimcha telefon", UI.phone(c.phone2)], ['Manzil', c.address], ["Tug'ilgan kuni", c.birthday && Fmt.dateLong(c.birthday)],
         ['Guruhi', groups.length ? html`${groups.map((g) => html`<span class="badge blue">${g.name}${g.discount ? ` −${UI.percent(g.discount)}` : ''}</span> `)}` : ''],
         ['Izoh', c.note], ['Birinchi xaridi', s.first && Fmt.dateLong(s.first)], ['Necha marta kelgan', s.visits ? `${s.visits} kun` : ''],
         ['Berilgan chegirma', s.discount ? money(s.discount) : ''], ['Qaytargan tovari', s.returned ? money(s.returned) : ''],
@@ -309,7 +309,7 @@
       return html`
         <a class="link back" href="#mijozlar">${icon('left', 18)} Mijozlar</a>
         <div class="page-head">
-          <div class="who"><b class="face big">${App.initials(c.name)}</b><div><h1>${c.name}${c.archived ? html` <span class="badge">o'chirilgan</span>` : ''}</h1><p class="mute">${[c.phone, c.address].filter(Boolean).join(' · ') || 'Telefon va manzil yozilmagan'}</p></div></div>
+          <div class="who"><b class="face big">${App.initials(c.name)}</b><div><h1>${c.name}${c.archived ? html` <span class="badge">o'chirilgan</span>` : ''}</h1><p class="mute">${c.phone || c.address ? UI.dots([UI.phone(c.phone), c.address]) : 'Telefon va manzil yozilmagan'}</p></div></div>
           ${c.archived ? '' : html`
             <div class="btn-row">
               ${debt ? html`<button type="button" class="btn primary" data-act="debt-pay" data-id="${id}">${icon('wallet', 18)} To'lov qabul qilish</button>` : ''}
@@ -324,7 +324,7 @@
           { label: 'Oxirgi xaridi', value: s.last ? Fmt.dateLong(s.last) : '—', tone: 'plain', note: s.last ? `${Fmt.daysBetween(s.last, Fmt.dayKey())} kun oldin`.replace(/^0 kun oldin$/, 'bugun') : '' },
         ])}
         ${open.length ? html`
-          <section class="card"><div class="card-head"><h2>Qarzga olgan tovarlari</h2><button type="button" class="link" data-act="debt-text" data-id="${id}">Eslatma matnidan nusxa</button></div>
+          <section class="card"><div class="card-head"><h2>Qarzga olgan tovarlari</h2><button type="button" class="link" data-act="debt-text" data-id="${id}">${Phone.sends ? 'Eslatma yuborish' : 'Eslatma matnidan nusxa'}</button></div>
             ${UI.table(debtCols(false), open)}</section>` : ''}
         <div class="item">
           <section class="card"><h2>Ma'lumot</h2>
@@ -443,7 +443,7 @@
 
   const peopleCols = [
     { label: 'Mijoz', role: 'main', get: (d) => d.customer.name, view: (d) => html`<a class="link" href="#mijoz-${d.customer.id}">${d.customer.name}</a><small>${d.count} ta qarz</small>` },
-    { label: 'Telefon', get: (d) => d.customer.phone, cls: 'nowrap' },
+    { label: 'Telefon', get: (d) => d.customer.phone, view: (d) => UI.phone(d.customer.phone) || UI.nil, cls: 'nowrap' },
     { label: 'Eng yaqin muddat', as: 'day', get: (d) => d.dueDay, view: (d) => UI.dueBadge(d.dueDay) },
     { label: "Muddati o'tgani", as: 'money', get: (d) => d.overdue || null, view: (d) => (d.overdue ? html`<b class="bad">${money(d.overdue)}</b>` : UI.nil) },
     { label: 'Qarzi', as: 'money', role: 'sum', get: (d) => d.debt, view: (d) => html`<b class="debt">${money(d.debt)}</b>` },
@@ -506,7 +506,7 @@
     'group-people': (el) => App.forms.groupPeople(el.dataset.id),
     'group-show': (el) => { Object.assign(view, { group: el.dataset.id, q: '', show: 'all' }); App.go('mijozlar'); },
     'old-debt': (el) => App.forms.oldDebt(el.dataset.id || null),
-    'debt-text': (el) => UI.copyText(reminderText(el.dataset.id)),
+    'debt-text': (el) => UI.sendText(reminderText(el.dataset.id)),
     'debt-pay': (el) => {
       const { id, target, sale } = el.dataset;
       const row = sale ? Core.customerDebts(App.state, id).find((r) => r.saleId === sale) : null;

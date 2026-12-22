@@ -1,6 +1,6 @@
 // Ansel Buy System — ekran uchun umumiy qismlar: HTML yasash, maydonlar, jadval, grafik, oyna (dialog), xabar.
 
-const UI = ((Core, Fmt, Xlsx) => {
+const UI = ((Core, Fmt, Xlsx, Phone) => {
   'use strict';
 
   // ---------- HTML ----------
@@ -40,6 +40,7 @@ const UI = ((Core, Fmt, Xlsx) => {
     check: '<path d="m5 12.6 4.6 4.6L19.2 7.6"/>',
     print: '<path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/>',
     copy: '<path d="M9 9h10v11H9z"/><path d="M15 9V4H5v11h4"/>',
+    send: '<path d="M20.5 3.5 10.2 13.8M20.5 3.5l-6.3 17-4-6.7-6.7-4z"/>',
     save: '<path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19.5h14"/>',
     back: '<path d="M8.5 6 4 10.5 8.5 15"/><path d="M4 10.5h10.5a5 5 0 0 1 0 10H9"/>',
     edit: '<path d="M4.5 19.5h4L19 9l-4-4L4.5 15.5z"/>',
@@ -140,8 +141,8 @@ const UI = ((Core, Fmt, Xlsx) => {
   const errorText = (err) => {
     if (err instanceof Core.UserError || err instanceof Xlsx.TableError) return err.message;
     console.error(err);
-    if (err && err.name === 'QuotaExceededError') return "Kompyuter diskida joy qolmadi, yozuv saqlanmadi. Joy bo'shatib, qayta urinib ko'ring";
-    return `Saqlanmadi: ${err && err.message ? err.message : err}. Sahifani yangilab, qayta urinib ko'ring`;
+    if (err && err.name === 'QuotaExceededError') return `${Phone.here ? 'Telefon xotirasida' : 'Kompyuter diskida'} joy qolmadi, yozuv saqlanmadi. Joy bo'shatib, qayta urinib ko'ring`;
+    return `Saqlanmadi: ${err && err.message ? err.message : err}. ${Phone.installed ? 'Dasturni yopib, qayta oching' : "Sahifani yangilab, qayta urinib ko'ring"}`;
   };
 
   // onSubmit xato bermasa oyna yopiladi; UserError bo'lsa matni oyna ichida ko'rinadi.
@@ -552,7 +553,9 @@ const UI = ((Core, Fmt, Xlsx) => {
 
   const goodsText = (items) => items.map((item) => `${item.name} × ${Fmt.qty(item.qty)}${item.unit === 'dona' ? '' : ` ${item.unit}`}`).join(', ');
 
-  async function copyText(text) {
+  // Telegram yoki SMS uchun tayyor matn: telefonda yuborish oynasi ochiladi, kompyuterda nusxa olinadi
+  async function sendText(text) {
+    if (Phone.sends) { await Phone.sendText(text).catch((err) => toast(errorText(err), true)); return; }
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -567,15 +570,30 @@ const UI = ((Core, Fmt, Xlsx) => {
     toast('Nusxa olindi, Telegramga joylashingiz mumkin');
   }
 
-  function saveFile(name, blob) {
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = name.replace(/№/g, '').replace(/[\\/:*?"<>|]/g, ' ');
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  const saveFile = (name, blob) => Phone.save(name.replace(/№/g, '').replace(/[\\/:*?"<>|]/g, ' '), blob);
+
+  // saveFile dan keyin: kompyuterda qisqa xabar yetadi. Telefonda saqlangan faylni topish qiyin, shuning uchun
+  // uni darrov yuborish yoki ochish taklif qilinadi.
+  function fileSaved(file, message, { title = 'Fayl tayyor', text, open = true } = {}) {
+    if (!file.send) { toast(message); return; }
+    dialog({
+      title, size: 'narrow',
+      body: html`<p>${text || message}</p>${file.saved ? html`<p class="mute below">Fayl telefonning "Download" papkasida, "Ansel Buy System" ichida turadi.</p>` : ''}`,
+      foot: html`
+        ${file.open && open ? html`<button type="button" class="btn" data-act="file-open">Ochish</button>` : ''}
+        <button type="submit" class="btn primary">${icon('send', 18)} ${file.saved ? 'Yuborish' : 'Saqlash yoki yuborish'}</button>`,
+      actions: {
+        'file-open': (el, self) => { if (!file.open()) self.error("Telefonda Excel faylni ochadigan ilova yo'q. Google Sheets yoki WPS Office o'rnating, yoki faylni Telegramga yuboring"); },
+      },
+      onSubmit: () => file.send(),
+    });
   }
+
+  // "+998 90 123 45 67 · Chilonzor": bor qismlari nuqta bilan ajratiladi
+  const dots = (parts) => parts.filter(Boolean).map((part, i) => html`${i ? ' · ' : ''}${part}`);
+
+  // Telefon raqami: telefonda bosilsa, qo'ng'iroq oynasi ochiladi
+  const phone = (number) => (Phone.here && Fmt.phoneDigits(number).length >= 5 ? html`<a class="link" href="tel:${number.replace(/[^\d+*#]/g, '')}">${number}</a>` : number);
 
   // Telefonda olingan katta rasm kichraytiriladi: baza ham, zaxira fayli ham shishib ketmasin.
   async function shrinkImage(file) {
@@ -599,6 +617,6 @@ const UI = ((Core, Fmt, Xlsx) => {
     html, raw, icon, field, textInput, moneyInput, qtyInput, select, seg, methodOptions, check, textArea, dataList,
     chips, tabs, filter, search, formatMoney, readForm, refresh, dialog, dialogs, topDialog, ask, scanner, isLooseKey, toast, errorText, customerPicker,
     dueField, syncDue, dueActions, LONG_RANGES, rangeOf, rangeBar, rangeTitle, nil, empty, percent, delta, stats, thumb,
-    table, sheet, more, chart, points, rank, split, dueBadge, byMethod, goodsText, copyText, saveFile, shrinkImage,
+    table, sheet, more, chart, points, rank, split, dueBadge, byMethod, goodsText, sendText, saveFile, fileSaved, dots, phone, shrinkImage,
   };
-})(Core, Fmt, Xlsx);
+})(Core, Fmt, Xlsx, Phone);

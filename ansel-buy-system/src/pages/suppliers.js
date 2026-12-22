@@ -18,7 +18,7 @@
 
   const cols = [
     { label: 'Nomi', role: 'main', get: (s) => s.name, view: (s) => html`<a class="link" href="#yetkazuvchi-${s.id}">${s.name}</a>${s.address || s.note ? html`<small>${[s.address, s.note].filter(Boolean).join(' · ')}</small>` : ''}` },
-    { label: 'Telefon', get: (s) => s.phone, cls: 'nowrap' },
+    { label: 'Telefon', get: (s) => s.phone, view: (s) => UI.phone(s.phone) || UI.nil, cls: 'nowrap' },
     { label: 'Kirimlar', as: 'count', get: (s) => statsOf(s.id).docs || null, opt: true },
     { label: 'Kelgan tovar', as: 'money', get: (s) => statsOf(s.id).bought || null },
     { label: "To'langan", as: 'money', get: (s) => statsOf(s.id).paid || null },
@@ -145,7 +145,7 @@
       return html`
         <a class="link back" href="#yetkazuvchilar">${icon('left', 18)} Yetkazib beruvchilar</a>
         <div class="page-head">
-          <div><h1>${s.name}${s.archived ? html` <span class="badge">o'chirilgan</span>` : ''}</h1><p class="mute">${[s.phone, s.address, s.note].filter(Boolean).join(' · ') || 'Telefon va manzil yozilmagan'}</p></div>
+          <div><h1>${s.name}${s.archived ? html` <span class="badge">o'chirilgan</span>` : ''}</h1><p class="mute">${s.phone || s.address || s.note ? UI.dots([UI.phone(s.phone), s.address, s.note]) : 'Telefon va manzil yozilmagan'}</p></div>
           ${s.archived ? '' : html`<div class="btn-row">
             <button type="button" class="btn primary" data-act="supplier-pay" data-id="${id}">${icon('wallet', 18)} To'lov</button>
             <button type="button" class="btn" data-act="doc-new" data-type="in" data-supplier="${id}">${icon('truck', 18)} Yangi kirim</button>
