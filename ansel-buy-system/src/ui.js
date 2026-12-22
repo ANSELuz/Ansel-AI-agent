@@ -503,10 +503,10 @@ const UI = ((Core, Fmt, Xlsx, Phone) => {
         <div class="plot">
           ${[1, 0.5, 0].map((n) => html`<span class="grid" style="bottom:${n * 100}%"><em>${n ? none ? '' : Fmt.short(top * n) : '0'}</em></span>`)}
           ${none ? html`<p class="mute none">Savdo yo'q</p>` : ''}
-          <ol>${rows.map((r) => html`
+          <ol>${rows.map((r, i) => html`
             <li><button type="button" ${r.day ? raw('data-act="report-day"') : ''} data-id="${r.day || ''}" aria-label="${r.name}: ${Fmt.som(r.value)}">
               <i style="height:${r.value > 0 ? Math.max(1, y(r.value)) : 0}%"></i>
-              <span class="tip"><b>${Fmt.som(r.value)}</b>${r.name}${r.note ? `, ${r.note}` : ''}${before ? html`<br>${before.split(',')[0]}: ${Fmt.som(r.before)}` : ''}</span></button></li>`)}
+              <span class="tip" style="--at:${rows.length > 1 ? i / (rows.length - 1) : 0.5}"><b>${Fmt.som(r.value)}</b>${r.name}${r.note ? `, ${r.note}` : ''}${before ? html`<br>${before.split(',')[0]}: ${Fmt.som(r.before)}` : ''}</span></button></li>`)}
           </ol>
           ${before ? html`<svg viewBox="0 0 ${rows.length} 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${rows.map((r, i) => `${i + 0.5},${100 - y(r.before)}`).join(' ')}"/></svg>` : ''}
         </div>

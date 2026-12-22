@@ -165,6 +165,26 @@ inBrowser('telefonda', {
     await shop.done();
   },
 
+  "Android: brauzer telefonni sichqonchali desa ham (qalamli Samsung) klaviatura o'zi ochilmaydi": async (open) => {
+    const shop = await open('empty', { viewport: PHONE.viewport, init: [androidShell] });
+    const { page } = shop;
+    assert.ok(await page.evaluate(() => window.matchMedia('(pointer: fine)').matches));
+    await addProduct(page);
+    await shop.go('sotuv');
+    assert.notEqual(await page.evaluate(() => document.activeElement.id), 'pos-search');
+    await page.click('.tile');
+    await page.click('.cart-bar');
+    await page.click('[data-act="checkout"]');
+    await shop.save();
+    await page.waitForSelector('.sold');
+    await shop.save(); // "Yangi sotuv"
+    await becomes(() => page.locator('dialog').count(), 0);
+    assert.notEqual(await page.evaluate(() => document.activeElement.id), 'pos-search');
+    await shop.go('bosh');
+    assert.equal(await page.locator('kbd:visible').count(), 0);
+    await shop.done();
+  },
+
   'Android: zaxira fayli Telegramdan ochiladi': async (open) => {
     const other = await open('demo', { ...PHONE, init: [androidShell] });
     const file = await other.page.evaluate(() => JSON.stringify(Core.exportData(App.state, Date.now())));

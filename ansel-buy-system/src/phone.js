@@ -10,7 +10,9 @@ const Phone = (() => {
   const app = window.AnselPhone || null; // Android ilovasi beradigan funksiyalar: android/src/uz/anseluz/buysystem/Bridge.java
   const web = !app && window.self === window.top && /^https?:$/.test(location.protocol);
   const ios = web && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)); // yangi iPad o'zini Mac deb tanitadi
-  const here = Boolean(app) || (web && window.matchMedia('(pointer: coarse)').matches);
+  // Android ilovasida brauzerdan so'ralmaydi: qalamli Samsung'lar o'zini sichqonchali deb aytadi
+  const touch = Boolean(app) || window.matchMedia('(pointer: coarse)').matches;
+  const here = Boolean(app) || (web && touch);
   const installed = Boolean(app) || navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   const sends = Boolean(app) || (ios && Boolean(navigator.share));
 
@@ -106,8 +108,10 @@ const Phone = (() => {
     if (app) app.print(title, ...paper); else window.print();
   }
 
+  document.documentElement.classList.toggle('touch', touch);
+
   return {
-    app, web, ios, here, installed, sends, must, save, given, sendText, print,
+    app, web, ios, touch, here, installed, sends, must, save, given, sendText, print,
     bars: (color) => { if (app) app.bars(color); },
     reset: () => must(app.dbReset()), // Android: ochilmay qolgan bazani chetga oladi, keyin dastur bo'sh ochiladi
   };

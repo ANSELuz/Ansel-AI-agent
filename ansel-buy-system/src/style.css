@@ -41,7 +41,7 @@
 [hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; overflow-y: scroll; } /* sahifa almashganda ekran siljimasin */
-@media (pointer: coarse) { html:has(dialog[open]) { overflow: hidden; } }
+html.touch:has(dialog[open]) { overflow: hidden; }
 
 body {
   margin: 0;
@@ -445,7 +445,7 @@ a.strip:hover { box-shadow: 0 0 0 2px var(--blue-mid); }
 .chart .none { position: absolute; top: 25%; left: 0; right: 0; margin: 0; text-align: center; transform: translateY(-50%); }
 .chart ol { position: absolute; inset: 0; display: flex; }
 .chart li { flex: 1; min-width: 0; }
-.chart button { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; padding: 0 1px; border: 0; background: none; }
+.chart button { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; padding: 0 1px; border: 0; background: none; }
 .chart button:not([data-act]) { cursor: default; }
 .chart i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--blue); }
 .chart button:hover, .chart button:focus-visible { background: rgba(29, 95, 214, .07); }
@@ -454,12 +454,10 @@ a.strip:hover { box-shadow: 0 0 0 2px var(--blue-mid); }
 .chart .ticks { display: flex; margin: 6px 0 0 66px; }
 .chart .ticks span { flex: 1; min-width: 0; color: var(--mute); font-size: 13px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.tip { position: absolute; z-index: 5; bottom: calc(100% + 6px); left: 50%; display: none; padding: 7px 12px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.4; text-align: left; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
-.chart .tip { bottom: auto; top: -8px; }
+/* --at: ustunning o'rni, 0 dan 1 gacha. Yozuv ustun bilan birga siljiydi, lekin grafikdan chiqib ketmaydi */
+.tip { position: absolute; z-index: 5; top: -8px; left: calc(var(--at) * 100%); display: none; width: max-content; padding: 7px 12px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.4; text-align: left; white-space: nowrap; transform: translateX(calc(var(--at) * -100%)); pointer-events: none; }
 .tip b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
 button:hover > .tip, button:focus-visible > .tip { display: block; }
-li:nth-child(-n+4) .tip { left: 0; transform: none; }
-li:nth-last-child(-n+4) .tip { left: auto; right: 0; transform: none; }
 
 .rank li { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
 .rank li > div { flex: 1; min-width: 0; }
@@ -826,17 +824,15 @@ summary { padding: 6px 0; color: var(--blue); font-weight: 600; cursor: pointer;
   .welcome .side { padding-top: 6vh; }
 }
 
-/* Barmoq bilan ishlatilganda tugmalar kattaroq */
-@media (pointer: coarse) {
-  html { -webkit-tap-highlight-color: rgba(29, 95, 214, .12); }
-  kbd { display: none; }
-  .btn.small, .chips button, .tabs button, .seg span { min-height: 44px; }
-  .stepper button { width: 42px; height: 44px; }
-  .stepper input, .line-price, .sum-row input, .edit-table input { min-height: 44px !important; }
-  .line-top .icon-btn { width: 44px; height: 44px; }
-  .photos .icon-btn { width: 40px; height: 40px; }
-  input:not([type="radio"]):not([type="checkbox"]):not([type="file"]), select, textarea { font-size: 16px; } /* kichikroq bo'lsa, iPhone sahifani kattalashtirib yuboradi */
-}
+/* Barmoq bilan ishlatilganda tugmalar kattaroq. "touch" belgisini src/phone.js qo'yadi */
+:where(.touch) { -webkit-tap-highlight-color: rgba(29, 95, 214, .12); }
+:where(.touch) kbd { display: none; }
+:where(.touch) .btn.small, :where(.touch) .chips button, :where(.touch) .tabs button, :where(.touch) .seg span { min-height: 44px; }
+:where(.touch) .stepper button { width: 42px; height: 44px; }
+:where(.touch) .stepper input, :where(.touch) .line-price, :where(.touch) .sum-row input, :where(.touch) .edit-table input { min-height: 44px !important; }
+:where(.touch) .line-top .icon-btn { width: 44px; height: 44px; }
+:where(.touch) .photos .icon-btn { width: 40px; height: 40px; }
+:where(.touch) input:not([type="radio"]):not([type="checkbox"]):not([type="file"]), :where(.touch) select, :where(.touch) textarea { font-size: 16px; } /* kichikroq bo'lsa, iPhone sahifani kattalashtirib yuboradi */
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 

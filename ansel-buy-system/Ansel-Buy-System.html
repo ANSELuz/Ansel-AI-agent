@@ -51,7 +51,7 @@
 [hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; overflow-y: scroll; } /* sahifa almashganda ekran siljimasin */
-@media (pointer: coarse) { html:has(dialog[open]) { overflow: hidden; } }
+html.touch:has(dialog[open]) { overflow: hidden; }
 
 body {
   margin: 0;
@@ -455,7 +455,7 @@ a.strip:hover { box-shadow: 0 0 0 2px var(--blue-mid); }
 .chart .none { position: absolute; top: 25%; left: 0; right: 0; margin: 0; text-align: center; transform: translateY(-50%); }
 .chart ol { position: absolute; inset: 0; display: flex; }
 .chart li { flex: 1; min-width: 0; }
-.chart button { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; padding: 0 1px; border: 0; background: none; }
+.chart button { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; padding: 0 1px; border: 0; background: none; }
 .chart button:not([data-act]) { cursor: default; }
 .chart i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--blue); }
 .chart button:hover, .chart button:focus-visible { background: rgba(29, 95, 214, .07); }
@@ -464,12 +464,10 @@ a.strip:hover { box-shadow: 0 0 0 2px var(--blue-mid); }
 .chart .ticks { display: flex; margin: 6px 0 0 66px; }
 .chart .ticks span { flex: 1; min-width: 0; color: var(--mute); font-size: 13px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.tip { position: absolute; z-index: 5; bottom: calc(100% + 6px); left: 50%; display: none; padding: 7px 12px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.4; text-align: left; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
-.chart .tip { bottom: auto; top: -8px; }
+/* --at: ustunning o'rni, 0 dan 1 gacha. Yozuv ustun bilan birga siljiydi, lekin grafikdan chiqib ketmaydi */
+.tip { position: absolute; z-index: 5; top: -8px; left: calc(var(--at) * 100%); display: none; width: max-content; padding: 7px 12px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 13px; line-height: 1.4; text-align: left; white-space: nowrap; transform: translateX(calc(var(--at) * -100%)); pointer-events: none; }
 .tip b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
 button:hover > .tip, button:focus-visible > .tip { display: block; }
-li:nth-child(-n+4) .tip { left: 0; transform: none; }
-li:nth-last-child(-n+4) .tip { left: auto; right: 0; transform: none; }
 
 .rank li { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
 .rank li > div { flex: 1; min-width: 0; }
@@ -836,17 +834,15 @@ summary { padding: 6px 0; color: var(--blue); font-weight: 600; cursor: pointer;
   .welcome .side { padding-top: 6vh; }
 }
 
-/* Barmoq bilan ishlatilganda tugmalar kattaroq */
-@media (pointer: coarse) {
-  html { -webkit-tap-highlight-color: rgba(29, 95, 214, .12); }
-  kbd { display: none; }
-  .btn.small, .chips button, .tabs button, .seg span { min-height: 44px; }
-  .stepper button { width: 42px; height: 44px; }
-  .stepper input, .line-price, .sum-row input, .edit-table input { min-height: 44px !important; }
-  .line-top .icon-btn { width: 44px; height: 44px; }
-  .photos .icon-btn { width: 40px; height: 40px; }
-  input:not([type="radio"]):not([type="checkbox"]):not([type="file"]), select, textarea { font-size: 16px; } /* kichikroq bo'lsa, iPhone sahifani kattalashtirib yuboradi */
-}
+/* Barmoq bilan ishlatilganda tugmalar kattaroq. "touch" belgisini src/phone.js qo'yadi */
+:where(.touch) { -webkit-tap-highlight-color: rgba(29, 95, 214, .12); }
+:where(.touch) kbd { display: none; }
+:where(.touch) .btn.small, :where(.touch) .chips button, :where(.touch) .tabs button, :where(.touch) .seg span { min-height: 44px; }
+:where(.touch) .stepper button { width: 42px; height: 44px; }
+:where(.touch) .stepper input, :where(.touch) .line-price, :where(.touch) .sum-row input, :where(.touch) .edit-table input { min-height: 44px !important; }
+:where(.touch) .line-top .icon-btn { width: 44px; height: 44px; }
+:where(.touch) .photos .icon-btn { width: 40px; height: 40px; }
+:where(.touch) input:not([type="radio"]):not([type="checkbox"]):not([type="file"]), :where(.touch) select, :where(.touch) textarea { font-size: 16px; } /* kichikroq bo'lsa, iPhone sahifani kattalashtirib yuboradi */
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
@@ -3384,7 +3380,9 @@ const Phone = (() => {
   const app = window.AnselPhone || null; // Android ilovasi beradigan funksiyalar: android/src/uz/anseluz/buysystem/Bridge.java
   const web = !app && window.self === window.top && /^https?:$/.test(location.protocol);
   const ios = web && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)); // yangi iPad o'zini Mac deb tanitadi
-  const here = Boolean(app) || (web && window.matchMedia('(pointer: coarse)').matches);
+  // Android ilovasida brauzerdan so'ralmaydi: qalamli Samsung'lar o'zini sichqonchali deb aytadi
+  const touch = Boolean(app) || window.matchMedia('(pointer: coarse)').matches;
+  const here = Boolean(app) || (web && touch);
   const installed = Boolean(app) || navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   const sends = Boolean(app) || (ios && Boolean(navigator.share));
 
@@ -3480,8 +3478,10 @@ const Phone = (() => {
     if (app) app.print(title, ...paper); else window.print();
   }
 
+  document.documentElement.classList.toggle('touch', touch);
+
   return {
-    app, web, ios, here, installed, sends, must, save, given, sendText, print,
+    app, web, ios, touch, here, installed, sends, must, save, given, sendText, print,
     bars: (color) => { if (app) app.bars(color); },
     reset: () => must(app.dbReset()), // Android: ochilmay qolgan bazani chetga oladi, keyin dastur bo'sh ochiladi
   };
@@ -4384,10 +4384,10 @@ const UI = ((Core, Fmt, Xlsx, Phone) => {
         <div class="plot">
           ${[1, 0.5, 0].map((n) => html`<span class="grid" style="bottom:${n * 100}%"><em>${n ? none ? '' : Fmt.short(top * n) : '0'}</em></span>`)}
           ${none ? html`<p class="mute none">Savdo yo'q</p>` : ''}
-          <ol>${rows.map((r) => html`
+          <ol>${rows.map((r, i) => html`
             <li><button type="button" ${r.day ? raw('data-act="report-day"') : ''} data-id="${r.day || ''}" aria-label="${r.name}: ${Fmt.som(r.value)}">
               <i style="height:${r.value > 0 ? Math.max(1, y(r.value)) : 0}%"></i>
-              <span class="tip"><b>${Fmt.som(r.value)}</b>${r.name}${r.note ? `, ${r.note}` : ''}${before ? html`<br>${before.split(',')[0]}: ${Fmt.som(r.before)}` : ''}</span></button></li>`)}
+              <span class="tip" style="--at:${rows.length > 1 ? i / (rows.length - 1) : 0.5}"><b>${Fmt.som(r.value)}</b>${r.name}${r.note ? `, ${r.note}` : ''}${before ? html`<br>${before.split(',')[0]}: ${Fmt.som(r.before)}` : ''}</span></button></li>`)}
           </ol>
           ${before ? html`<svg viewBox="0 0 ${rows.length} 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${rows.map((r, i) => `${i + 0.5},${100 - y(r.before)}`).join(' ')}"/></svg>` : ''}
         </div>
@@ -4830,7 +4830,8 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
         <ol class="steps">
           <li>Sahifa Safari'da ochiq bo'lsin. Telegram ichida ochgan bo'lsangiz, avval Safari'da oching.</li>
           <li>Ulashish tugmasini bosing: ${icon('share', 20)} U ko'rinmasa, <b>•••</b> ichida.</li>
-          <li>Ro'yxatdan <b>На экран «Домой»</b> ni tanlang (inglizchada <b>Add to Home Screen</b>), keyin <b>Добавить</b> (<b>Add</b>).</li>
+          <li><b>На экран «Домой»</b> ni tanlang (inglizchada <b>Add to Home Screen</b>). Ko'rinmasa, avval pastdagi <b>•••</b> (<b>Ещё</b>) ni bosing.</li>
+          <li>Tepadagi <b>Добавить</b> (<b>Add</b>) ni bosing.</li>
           <li>Bosh ekranda chiqqan <b>Ansel Buy</b> belgisini oching va ishni o'sha yerda boshlang.</li>
         </ol>
         <button type="button" class="btn big" data-act="start-demo">Avval namuna bilan ko'rish</button>`);
@@ -5630,7 +5631,7 @@ const Print = (() => {
   // Telefonda klaviatura o'zidan o'zi chiqib ketmasin
   function focusSearch() {
     const input = document.getElementById('pos-search');
-    if (input && window.matchMedia('(pointer: fine)').matches && !UI.topDialog()) input.focus({ preventScroll: true });
+    if (input && !Phone.touch && !UI.topDialog()) input.focus({ preventScroll: true });
   }
 
   // ---------- Sotuvlar tarixi ----------
@@ -7051,7 +7052,7 @@ const Print = (() => {
     },
     onShow(id) {
       const input = document.getElementById('doc-find');
-      if (input && !work.doc.lines.length && window.matchMedia('(pointer: fine)').matches && !UI.topDialog()) input.focus({ preventScroll: true });
+      if (input && !work.doc.lines.length && !Phone.touch && !UI.topDialog()) input.focus({ preventScroll: true });
       if (!input && work && work.doc.id === id) work = null;
     },
     onHide: () => { if (work) App.attempt(save); },

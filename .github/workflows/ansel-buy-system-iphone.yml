@@ -52,6 +52,8 @@ jobs:
           echo "UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b | tail -2
+          xcrun simctl openurl "$udid" http://localhost:8080/buy/ || true # Safari's first start is slow, get it over with
+          sleep 15
 
       - name: Open every page in Safari
         run: |
@@ -67,8 +69,9 @@ jobs:
           brew install xcodegen > /dev/null
           xcodegen generate
           TEST_RUNNER_SHOTS="$SHOTS" TEST_RUNNER_SITE=http://localhost:8080 xcodebuild test -project Sinov.xcodeproj -scheme BoshEkran \
-            -destination "id=$UDID" -derivedDataPath /tmp/derived > "$SHOTS/xcodebuild.txt" 2>&1 || { grep -E "error:|topilmadi|failed|FAILED" "$SHOTS/xcodebuild.txt" | head -30; exit 1; }
-          grep -E "passed|Executed" "$SHOTS/xcodebuild.txt" | tail -3
+            -destination "id=$UDID" -derivedDataPath /tmp/derived > "$SHOTS/xcodebuild.txt" 2>&1 || failed=1
+          grep -E "^(OK|XATO) |error:|Executed|\*\* TEST" "$SHOTS/xcodebuild.txt" | head -60
+          [ -z "$failed" ]
 
       - name: Keep the screenshots
         if: always()

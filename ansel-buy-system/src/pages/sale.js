@@ -285,7 +285,7 @@
   // Telefonda klaviatura o'zidan o'zi chiqib ketmasin
   function focusSearch() {
     const input = document.getElementById('pos-search');
-    if (input && window.matchMedia('(pointer: fine)').matches && !UI.topDialog()) input.focus({ preventScroll: true });
+    if (input && !Phone.touch && !UI.topDialog()) input.focus({ preventScroll: true });
   }
 
   // ---------- Sotuvlar tarixi ----------

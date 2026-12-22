@@ -12,7 +12,7 @@ Har doim **bitta kompyuterda, bitta brauzerda** oching. Ma'lumot shu brauzerda t
 
 ## Telefonda
 
-**Android.** `Ansel-Buy-System.apk` faylini telefonga yuboring va bosing. Telefon "noma'lum manbadan o'rnatish"ga ruxsat so'raydi, ruxsat bering. Yangi versiya chiqsa, uni eskisining ustidan o'rnatasiz: yozuvlar joyida qoladi. Android 7 va undan yangi telefonlarda ishlaydi.
+**Android.** `Ansel-Buy-System.apk` faylini telefonga yuboring va bosing. Telefon "noma'lum manbadan o'rnatish"ga ruxsat so'raydi, ruxsat bering. Samsung'da o'rnatib bo'lmasa, Настройки → Безопасность и конфиденциальность → Автоблокировка'ni o'chiring, o'rnatgach qayta yoqib qo'ying. Yangi versiya chiqsa, uni eskisining ustidan o'rnatasiz: yozuvlar joyida qoladi. Android 7 va undan yangi telefonlarda ishlaydi.
 
 **iPhone.** iPhone APK faylni o'rnatmaydi. Dastur internetdagi manzilga qo'yiladi, Safari'da ochiladi va "Ulashish" → "На экран «Домой»" orqali bosh ekranga qo'shiladi. Keyin internetsiz ham ishlaydi.
 
@@ -108,6 +108,6 @@ Natija — `Ansel-Buy-System.apk`. Versiya `package.json` dan olinadi, har yangi
 
 **iPhone varianti** (`web/`): `node web/build.js <papka>` xuddi shu dasturni sayt qilib beradi (manifest, ikonkalar, internetsiz ochilish uchun `sw.js`). Papkani https manzilga qo'yish kerak.
 
-**Telefon sinovlari.** `.github/workflows/ansel-buy-system.yml` har push'da APK'ni Android 7 dan 17 gacha emulyatorlarda, iPhone variantini simulyatorda ishlatib ko'radi va ekran rasmlarini saqlaydi.
+**Telefon sinovlari.** Har push'da `.github/workflows/ansel-buy-system.yml` APK'ni Android 7 dan 17 gacha emulyatorlarda, `ansel-buy-system-iphone.yml` iPhone variantini simulyatorda ishlatib ko'radi va ekran rasmlarini saqlaydi.
 
 **Server ulash.** Dastur ma'lumot bilan faqat `Store` dagi to'rtta funksiya orqali ishlaydi: `load`, `commit`, `replaceAll`, `changedElsewhere`. Shularning server varianti yoziladi, qolgan kodga tegilmaydi. Bu ishda hal qilinadigan narsalar: xodimlar uchun kirish, bir vaqtda ikki joydan sotilganda qoldiq va chek raqamini serverda tekshirish, hozirgi bazani zaxira fayldan serverga ko'chirish.

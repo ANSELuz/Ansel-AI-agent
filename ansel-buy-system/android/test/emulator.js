@@ -56,7 +56,12 @@ async function connect() {
   socket = new WebSocket(page.webSocketDebuggerUrl);
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
-    if (message.id) { waiting.get(message.id)(message); waiting.delete(message.id); return; }
+    if (message.id) {
+      const answer = waiting.get(message.id);
+      waiting.delete(message.id);
+      if (answer) answer(message);
+      return;
+    }
     const { method, params } = message;
     if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception ? params.exceptionDetails.exception.description : params.exceptionDetails.text);
     if (method === 'Runtime.consoleAPICalled' && params.type === 'error') errors.push(params.args.map((a) => a.description || a.value).join(' '));
@@ -90,13 +95,21 @@ function screen() {
   }
   const xml = quiet('cat /sdcard/oyna.xml');
   return [...xml.matchAll(/<node [^>]*>/g)].map(([node]) => {
-    const get = (name) => (new RegExp(` ${name}="([^"]*)"`).exec(node) || ['', ''])[1].replace(/&#(\d+);/g, (all, code) => String.fromCodePoint(code)).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+    // Matnda qo'shtirnoq bo'lsa, eski Android qiymatni bittalik tirnoqqa oladi
+    const get = (name) => ((new RegExp(` ${name}=(?:"([^"]*)"|'([^']*)')`).exec(node) || []).slice(1).find(Boolean) || '').replace(/&#(\d+);/g, (all, code) => String.fromCodePoint(code)).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
     const [x1, y1, x2, y2] = get('bounds').match(/-?\d+/g).map(Number);
     return { text: get('text'), desc: get('content-desc'), id: get('resource-id'), cls: get('class'), pkg: get('package'), x1, y1, x2, y2 };
   });
 }
 const find = (what) => screen().find((n) => (what.id ? what.id.test(n.id) : what.test(n.text) || what.test(n.desc)));
-const press = (node) => sh(`input tap ${Math.round((node.x1 + node.x2) / 2)} ${Math.round((node.y1 + node.y2) / 2)}`);
+const middle = (node) => [Math.round((node.x1 + node.x2) / 2), Math.round((node.y1 + node.y2) / 2)];
+const press = (node) => sh(`input tap ${middle(node).join(' ')}`);
+// Android 11 ning fayl tanlash oynasi "input tap"ni barmoq deb bilmaydi: bosish emulyatorning o'z ekrani orqali beriladi
+async function pressFinger(node) {
+  try {
+    for (const down of ['1', '0']) { adb('emu', 'event', 'mouse', ...middle(node).map(String), '0', down); await sleep(80); }
+  } catch { press(node); }
+}
 async function tapNative(what, ms = 15000) {
   const node = await until(() => find(what), `ekranda ${what.id || what}`, ms);
   press(node);
@@ -143,9 +156,13 @@ async function touch(selector, text) {
     return still ? now : null;
   }, `sahifada ${selector} ${text}`);
   sh(`input tap ${Math.round(left + x)} ${Math.round(top + y)}`);
-  const hit = await until(async () => { const answer = await js(() => window.bosildi); return answer === null ? '' : String(answer); }, 'bosish', 3000).catch(() => 'false');
+  // Bosilganda sahifa qayta ochilgan bo'lsa, javob "undefined". Javob umuman kelmasa, ilova telefonning oynasini (ruxsat) kutib turibdi
+  const hit = await Promise.race([
+    until(async () => { const answer = await js(() => window.bosildi); return answer === null ? '' : String(answer); }, 'bosish', 3000).catch(() => 'false'),
+    sleep(6000).then(() => 'band'),
+  ]);
   await sleep(300);
-  return hit === 'true';
+  return hit !== 'false';
 }
 const type = async (text) => { sh(`input text '${text.replace(/ /g, '%s')}'`); await sleep(400); };
 // Maydonga klaviaturadan yozadi. Sekin emulyatorda birinchi harflar yo'qolishi mumkin, shunda qaytadan yoziladi
@@ -247,6 +264,12 @@ const steps = {
     await sleep(3000);
     await shot('birinchi-ochilish');
     fs.writeFileSync(path.join(out, 'ekran-chetlari.txt'), `${quiet("dumpsys window | grep -iE 'appearance|LIGHT_STATUS|SystemUiVis'")}\n---\n${quiet("dumpsys activity service com.android.systemui/.SystemUIService | grep -iE -A14 'LightBar'")}\n`);
+    // Yangi telefonda zaxiralar papkasi hali yo'q, fayl tanlash oynasi baribir ochilishi kerak
+    await tap('.hello label', 'Zaxiradan tiklash');
+    await until(() => !inApp(), 'fayl tanlash oynasi');
+    await sleep(2500);
+    await shot('fayl-tanlash-yangi-telefon');
+    for (let i = 0; i < 4 && !inApp(); i++) await back();
     await tap('[data-act="start-empty"]');
     await shown('.guide');
     await shot('bosh-sahifa');
@@ -271,6 +294,8 @@ const steps = {
   },
 
   'tovar rasmi: kamera va galereya oynasi': async () => {
+    // Kamera ilovasi birinchi ochilganda ruxsat so'raydi, Android 9 da keyin nimaga ochilganini unutadi. Odam kamerani avval ishlatgan bo'ladi
+    for (const right of ['CAMERA', 'RECORD_AUDIO', 'ACCESS_COARSE_LOCATION', 'ACCESS_FINE_LOCATION', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']) quiet(`pm grant com.android.camera2 android.permission.${right}`);
     await go('katalog');
     await tap('.table .main .link, .tile', 'Stul');
     await tap('[data-act="product-edit"]');
@@ -474,12 +499,12 @@ const steps = {
     await until(() => !inApp(), 'fayl tanlash oynasi');
     await sleep(2000);
     await shot('fayl-tanlash');
-    // Bu oyna har telefonda har xil joydan ochiladi: fayl ko'rinmasa papkasi, u ham bo'lmasa menyudagi "Downloads" bosiladi
+    const title = (what) => screen().find((n) => n.id === 'android:id/title' && what.test(n.text));
+    const at = title(/zaxira.*json/);
+    // Zaxiralar papkasi ochilmagan bo'lsa (Android 7), unga menyu orqali boriladi
     for (let i = 0; i < 8 && !inApp(); i++) {
-      const nodes = screen();
-      const title = (what) => nodes.find((n) => n.id === 'android:id/title' && what.test(n.text));
-      const next = title(/zaxira.*json/) || title(/^Ansel Buy System$/) || title(/^Downloads?$/) || nodes.find((n) => /show roots/i.test(n.desc));
-      if (next) press(next);
+      const next = title(/zaxira.*json/) || title(/^Ansel Buy System$/) || title(/^Downloads?$/) || find(/show roots/i);
+      if (next) await (i % 2 ? press(next) : pressFinger(next));
       await sleep(1500);
     }
     await until(inApp, 'ilovaga qaytish');
@@ -488,6 +513,7 @@ const steps = {
     await tap('dialog button[type="submit"]');
     await until(async () => (await sizes()).mahsulot === 1, 'tiklanish');
     check(files().some((name) => name.includes('tiklashdan-oldin')), `eski holat faylga saqlanmadi: ${files()}`);
+    check(at || API < 26, 'fayl tanlash oynasi zaxiralar papkasidan ochilmadi');
   },
 
   "zaxira faylini Telegramdan ochish": async () => {

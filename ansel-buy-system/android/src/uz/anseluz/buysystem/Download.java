@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 
 import java.io.File;
@@ -54,6 +55,11 @@ final class Download {
         File file = new File(folder, name);
         for (int n = 1; file.exists(); n++) file = new File(folder, name.substring(0, dot) + " (" + n + ")" + name.substring(dot));
         return file;
+    }
+
+    /** Zaxiralar turadigan papkaning fayl tanlash oynasidagi manzili. */
+    static Uri folder() {
+        return DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:" + Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
     }
 
     void write(byte[] part) throws IOException {

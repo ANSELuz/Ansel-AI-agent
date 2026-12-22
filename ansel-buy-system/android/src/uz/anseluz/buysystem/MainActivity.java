@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.print.PrintDocumentAdapter;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
@@ -33,6 +34,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
 import java.io.ByteArrayInputStream;
@@ -215,18 +217,15 @@ public final class MainActivity extends Activity {
         boolean light = Color.luminance(color) > 0.5f; // och rangda soat va belgilar qora bo'ladi
         root.setBackgroundColor(color);
         View decor = getWindow().getDecorView();
+        int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 27 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+        decor.setSystemUiVisibility(light ? flags : 0); // yangi Android'da ham kerak: styles.xml dagi "qora belgilar" Android 11 da faqat shu bilan bekor bo'ladi
         if (Build.VERSION.SDK_INT >= 30) {
             int dark = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
             decor.getWindowInsetsController().setSystemBarsAppearance(light ? dark : 0, dark);
             return;
         }
-        int dark = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         getWindow().setStatusBarColor(color);
-        if (Build.VERSION.SDK_INT >= 27) {
-            getWindow().setNavigationBarColor(color);
-            dark |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        }
-        decor.setSystemUiVisibility(light ? dark : 0);
+        if (Build.VERSION.SDK_INT >= 27) getWindow().setNavigationBarColor(color);
     }
 
     // ---------- Boshqa ilovadan ochilgan fayl ----------
@@ -268,10 +267,12 @@ public final class MainActivity extends Activity {
     private void pick(ValueCallback<Uri[]> done, WebChromeClient.FileChooserParams params) {
         if (picking != null) picking.onReceiveValue(null);
         picking = done;
-        boolean image = String.join(",", params.getAcceptTypes()).startsWith("image/");
+        String types = String.join(",", params.getAcceptTypes());
+        boolean image = types.startsWith("image/");
         // Zaxira va Excel faylining turi har telefonda har xil aytiladi, shuning uchun hamma fayl ko'rsatiladi
         Intent files = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(image ? "image/*" : "*/*")
             .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE);
+        if (types.contains("json")) files.putExtra(DocumentsContract.EXTRA_INITIAL_URI, Download.folder()); // zaxiralar darrov ko'rinsin (Android 8 dan)
         Intent chooser = Intent.createChooser(files, null);
         photo = null;
         if (image && getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
@@ -281,7 +282,13 @@ public final class MainActivity extends Activity {
             camera.setClipData(ClipData.newRawUri(null, photo));
             chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] {camera});
         }
-        startActivityForResult(image ? chooser : files, PICK);
+        try {
+            startActivityForResult(image ? chooser : files, PICK);
+        } catch (ActivityNotFoundException e) {
+            picking = null;
+            done.onReceiveValue(null);
+            Toast.makeText(this, "Telefonda fayl tanlaydigan ilova topilmadi", Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {

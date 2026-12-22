@@ -322,7 +322,8 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
         <ol class="steps">
           <li>Sahifa Safari'da ochiq bo'lsin. Telegram ichida ochgan bo'lsangiz, avval Safari'da oching.</li>
           <li>Ulashish tugmasini bosing: ${icon('share', 20)} U ko'rinmasa, <b>•••</b> ichida.</li>
-          <li>Ro'yxatdan <b>На экран «Домой»</b> ni tanlang (inglizchada <b>Add to Home Screen</b>), keyin <b>Добавить</b> (<b>Add</b>).</li>
+          <li><b>На экран «Домой»</b> ni tanlang (inglizchada <b>Add to Home Screen</b>). Ko'rinmasa, avval pastdagi <b>•••</b> (<b>Ещё</b>) ni bosing.</li>
+          <li>Tepadagi <b>Добавить</b> (<b>Add</b>) ni bosing.</li>
           <li>Bosh ekranda chiqqan <b>Ansel Buy</b> belgisini oching va ishni o'sha yerda boshlang.</li>
         </ol>
         <button type="button" class="btn big" data-act="start-demo">Avval namuna bilan ko'rish</button>`);

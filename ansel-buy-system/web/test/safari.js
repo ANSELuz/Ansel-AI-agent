@@ -18,9 +18,20 @@ async function driver(method, url, body) {
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 (async () => {
-  const { sessionId, capabilities } = await driver('POST', '/session', {
-    capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } },
-  });
+  // Yangi yoqilgan simulyatorda Safari birinchi marta sekin ochiladi, birinchi urinish muddati tugab qolishi mumkin
+  let session;
+  for (let i = 1; !session; i++) {
+    try {
+      session = await driver('POST', '/session', {
+        capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': udid } },
+      });
+    } catch (err) {
+      if (i === 5) throw err;
+      console.log(`${i}-urinish: ${err.message.slice(0, 150)}`);
+      await sleep(8000);
+    }
+  }
+  const { sessionId, capabilities } = session;
   const at = `/session/${sessionId}`;
   const js = (script, ...args) => driver('POST', `${at}/execute/sync`, { script, args });
   const wait = (script, ...args) => driver('POST', `${at}/execute/async`, { script: `const done = arguments[arguments.length - 1]; (async () => { ${script} })().then(done, (e) => done('XATO ' + e.message));`, args });

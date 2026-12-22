@@ -562,7 +562,7 @@
     },
     onShow(id) {
       const input = document.getElementById('doc-find');
-      if (input && !work.doc.lines.length && window.matchMedia('(pointer: fine)').matches && !UI.topDialog()) input.focus({ preventScroll: true });
+      if (input && !work.doc.lines.length && !Phone.touch && !UI.topDialog()) input.focus({ preventScroll: true });
       if (!input && work && work.doc.id === id) work = null;
     },
     onHide: () => { if (work) App.attempt(save); },

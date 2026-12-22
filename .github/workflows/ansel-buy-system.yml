@@ -80,7 +80,8 @@ jobs:
           sleep 10
           adb shell cmd webviewupdate set-webview-implementation com.android.webview || true
           sleep 5
-          adb shell dumpsys webviewupdate
+          adb shell dumpsys webviewupdate | tee "$SHOTS/webview.txt"
+          adb logcat -d | grep -iE "(PackageManager|PackageParser|WebView).*webview" | tail -25 | tee -a "$SHOTS/webview.txt" || true
 
       - name: Use the app
         run: node ansel-buy-system/android/test/emulator.js ansel-buy-system/android/out/*-sinov.apk "$SHOTS" ${{ matrix.old }}

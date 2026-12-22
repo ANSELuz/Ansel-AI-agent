@@ -1,7 +1,7 @@
 import XCTest
 
 /// iPhone simulyatorida odam qiladigan yo'l: Safari'da ochish, bosh ekranga qo'shish, o'sha yerdan ochib ishlash,
-/// internetsiz qayta ochish. Har qadamda ekran rasmi SHOTS papkasiga tushadi.
+/// internetsiz qayta ochish. Har qadamda ekran rasmi SHOTS papkasiga tushadi. Bir qadam yiqilsa, qolgani baribir sinaladi.
 final class BoshEkran: XCTestCase {
     private let folder = ProcessInfo.processInfo.environment["SHOTS"] ?? "/tmp/shots"
     private let site = ProcessInfo.processInfo.environment["SITE"] ?? "http://localhost:8080"
@@ -9,137 +9,200 @@ final class BoshEkran: XCTestCase {
     private let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     private let app = XCUIApplication(bundleIdentifier: "com.apple.webapp")
     private var number = 0
+    private var stopped = false
 
-    override func setUp() { continueAfterFailure = false }
+    private struct Missing: Error { let what: String }
+
+    override func setUp() { continueAfterFailure = true }
 
     // MARK: - Yordamchilar
 
-    private func shot(_ name: String) {
+    /// owner berilsa, undagi hamma narsaning ro'yxati ham yoziladi
+    private func shot(_ name: String, _ owner: XCUIApplication? = nil) {
         number += 1
         sleep(1)
-        let file = String(format: "%@/%02d-%@.png", folder, number, name)
-        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: file))
+        let file = String(format: "%@/%02d-%@", folder, number, name)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: file + ".png"))
+        if let owner = owner, owner.state == .runningForeground {
+            try? owner.debugDescription.write(toFile: file + ".txt", atomically: true, encoding: .utf8)
+        }
     }
 
-    /// Topilmasa, ekran rasmi va undagi hamma narsaning ro'yxati saqlanadi
-    @discardableResult private func wait(_ element: XCUIElement, _ what: String, in owner: XCUIApplication, _ seconds: TimeInterval = 20) -> XCUIElement {
-        if !element.waitForExistence(timeout: seconds) {
-            shot("XATO")
-            try? owner.debugDescription.write(toFile: "\(folder)/XATO-\(owner == safari ? "safari" : owner == home ? "home" : "app").txt", atomically: true, encoding: .utf8)
-            XCTFail("topilmadi: \(what)")
+    private func step(_ name: String, needed: Bool = false, _ work: () throws -> Void) {
+        if stopped { return }
+        do {
+            try work()
+            print("OK    \(name)")
+        } catch {
+            let what = (error as? Missing).map { "topilmadi: \($0.what)" } ?? "\(error)"
+            print("XATO  \(name) — \(what)")
+            shot("XATO", app.state == .runningForeground ? app : safari)
+            XCTFail("\(name) — \(what)")
+            if needed { stopped = true } else { try? reopen() }
         }
+    }
+
+    @discardableResult private func wait(_ element: XCUIElement, _ what: String, _ seconds: TimeInterval = 20) throws -> XCUIElement {
+        guard element.waitForExistence(timeout: seconds) else { throw Missing(what: what) }
         return element
     }
 
-    private func named(_ text: String, in owner: XCUIApplication) -> XCUIElement {
-        owner.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", text, text)).firstMatch
+    /// Yozuvi aynan shunday bo'lgani, u bo'lmasa shunday boshlanadigani
+    @discardableResult private func find(_ text: String, in owner: XCUIApplication, _ seconds: TimeInterval = 20) throws -> XCUIElement {
+        let same = owner.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch
+        let begins = owner.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
+        let end = Date().addingTimeInterval(seconds)
+        repeat {
+            if same.exists { return same }
+            if begins.exists { return begins }
+            usleep(400_000)
+        } while Date() < end
+        throw Missing(what: text)
     }
 
-    private func tap(_ text: String, in owner: XCUIApplication, _ seconds: TimeInterval = 20) {
-        wait(named(text, in: owner), text, in: owner, seconds).tap()
+    private func tab(_ name: String) throws {
+        try wait(app.links.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + " ")).firstMatch, "pastdagi \(name)").tap()
+        sleep(1)
     }
 
-    private func field(_ label: String) -> XCUIElement {
-        app.textFields.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+    private func field(_ label: String) throws -> XCUIElement {
+        try wait(app.textFields.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch, "\(label) maydoni")
+    }
+
+    /// Ulashish oynasidagi amal. iOS 26 da ko'pi "More" ichida, eskisida pastroqda turadi. Sahifaning o'zidagi yozuv
+    /// bilan adashmaslik uchun faqat katak va tugmalar qaraladi
+    private func share(_ name: String, in owner: XCUIApplication) throws {
+        let label = NSPredicate(format: "label == %@", name)
+        let cell = owner.cells.matching(label).firstMatch
+        let button = owner.buttons.matching(label).firstMatch
+        let more = owner.cells.matching(NSPredicate(format: "identifier == 'actionGroupCell' AND (label == 'More' OR label == 'View More')")).firstMatch
+        for _ in 0..<6 {
+            if cell.exists && cell.isHittable { cell.tap(); return }
+            if button.exists && button.isHittable { button.tap(); return }
+            if more.exists && more.isHittable { more.tap() } else { owner.swipeUp() }
+            sleep(2)
+        }
+        throw Missing(what: "ulashish oynasida \(name)")
+    }
+
+    private var mark: XCUIElement { home.icons["Ansel Buy"] }
+
+    private func openFromHome() throws {
+        try wait(mark, "bosh ekrandagi belgi", 30)
+        for _ in 0..<4 where !mark.isHittable { home.swipeLeft(); sleep(1) }
+        mark.tap()
+    }
+
+    private func reopen() throws {
+        app.terminate()
+        XCUIDevice.shared.press(.home)
+        sleep(1)
+        try openFromHome()
+        try wait(app.links["Katalog"], "ilova qayta ochilishi", 30)
     }
 
     // MARK: - Sinov
 
     func testBoshEkrandanIshlaydi() throws {
-        safari.launch()
-        safari.open(URL(string: "\(site)/buy/")!)
-        wait(named("iPhone'ga o'rnatish", in: safari), "o'rnatish ko'rsatmasi", in: safari, 40)
-        shot("safari-korsatma")
-
-        // Ulashish: iOS 26 da "•••" ichida
-        let share = safari.buttons["ShareButton"].exists ? safari.buttons["ShareButton"] : safari.buttons["Share"]
-        if !share.exists {
-            let more = safari.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'more' OR label == 'More' OR label == 'Page Menu'")).firstMatch
-            wait(more, "••• tugmasi", in: safari).tap()
-            shot("safari-menyu")
-            tap("Share", in: safari)
-        } else {
-            share.tap()
+        step("Safari'da ochiladi, qo'llanma ko'rinadi", needed: true) {
+            safari.launch()
+            safari.open(URL(string: "\(site)/buy/")!)
+            try find("iPhone'ga o'rnatish", in: safari, 60)
+            shot("safari-qollanma", safari)
         }
-        sleep(2)
-        shot("safari-ulashish")
-        let add = named("Add to Home Screen", in: safari)
-        for _ in 0..<4 where !(add.exists && add.isHittable) {
-            let all = named("View More", in: safari)
-            if all.exists && all.isHittable { all.tap() } else { safari.swipeUp() }
+        step("bosh ekranga qo'shiladi", needed: true) {
+            let button = safari.buttons["ShareButton"] // iOS 26 da "•••" ichida
+            if button.waitForExistence(timeout: 3) {
+                button.tap()
+            } else {
+                try wait(safari.buttons.matching(NSPredicate(format: "label == 'More'")).firstMatch, "••• tugmasi").tap()
+                shot("safari-menyu")
+                try wait(safari.buttons.matching(NSPredicate(format: "label == 'Share'")).firstMatch, "Share").tap()
+            }
+            sleep(2)
+            shot("safari-ulashish")
+            try share("Add to Home Screen", in: safari)
+            sleep(2)
+            shot("safari-qoshish", safari)
+            try wait(safari.buttons.matching(NSPredicate(format: "label == 'Add'")).firstMatch, "Add").tap()
+            sleep(3)
+            if safari.state == .runningForeground { XCUIDevice.shared.press(.home); sleep(1) }
+            try wait(mark, "bosh ekrandagi belgi", 30)
+            for _ in 0..<4 where !mark.isHittable { home.swipeLeft(); sleep(1) }
+            shot("bosh-ekran", home)
+        }
+        step("bosh ekrandan ochiladi", needed: true) {
+            try openFromHome()
+            try find("Ishni boshlash", in: app, 60)
+            shot("ilova-ochildi", app)
+            try find("Ishni boshlash", in: app).tap()
+            try find("Bosh sahifa", in: app)
+            shot("bosh-sahifa")
+        }
+        step("tovar qo'shiladi, klaviatura oynani buzmaydi") {
+            try tab("Katalog")
+            try find("Yangi tovar", in: app).tap()
+            let name = try field("Nomi")
+            name.tap()
             sleep(1)
+            let tip = app.buttons["Continue"] // klaviaturaning birinchi ochilishdagi maslahati
+            if tip.exists { tip.tap() }
+            name.typeText("Stul Milano")
+            shot("klaviatura", app)
+            for (label, value) in [("Sotuv narxi", "420000"), ("Hozir nechta bor", "10")] {
+                let input = try field(label)
+                input.tap()
+                input.typeText(value)
+            }
+            shot("tovar-toldirildi")
+            try find("Saqlash", in: app).tap()
+            sleep(2)
+            try find("Stul Milano", in: app)
+            shot("katalog")
         }
-        wait(add, "Add to Home Screen", in: safari).tap()
-        sleep(2)
-        shot("safari-qoshish")
-        wait(safari.buttons["Add"], "Add", in: safari).tap()
-
-        // Bosh ekrandagi belgi
-        let mark = home.icons["Ansel Buy"]
-        wait(mark, "bosh ekrandagi belgi", in: home, 30)
-        shot("bosh-ekran")
-        mark.tap()
-        wait(named("Ishni boshlash", in: app), "ilova ochilishi", in: app, 30)
-        shot("ilova-ochildi")
-        tap("Ishni boshlash", in: app)
-        wait(named("Bosh sahifa", in: app), "bosh sahifa", in: app)
-        shot("bosh-sahifa")
-
-        // Tovar qo'shish: klaviatura oynaning tugmasini yopib qo'ymasin
-        tap("Katalog", in: app)
-        tap("Yangi tovar", in: app)
-        let name = wait(field("Nomi"), "Nomi maydoni", in: app)
-        name.tap()
-        name.typeText("Stul Milano")
-        shot("klaviatura")
-        for (label, value) in [("Sotuv narxi", "420000"), ("Hozir nechta bor", "10")] {
-            let input = field(label)
-            if input.exists { input.tap(); input.typeText(value) }
+        step("sotuv") {
+            try tab("Sotuv")
+            try find("Stul Milano", in: app).tap()
+            shot("sotuv")
+            try find("1 xil tovar", in: app).tap()
+            sleep(1)
+            shot("savat")
+            try find("To'lovga o'tish", in: app).tap()
+            sleep(1)
+            shot("tolov", app)
+            try find("Sotuvni yakunlash", in: app).tap()
+            try find("Chek chiqarish", in: app)
+            shot("sotildi")
         }
-        shot("tovar-toldirildi")
-        tap("Saqlash", in: app)
-        wait(named("Stul Milano", in: app), "tovar ro'yxatda", in: app)
-        shot("katalog")
-
-        // Sotuv
-        tap("Sotuv", in: app)
-        tap("Stul Milano", in: app)
-        shot("sotuv")
-        tap("1 xil tovar", in: app)
-        shot("chek")
-        tap("To'lovga o'tish", in: app)
-        sleep(1)
-        shot("tolov")
-        tap("Sotuvni yakunlash", in: app)
-        sleep(2)
-        shot("sotildi")
-        tap("Chek chiqarish", in: app)
-        sleep(4)
-        shot("chop-etish")
-        tap("Cancel", in: app, 5)
-        tap("Yangi sotuv", in: app)
-
-        // Zaxira: iPhone'ning o'z oynasi orqali Fayllarga saqlanadi
-        tap("Menyu", in: app)
-        tap("Zaxira olish", in: app)
-        tap("Saqlash yoki yuborish", in: app)
-        sleep(3)
-        shot("zaxira-yuborish")
-        tap("Save to Files", in: app, 5)
-        sleep(3)
-        shot("fayllarga-saqlash")
-        tap("Save", in: app, 5)
-        sleep(2)
-        shot("zaxira-saqlandi")
-
-        // Internet yo'q, ilova butunlay yopilib qayta ochildi: hammasi joyida
-        FileManager.default.createFile(atPath: "\(folder)/internet-yoq", contents: nil)
-        app.terminate()
-        home.activate()
-        XCUIDevice.shared.press(.home)
-        wait(mark, "bosh ekrandagi belgi", in: home).tap()
-        tap("Katalog", in: app, 30)
-        wait(named("Stul Milano", in: app), "internetsiz ochilganda tovar", in: app)
-        shot("internetsiz")
+        step("chek chop etish oynasi") {
+            try find("Chek chiqarish", in: app).tap()
+            sleep(5)
+            shot("chop-etish", app)
+            let cancel = app.buttons.matching(NSPredicate(format: "label IN {'Cancel', 'Close', 'close'}")).firstMatch
+            try wait(cancel, "chop etish oynasining Cancel tugmasi", 8).tap()
+            sleep(1)
+            try find("Yangi sotuv", in: app).tap()
+        }
+        step("zaxira Fayllar ilovasiga saqlanadi") {
+            try tab("Menyu")
+            try find("Zaxira olish", in: app).tap()
+            try find("Saqlash yoki yuborish", in: app).tap()
+            sleep(3)
+            shot("zaxira-yuborish", app)
+            try share("Save to Files", in: app)
+            sleep(4)
+            shot("fayllarga-saqlash", app)
+            try wait(app.buttons.matching(NSPredicate(format: "label == 'Save'")).firstMatch, "Save", 10).tap()
+            sleep(3)
+            shot("zaxira-saqlandi", app)
+        }
+        step("butunlay yopilib, internetsiz ochilganda yozuvlar joyida") {
+            FileManager.default.createFile(atPath: "\(folder)/internet-yoq", contents: nil)
+            try reopen()
+            shot("internetsiz-bosh", app)
+            try tab("Katalog")
+            try find("Stul Milano", in: app)
+            shot("internetsiz-katalog")
+        }
     }
 }
