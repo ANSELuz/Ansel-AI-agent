@@ -42,7 +42,8 @@ export function toAppError(err) {
   if (code) return new AppError(code, MESSAGES[code](), String(err?.details || ''));
   if (/permission denied/i.test(raw)) return new AppError('forbidden', MESSAGES.forbidden());
   if (/jwt|expired/i.test(raw)) return new AppError('not_signed_in', t('Sessiya tugadi. Qayta kiring.'));
-  if (/Failed to fetch|NetworkError|network/i.test(raw)) {
+  // Safari and every iPhone web view report a failed request as "Load failed"; Chrome says "Failed to fetch".
+  if (/Failed to fetch|NetworkError|Load failed|network/i.test(raw)) {
     return new AppError('network', t("Internet yoki server bilan aloqa yo'q. Qayta urining."));
   }
   // The project is missing a table, view or function of this version (for example an old project).

@@ -133,7 +133,7 @@ function setupScreen({ canCancel = false } = {}) {
 function loginErrorText(error) {
   const code = error.code || '';
   const msg = String(error.message || '');
-  if (/Failed to fetch|network/i.test(msg)) {
+  if (/Failed to fetch|NetworkError|Load failed|network/i.test(msg)) {
     // A network failure usually means the phone is offline, a VPN or security app blocks the server, or the server address is wrong.
     return `${describeError(error)} ${t('Server: {url}. Internet, manzil va Supabase loyihasi yoqilganini tekshiring.', { url: CONFIG.supabaseUrl })}`;
   }

@@ -146,6 +146,7 @@ jobs:
           BROWSER: webkit
           SHOTS: ${{ runner.temp }}/evidence/webkit-shots
         run: |
+          set -o pipefail
           mkdir -p "$SHOTS"
           node run.mjs 2>&1 | tee "$RUNNER_TEMP/evidence/webkit-e2e.log"
 
