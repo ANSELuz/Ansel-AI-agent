@@ -1,10 +1,10 @@
-# Ansel BUY SYSTEM
+# Ansel Buy System
 
-Do'kon uchun sotuv dasturi: sotuv, ombor, mijozlar bazasi, qarzlar, kassa va kunlik hisobot. Dastur bitta fayldan iborat: `Ansel-BUY-SYSTEM.html`. Internet, server va o'rnatish kerak emas.
+Do'kon uchun sotuv dasturi: sotuv, ombor, mijozlar bazasi, qarzlar, kassa va hisobotlar. Dastur bitta fayldan iborat: `Ansel-Buy-System.html`. Internet, server va o'rnatish kerak emas.
 
 ## Ishga tushirish
 
-1. `Ansel-BUY-SYSTEM.html` faylini kompyuterga saqlang (masalan, ish stoliga).
+1. `Ansel-Buy-System.html` faylini kompyuterga saqlang (masalan, ish stoliga).
 2. Uni Google Chrome yoki Microsoft Edge'da oching.
 3. **Ishni boshlash**ni bosing. Avval ko'rib chiqmoqchi bo'lsangiz, **Avval namuna bilan ko'rish**ni tanlang.
 
@@ -16,25 +16,35 @@ Bosh sahifadagi "Ishni boshlash" ro'yxati bo'yicha:
 
 1. Do'kon nomi va telefonini yozing (chekda chiqadi).
 2. Kassada hozir turgan pulni kiriting.
-3. Tovarlarni qo'shing: nomi, kelish narxi, sotuv narxi, nechta borligi. Ko'p tovar kiritayotganda "Saqlab, yana qo'shish" tugmasi qulay.
+3. Tovarlarni qo'shing: nomi, kelish narxi, sotuv narxi, nechta borligi, rasmi. Ro'yxat Excel'da bo'lsa, faylni yuklang yoki jadvaldan nusxalab qo'ying.
 4. Daftardagi eski qarzlarni ko'chiring: kim, nima olgan, qancha qarzi bor.
+5. Do'konda bir necha kishi ishlasa, ularni Sozlamalar → **Xodimlar**ga qo'shing. Hozir kim ishlayotgani chap pastda tanlanadi, savdo shu odam nomiga yoziladi.
 
 ## Har kuni
 
 | Nima qilasiz | Qayerda |
 | --- | --- |
-| Tovar sotish (naqd, karta, o'tkazma, qarzga yoki aralash) | Sotuv |
-| Yangi kelgan tovarni kirim qilish, singan tovarni chiqim qilish, sanash | Tovarlar |
-| Kim qancha qarzdorligi va qarzga nima berilgani, qarz to'lovini olish, muddatni surish | Qarzlar |
+| Tovar sotish: naqd, karta, o'tkazma, qarzga yoki aralash | Sotuv |
+| Eski sotuvni topish, mijoz qaytargan tovarni qabul qilish, chekni qayta chiqarish | Tranzaksiyalar |
+| Do'konda nima va qancha borligi, narxlar, narx yorlig'i chiqarish | Tovarlar → Katalog |
+| Yangi kelgan tovarni omborga qo'shish | Tovarlar → Kirim |
+| Tovarni sanab, dasturdagi son bilan solishtirish | Tovarlar → Inventarizatsiya |
+| Ko'p tovar narxini birdaniga o'zgartirish | Tovarlar → Qayta baholash |
+| Singan, yo'qolgan yoki qaytarib yuborilgan tovar | Tovarlar → Hisobdan chiqarish |
+| Kimdan tovar olamiz va kimga qancha qarzimiz bor | Tovarlar → Yetkazib beruvchilar |
+| Mijozlar bazasi, chegirmali guruhlar, tug'ilgan kunlar, eslatmalar | Mijozlar |
+| Kim qancha qarzdor, qarzga nima berilgan, to'lov olish, muddatni surish | Qarzlar |
 | Xarajat yozish, kassaga pul qo'shish yoki olish | Kassa |
-| Mijoz tovarni qaytarsa yoki sotuv xato urilgan bo'lsa | Sotuv → Sotuvlar tarixi → sotuvni oching |
-| Kunlik savdo, foyda va umumiy kassa | Hisobot |
+| Kunlik savdo, foyda, umumiy kassa | Hisobotlar → Kunlik hisobot |
+| Qaysi tovar yaxshi sotilyapti, qaysi biri turib qolgan, xodimlar savdosi, oylik foyda | Hisobotlar |
 
-**Kun oxirida** Hisobot → **Kunni yopish**: kassadagi naqd pulni sanab yozasiz, dastur kam yoki ortiq chiqqanini ko'rsatadi, hisobotni tayyorlaydi va zaxira faylini saqlaydi. Hisobotni chop etish yoki Telegramga nusxa olish mumkin.
+**Kun oxirida** Hisobotlar → Kunlik hisobot → **Kunni yopish**: kassadagi naqd pulni sanab yozasiz, dastur kam yoki ortiq chiqqanini ko'rsatadi, hisobotni tayyorlaydi va zaxira faylini saqlaydi. Hisobotni chop etish yoki Telegramga nusxa olish mumkin.
 
-Yozuvlar o'chirilmaydi, faqat bekor qilinadi. Shuning uchun kim nima yozgani tarixda doim ko'rinib turadi.
+Pul va tovar yozuvlari o'chirilmaydi, faqat bekor qilinadi. Shuning uchun nima yozilgani tarixda doim ko'rinib turadi.
 
-Shtrix-kod skaneri (USB) ulansa, Sotuv bo'limida o'zi ishlaydi. Tez tugmalar: `F2` yangi sotuv, `F4` to'lovga o'tish. Chek 58 va 80 mm printerga mo'ljallangan, eni Sozlamalarda tanlanadi.
+**Skaner va printer.** USB shtrix-kod skaneri ulansa, sotuvda, kirimda va sanashda o'zi ishlaydi. Shtrix-kodi yo'q tovarga dastur kod beradi va yorlig'ini chiqaradi (58×40, 58×30, 43×25, 30×20 mm yoki A4 qog'oz). Chek 58 va 80 mm printerga mo'ljallangan. Chekdagi kod skaner bilan o'qilsa, o'sha sotuv ochiladi.
+
+**Tez tugmalar.** `F2` yangi sotuv, `F4` to'lovga o'tish.
 
 ## Zaxira
 
@@ -42,13 +52,16 @@ Hamma ma'lumot shu kompyuterdagi brauzerda. Kompyuter buzilsa yoki brauzer tozal
 
 - Kun yopilganda zaxira o'zi "Yuklanmalar" (Downloads) papkasiga saqlanadi. Istalgan payt chap pastdagi **Zaxira olish** bilan ham olinadi.
 - Zaxira faylini fleshkaga yoki Telegramga (o'zingizga) ham tashlab qo'ying.
-- Tiklash: Sozlamalar → **Zaxiradan tiklash**. Boshqa kompyuterga ko'chirish ham shu yo'l bilan.
+- Tiklash: Sozlamalar → Zaxira nusxa → **Zaxiradan tiklash**. Boshqa kompyuterga ko'chirish ham shu yo'l bilan.
 
-## Hozircha yo'q
+## Server ulanganda bo'ladi
 
-- Bir nechta kompyuter yoki telefondan birga ishlash: bu server ulanganda bo'ladi.
-- Xodimlar uchun alohida kirish (parol).
-- Dollar: hamma hisob so'mda.
+- Bir nechta kompyuter yoki telefondan birga ishlash, uydan turib ko'rish.
+- Bir nechta do'kon va ular orasida tovar ko'chirish.
+- Hisobotning Telegramga o'zi borishi, mijozlarga SMS.
+- Har bir xodim uchun alohida parol va ruxsat. Hozir xodim faqat ro'yxatdan tanlanadi.
+
+Hamma hisob so'mda yuradi, dollar yo'q.
 
 ---
 
@@ -57,16 +70,19 @@ Hamma ma'lumot shu kompyuterdagi brauzerda. Kompyuter buzilsa yoki brauzer tozal
 Tashqi kutubxona yo'q. `src/` dagi fayllar bitta HTML ga yig'iladi:
 
 ```sh
-node build.js                  # Ansel-BUY-SYSTEM.html ni yangilaydi
-node --test test/*.test.js     # testlar (Playwright bo'lsa, brauzer sinovi ham)
+node build.js                  # Ansel-Buy-System.html ni yangilaydi
+node --test test/*.test.js     # testlar (Playwright bo'lsa, brauzer sinovlari ham)
 ```
 
 | Fayl | Vazifasi |
 | --- | --- |
-| `src/core.js` | Hisob-kitob: sotuv, ombor, kassa, qarz, hisobot. Ekran va xotiradan mustaqil |
+| `src/core.js` | Hisob-kitob: sotuv, ombor, kassa, qarz, kunlik hisobot. Ekran va xotiradan mustaqil |
+| `src/goods.js` | Tovar hujjatlari (kirim, sanash, qayta baholash, chiqim), yetkazib beruvchilar, Excel'dan yuklash |
+| `src/stats.js` | Tahliliy hisobotlar: grafik, tovar, xodim, mijoz, pul oqimi, smenalar |
 | `src/store.js` | Ma'lumot qayerda turishi (hozir IndexedDB) |
+| `src/xlsx.js`, `src/code.js` | Excel fayli va shtrix-kod |
 | `src/app.js`, `src/ui.js`, `src/pages/` | Ekranlar |
-| `src/print.js` | Chek va hisobotni chop etish |
+| `src/print.js` | Chek, yorliq, hujjat va hisobotni chop etish |
 | `src/demo.js` | Namuna ma'lumot |
 
 Ombor, kassa va qarz harakatlari faqat qo'shiladi, tahrirlanmaydi. Xato yozuv teskari yozuv (`reversalOf`) bilan bekor qilinadi, qoldiqlar harakatlar yig'indisidan chiqadi. Pul butun so'mda saqlanadi.

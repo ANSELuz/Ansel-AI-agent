@@ -249,7 +249,7 @@
   }
   const bold = (row, value) => (row.strong ? html`<b class="${row.key === 'result' && value < 0 ? 'bad' : ''}">${money(value)}</b>` : money(value));
   const profitCols = [
-    { label: '', role: 'main', get: (r) => r.label, view: (r) => html`${r.strong ? html`<b>${r.label}</b>` : r.label}${r.note ? html`<small>${r.note}</small>` : ''}` },
+    { label: "Ko'rsatkich", role: 'main', get: (r) => r.label, view: (r) => html`${r.strong ? html`<b>${r.label}</b>` : r.label}${r.note ? html`<small>${r.note}</small>` : ''}` },
     { label: 'Oldingi davr', as: 'money', get: (r) => r.last, view: (r) => html`<span class="mute">${money(r.last)}</span>` },
     { label: "O'zgarish", as: 'percent', opt: true, get: (r) => (r.last ? ((r.sum - r.last) / Math.abs(r.last)) * 100 : null), view: (r) => (r.strong ? UI.delta(r.sum, r.last) || UI.nil : UI.nil) },
     { label: 'Shu davr', as: 'money', role: 'sum', get: (r) => r.sum, view: (r) => bold(r, r.sum) },
@@ -280,7 +280,7 @@
     },
     flow: {
       label: 'Pul oqimi', name: 'Pul oqimi',
-      cols: [{ label: '', get: (r) => r.way }, { label: 'Turi', get: (r) => r.label }, { label: 'Summa', as: 'money', get: (r) => (r.way === 'Kirim' ? r.amount : -r.amount) }], rows: flowRows,
+      cols: [{ label: "Yo'nalishi", get: (r) => r.way }, { label: 'Turi', get: (r) => r.label }, { label: 'Summa', as: 'money', get: (r) => (r.way === 'Kirim' ? r.amount : -r.amount) }], rows: flowRows,
       view() {
         const [from, to] = UI.rangeOf(moneyView);
         const flow = Stats.cashFlow(App.state, from, to);
@@ -310,7 +310,7 @@
       },
     },
     worth: {
-      label: "Do'kon puli", name: "Do'kon puli", fixed: true, rows: worthRows, cols: [{ label: '', get: (r) => r.label }, { label: 'Summa', as: 'money', get: (r) => r.sum }],
+      label: "Do'kon puli", name: "Do'kon puli", fixed: true, rows: worthRows, cols: [{ label: 'Nima', get: (r) => r.label }, { label: 'Summa', as: 'money', get: (r) => r.sum }],
       view: () => html`<section class="card"><h2>Hozir do'konda qancha pul bor</h2>
         <dl class="sums">${worthRows().map((r) => html`<div class="${r.strong ? 'strong' : ''}"><dt>${r.href ? html`<a class="link" href="#${r.href}">${r.label}</a>` : r.label}</dt><dd>${som(r.sum)}</dd></div>`)}</dl>
         <p class="mute">Kassadagi pul, ombordagi tovar (kelish narxida) va mijozlardagi qarz qo'shilib, yetkazib beruvchilarga qarzimiz ayriladi.</p></section>`,

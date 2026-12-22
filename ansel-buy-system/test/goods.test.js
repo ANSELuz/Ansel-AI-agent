@@ -292,6 +292,14 @@ test('mijoz guruhi chegirmasi, tug\'ilgan kun va eslatmalar', () => {
   assert.deepEqual(Core.birthdays(s.state, '2026-12-22').map((r) => r.day), ['2026-12-24']);
   assert.deepEqual(Core.birthdays(s.state, '2026-12-25'), []);
 
+  // Guruhga ro'yxat bilan qo'shish: tanlangani kiradi, qolgani chiqadi, boshqa guruhlariga tegilmaydi
+  const { customer: malika } = s.run('saveCustomer', { name: 'Malika' });
+  const members = () => Core.activeCustomers(s.state).filter((c) => c.groupIds.includes(vip.id)).map((c) => c.name);
+  assert.equal(s.run('setMembers', vip.id, [malika.id]).changes.customers.length, 2);
+  assert.deepEqual([members(), aziz().groupIds], [['Malika'], [master.id]]);
+  assert.equal(s.run('setMembers', vip.id, [malika.id]).changes.customers.length, 0);
+  fails(() => s.run('setMembers', master.id, []), /topilmadi/);
+
   const { record: note } = s.run('saveNote', { text: 'Rangini aytib yuborish', customerId: s.aziz.id, dueDay: '2026-12-25' });
   s.run('saveNote', { text: 'Shunchaki qayd', customerId: s.aziz.id });
   assert.deepEqual(Core.openNotes(s.state).map((n) => n.text), ['Rangini aytib yuborish']);
@@ -319,9 +327,11 @@ test('kassaga o\'z xarajat turini qo\'shish', () => {
   assert.equal(s.state.kassa.cash, 700000);
   const day = Core.report(s.state, s.today());
   assert.deepEqual(day.expenses.map((r) => [r.label, r.amount]), [['Qorovul', 300000]]);
+  s.run('saveCashType', { id: guard.id, label: 'Qorovulga', kind: 'in' }); // nomi o'zgaradi, chiqimligi qoladi
+  assert.deepEqual([Core.cashType(s.state, guard.id).label, Core.cashType(s.state, guard.id).kind, s.state.kassa.cash], ['Qorovulga', 'out', 700000]);
   s.run('archiveRecord', 'cashTypes', guard.id);
   assert.equal(Core.manualCashTypes(s.state, 'out').some((t) => t.key === guard.id), false);
-  assert.equal(Core.report(s.state, s.today()).expenses[0].label, 'Qorovul'); // eski hisobotda nomi turadi
+  assert.equal(Core.report(s.state, s.today()).expenses[0].label, 'Qorovulga'); // eski hisobotda nomi turadi
   assert.doesNotThrow(() => Core.importData(JSON.stringify(Core.exportData(s.state))));
 });
 

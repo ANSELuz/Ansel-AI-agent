@@ -591,7 +591,7 @@ li:nth-last-child(-n+4) .tip { left: auto; right: 0; transform: none; }
 .photos .btn { flex-direction: column; gap: 5px; padding: 6px; border-style: dashed; color: var(--blue); font-size: 14px; }
 .photos li { position: relative; }
 .photos .icon-btn { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; margin: 0; background: rgba(255, 255, 255, .92); color: var(--bad); }
-.gallery { display: grid; gap: 10px; }
+.gallery { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .gallery img { width: 100%; border-radius: 12px; background: var(--line-soft); }
 .gallery > img { max-height: 360px; object-fit: contain; }
 .gallery ul { display: flex; gap: 10px; }
@@ -618,7 +618,7 @@ li:nth-last-child(-n+4) .tip { left: auto; right: 0; transform: none; }
 .finder-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .finder-row .finder { flex: 1 1 320px; }
 
-.doc-grid { display: grid; gap: 0 var(--gap); align-items: start; }
+.doc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--gap); align-items: start; }
 @media (min-width: 1280px) {
   .doc-grid { grid-template-columns: minmax(0, 1fr) 320px; }
   .doc-side { position: sticky; top: 20px; }
@@ -629,7 +629,7 @@ li:nth-last-child(-n+4) .tip { left: auto; right: 0; transform: none; }
 .edit-table .slim input { width: 72px !important; }
 .edit-table .main { min-width: 180px; }
 /* 1366x768 ekranda hamma ustun yonma-yon sig'ishi uchun */
-@media (min-width: 1280px) and (max-width: 1439px) {
+@media (min-width: 701px) and (max-width: 859px), (min-width: 1280px) and (max-width: 1439px) {
   .edit-table .thumb { display: none; }
   .edit-table td, .edit-table th { padding-right: 8px !important; }
   .edit-table input { width: 104px !important; padding: 4px 8px !important; }
@@ -645,7 +645,7 @@ li:nth-last-child(-n+4) .tip { left: auto; right: 0; transform: none; }
 
 /* ---------- Hisobot ---------- */
 
-.stack { display: grid; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); }
 .leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-bottom: var(--gap); }
 .lead { padding: 20px 24px; border-radius: 18px; color: #fff; }
 .lead span { font-size: 16px; font-weight: 600; }
@@ -4268,7 +4268,7 @@ const UI = ((Core, Fmt, Xlsx) => {
   function saveFile(name, blob) {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = name;
+    link.download = name.replace(/№/g, '').replace(/[\\/:*?"<>|]/g, ' ');
     document.body.append(link);
     link.click();
     link.remove();
@@ -8547,7 +8547,7 @@ const Print = (() => {
   }
   const bold = (row, value) => (row.strong ? html`<b class="${row.key === 'result' && value < 0 ? 'bad' : ''}">${money(value)}</b>` : money(value));
   const profitCols = [
-    { label: '', role: 'main', get: (r) => r.label, view: (r) => html`${r.strong ? html`<b>${r.label}</b>` : r.label}${r.note ? html`<small>${r.note}</small>` : ''}` },
+    { label: "Ko'rsatkich", role: 'main', get: (r) => r.label, view: (r) => html`${r.strong ? html`<b>${r.label}</b>` : r.label}${r.note ? html`<small>${r.note}</small>` : ''}` },
     { label: 'Oldingi davr', as: 'money', get: (r) => r.last, view: (r) => html`<span class="mute">${money(r.last)}</span>` },
     { label: "O'zgarish", as: 'percent', opt: true, get: (r) => (r.last ? ((r.sum - r.last) / Math.abs(r.last)) * 100 : null), view: (r) => (r.strong ? UI.delta(r.sum, r.last) || UI.nil : UI.nil) },
     { label: 'Shu davr', as: 'money', role: 'sum', get: (r) => r.sum, view: (r) => bold(r, r.sum) },
@@ -8578,7 +8578,7 @@ const Print = (() => {
     },
     flow: {
       label: 'Pul oqimi', name: 'Pul oqimi',
-      cols: [{ label: '', get: (r) => r.way }, { label: 'Turi', get: (r) => r.label }, { label: 'Summa', as: 'money', get: (r) => (r.way === 'Kirim' ? r.amount : -r.amount) }], rows: flowRows,
+      cols: [{ label: "Yo'nalishi", get: (r) => r.way }, { label: 'Turi', get: (r) => r.label }, { label: 'Summa', as: 'money', get: (r) => (r.way === 'Kirim' ? r.amount : -r.amount) }], rows: flowRows,
       view() {
         const [from, to] = UI.rangeOf(moneyView);
         const flow = Stats.cashFlow(App.state, from, to);
@@ -8608,7 +8608,7 @@ const Print = (() => {
       },
     },
     worth: {
-      label: "Do'kon puli", name: "Do'kon puli", fixed: true, rows: worthRows, cols: [{ label: '', get: (r) => r.label }, { label: 'Summa', as: 'money', get: (r) => r.sum }],
+      label: "Do'kon puli", name: "Do'kon puli", fixed: true, rows: worthRows, cols: [{ label: 'Nima', get: (r) => r.label }, { label: 'Summa', as: 'money', get: (r) => r.sum }],
       view: () => html`<section class="card"><h2>Hozir do'konda qancha pul bor</h2>
         <dl class="sums">${worthRows().map((r) => html`<div class="${r.strong ? 'strong' : ''}"><dt>${r.href ? html`<a class="link" href="#${r.href}">${r.label}</a>` : r.label}</dt><dd>${som(r.sum)}</dd></div>`)}</dl>
         <p class="mute">Kassadagi pul, ombordagi tovar (kelish narxida) va mijozlardagi qarz qo'shilib, yetkazib beruvchilarga qarzimiz ayriladi.</p></section>`,

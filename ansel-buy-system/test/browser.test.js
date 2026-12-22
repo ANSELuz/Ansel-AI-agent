@@ -1,66 +1,14 @@
-// Tayyor faylni haqiqiy brauzerda sinaydi: do'kondagi bir kun, zaxira, telefon, chop etish.
-// Playwright o'rnatilmagan bo'lsa, o'tkazib yuboriladi.
+// Do'kondagi bir kun, zaxira, ekran o'lchamlari, chop etish va ko'rib chiqish oynasi haqiqiy brauzerda.
 
-const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
-const { OUT } = require('../build.js');
+const { APP, OUT, becomes, clean, inBrowser } = require('./browser.js');
 
-let chromium = null;
-try { ({ chromium } = require('playwright')); } catch { /* o'rnatilmagan */ }
-
-const APP = pathToFileURL(OUT).href;
-const clean = (text) => text.replace(/\s+/g, ' ').trim();
-
-// Yozuv saqlangach ekran yangilanadi, shuning uchun natija ko'pi bilan 3 soniya kutiladi.
-async function becomes(read, want) {
-  let got;
-  for (let i = 0; i < 60; i++) {
-    got = await read();
-    if (JSON.stringify(got) === JSON.stringify(want)) return;
-    await new Promise((resolve) => { setTimeout(resolve, 50); });
-  }
-  assert.deepEqual(got, want);
-}
-
-test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurrency: true }, async (t) => {
-  const browser = await chromium.launch();
-  t.after(() => browser.close());
-  const running = [];
-  const check = (name, work) => running.push(t.test(name, work)); // hammasi bir vaqtda
-
-  // Har bir sinov o'zining bo'sh brauzerida: { page, dialog, save, ... }
-  async function open(start, options = {}) {
-    const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, acceptDownloads: true, ...options });
-    const errors = [];
-    const watch = (page) => {
-      page.setDefaultTimeout(8000);
-      page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errors.push(m.text()); });
-      page.on('pageerror', (e) => errors.push(e.message));
-      return page;
-    };
-    const page = watch(await context.newPage());
-    await page.addInitScript(() => { window.print = () => { window.printed = (window.printed || 0) + 1; }; });
-    await page.goto(APP);
-    await page.click(`[data-act="start-${start}"]`);
-    await page.waitForSelector('.board');
-    const dialog = page.locator('dialog[open]').last();
-    return {
-      context, page, dialog, errors, watch,
-      go: async (name) => { await page.evaluate((hash) => { location.hash = hash; }, name); await page.waitForSelector(`main[data-page="${name}"]`); },
-      save: () => dialog.locator('button[type=submit]').click(),
-      noDialog: () => page.waitForSelector('dialog', { state: 'detached' }),
-      text: async (selector) => clean(await page.locator(selector).first().innerText()),
-      kassa: () => page.evaluate(() => [App.state.kassa.cash, App.state.kassa.card, App.state.kassa.transfer]),
-      done: async () => { assert.deepEqual(errors, []); await context.close(); },
-    };
-  }
-
-  check("do'kondagi bir kun: tovar, sotuv, qarz, xarajat, kunni yopish", async () => {
+inBrowser('brauzerda: savdo', {
+  "do'kondagi bir kun: tovar, kirim, sotuv, qarz, xarajat, kunni yopish": async (open) => {
     const shop = await open('empty');
     const { page, dialog } = shop;
 
@@ -79,26 +27,30 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
     for (const [key, value] of Object.entries({ name: '<b>Divan</b>', cost: '4000000', price: '5500000', qty: '2' })) await page.fill(`#f-${key}`, value);
     await shop.save();
     await shop.noDialog();
-    await shop.go('tovarlar');
+    await shop.go('katalog');
     assert.equal(await shop.text('.table .main .link'), '<b>Divan</b>');
 
-    // Kirim, puli kassadan
-    await page.locator('tr', { hasText: 'Stul' }).locator('[data-mode="in"]').click();
-    await page.fill('#f-qty', '5');
-    await page.fill('#f-cost', '300000');
-    await page.selectOption('#f-method', 'cash');
-    await shop.save();
-    await becomes(shop.kassa, [0, 0, 0]);
+    // Kirim hujjati: nomi bilan topiladi, Enter keyingi katakka o'tkazadi, bir qismi qarzga
+    await shop.go('kirim');
+    await page.click('.page-head [data-act="doc-new"]');
+    await page.waitForSelector('#doc-find');
+    await page.keyboard.type('stu');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('5');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('300000');
+    await page.fill('[data-doc="supplier"]', 'Mebel sexi');
+    await page.fill('[data-pay="cash"]', '1000000');
+    assert.match(await shop.text('.doc-side'), /To'lash kerak 1 500 000 so'm.*Hozir to'lanadi 1 000 000.*Qarzimiz bo'lib yoziladi 500 000/);
+    await page.click('[data-act="doc-finish"]');
+    await becomes(shop.kassa, [500000, 0, 0]);
+    assert.equal(await shop.stock('Stul'), 15);
 
     // Skaner bilan sotuv: kursor miqdorda turganda ham kod songa qo'shilib ketmaydi
     await shop.go('sotuv');
-    const keyboard = await shop.context.newCDPSession(page);
-    const scan = () => Promise.all([...product.barcode, 'Enter'].map((key) => keyboard.send('Input.dispatchKeyEvent', {
-      type: 'keyDown', key, text: key === 'Enter' ? '\r' : key, // skanerdek: javob kutmasdan, ketma-ket
-    })));
-    await scan();
+    await shop.scan(product.barcode);
     await page.click('[data-cart="qty"]');
-    await scan();
+    await shop.scan(product.barcode);
     assert.equal(await page.inputValue('[data-cart="qty"]'), '2');
     await page.fill('[data-cart="discount"]', '40000');
     await page.keyboard.press('F4');
@@ -109,7 +61,7 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
     assert.equal(await page.evaluate(() => App.state.sales.size), 1);
     await page.keyboard.press('Enter');
     await shop.noDialog();
-    assert.deepEqual(await shop.kassa(), [800000, 0, 0]);
+    assert.deepEqual(await shop.kassa(), [1300000, 0, 0]);
 
     // Qarzga sotuv: mijoz tanlanmasa bo'lmaydi, yangi mijoz shu yerda qo'shiladi
     await page.locator('.tile', { hasText: 'Divan' }).click();
@@ -131,32 +83,38 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
     await shop.go('qarzlar');
     assert.equal(await shop.text('.stat.debt strong'), '3 500 000');
     await page.click('[data-value="goods"]');
-    assert.match(await shop.text('.table tbody tr'), /Aziz Karimov.*Divan.* 1 dona.*5 500 000|Aziz Karimov.*Divan.* 1 dona.*3 500 000/);
+    assert.match(await shop.text('.table tbody tr'), /Aziz Karimov.*Divan.* 1 dona.*3 500 000/);
     await page.click('.table [data-act="debt-pay"]');
     await page.fill('#f-amount', '500000');
     await dialog.locator('.seg label', { hasText: 'Karta' }).click();
     await shop.save();
-    await becomes(shop.kassa, [2800000, 500000, 0]);
+    await becomes(shop.kassa, [3300000, 500000, 0]);
     await page.click('[data-act="debt-due"]');
     await page.click('dialog [data-act="due-in"][data-id="7"]');
     await shop.save();
     await becomes(() => page.evaluate(() => Core.openDebts(App.state)[0].dueDay === Fmt.addDays(Fmt.dayKey(), 7)), true);
 
-    // Bitta stul qaytdi, ijara to'landi
+    // Bitta stul qaytdi, ijara va yetkazib beruvchiga qarz to'landi
     await shop.go('sotuv');
     await page.click('[data-value="old"]');
     await page.locator('tr', { hasText: '№1' }).locator('.link').click();
     await page.click('dialog [data-act="sale-return"]');
     await dialog.locator('input[name="q0"]').fill('1');
     await shop.save();
-    await becomes(shop.kassa, [2400000, 500000, 0]);
+    await becomes(shop.kassa, [2900000, 500000, 0]);
     await page.click('dialog [data-act="close-dialog"]');
     await shop.go('kassa');
     await page.click('.page-head [data-kind="out"]');
     await page.fill('#f-amount', '400000');
     await page.selectOption('#f-category', 'rent');
     await shop.save();
+    await becomes(shop.kassa, [2500000, 500000, 0]);
+    await shop.go('yetkazuvchilar');
+    await page.click('.table [data-act="supplier-pay"]');
+    await page.fill('#f-amount', '500000');
+    await shop.save();
     await becomes(shop.kassa, [2000000, 500000, 0]);
+    assert.equal(await shop.text('.table .sum'), "qarzimiz yo'q");
 
     // Kunni yopish: 10 000 kam chiqdi, 1 500 000 olib ketildi, zaxira o'zi saqlandi
     await shop.go('hisobot');
@@ -166,7 +124,7 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
     await page.fill('#f-counted', '1990000');
     await page.fill('#f-taken', '1500000');
     const [backup] = await Promise.all([page.waitForEvent('download'), shop.save()]);
-    assert.match(backup.suggestedFilename(), /^Ansel-BUY-SYSTEM-zaxira-\d{4}-\d\d-\d\d\.json$/);
+    assert.match(backup.suggestedFilename(), /^Ansel-Buy-System-zaxira-\d{4}-\d\d-\d\d\.json$/);
     await page.waitForSelector('h2:has-text("Kun yopildi")');
     await shop.save();
     await shop.noDialog();
@@ -177,9 +135,9 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
     await page.waitForSelector('.close-strip.done');
     assert.deepEqual(await shop.kassa(), [490000, 500000, 0]);
     await shop.done();
-  });
+  },
 
-  check('zaxira, tozalash, tiklash va ikki oyna', async () => {
+  'zaxira, tozalash, tiklash va ikki oyna': async (open) => {
     const shop = await open('demo');
     const { page, dialog } = shop;
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ansel-buy-system-'));
@@ -190,7 +148,7 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
       const [download] = await Promise.all([page.waitForEvent('download'), page.click('#side-foot [data-act="backup"]')]);
       await download.saveAs(file);
 
-      await shop.go('sozlamalar');
+      await shop.go('zaxira');
       await page.click('[data-act="wipe"]');
       await shop.save();
       assert.match(await shop.text('dialog .form-error'), /so'zini yozing/);
@@ -199,9 +157,9 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
       await page.waitForSelector('.guide');
       assert.equal(await page.evaluate(() => App.state.sales.size), 0);
 
-      await shop.go('sozlamalar');
+      await shop.go('zaxira');
       await page.setInputFiles('input[type=file]', { name: 'boshqa.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
-      await becomes(() => shop.text('#toast'), 'Bu fayl Ansel BUY SYSTEM zaxirasi emas');
+      await becomes(() => shop.text('#toast'), 'Bu fayl Ansel Buy System zaxirasi emas');
       await page.setInputFiles('input[type=file]', file);
       await page.waitForSelector('dialog h2:has-text("Zaxiradan tiklash")');
       await shop.save();
@@ -235,24 +193,37 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
       fs.rmSync(folder, { recursive: true });
     }
     await shop.done();
-  });
+  },
 
-  check("hamma sahifa telefonda ham, eski monitorda ham sig'adi", async () => {
+  "hamma sahifa telefonda ham, eski monitorda ham sig'adi": async (open) => {
     const shop = await open('demo');
     const { page } = shop;
-    const pages = await page.evaluate(() => Object.keys(App.pages).filter((name) => name !== 'mijoz'));
+    const pages = await page.evaluate(async () => {
+      // Namunada faqat kirim qoralamasi bor, qolgan turlarining ham to'ldiriladigan oynasi tekshirilsin
+      const [p] = Core.activeProducts(App.state);
+      for (const [type, line] of [['count', { counted: 1, expected: 2 }], ['price', { price: p.price }], ['out', { qty: 1 }]]) {
+        await App.commit((s) => Goods.saveDraft(s, Goods.newDoc(s, type, { lines: [{ productId: p.id, ...line }] })));
+      }
+      const inner = { tovar: App.state.products, mijoz: App.state.customers, yetkazuvchi: App.state.suppliers };
+      return Object.keys(App.pages).filter((name) => name !== 'hujjat' && !inner[name])
+        .concat(Object.entries(inner).map(([name, map]) => `${name}-${[...map.keys()][0]}`), [...App.state.docs.keys()].map((id) => `hujjat-${id}`));
+    });
+    assert.ok(pages.length > 30);
     for (const width of [360, 390, 820, 1024, 1366]) {
       await page.setViewportSize({ width, height: 800 });
       for (const name of pages) {
         await shop.go(name);
-        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-        assert.equal(over, 0, `${name}, ${width}px: ${over}px yon tomonga chiqib ketgan`);
+        const found = await page.evaluate(() => ({
+          over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          junk: (document.getElementById('page').innerText.match(/undefined|NaN|Infinity|\[object/) || [''])[0],
+        }));
+        assert.deepEqual(found, { over: 0, junk: '' }, `${name}, ${width}px`);
       }
     }
     await shop.done();
-  });
+  },
 
-  check('chek va hisobot chop etiladi', async () => {
+  'chek va hisobot chop etiladi': async (open) => {
     const shop = await open('demo');
     const { page } = shop;
     const visible = () => page.evaluate(() => [...document.body.children].filter((el) => getComputedStyle(el).display !== 'none' && el.offsetHeight > 0).map((el) => el.id));
@@ -261,7 +232,8 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
     await becomes(() => page.evaluate(() => window.printed), 1);
     await page.emulateMedia({ media: 'print' });
     assert.deepEqual(await visible(), ['print']);
-    assert.match(await shop.text('#print'), /ANSEL.*Chek №\d+.*JAMI.*so'm.*Qarzga/);
+    assert.match(await shop.text('#print'), /ANSEL.*Chek №\d+.*Sotuvchi.*JAMI.*so'm.*Qarzga/);
+    assert.equal(await page.locator('#print svg.barcode').count(), 1);
     await page.emulateMedia({ media: null });
     await page.click('dialog [data-act="close-dialog"]');
     await shop.go('hisobot');
@@ -271,9 +243,9 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
     assert.deepEqual(await visible(), ['print']);
     assert.match(await shop.text('#print'), /Kunlik hisobot.*Kunlik savdo.*Umumiy kassa/);
     await shop.done();
-  });
+  },
 
-  check("boshqa sahifa ichida (ko'rib chiqish) ham ishlaydi", async () => {
+  "boshqa sahifa ichida (ko'rib chiqish) ham ishlaydi": async (open, browser) => {
     const html = fs.readFileSync(OUT);
     const server = http.createServer((req, res) => {
       res.setHeader('content-type', 'text/html; charset=utf-8');
@@ -296,7 +268,5 @@ test('brauzerda', { skip: chromium ? false : "playwright o'rnatilmagan", concurr
     } finally {
       server.close();
     }
-  });
-
-  await Promise.all(running);
+  },
 });

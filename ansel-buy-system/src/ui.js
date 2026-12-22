@@ -568,7 +568,7 @@ const UI = ((Core, Fmt, Xlsx) => {
   function saveFile(name, blob) {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = name;
+    link.download = name.replace(/№/g, '').replace(/[\\/:*?"<>|]/g, ' ');
     document.body.append(link);
     link.click();
     link.remove();
