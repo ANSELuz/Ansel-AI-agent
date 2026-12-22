@@ -59,6 +59,13 @@ export async function dropTestDb(name) {
   const admin = new pg.Client({ ...BASE, database: 'postgres' });
   await admin.connect();
   try {
+    // The run has just closed its connections, and some may still be closing. Ending one of those from here throws an error
+    // in the run, which then fails after all checks passed. So they get a second to go; only what is left is ended.
+    for (let i = 0; i < 20; i++) {
+      const open = await admin.query('select count(*)::int as n from pg_stat_activity where datname = $1', [name]);
+      if (!open.rows[0].n) break;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
     await admin.query('select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()', [name]);
     await admin.query(`drop database if exists "${name}"`);
   } finally {
