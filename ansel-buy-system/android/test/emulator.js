@@ -517,7 +517,10 @@ const steps = {
     sh('input keyevent 3');
     await sleep(1500);
     const before = sh(`pidof ${APP}`);
-    await until(() => { sh(`am kill ${APP}`); return !quiet(`pidof ${APP}`); }, "ilova o'chishi"); // fonga endi o'tgan ilovani tizim darrov o'chirmaydi
+    const died = () => !quiet(`pidof ${APP}`);
+    // Fonga endi o'tgan ilovani "am kill" darrov o'chirmaydi, Android 8 da esa umuman. Xotira tugaganda telefon ham aynan kill -9 qiladi
+    await until(() => { sh(`am kill ${APP}`); return died(); }, 'am kill', 6000).catch(() => { quiet(`run-as ${APP} kill -9 ${before}`); });
+    await until(died, "ilova o'chishi");
     start();
     await connect();
     check(sh(`pidof ${APP}`) !== before, "ilova o'chmagan");
@@ -537,7 +540,7 @@ const steps = {
     adb('root');
     await sleep(3000);
     adb('wait-for-device');
-    const pid = quiet('ps -A | grep -i sandboxed_process | awk \'{print $2}\'').split('\n')[0];
+    const pid = (/^\S+\s+(\d+) .*sandboxed_process/m.exec(quiet('ps -A')) || [])[1];
     if (!pid) return 'sahifa alohida jarayonda emas, tekshirilmadi';
     const app = sh(`pidof ${APP}`);
     sh(`kill -9 ${pid}`);
