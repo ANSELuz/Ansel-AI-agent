@@ -760,15 +760,57 @@ async function main() {
       expect(json.collections.products.some((x) => x.sku === 'TEST-1'), 'TEST-1 is missing from the backup');
     });
 
-    await check('dark mode: the choice is kept after a reload, and it can be switched back', async () => {
+    await check('theme: a new visitor gets the premium dark theme, before signing in', async () => {
+      const fresh = await browser.newContext({ locale: 'uz-UZ' });
+      try {
+        const page = await fresh.newPage();
+        await page.goto(gw.url + '/');
+        await page.waitForSelector('[data-test=email]', { timeout: 15000 });
+        expect(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'a new visitor does not get the dark theme');
+        expect(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content) === '#0a0d0f',
+          'the browser bar colour does not follow the dark theme');
+      } finally {
+        await fresh.close();
+      }
+    });
+
+    await check('theme: the choice is kept after a reload, and it can be switched both ways', async () => {
+      expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'the default theme is not dark');
       await M.click('#themeBtn');
-      expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'the theme did not change');
+      expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'light', 'the theme did not change to light');
+      await M.reload();
+      await M.waitForSelector('#app:not([hidden])', { timeout: 15000 });
+      expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'light', 'light theme was not kept after a reload');
+      await M.click('#themeBtn');
+      expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'the theme did not go back to dark');
       await M.reload();
       await M.waitForSelector('#app:not([hidden])', { timeout: 15000 });
       expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'dark theme was not kept after a reload');
       await M.screenshot({ path: path.join(shots, 'manager-rows-dark.png') });
-      await M.click('#themeBtn');
-      expect(await M.evaluate(() => document.documentElement.dataset.theme) === 'light', 'the theme did not go back to light');
+    });
+
+    await check('layout: no sideways scrolling on a phone, a tablet or a computer, in both themes', async () => {
+      const sizes = [['phone', 390, 844], ['tablet', 820, 1180], ['computer', 1280, 860]];
+      const screens = [['rows', 'Qatorlar'], ['stock', 'Ostatka'], ['products', 'Katalog'], ['history', 'Tarix'], ['server', 'Server hajmi']];
+      const startTheme = await M.evaluate(() => document.documentElement.dataset.theme);
+      const problems = [];
+      for (const theme of ['dark', 'light']) {
+        if ((await M.evaluate(() => document.documentElement.dataset.theme)) !== theme) await M.click('#themeBtn');
+        for (const [name, width, height] of sizes) {
+          await M.setViewportSize({ width, height });
+          for (const [route, heading] of screens) {
+            await go(M, route, heading);
+            // wait until the screen has its data (the "Yuklanmoqda…" line is gone), so the width is measured on the real content
+            await M.waitForFunction(() => !/Yuklanmoqda/.test(document.getElementById('view')?.textContent || ''), null, { timeout: 15000 });
+            const over = await M.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+            if (over > 1) problems.push(`${theme} ${name} ${route} is ${over} px wider than the screen`);
+            if (name === 'phone' && route === 'rows') await M.screenshot({ path: path.join(shots, `phone-rows-${theme}.png`) });
+          }
+        }
+      }
+      await M.setViewportSize({ width: 1280, height: 860 });
+      if ((await M.evaluate(() => document.documentElement.dataset.theme)) !== startTheme) await M.click('#themeBtn');
+      expect(problems.length === 0, problems.join('; '));
     });
 
     await check('stale edit is refused: second save of the same product shows the conflict message', async () => {

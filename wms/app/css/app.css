@@ -23,7 +23,7 @@
   --bg: #fff9f0;
   --card: #ffffff;
   --text: #1d2b22;
-  --muted: #6b7a6e;
+  --muted: #596859;
   --line: #e8e1ce;
   --blue: #1f5e43;
   --pill: #0e3324;
@@ -33,9 +33,10 @@
   --smuted: #9cc2ac;
   --gold: #ffd36e;
   --cream: #f5edd9;
-  --green: #1f8a5b;
-  --amber: #c97f00;
-  --red: #d9434f;
+  --raised: #fbf6ea;
+  --green: #18734c;
+  --amber: #9a5f00;
+  --red: #bf2f3c;
   --purple: #5b2fa3;
   --head: "Sora", "Inter", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -46,21 +47,27 @@
   --inset-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
   color-scheme: light;
 }
+/* Premium dark, the default: graphite surfaces, emerald figures and buttons. Gold stays for the garland (js/garland.js). */
 [data-theme="dark"] {
-  --bg: #0b2118;
-  --card: #133627;
-  --text: #fff7e6;
-  --muted: #9cc2ac;
-  --line: #24513d;
-  --blue: #ffd36e;
-  --pill: #ffd36e;
-  --onpill: #0b2118;
-  --cream: #1c3d2d;
-  --green: #5fd29a;
-  --amber: #f2b66d;
-  --red: #ff7a7a;
-  --purple: #c9b3f2;
-  --shadow: none;
+  --bg: #0d1012;
+  --card: #151a1d;
+  --raised: #1c2226;
+  --text: #eef2f0;
+  --muted: #a3aeb1;
+  --line: #2a3237;
+  --blue: #34d399;
+  --pill: #10b981;
+  --onpill: #04150d;
+  --deep: #0a0d0f;
+  --sink: #eef2f0;
+  --smuted: #a3aeb1;
+  --gold: #ffd36e;
+  --cream: #1c2327;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --purple: #c4b5fd;
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 1px 2px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 [hidden] { display: none !important; }
@@ -135,13 +142,13 @@ p { margin: 6px 0 12px; }
   background: #fff7e0; color: #6b4300; border: 1px solid #f1d58a;
   display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
 }
-[data-theme="dark"] .banner { background: #3a2f12; color: #ffe2a6; border-color: #6b5520; }
+[data-theme="dark"] .banner { background: #2a2210; color: #fde68a; border-color: #5b4a1c; }
 .banner.bad, .notice.bad { background: #fdecec; color: #7a1c1c; border-color: #f3b8b8; }
-[data-theme="dark"] .banner.bad { background: #3d1717; color: #ffc9c9; border-color: #6b2a2a; }
+[data-theme="dark"] .banner.bad, [data-theme="dark"] .notice.bad { background: #2c1010; color: #fecaca; border-color: #6b2727; }
 .notice { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: #fff7e0; color: #6b4300; border: 1px solid #f1d58a; font-size: 14px; }
-[data-theme="dark"] .notice { background: #3a2f12; color: #ffe2a6; border-color: #6b5520; }
+[data-theme="dark"] .notice { background: #2a2210; color: #fde68a; border-color: #5b4a1c; }
 .ok-box { padding: 10px 12px; border-radius: 12px; background: #e3f6ea; color: #17703f; }
-[data-theme="dark"] .ok-box { background: #1a3426; color: #7fd6a0; }
+[data-theme="dark"] .ok-box { background: #0b2a1f; color: #a7f3d0; }
 
 /* ---------- new version notice (web app; js/update.js) ---------- */
 .update-bar {
@@ -272,17 +279,16 @@ span.ph { width: 44px; height: 44px; }
 .badge.info { background: #e4ecfb; color: #1f4fa0; }
 .badge.purple { background: #efe7fb; color: #5b2fa3; }
 .badge.gray { background: #eceff4; color: #4a5566; }
-[data-theme="dark"] .badge { filter: brightness(0.95); }
-[data-theme="dark"] .badge.ok { background: #1a3426; color: #7fd6a0; }
-[data-theme="dark"] .badge.warn { background: #3a2c12; color: #f3c26b; }
-[data-theme="dark"] .badge.bad { background: #3d1717; color: #ff9a9a; }
-[data-theme="dark"] .badge.info { background: #1c2c48; color: #9cc0ff; }
-[data-theme="dark"] .badge.purple { background: #2c2246; color: #d2bcfb; }
-[data-theme="dark"] .badge.gray { background: #232c3b; color: #c3cad6; }
+[data-theme="dark"] .badge.ok { background: #06281c; color: #6ee7b7; }
+[data-theme="dark"] .badge.warn { background: #2a2008; color: #fcd34d; }
+[data-theme="dark"] .badge.bad { background: #2c0f0f; color: #fca5a5; }
+[data-theme="dark"] .badge.info { background: #0b2236; color: #93c5fd; }
+[data-theme="dark"] .badge.purple { background: #231a3d; color: #d8c8ff; }
+[data-theme="dark"] .badge.gray { background: #1f262b; color: #cbd5d1; }
 
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 14px; }
 .error { color: var(--red); font-size: 14px; background: #fdecec; border: 1px solid #f3b8b8; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
-[data-theme="dark"] .error { background: #3d1717; border-color: #6b2a2a; }
+[data-theme="dark"] .error { background: #2c1010; border-color: #6b2727; }
 .err { color: var(--red); font-size: 14px; min-height: 1em; }
 
 /* ---------- dialogs (the artifact's modal box) ---------- */
@@ -438,3 +444,20 @@ span.ph { width: 44px; height: 44px; }
 .stat b, .bigq b, .hero .big, .big-usd, .where h2, .tag-prod h2, .ih, .h-sm, .login .brand-big {
   font-family: var(--head);
 }
+
+/* ---------- premium dark: the rules the dark theme needs besides its colours (above). Light is not changed here. ---------- */
+html[data-theme="dark"] { background: radial-gradient(1100px 520px at 50% -200px, rgba(16, 185, 129, 0.12), transparent 70%), var(--bg); }
+[data-theme="dark"] body { background: transparent; }
+[data-theme="dark"] .topbar { box-shadow: inset 0 -1px 0 rgba(52, 211, 153, 0.16), 0 10px 28px rgba(0, 0, 0, 0.45); }
+[data-theme="dark"] .topbar .btn { border-color: rgba(255, 255, 255, 0.14); }
+[data-theme="dark"] .topbar .btn.ghost { background: transparent; }
+[data-theme="dark"] .topbar .badge { border-color: rgba(52, 211, 153, 0.5); color: var(--blue); }
+[data-theme="dark"] .topbar .avatar { background: var(--pill); color: var(--onpill); }
+[data-theme="dark"] .btn:not(.pri):not(.ghost) { background: var(--raised); }
+[data-theme="dark"] .btn:not(.pri):not(.ghost):hover { background: #232b31; }
+[data-theme="dark"] .update-actions .btn:not(.pri) { background: transparent; }
+[data-theme="dark"] .chip:not(.on):not([aria-pressed="true"]) { background: var(--raised); }
+[data-theme="dark"] .input, [data-theme="dark"] .fm input, [data-theme="dark"] .fm select, [data-theme="dark"] .fm textarea { background: var(--raised); }
+[data-theme="dark"] .tabbar { background: rgba(21, 26, 29, 0.94); backdrop-filter: blur(12px); }
+[data-theme="dark"] .tabbar .tab.center .ti { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px rgba(52, 211, 153, 0.5), 0 10px 22px rgba(0, 0, 0, 0.5); }
+[data-theme="dark"] .dlg { box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04); }

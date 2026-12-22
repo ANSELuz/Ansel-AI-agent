@@ -372,10 +372,13 @@ function unsubscribe() {
 }
 
 // ---------- theme ----------
-// Light is the default; the choice is kept on this device. The CSS reads html[data-theme].
+// Premium dark is the default; light stays available, and the choice is kept on this device. The CSS reads
+// html[data-theme]. js/theme-start.js sets the saved theme before the page is drawn, so nothing flashes.
 function applyTheme(mode) {
-  document.documentElement.dataset.theme = mode === 'dark' ? 'dark' : 'light';
-  $('themeBtn')?.setAttribute('aria-pressed', String(mode === 'dark'));
+  const dark = mode !== 'light';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('themeBtn')?.setAttribute('aria-pressed', String(dark));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0a0d0f' : '#0e3324');
 }
 
 function storedTheme() {
