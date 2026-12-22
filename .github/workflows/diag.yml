@@ -1,0 +1,84 @@
+name: Temporary look at a drawing problem
+
+on:
+  push:
+    branches: [claude/gallant-rubin-sh8vzz]
+    paths: ['.github/diag/**', '.github/workflows/diag.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diag-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  look:
+    name: Look at API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: '28', image: default, device: pixel_2, webview: android-14.0.0_r1 }
+          - { api: '27', image: default, device: pixel, webview: android-14.0.0_r1 }
+          - { api: '30', image: default, device: pixel_4, webview: android-14.0.0_r1 }
+    env:
+      ANDROID_AVD_HOME: /tmp/avd
+      SHOTS: /tmp/shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          mkdir -p "$ANDROID_AVD_HOME" "$SHOTS"
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-${{ matrix.api }};${{ matrix.image }};x86_64"
+          yes | "$tools/sdkmanager" --install platform-tools emulator "platforms;android-36" "build-tools;36.0.0" "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd --name sinov --package "$image" --device ${{ matrix.device }}
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Build the test APK
+        run: node ansel-buy-system/android/build.js --debug
+
+      - name: Start the phone
+        run: |
+          "$ANDROID_HOME/emulator/emulator" -avd sinov -no-window -no-audio -no-snapshot -no-boot-anim -writable-system \
+            -gpu swiftshader_indirect -camera-back emulated -memory ${{ matrix.memory || 4096 }} > "$SHOTS/emulator.txt" 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' ||
+            { tail -5 "$SHOTS/emulator.txt"; adb shell getprop | grep -E "boot|init.svc|gles"; timeout 20 adb logcat -d > "$SHOTS/logcat.txt"; tail -40 "$SHOTS/logcat.txt"; exit 1; }
+
+      - name: Give it a newer WebView
+        if: matrix.webview
+        run: |
+          apk="$RUNNER_TEMP/webview.apk"
+          curl -fsS "https://android.googlesource.com/platform/external/chromium-webview/+/refs/tags/${{ matrix.webview }}/prebuilt/x86_64/webview.apk?format=TEXT" | base64 -d > "$apk"
+          adb root; sleep 3; adb wait-for-device
+          adb shell setenforce 0
+          adb shell mkdir -p /data/local/tmp/webview
+          adb push "$apk" /data/local/tmp/webview/webview.apk
+          adb shell chmod -R 755 /data/local/tmp/webview
+          folder="$(adb shell pm path com.android.webview | tr -d '\r' | sed 's/^package://; s#/[^/]*$##')"
+          echo "WebView: $folder"
+          adb shell "mount -o bind /data/local/tmp/webview $folder && setprop sys.boot_completed 0 && stop && sleep 3 && start"
+          timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          sleep 10
+          adb shell cmd webviewupdate set-webview-implementation com.android.webview || true
+          sleep 5
+          adb shell dumpsys webviewupdate | tee "$SHOTS/webview.txt"
+          adb logcat -d | grep -iE "(PackageManager|PackageParser|WebView).*webview" | tail -25 | tee -a "$SHOTS/webview.txt" || true
+
+      - name: Look
+        run: node .github/diag/run.js ansel-buy-system/android/out/*-sinov.apk "$SHOTS" 2>&1 | tee "$SHOTS/natija.txt"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diag-${{ matrix.api }}
+          path: /tmp/shots
