@@ -18,7 +18,19 @@ const FOLDER = '/sdcard/Download/Ansel Buy System';
 const PORT = 9333;
 fs.mkdirSync(out, { recursive: true });
 
-const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
+// Emulyator bilan aloqa ba'zan bir lahza uziladi, bunda buyruq qaytariladi
+function adb(...args) {
+  for (let i = 0; ; i++) {
+    try {
+      return execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (err) {
+      const lost = /device (offline|'.*' not found|still)|no devices|error: closed|protocol fault/.test(err.stderr) || (err.status === 255 && !err.stdout && !err.stderr);
+      if (!lost || i === 6) throw err;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000);
+      try { execFileSync('adb', i < 3 ? ['reconnect', 'offline'] : ['kill-server'], { stdio: 'ignore' }); } catch { /* keyingi urinish ko'rsatadi */ }
+    }
+  }
+}
 const sh = (command) => adb('shell', command).trim();
 const quiet = (command) => { try { return sh(command); } catch (err) { return String(err.stdout || ''); } };
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
@@ -45,7 +57,14 @@ let serial = 0;
 const waiting = new Map();
 const errors = [];
 
+// Ilova endigina qayta qurilgan bo'lsa, ro'yxatda bir lahza yopilayotgan eski sahifa turadi, shunda qaytadan ulanadi
 async function connect() {
+  const end = Date.now() + 60000;
+  for (;;) {
+    try { return await attach(); } catch (err) { if (Date.now() > end) throw err; await sleep(700); }
+  }
+}
+async function attach() {
   if (socket) socket.close();
   const page = await until(async () => {
     const pid = sh(`pidof ${APP}`);
@@ -53,8 +72,13 @@ async function connect() {
     const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
     return list.find((item) => item.type === 'page' && item.url.startsWith('https://appassets'));
   }, 'ilova sahifasi', 40000);
-  socket = new WebSocket(page.webSocketDebuggerUrl);
-  socket.onmessage = ({ data }) => {
+  const mine = socket = new WebSocket(page.webSocketDebuggerUrl);
+  mine.onclose = () => {
+    if (socket !== mine) return;
+    for (const answer of waiting.values()) answer({ error: { message: 'sahifa yopildi' } });
+    waiting.clear();
+  };
+  mine.onmessage = ({ data }) => {
     const message = JSON.parse(data);
     if (message.id) {
       const answer = waiting.get(message.id);
@@ -66,14 +90,14 @@ async function connect() {
     if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception ? params.exceptionDetails.exception.description : params.exceptionDetails.text);
     if (method === 'Runtime.consoleAPICalled' && params.type === 'error') errors.push(params.args.map((a) => a.description || a.value).join(' '));
   };
-  await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = () => reject(new Error('DevTools ulanmadi')); });
-  await send('Runtime.enable');
+  await new Promise((resolve, reject) => { mine.onopen = resolve; mine.onerror = () => reject(new Error('DevTools ulanmadi')); });
+  await send('Runtime.enable', {}, 10000);
   await until(() => js(() => document.querySelector('.hello, .page-head') !== null), 'dastur ochilishi');
 }
 
-const send = (method, params = {}) => new Promise((resolve, reject) => {
+const send = (method, params = {}, ms = 60000) => new Promise((resolve, reject) => {
   const id = serial += 1;
-  const timer = setTimeout(() => { waiting.delete(id); reject(new Error(`${method}: javob yo'q`)); }, 60000);
+  const timer = setTimeout(() => { waiting.delete(id); reject(new Error(`${method}: javob yo'q`)); }, ms);
   waiting.set(id, ({ result, error }) => { clearTimeout(timer); if (error) reject(new Error(error.message)); else resolve(result); });
   socket.send(JSON.stringify({ id, method, params }));
 });
@@ -178,6 +202,17 @@ async function fill(selector, text) {
     if (got === want) return;
   }
   throw new Error(`${selector}: "${got}" yozildi, kerak: "${want}"`);
+}
+// Element ekranda haqiqatan chizilganmi: sahifada bor-u, joyi bo'm-bo'sh turgan bo'lishi ham mumkin
+async function painted(selector) {
+  const [left, top] = await where();
+  const [x1, y1, x2, y2] = await js((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((n) => Math.round(n * devicePixelRatio)); }, selector);
+  const image = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 28 }); // boshida eni va bo'yi, keyin har nuqtaga 4 bayt
+  const width = image.readUInt32LE(0);
+  const from = image.length - width * image.readUInt32LE(4) * 4;
+  const colors = new Set();
+  for (let y = top + y1 + 6; y < top + y2 - 6; y += 2) for (let x = left + x1 + 2; x < left + x2 - 2; x += 2) colors.add(image.readUInt32LE(from + (y * width + x) * 4));
+  return colors.size > 3;
 }
 const shown = (selector) => until(() => js((sel) => document.querySelector(sel) !== null, selector), selector);
 const gone = (selector) => until(() => js((sel) => document.querySelector(sel) === null, selector), `${selector} yopilishi`);
@@ -482,8 +517,7 @@ const steps = {
     sh('input keyevent 3');
     await sleep(1500);
     const before = sh(`pidof ${APP}`);
-    sh(`am kill ${APP}`);
-    await until(() => !quiet(`pidof ${APP}`), "ilova o'chishi");
+    await until(() => { sh(`am kill ${APP}`); return !quiet(`pidof ${APP}`); }, "ilova o'chishi"); // fonga endi o'tgan ilovani tizim darrov o'chirmaydi
     start();
     await connect();
     check(sh(`pidof ${APP}`) !== before, "ilova o'chmagan");
@@ -570,12 +604,9 @@ const steps = {
   },
 
   "baza fayli buzilsa: tushuntiradi, bo'sh ochiladi, zaxiradan tiklanadi": async () => {
-    adb('root');
-    await sleep(2000);
-    adb('wait-for-device');
-    const folder = `/data/data/${APP}/databases`;
+    const inside = (command) => sh(`run-as ${APP} sh -c '${command}'`); // ilovaning o'z papkasida
     sh(`am force-stop ${APP}`);
-    sh(`cd ${folder} && head -c 4096 /dev/urandom > /data/local/tmp/buzuq && tail -c +4097 ansel.db >> /data/local/tmp/buzuq && cat /data/local/tmp/buzuq > ansel.db`);
+    inside('head -c 4096 /dev/urandom > cache/buzuq && tail -c +4097 databases/ansel.db >> cache/buzuq && cat cache/buzuq > databases/ansel.db');
     start();
     await connect(); // bitta xato (baza ochilmadi) dasturning konsoliga yoziladi
     await until(() => js(() => document.querySelector('.hello h1').textContent === 'Dastur xotirani ocha olmadi'), 'tushuntirish');
@@ -583,7 +614,8 @@ const steps = {
     await tap('[data-act="base-reset"]');
     await tap('dialog button[type="submit"]');
     await until(() => js(() => document.querySelector('.hello h1').textContent === 'Xush kelibsiz'), "bo'sh ochilishi");
-    check(/buzilgan-\d+\.db/.test(sh(`ls ${folder}`)), `buzilgan fayl saqlanmadi: ${sh(`ls ${folder}`)}`);
+    const kept = inside('ls databases');
+    check(/buzilgan-\d+\.db/.test(kept), `buzilgan fayl saqlanmadi: ${kept}`);
     const text = fs.readFileSync(path.join(out, 'zaxira.json'), 'utf8');
     await js((data) => { const input = document.querySelector('.hello input[type=file]'); const box = new DataTransfer(); box.items.add(new File([data], 'zaxira.json', { type: 'application/json' })); input.files = box.files; input.dispatchEvent(new Event('change', { bubbles: true })); }, text);
     await shown('dialog');
@@ -619,24 +651,29 @@ const steps = {
     await go('bosh');
     await shot('tungi-rejim');
     quiet('cmd uimode night no');
+    await js(() => { window.belgi = 2; });
+    const letters = () => js(() => parseFloat(getComputedStyle(document.querySelector('.page-head h1, .page-head h2')).fontSize));
+    const small = await letters();
     sh('settings put system font_scale 1.3');
     await sleep(3000);
-    await connect();
-    for (const page of pages) { await go(page); await shot(`yirik-${page}`); }
+    corner = null;
+    const grew = await letters() / small;
+    const blank = [];
+    for (const page of pages) { await go(page); await shot(`yirik-${page}`); if (!await painted('#tabs')) blank.push(page); }
     const wide = await js(() => document.documentElement.scrollWidth - innerWidth);
     sh('settings put system font_scale 1.0');
     await sleep(3000);
-    await connect();
     corner = null;
-    await js(() => { window.belgi = 2; });
     sh('settings put system accelerometer_rotation 0');
     sh('settings put system user_rotation 1');
     await sleep(2500);
     await shot('yotiq');
-    same(await js(() => window.belgi), 2, 'burilganda sahifa qaytadan yuklandi');
+    same(await js(() => window.belgi), 2, 'harf kattalashganda yoki ekran burilganda sahifa qaytadan yuklandi');
     sh('settings put system user_rotation 0');
     await sleep(2000);
+    check(grew > 1.25, `harflar kattalashmadi: ${grew}`);
     check(wide <= 0, `yirik harfda sahifa eniga sig'madi: ${wide}px`);
+    same(blank, [], 'pastki menyu chizilmagan sahifalar');
   },
 };
 
@@ -648,8 +685,12 @@ const steps = {
   sh('settings put secure show_ime_with_hard_keyboard 1');
   quiet('logcat -c');
   const log = fs.createWriteStream(path.join(out, 'telefon-jurnali.txt'));
-  const cat = spawn('adb', ['logcat', '-v', 'time']);
-  cat.stdout.pipe(log);
+  let cat = null;
+  (function journal(since) { // "adb root" va uzilishlar jurnalni to'xtatadi, u qaytadan boshlanadi
+    cat = spawn('adb', ['logcat', '-v', 'time', ...since]);
+    cat.stdout.pipe(log, { end: false });
+    cat.on('exit', () => { if (cat) setTimeout(() => { if (cat) journal(['-T', '1']); }, 1000); });
+  })([]);
 
   const lines = [];
   let bad = 0;
@@ -675,7 +716,9 @@ const steps = {
     console.log(`${line} (${Math.round((Date.now() - from) / 1000)} s)`);
   }
   if (errors.length) { bad += 1; lines.push(`XATO  sahifa xatolari: ${errors.join(' | ')}`); console.log(lines.at(-1)); }
-  cat.kill();
+  const last = cat;
+  cat = null;
+  last.kill();
   const crash = quiet('logcat -d -b crash');
   if (crash.includes(APP)) { bad += 1; lines.push(`XATO  ilova yiqildi:\n${crash}`); console.log(lines.at(-1)); }
   fs.writeFileSync(path.join(out, 'natija.txt'), `Android API ${API}\n${lines.join('\n')}\n`);

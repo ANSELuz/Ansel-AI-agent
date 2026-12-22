@@ -16,16 +16,19 @@ concurrency:
 
 jobs:
   iphone:
-    name: iPhone with iOS ${{ matrix.ios }}
-    runs-on: macos-15
-    timeout-minutes: 40
+    name: iPhone with iOS ${{ matrix.ios }} on ${{ matrix.mac }}
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { ios: 26, phone: iPhone 17 Pro }
-          # The oldest iOS on these machines, with the smallest screen that is still in use
-          - { ios: 18, phone: iPhone SE (3rd generation) }
+          # iOS 18 is the oldest one on these machines, and the iPhone SE has the smallest screen that is still in use.
+          # Each one is tried on two kinds of Mac: often there is no free machine of one kind for hours
+          - { ios: 26, phone: iPhone 17 Pro, mac: macos-15 }
+          - { ios: 26, phone: iPhone 17 Pro, mac: macos-26-intel }
+          - { ios: 18, phone: iPhone SE (3rd generation), mac: macos-15 }
+          - { ios: 18, phone: iPhone SE (3rd generation), mac: macos-15-intel }
     env:
       SHOTS: /tmp/shots
       IOS: ${{ matrix.ios }}
@@ -81,5 +84,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: iphone-${{ matrix.ios }}
+          name: iphone-${{ matrix.ios }}-${{ matrix.mac }}
           path: /tmp/shots

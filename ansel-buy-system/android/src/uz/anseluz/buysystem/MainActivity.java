@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -144,6 +145,12 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+    }
+
+    /** Telefon sozlamasida harflar kattalashtirilsa, ilova qayta ochilmaydi: yozilayotgan oyna yopilib qolmasin. */
+    @Override public void onConfigurationChanged(Configuration now) {
+        super.onConfigurationChanged(now);
+        if (web != null) web.getSettings().setTextZoom(Math.round(100 * now.fontScale));
     }
 
     /** Tizim ilovani fonda o'chirib yuborsa, qaytganda o'sha sahifa ochiladi. */
