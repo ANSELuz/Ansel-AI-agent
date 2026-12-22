@@ -278,9 +278,9 @@ const steps = {
 
   "yangi tovar: klaviatura ochilganda oyna to'g'ri turadi": async () => {
     await tap('#tabs [href="#katalog"]');
+    const tall = await js(() => innerHeight);
     await tap('.page-head .btn.primary');
     await shown('#f-name');
-    const tall = await js(() => innerHeight);
     await fill('#f-name', 'Stul Milano');
     await until(() => js((h) => innerHeight < h - 100, tall), 'klaviatura ochilishi');
     await shot('klaviatura');
@@ -348,6 +348,27 @@ const steps = {
     await back();
     await gone('dialog');
     return `${pdf}, ${fs.statSync(path.join(out, 'chek.pdf')).size} bayt`;
+  },
+
+  "skaner o'qigan tovar chekka tushadi": async () => {
+    await go('katalog');
+    await tap('.table .main .link, .tile', 'Stul');
+    await tap('[data-act="product-edit"]');
+    await tap('[data-act="code-make"]');
+    await tap('dialog button[type="submit"]');
+    await gone('dialog');
+    const code = await js(() => [...App.state.products.values()][0].barcode);
+    await go('sotuv');
+    check(await js(() => document.activeElement === document.body), 'sotuv ochilganda kursor qidiruvda turibdi');
+    // USB yoki Bluetooth skaner telefonga klaviatura bo'lib ulanadi: kodni yozadi, oxirida Enter bosadi
+    sh(`input text ${code} && input keyevent 66`);
+    await until(() => js(() => App.cart.lines.length === 1), 'tovar chekka tushishi').catch(async (err) => {
+      await shot('skaner-xato');
+      throw new Error(`${err.message}. Qidiruvda: "${await js(() => document.getElementById('pos-search').value)}", kod: ${code}`);
+    });
+    await shot('skaner');
+    await js(() => App.actions['cart-clear']());
+    return code;
   },
 
   'hisobot A4 qogozga': async () => {
@@ -554,7 +575,7 @@ const steps = {
     adb('wait-for-device');
     const folder = `/data/data/${APP}/databases`;
     sh(`am force-stop ${APP}`);
-    sh(`dd if=/dev/urandom of=${folder}/ansel.db bs=4096 count=1 conv=notrunc`);
+    sh(`cd ${folder} && head -c 4096 /dev/urandom > /data/local/tmp/buzuq && tail -c +4097 ansel.db >> /data/local/tmp/buzuq && cat /data/local/tmp/buzuq > ansel.db`);
     start();
     await connect(); // bitta xato (baza ochilmadi) dasturning konsoliga yoziladi
     await until(() => js(() => document.querySelector('.hello h1').textContent === 'Dastur xotirani ocha olmadi'), 'tushuntirish');

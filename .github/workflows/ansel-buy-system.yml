@@ -27,10 +27,10 @@ jobs:
           - { api: '37.0', image: google_apis, device: pixel_8 }
           - { api: '34', image: google_apis, device: pixel_6 }
           # These images come with a WebView from their own year. Real phones get a new one from Google Play, so it is
-          # replaced with version 113 here.
+          # replaced with version 113 here. API 26 is left out: its image looks for a WebView that it does not have.
           - { api: '30', image: default, device: pixel_4, webview: android-14.0.0_r1 }
           - { api: '28', image: default, device: pixel_2, webview: android-14.0.0_r1 }
-          - { api: '26', image: default, device: pixel, webview: android-14.0.0_r1 }
+          - { api: '27', image: default, device: pixel, webview: android-14.0.0_r1 }
           # Left as it is: the app must ask for a newer WebView instead of failing
           - { api: '24', image: default, device: pixel, old: eski, memory: 2048 }
     env:

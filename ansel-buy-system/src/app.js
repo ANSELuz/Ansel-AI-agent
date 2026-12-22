@@ -195,12 +195,12 @@ const App = ((Core, Fmt, Store, Demo, UI, Xlsx, Phone) => {
     const flags = Core.flagsOf(state);
     const list = [];
     if (!app.store.persistent && !flags.demo) {
-      list.push(html`<div class="notice bad">${icon('alert')}<p><strong>Bu yerda ma'lumot saqlanmaydi.</strong> Sahifa yopilsa, hammasi o'chadi. Do'konda ishlatish uchun faylni kompyuterga saqlab, brauzerda oching.</p></div>`);
+      list.push(html`<div class="notice bad">${icon('alert')}<p><strong>Bu yerda ma'lumot saqlanmaydi.</strong> Sahifa yopilsa, hammasi o'chadi. Do'konda kompyuterdagi faylni yoki telefondagi ilovani oching.</p></div>`);
     }
     if (flags.demo) {
       list.push(html`
         <div class="notice">${icon('alert')}
-          <p><strong>Namuna ma'lumotlar.</strong> Tovar, mijoz va summalar o'ylab topilgan. ${app.preview ? "Do'konda ishlatish uchun faylni kompyuterga saqlab, brauzerda oching." : ''}</p>
+          <p><strong>Namuna ma'lumotlar.</strong> Tovar, mijoz va summalar o'ylab topilgan. ${app.preview ? "Do'konda kompyuterdagi faylni yoki telefondagi ilovani oching." : ''}</p>
           ${onlyLook ? html`<button type="button" class="btn small" data-act="install">iPhone'ga o'rnatish</button>`
             : html`<button type="button" class="btn small" data-act="demo-clear">Tozalab, o'zimnikini boshlash</button>`}
         </div>`);
