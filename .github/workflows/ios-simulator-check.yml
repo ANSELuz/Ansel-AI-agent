@@ -1,7 +1,10 @@
 name: iOS simulator check
 
-# Builds the iOS app for the iOS Simulator without signing, starts it in a simulator and saves a
-# screenshot. It does not produce a file that can be installed on an iPhone.
+# Two jobs on macOS, both run on pushes to the working branch:
+# - simulator: builds the iOS app for the iOS Simulator without signing, saves it as a .app zip, runs it on an
+#   iPhone simulator and saves screenshots and the simulator log.
+# - webkit-checks: runs the web app's end-to-end checks in WebKit, the engine iOS uses for web views.
+# Neither job makes a file that can be installed on an iPhone: that needs an Apple signing identity.
 on:
   push:
     branches: [claude/ansel-uz-warehouse-app-tnuh24]
@@ -28,6 +31,20 @@ jobs:
           npm run copy-web
           npx cap sync ios
 
+      - name: Wait until GitHub Pages serves this commit's web app
+        # The iOS app loads the web app from GitHub Pages (capacitor.config.json), so the screenshots show this
+        # commit only once Pages serves the same build id. If that takes too long, a warning is shown.
+        working-directory: wms/mobile
+        run: |
+          expected="$(node -p "require('./www/version.json').build")"
+          live=""
+          for i in $(seq 1 45); do
+            live="$(curl -fsS https://anseluz.github.io/Ansel-AI-agent/version.json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).build))' || true)"
+            if [ "$live" = "$expected" ]; then echo "Pages serves build $live, as expected"; exit 0; fi
+            sleep 20
+          done
+          echo "::warning::Pages serves build '$live', expected '$expected'"
+
       - name: Select the newest Xcode
         run: |
           xcode="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
@@ -44,25 +61,98 @@ jobs:
             CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/products" \
             build
 
-      - name: Start a simulator, install and launch the app
+      - name: Zip the simulator app bundle
+        run: |
+          mkdir -p "$RUNNER_TEMP/app-zip"
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/products/App.app" \
+            "$RUNNER_TEMP/app-zip/ANSEL-Ombor-iOS-simulator.app.zip"
+          ls -l "$RUNNER_TEMP/app-zip"
+
+      - name: Start an iPhone simulator, install and launch the app
         run: |
           app="$RUNNER_TEMP/products/App.app"
-          test -d "$app"
-          udid="$(xcrun simctl list devices available | grep 'iPhone' | tail -n 1 | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')"
+          ev="$RUNNER_TEMP/evidence"
+          mkdir -p "$ev"
+          list="$(xcrun simctl list devices available)"
+          # The newest Pro-class iPhone: it has the notch and the home indicator, so the safe areas are real.
+          udid="$(printf '%s\n' "$list" | grep -E 'iPhone (16 Pro|15 Pro|16) \(' | tail -n 1 | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')"
+          if [ -z "$udid" ]; then udid="$(printf '%s\n' "$list" | grep 'iPhone' | tail -n 1 | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')"; fi
           echo "Simulator: $udid"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "$app"
+          xcrun simctl spawn "$udid" log stream --style compact --level debug \
+            --predicate 'process == "App" OR process CONTAINS "WebContent" OR subsystem CONTAINS "Capacitor"' \
+            > "$ev/simulator-log.txt" 2>&1 &
+          logpid=$!
           line="$(xcrun simctl launch "$udid" uz.anseluz.ombor)"
           echo "$line"
           pid="${line##* }"
-          sleep 25
-          if kill -0 "$pid" 2>/dev/null; then echo "App is still running after 25 s"; else echo "App is not running"; fi
-          xcrun simctl io "$udid" screenshot "$RUNNER_TEMP/launch.png"
+          sleep 15; xcrun simctl io "$udid" screenshot "$ev/screen-15s.png"
+          sleep 30; xcrun simctl io "$udid" screenshot "$ev/screen-45s.png"
+          sleep 45; xcrun simctl io "$udid" screenshot "$ev/screen-90s.png"
+          if kill -0 "$pid" 2>/dev/null; then status="running"; else status="NOT running"; fi
+          echo "App is $status 90 s after launch" | tee "$ev/status.txt"
+          kill "$logpid" 2>/dev/null || true
 
-      - uses: actions/upload-artifact@v4
+      - name: Save the app bundle
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: simulator-launch
-          path: ${{ runner.temp }}/launch.png
+          name: ios-simulator-app
+          path: ${{ runner.temp }}/app-zip
+          if-no-files-found: warn
+
+      - name: Save screenshots and the simulator log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screens-and-log
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: warn
+
+  webkit-checks:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Start PostgreSQL 16 for the test database
+        run: |
+          brew install postgresql@16
+          bin="$(brew --prefix postgresql@16)/bin"
+          sock="$RUNNER_TEMP/pgsock"
+          mkdir -p "$sock"
+          "$bin/initdb" -D "$RUNNER_TEMP/pgdata" -U postgres -A trust > /dev/null
+          "$bin/pg_ctl" -D "$RUNNER_TEMP/pgdata" -l "$RUNNER_TEMP/pg.log" \
+            -o "-k $sock -p 5544 -c listen_addresses=''" -w -t 90 start
+          echo "PGHOST=$sock" >> "$GITHUB_ENV"
+          echo "PGPORT=5544" >> "$GITHUB_ENV"
+          echo "PGUSER=postgres" >> "$GITHUB_ENV"
+
+      - name: Install the test tools and WebKit
+        working-directory: wms/tests/e2e
+        run: |
+          npm install --no-save --no-audit --no-fund playwright pg@8
+          npx playwright install webkit
+
+      - name: Run the end-to-end checks in WebKit
+        working-directory: wms/tests/e2e
+        env:
+          BROWSER: webkit
+          SHOTS: ${{ runner.temp }}/evidence/webkit-shots
+        run: |
+          mkdir -p "$SHOTS"
+          node run.mjs 2>&1 | tee "$RUNNER_TEMP/evidence/webkit-e2e.log"
+
+      - name: Save the WebKit log and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webkit-e2e-evidence
+          path: ${{ runner.temp }}/evidence
           if-no-files-found: warn

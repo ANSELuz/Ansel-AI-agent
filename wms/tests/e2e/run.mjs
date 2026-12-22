@@ -13,7 +13,9 @@ import { startGateway, sign } from './gateway.mjs';
 import { createTestDb, dropTestDb, TEST_USERS } from './setup-db.mjs';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+// BROWSER=webkit runs the same checks in WebKit, the engine iOS uses for web views. The default is Chromium.
+const browserType = process.env.BROWSER === 'webkit' ? playwright.webkit : playwright.chromium;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const wmsRoot = path.resolve(here, '..', '..');
@@ -194,7 +196,7 @@ async function main() {
     gw = await startGateway({ dbConfig, appDir, headersFile, users: TEST_USERS });
     // gwSetup is started in section 1b (served without the test config).
     console.log(`database ${name}, gateway ${gw.url}\n`);
-    browser = await chromium.launch();
+    browser = await browserType.launch();
 
     // ---------- 1. authentication ----------
     await check('pending (inactive) account sees the blocked screen, not the app', async () => {
