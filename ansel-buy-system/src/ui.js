@@ -492,11 +492,13 @@ const UI = ((Core, Fmt, Xlsx) => {
     const top = niceTop(Math.max(1, ...rows.map((r) => Math.max(r.value, before ? r.before : 0))));
     const every = rows.length <= 16 ? 1 : rows.length <= 31 ? 5 : 10;
     const y = (value) => Math.max(0, (value / top) * 100);
+    const none = rows.every((r) => !r.value && !(before && r.before));
     return html`
       <figure class="chart ${rows.length > 9 && rows.length <= 16 ? 'dense' : ''}">
         ${before ? html`<figcaption><span><i class="dot"></i>${now}</span><span><i class="dash"></i>${before}</span></figcaption>` : ''}
         <div class="plot">
-          ${[1, 0.5, 0].map((n) => html`<span class="grid" style="bottom:${n * 100}%"><em>${n ? Fmt.short(top * n) : '0'}</em></span>`)}
+          ${[1, 0.5, 0].map((n) => html`<span class="grid" style="bottom:${n * 100}%"><em>${n ? none ? '' : Fmt.short(top * n) : '0'}</em></span>`)}
+          ${none ? html`<p class="mute none">Savdo yo'q</p>` : ''}
           <ol>${rows.map((r) => html`
             <li><button type="button" ${r.day ? raw('data-act="report-day"') : ''} data-id="${r.day || ''}" aria-label="${r.name}: ${Fmt.som(r.value)}">
               <i style="height:${r.value > 0 ? Math.max(1, y(r.value)) : 0}%"></i>

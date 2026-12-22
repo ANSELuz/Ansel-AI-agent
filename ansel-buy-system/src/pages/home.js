@@ -76,7 +76,7 @@
       [state.meta.has('settings'), "Do'kon nomi va telefonini yozing", 'Chekda chiqadi', html`<a class="btn small" href="#sozlamalar">Yozish</a>`],
       [state.cashMoves.length > 0, 'Kassadagi pulni kiriting', 'Hozir kassada turgan naqd pul', html`<button type="button" class="btn small" data-act="cash-add" data-kind="in">Kiritish</button>`],
       [state.products.size > 0, "Tovarlarni qo'shing", "Nomi, narxi va qoldig'i. Excel'dagi ro'yxatni ham yuklasa bo'ladi", html`
-        <button type="button" class="btn small" data-act="product-edit">Qo'shish</button><button type="button" class="btn small" data-act="import">Excel</button>`],
+        <span class="btn-row"><button type="button" class="btn small" data-act="product-edit">Qo'shish</button><button type="button" class="btn small" data-act="import">Excel</button></span>`],
       [state.debtMoves.length > 0, "Daftardagi qarzlarni ko'chiring", "Kim, qancha qarzdor. Yo'q bo'lsa, o'tkazib yuboring", html`<button type="button" class="btn small" data-act="customer-edit" data-debt="1">Qo'shish</button>`],
       [state.sales.size > 0, 'Birinchi sotuvni qiling', '', html`<a class="btn small" href="#sotuv">Sotish</a>`],
     ];
@@ -118,7 +118,7 @@
             <div><a class="link" href="#tovar-${p.id}">${p.name}</a></div>
             <b class="${Core.stockOf(state, p.id) > 0 ? 'debt' : 'bad'}">${Core.stockOf(state, p.id) > 0 ? `${Fmt.qty(Core.stockOf(state, p.id))} ${p.unit}` : 'tugagan'}</b>
           </li>`)}</ul>
-          <button type="button" class="btn small" data-act="low-in">${icon('truck', 18)} Hammasiga kirim ochish</button>` : html`<p class="mute">Hamma tovar yetarli.</p>`}
+          <button type="button" class="btn small" data-act="low-in">${icon('truck', 18)} Hammasiga kirim ochish</button>` : html`<p class="mute">${state.products.size ? 'Hamma tovar yetarli.' : "Hali tovar qo'shilmagan."}</p>`}
       </section>`;
   }
 

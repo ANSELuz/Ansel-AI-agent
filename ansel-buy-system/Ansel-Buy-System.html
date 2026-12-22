@@ -430,6 +430,7 @@ a.strip:hover { box-shadow: 0 0 0 2px var(--blue-mid); }
 .guide li:first-child { border-top: 0; }
 .guide li > div { flex: 1; }
 .guide li small { display: block; color: var(--mute); }
+.guide .btn-row { flex-wrap: nowrap; }
 .tick { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--edge); border-radius: 50%; }
 .tick[aria-pressed] { padding: 0; background: none; cursor: pointer; }
 .tick[aria-pressed]:hover { border-color: var(--ok); }
@@ -447,6 +448,7 @@ a.strip:hover { box-shadow: 0 0 0 2px var(--blue-mid); }
 .chart .grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line-soft); }
 .chart .grid:nth-of-type(3) { border-color: var(--edge); }
 .chart .grid em { position: absolute; right: calc(100% + 10px); top: -10px; color: var(--mute); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart .none { position: absolute; top: 25%; left: 0; right: 0; margin: 0; text-align: center; transform: translateY(-50%); }
 .chart ol { position: absolute; inset: 0; display: flex; }
 .chart li { flex: 1; min-width: 0; }
 .chart button { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; padding: 0 1px; border: 0; background: none; }
@@ -473,6 +475,7 @@ li:nth-last-child(-n+4) .tip { left: auto; right: 0; transform: none; }
 .rank small { color: var(--mute); }
 
 .split { display: flex; gap: 2px; height: 16px; margin: 4px 0 8px; border-radius: 5px; overflow: hidden; }
+.split:empty { display: none; }
 .split i { min-width: 3px; }
 .dot { display: inline-block; width: 11px; height: 11px; margin-right: 9px; border-radius: 3px; }
 .zero .dot { opacity: .35; }
@@ -639,6 +642,8 @@ li:nth-last-child(-n+4) .tip { left: auto; right: 0; transform: none; }
 .edit-table .wrong input { border-color: var(--bad); background: var(--bad-soft); }
 .edit-table tr.fresh td { background: #f4f8ff; }
 .edit-table .acts .icon-btn { display: inline-grid; margin: -8px -8px -8px 0; vertical-align: middle; }
+/* Hujjat bo'sh bo'lsa, narxni hisoblash qatori ham kerak emas */
+.bar:has(+ div > .empty) { display: none; }
 .bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; background: var(--ground); }
 .bar .field { flex: 1 1 150px; margin: 0; }
 .bar input, .bar select { background-color: var(--paper) !important; }
@@ -747,6 +752,8 @@ summary { padding: 6px 0; color: var(--blue); font-weight: 600; cursor: pointer;
   .page-head .btn-row { width: 100%; }
   .page-head .btn-row .btn { flex: 1 1 auto; padding: 8px 10px; }
   .close-strip .btn { width: 100%; }
+  .guide li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px 14px; }
+  .guide .btn-row { grid-column: 2 / -1; }
   .close-strip > .icon { display: none; }
 
   /* Ko'rsatkichlar telefonda ro'yxat bo'lib turadi */
@@ -4192,11 +4199,13 @@ const UI = ((Core, Fmt, Xlsx) => {
     const top = niceTop(Math.max(1, ...rows.map((r) => Math.max(r.value, before ? r.before : 0))));
     const every = rows.length <= 16 ? 1 : rows.length <= 31 ? 5 : 10;
     const y = (value) => Math.max(0, (value / top) * 100);
+    const none = rows.every((r) => !r.value && !(before && r.before));
     return html`
       <figure class="chart ${rows.length > 9 && rows.length <= 16 ? 'dense' : ''}">
         ${before ? html`<figcaption><span><i class="dot"></i>${now}</span><span><i class="dash"></i>${before}</span></figcaption>` : ''}
         <div class="plot">
-          ${[1, 0.5, 0].map((n) => html`<span class="grid" style="bottom:${n * 100}%"><em>${n ? Fmt.short(top * n) : '0'}</em></span>`)}
+          ${[1, 0.5, 0].map((n) => html`<span class="grid" style="bottom:${n * 100}%"><em>${n ? none ? '' : Fmt.short(top * n) : '0'}</em></span>`)}
+          ${none ? html`<p class="mute none">Savdo yo'q</p>` : ''}
           <ol>${rows.map((r) => html`
             <li><button type="button" ${r.day ? raw('data-act="report-day"') : ''} data-id="${r.day || ''}" aria-label="${r.name}: ${Fmt.som(r.value)}">
               <i style="height:${r.value > 0 ? Math.max(1, y(r.value)) : 0}%"></i>
@@ -4916,7 +4925,7 @@ const Print = (() => {
       [state.meta.has('settings'), "Do'kon nomi va telefonini yozing", 'Chekda chiqadi', html`<a class="btn small" href="#sozlamalar">Yozish</a>`],
       [state.cashMoves.length > 0, 'Kassadagi pulni kiriting', 'Hozir kassada turgan naqd pul', html`<button type="button" class="btn small" data-act="cash-add" data-kind="in">Kiritish</button>`],
       [state.products.size > 0, "Tovarlarni qo'shing", "Nomi, narxi va qoldig'i. Excel'dagi ro'yxatni ham yuklasa bo'ladi", html`
-        <button type="button" class="btn small" data-act="product-edit">Qo'shish</button><button type="button" class="btn small" data-act="import">Excel</button>`],
+        <span class="btn-row"><button type="button" class="btn small" data-act="product-edit">Qo'shish</button><button type="button" class="btn small" data-act="import">Excel</button></span>`],
       [state.debtMoves.length > 0, "Daftardagi qarzlarni ko'chiring", "Kim, qancha qarzdor. Yo'q bo'lsa, o'tkazib yuboring", html`<button type="button" class="btn small" data-act="customer-edit" data-debt="1">Qo'shish</button>`],
       [state.sales.size > 0, 'Birinchi sotuvni qiling', '', html`<a class="btn small" href="#sotuv">Sotish</a>`],
     ];
@@ -4958,7 +4967,7 @@ const Print = (() => {
             <div><a class="link" href="#tovar-${p.id}">${p.name}</a></div>
             <b class="${Core.stockOf(state, p.id) > 0 ? 'debt' : 'bad'}">${Core.stockOf(state, p.id) > 0 ? `${Fmt.qty(Core.stockOf(state, p.id))} ${p.unit}` : 'tugagan'}</b>
           </li>`)}</ul>
-          <button type="button" class="btn small" data-act="low-in">${icon('truck', 18)} Hammasiga kirim ochish</button>` : html`<p class="mute">Hamma tovar yetarli.</p>`}
+          <button type="button" class="btn small" data-act="low-in">${icon('truck', 18)} Hammasiga kirim ochish</button>` : html`<p class="mute">${state.products.size ? 'Hamma tovar yetarli.' : "Hali tovar qo'shilmagan."}</p>`}
       </section>`;
   }
 
@@ -6506,6 +6515,7 @@ const Print = (() => {
   function countTable(doc) {
     const words = Fmt.key(finder.q).split(' ').filter(Boolean);
     const all = countRows(doc);
+    if (all.length === 0) return UI.empty("Sanash uchun avval katalogga tovar qo'shing.", html`<a class="btn" href="#katalog">Katalog</a>`);
     const chips = Object.entries(COUNT_TABS).map(([key, [label, test]]) => [key, label, all.filter(test).length]);
     const rows = all.filter(COUNT_TABS[view.tab][1]).filter(({ p }) => words.every((word) => App.productText(p).includes(word)))
       .sort((a, b) => Number(b.p.id === fresh) - Number(a.p.id === fresh));

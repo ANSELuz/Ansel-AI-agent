@@ -304,6 +304,7 @@
   function countTable(doc) {
     const words = Fmt.key(finder.q).split(' ').filter(Boolean);
     const all = countRows(doc);
+    if (all.length === 0) return UI.empty("Sanash uchun avval katalogga tovar qo'shing.", html`<a class="btn" href="#katalog">Katalog</a>`);
     const chips = Object.entries(COUNT_TABS).map(([key, [label, test]]) => [key, label, all.filter(test).length]);
     const rows = all.filter(COUNT_TABS[view.tab][1]).filter(({ p }) => words.every((word) => App.productText(p).includes(word)))
       .sort((a, b) => Number(b.p.id === fresh) - Number(a.p.id === fresh));
