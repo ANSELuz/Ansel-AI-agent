@@ -1,0 +1,111 @@
+// Ansel BUY SYSTEM — ma'lumot qayerda turishi.
+//
+// Dasturning qolgan qismi faqat shu to'rtta funksiyani biladi:
+//   load()              — hamma yozuvni o'qiydi
+//   commit(changes)     — bitta amalning barcha yozuvini birga saqlaydi (yo hammasi, yo hech biri)
+//   replaceAll(data)    — bazani butunlay almashtiradi (zaxiradan tiklash, tozalash)
+//   changedElsewhere()  — boshqa oyna yozuv qo'shganmi
+//
+// Hozir ular shu kompyuterdagi brauzer xotirasi (IndexedDB) bilan ishlaydi. Server ulanganda
+// shu to'rttasining server varianti yoziladi, boshqa fayllarga tegilmaydi.
+
+const Store = ((Core) => {
+  'use strict';
+
+  const DB_NAME = Core.APP_ID;
+  const REV = 'rev'; // har yozuvda bittaga oshadi: ikki oyna ochiq bo'lsa, biri ikkinchisini bosib ketmaydi
+
+  class ConflictError extends Error {
+    constructor() { super("Ma'lumot boshqa oynada o'zgargan"); this.name = 'ConflictError'; }
+  }
+
+  const result = (request) => new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  const finished = (tx) => new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error || new Error("Yozuv bekor bo'ldi"));
+  });
+
+  function open() {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      for (const name of Core.COLLECTIONS) request.result.createObjectStore(name, { keyPath: 'id' });
+    };
+    return result(request);
+  }
+
+  async function browserStore() {
+    const db = await open();
+    db.onversionchange = () => db.close();
+    let rev = 0;
+    // strict: yozuv diskka tushgandan keyingina "saqlandi" deyiladi (tok o'chib qolsa ham turadi)
+    const begin = (names) => db.transaction(names, 'readwrite', { durability: 'strict' });
+    const readRev = async (meta) => { const saved = await result(meta.get(REV)); return saved ? saved.value : 0; };
+
+    return {
+      persistent: true,
+
+      async load() {
+        const tx = db.transaction(Core.COLLECTIONS);
+        const lists = await Promise.all(Core.COLLECTIONS.map((name) => result(tx.objectStore(name).getAll())));
+        const data = Object.fromEntries(Core.COLLECTIONS.map((name, i) => [name, lists[i]]));
+        const saved = data.meta.find((record) => record.id === REV);
+        rev = saved ? saved.value : 0;
+        data.meta = data.meta.filter((record) => record.id !== REV);
+        return data;
+      },
+
+      async commit(changes) {
+        const names = Core.COLLECTIONS.filter((name) => name === 'meta' || (changes[name] || []).length > 0);
+        const tx = begin(names);
+        const end = finished(tx);
+        end.catch(() => {}); // xato pastda, await end da ushlanadi
+        const meta = tx.objectStore('meta');
+        if (await readRev(meta) !== rev) {
+          tx.abort();
+          throw new ConflictError();
+        }
+        for (const name of names) for (const record of changes[name] || []) tx.objectStore(name).put(record);
+        meta.put({ id: REV, value: rev + 1 });
+        await end;
+        rev += 1;
+      },
+
+      async replaceAll(data) {
+        const tx = begin(Core.COLLECTIONS);
+        const end = finished(tx);
+        end.catch(() => {});
+        const next = await readRev(tx.objectStore('meta')) + 1;
+        for (const name of Core.COLLECTIONS) {
+          const store = tx.objectStore(name);
+          store.clear();
+          for (const record of data[name] || []) if (record.id !== REV) store.put(record);
+        }
+        tx.objectStore('meta').put({ id: REV, value: next });
+        await end;
+        rev = next;
+      },
+
+      async changedElsewhere() {
+        return await readRev(db.transaction('meta').objectStore('meta')) !== rev;
+      },
+    };
+  }
+
+  // Dastur boshqa sahifa ichida ko'rsatilayotganda (ko'rib chiqish): hech narsa saqlanmaydi,
+  // sahifa yopilsa hammasi ketadi.
+  function memoryStore() {
+    return {
+      persistent: false,
+      load: async () => ({}),
+      commit: async () => {},
+      replaceAll: async () => {},
+      changedElsewhere: async () => false,
+    };
+  }
+
+  return { connect: async (preview) => (preview ? memoryStore() : browserStore()), ConflictError };
+})(Core);
