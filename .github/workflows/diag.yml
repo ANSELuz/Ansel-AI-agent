@@ -21,11 +21,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { api: '27', image: default, device: pixel, webview: android-14.0.0_r1, gpu: swiftshader_indirect }
           - { api: '28', image: default, device: pixel_2, webview: android-14.0.0_r1, gpu: swiftshader_indirect }
-          - { api: '28', image: default, device: pixel_2, webview: android-14.0.0_r1, gpu: swangle_indirect }
           - { api: '30', image: default, device: pixel_4, webview: android-14.0.0_r1, gpu: swiftshader_indirect }
-          - { api: '30', image: default, device: pixel_4, webview: android-14.0.0_r1, gpu: swangle_indirect }
           - { api: '34', image: google_apis, device: pixel_7, gpu: swiftshader_indirect }
+          - { api: '34', image: google_apis, device: pixel_6, gpu: swangle_indirect }
+          - { api: '37.0', image: google_apis, device: pixel_8, gpu: swiftshader_indirect }
     env:
       ANDROID_AVD_HOME: /tmp/avd
       SHOTS: /tmp/shots

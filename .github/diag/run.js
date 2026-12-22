@@ -1,5 +1,5 @@
 // Vaqtinchalik tekshiruv: ilova oynasi qayta qurilganda pastki menyu nega ba'zan chizilmaydi
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -72,7 +72,7 @@ async function look(name) {
   const colors = new Set();
   const [y1, y2] = [Math.round(box[1] + info.y * info.dpr) + 6, Math.min(h, Math.round(box[1] + (info.y + info.h) * info.dpr)) - 4];
   for (let y = y1; y < y2; y += 2) for (let x = 2; x < w - 2; x += 2) colors.add(raw.readUInt32LE(skip + (y * w + x) * 4));
-  const log = quiet('logcat -d');
+  const log = quiet("logcat -d -b main,system,crash,events");
   const count = (re) => (log.match(re) || []).length;
   const ok = colors.size > 3;
   console.log(`${ok ? 'bor   ' : "BO'SH "} ${name} — ranglar ${colors.size}, y=${y1}..${y2}, WebView ${box}, ${JSON.stringify(info)}, glBindSampler ${count(/glBindSampler/g)}, GL xato ${count(/GL error 0x/g)}, chromium xato ${count(/ E chromium/g)}`);
@@ -87,8 +87,19 @@ const cures = [
   ['qayta chizish', () => js(() => { const t = document.getElementById('tabs'); t.style.display = 'none'; return new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => { t.style.display = ''; done(1); })); }); })],
 ];
 
+// Ilova nega yopilgani: Android 11 dan boshlab telefon buni o'zi yozib boradi
+const why = () => quiet(`dumpsys activity exit-info ${APP}`);
+const dead = (name) => {
+  const file = path.join(out, `YOPILDI-${name.replace(/[^\w]+/g, '-')}`);
+  picture(`YOPILDI-${name.replace(/[^\w]+/g, '-')}`);
+  fs.writeFileSync(`${file}.txt`, `${why()}\n\n${quiet('logcat -d -b main,system,crash,events')}`);
+  console.log(`YOPILDI ${name}\n${why().split('\n').slice(0, 24).join('\n')}`);
+  console.log(quiet(`logcat -d -b main,system,crash,events | grep -iE "am_kill|am_proc_died|am_crash|Killing|has died|FATAL|Fatal signal|Force stopping" | tail -15`));
+};
+
 (async () => {
   sh('input keyevent 82');
+  quiet('logcat -G 16M');
   for (const name of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) sh(`settings put global ${name} 0`);
   adb('install', '-r', apk);
   start();
@@ -97,29 +108,41 @@ const cures = [
   await until(() => js(() => document.querySelector('.guide') !== null), 'bosh sahifa');
   const ways = {
     harf: async (k) => { font(k % 2 ? 1.3 : 1.0); await sleep(1500); },
-    faoliyat: async () => { sh('settings put global always_finish_activities 1'); sh('input keyevent 3'); await sleep(1200); start(); await sleep(600); },
+    yangidan: async () => { sh(`am start -W -n ${APP}/.MainActivity -f 0x10008000`); await sleep(600); }, // o'sha jarayonda eski oyna yopilib, yangisi ochiladi
     qulash: async () => { await send('Page.crash').catch(() => {}); await sleep(2500); },
   };
   const seen = {};
-  for (let i = 1; i <= Number(rounds); i++) for (const [way, work] of Object.entries(ways)) {
-    font(1.0); sh('settings put global always_finish_activities 0');
-    sh(`am force-stop ${APP}`); quiet('logcat -c');
+  for (let i = 1; i <= Number(rounds); i++) for (const fresh of [true, false]) for (const [kind, work] of Object.entries(ways)) {
+    if (!fresh && i > 2) continue;
+    const way = fresh ? `toza ${kind}` : kind;
+    font(1.0);
+    sh(fresh ? `pm clear ${APP}` : `am force-stop ${APP}`); quiet('logcat -c');
     start();
     await connect();
+    if (fresh) {
+      await js(() => document.querySelector('[data-act="start-empty"]').click());
+      await until(() => js(() => document.querySelector('.guide') !== null), 'bosh sahifa');
+    }
     const count = (kind, ok) => { seen[kind] = seen[kind] || [0, 0]; seen[kind][ok ? 0 : 1] += 1; };
-    count('sovuq', await look(`${i} ${way}: sovuq ochilish`));
-    const before = sh(`pidof ${APP}`);
+    if (!fresh) count('sovuq', await look(`${i} ${way}: sovuq ochilish`)); // yangi ilovada darrov qayta quriladi: xato shunda chiqqan edi
+    if (kind === 'qulash') await sleep(1500);
+    const before = quiet(`pidof ${APP}`);
+    if (!before) { dead(`${i} ${way}`); count('YOPILIB QOLDI', false); continue; }
     for (let k = 1; k <= 2; k++) {
       quiet('logcat -c');
       try {
+        await js(() => { window.belgi = 1; });
         await work(k);
+        if (!quiet(`pidof ${APP}`)) { dead(`${i} ${way} ${k}`); count('YOPILIB QOLDI', false); break; }
         await connect();
+        if (await js(() => window.belgi === 1)) console.log('       (sahifa qayta qurilmadi)');
         const ok = await look(`${i} ${way}: ${k}-qayta qurish${sh(`pidof ${APP}`) === before ? '' : ' (YANGI JARAYON)'}`);
         count(`${way} ${k}`, ok);
         if (!ok) for (const [cure, heal] of cures) { await heal(); if (await look(`      ${cure}`)) { count(`davo: ${cure}`, true); break; } count(`davo: ${cure}`, false); }
       } catch (err) { console.log(`XATO  ${i} ${way} ${k}: ${err.message}`); picture(`XATO-${i}-${way}-${k}`); fs.writeFileSync(path.join(out, `XATO-${i}-${way}-${k}.txt`), quiet('logcat -d')); count(`${way} ${k} xato`, false); }
     }
   }
+  fs.writeFileSync(path.join(out, 'nega-yopilgan.txt'), why());
   console.log("JAMI [bor, bo'sh]:", JSON.stringify(seen, null, 1));
   process.exit(0);
 })().catch((err) => { console.error('XATO', err); picture('XATO'); process.exit(1); });
