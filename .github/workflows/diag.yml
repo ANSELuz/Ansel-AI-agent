@@ -6,19 +6,19 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: diag-${{ github.ref }}
+  group: diag2-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   look:
-    name: ${{ matrix.ios }} ${{ matrix.set.id }}
+    name: ${{ matrix.ios }} ${{ matrix.mac }}
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15-intel, macos-26-intel]
-        set: [{ id: one, list: 'buy:Ansel Buy,a:Ansel A' }, { id: two, list: 'c:Ansel C,b:Ansel B' }]
         include:
+          - { mac: macos-15, ios: 18, phone: iPhone SE (3rd generation) }
+          - { mac: macos-15, ios: 26, phone: iPhone 17 Pro }
           - { mac: macos-15-intel, ios: 18, phone: iPhone SE (3rd generation) }
           - { mac: macos-26-intel, ios: 26, phone: iPhone 17 Pro }
     env:
@@ -43,18 +43,17 @@ jobs:
           echo "UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b | tail -1
-          xcrun simctl openurl "$udid" http://localhost:8080/buy/ || true
           brew install xcodegen > /dev/null
           sleep 5
       - name: Look
         working-directory: .github/diag
         run: |
           xcodegen generate
-          TEST_RUNNER_SHOTS="$SHOTS" TEST_RUNNER_VARIANTS="${{ matrix.set.list }}" xcodebuild test -project Sinov.xcodeproj -scheme Klaviatura \
+          TEST_RUNNER_SHOTS="$SHOTS" TEST_RUNNER_VARIANTS="c:Ansel C,a:Ansel A,buy:Ansel Buy,b:Ansel B" xcodebuild test -project Sinov.xcodeproj -scheme Klaviatura \
             -destination "id=$UDID" -derivedDataPath /tmp/derived > "$SHOTS/xcodebuild.txt" 2>&1 || true
           grep -E "^(YO'Q|TAMOM)|error:|\*\* TEST" "$SHOTS/xcodebuild.txt" | head -40
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: kb-${{ matrix.ios }}-${{ matrix.set.id }}
+          name: kb-${{ matrix.ios }}-${{ matrix.mac }}
           path: /tmp/shots

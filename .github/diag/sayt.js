@@ -13,4 +13,6 @@ for (const [name, { title, css = '', js = '' }] of Object.entries(VARIANTS)) {
     .replace('content="Ansel Buy">', () => `content="${title}">`)
     .replace('\n</head>', () => `\n<style>${css}</style>\n<script>${js}\n${measure}</script>\n</head>`);
   fs.writeFileSync(file, html);
+  const manifest = path.join(folder, 'manifest.webmanifest'); // belgi ostidagi nom shundan olinadi
+  fs.writeFileSync(manifest, fs.readFileSync(manifest, 'utf8').replace('"Ansel Buy System"', `"${title}"`).replace('"Ansel Buy"', `"${title}"`));
 }
