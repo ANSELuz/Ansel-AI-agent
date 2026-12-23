@@ -739,6 +739,11 @@ async function main() {
       const lines = await db.query('select count(*)::int as n from stock_balances');
       const snap = await db.query('select line_count from stock_snapshots order by taken_at desc limit 1');
       expect(snap.rows[0].line_count === lines.rows[0].n, `snapshot lines ${snap.rows[0].line_count} vs balance lines ${lines.rows[0].n}`);
+      // The list of saved weeks says how many kinds of goods there were, not how many lines.
+      const kinds = await db.query('select count(distinct product_id)::int as n from stock_balances where qty > 0');
+      await M.waitForSelector('[data-test=snap-row] td.r');
+      const listed = (await M.locator('[data-test=snap-row] td.r').first().textContent()).trim();
+      expect(Number(listed) === kinds.rows[0].n, `the saved week shows ${listed} kinds, the stock has ${kinds.rows[0].n}`);
       // The file is a real .xlsx: a package with the workbook, and the stock sheet has one row per balance line
       // after the five title rows and the header row.
       const xlsx = readStoredZip(await readFile(await file.path()));
@@ -1513,6 +1518,21 @@ async function main() {
       await MQ.waitForSelector('[data-test=row-card]');
       expect((await MQ.locator('[data-test=all-item]').count()) === 0, 'the combined list is still shown after choosing one warehouse');
       expect((await MQ.locator('[data-test=wh-chip-all].on').count()) === 0, 'Hammasi is still chosen after choosing one warehouse');
+    });
+
+    await check('"Tovar turlari" counts each product once, though it lies in several rows: one warehouse and Hammasi', async () => {
+      const counts = async (name) => (await db.query(
+        `select count(distinct product_id)::int as products, count(*)::int as lines from v_stock s
+           join warehouses w on w.id = s.warehouse_id
+          where s.product_active = true and w.active and s.qty > 0 and ($1::text is null or s.warehouse_name = $1)`, [name])).rows[0];
+      const figure = () => MQ.locator('.stats .stat', { hasText: 'Tovar turlari' }).locator('b').textContent();
+      const one = await counts('Asosiy sklad');
+      expect(one.lines > one.products, `the test needs a product in several rows: ${one.lines} lines, ${one.products} products`);
+      expect(Number(await figure()) === one.products, `Asosiy sklad shows ${await figure()} kinds, it has ${one.products} (${one.lines} lines)`);
+      await MQ.locator('[data-test=wh-chip-all]').click();
+      await MQ.waitForSelector('[data-test=all-item]');
+      const every = await counts(null);
+      expect(Number(await figure()) === every.products, `Hammasi shows ${await figure()} kinds, there are ${every.products}`);
     });
 
     await check('Hammasi: the stock tab lists the lines of both warehouses, each with its warehouse name', async () => {

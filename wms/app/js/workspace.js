@@ -325,7 +325,8 @@ function chipsBar(ctx) {
     ctx.canEdit ? el('button', { type: 'button', class: 'chip add', 'data-test': 'wh-add', onclick: () => warehouseDialog(null, ctx.c.reload) }, t("+ Sklad qo'shish")) : null);
 }
 
-// "Hammasi": every product once, its quantity added up over the warehouses; the parts say how much is in each one.
+// Every product once, its quantity added up over the lines shown (one warehouse or all of them); the parts say how
+// much is in each warehouse.
 function productTotals(ctx) {
   const by = new Map();
   for (const s of ctx.stock) {
@@ -344,10 +345,10 @@ function productTotals(ctx) {
   return [...by.values()];
 }
 
-// "Hammasi" counts each product once (its total over the warehouses); a single warehouse counts its stock lines.
-// Products that have run out are not counted here: they are no longer listed on any place (see the Katalog for them).
+// The figures count products, not stock lines: a product that lies in several rows is one kind of goods, both in one
+// warehouse and in "Hammasi". Products that have run out are not counted here: they are no longer listed on any place.
 function statsBar(ctx) {
-  const pool = ctx.all ? productTotals(ctx) : ctx.stock;
+  const pool = productTotals(ctx);
   const low = pool.filter(isLow).length;
   return el('div', { class: 'stats' }, [
     [ctx.locs.length, t('Qatorlar'), ''], [pool.length, t('Tovar turlari'), ''],
@@ -558,7 +559,7 @@ const TABS = {
 
   weekly: {
     async load() {
-      const { data, error } = await sb.from('stock_snapshots').select('week_key,taken_at,taken_by_name,line_count')
+      const { data, error } = await sb.from('stock_snapshots').select('week_key,taken_at,taken_by_name,items')
         .order('week_key', { ascending: false }).limit(200);
       if (error) throw toAppError(error);
       return data || [];
@@ -581,7 +582,7 @@ const TABS = {
           saved.map((s) => el('tr', { 'data-test': 'snap-row' },
             el('td', {}, el('b', {}, s.week_key), el('br'), el('small', {}, weekRange(s.week_key))),
             el('td', {}, who(s.taken_by_name, s.taken_at)),
-            el('td', { class: 'r' }, String(s.line_count)),
+            el('td', { class: 'r' }, String(new Set((s.items || []).filter(hasGoods).map((i) => i.sku)).size)),
             el('td', { class: 'acts' },
               el('button', { type: 'button', class: 'btn sm', 'data-test': 'snap-dl', onclick: () => snapshotXlsx(s.week_key) }, t('⬇ Excel')),
               ctx.canEdit ? el('button', { type: 'button', class: 'btn sm', 'data-test': 'snap-restore', onclick: () => restoreDialog(ctx, s.week_key) }, t('↺ Tiklash')) : null)))) : empty(t("Hali saqlangan hafta yo'q")));
