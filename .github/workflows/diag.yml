@@ -49,7 +49,7 @@ jobs:
         working-directory: .github/diag
         run: |
           xcodegen generate
-          TEST_RUNNER_SHOTS="$SHOTS" TEST_RUNNER_VARIANTS="c:Ansel C,a:Ansel A,buy:Ansel Buy,b:Ansel B" xcodebuild test -project Sinov.xcodeproj -scheme Klaviatura \
+          TEST_RUNNER_SHOTS="$SHOTS" TEST_RUNNER_VARIANTS="buy:Ansel Buy,a:Ansel A,c:Ansel C" xcodebuild test -project Sinov.xcodeproj -scheme Klaviatura \
             -destination "id=$UDID" -derivedDataPath /tmp/derived > "$SHOTS/xcodebuild.txt" 2>&1 || true
           grep -E "^(YO'Q|TAMOM)|error:|\*\* TEST" "$SHOTS/xcodebuild.txt" | head -40
       - uses: actions/upload-artifact@v4
