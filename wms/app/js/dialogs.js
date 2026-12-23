@@ -4,18 +4,19 @@ import { rpc, query, queryAll, AppError } from './api.js';
 import { el, field, selectEl, openDialog, toast, fmtQty } from './ui.js';
 import { t } from './i18n.js';
 import { newId } from './ids.js';
+import { codeOf } from './common.js';
 
 export function warehouseDialog(w, done) {
   const v = (k, d = '') => (w && w[k] !== null && w[k] !== undefined ? w[k] : d);
   openDialog({
     title: w ? t('Skladni tahrirlash') : t('Yangi sklad'),
     body: el('div', { class: 'grid2' },
-      field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 20, required: true })),
+      field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 20, required: true }), t('Probel chiziqchaga aylanadi: B 1 → B-1')),
       field(t('Nomi *'), el('input', { class: 'input', name: 'name', value: v('name'), maxlength: 120, required: true })),
       el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol'))),
     onSubmit: async (fd) => {
       await rpc('save_warehouse', { p_id: w ? w.id : null, p_expected_version: w ? w.version : null,
-        p_data: { code: fd.get('code'), name: fd.get('name'), active: fd.has('active') } });
+        p_data: { code: codeOf(fd.get('code')), name: fd.get('name'), active: fd.has('active') } });
       toast(t('Sklad saqlandi'));
       await done();
     },
@@ -29,12 +30,12 @@ export function locationDialog(l, warehouses, selectedWh, done) {
     title: l ? t('Joyni tahrirlash') : t('Yangi joy (qator)'),
     body: el('div', { class: 'grid2' },
       field(t('Sklad *'), selectEl('warehouse_id', warehouses.map((w) => [w.id, w.name]), v('warehouse_id', selectedWh))),
-      field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 30, required: true, placeholder: t('masalan A-01') })),
+      field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 30, required: true, placeholder: t('masalan A-01') }), t('Probel chiziqchaga aylanadi: B 1 → B-1')),
       field(t('Nomi'), el('input', { class: 'input span2', name: 'name', value: v('name'), maxlength: 120 })),
       el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol'))),
     onSubmit: async (fd) => {
       await rpc('save_location', { p_id: l ? l.id : null, p_expected_version: l ? l.version : null,
-        p_data: { warehouse_id: fd.get('warehouse_id'), code: fd.get('code'), name: fd.get('name') || '', active: fd.has('active') } });
+        p_data: { warehouse_id: fd.get('warehouse_id'), code: codeOf(fd.get('code')), name: fd.get('name') || '', active: fd.has('active') } });
       toast(t('Joy saqlandi'));
       await done();
     },

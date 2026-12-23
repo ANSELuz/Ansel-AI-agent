@@ -5,7 +5,7 @@ import { el, field, selectEl, table, openDialog, toast, fmtQty, fmtDate, errorBo
 import { t } from './i18n.js';
 import { ROLES, can, roleLabel } from './roles.js';
 import { WORKSPACE_ROUTES } from './workspace.js';
-import { loading, activeBadge, title, productLink, partnerLink } from './common.js';
+import { loading, activeBadge, title, productLink, partnerLink, codeOf } from './common.js';
 import { productsView, productView } from './catalog.js';
 import { scanView, tagView } from './tags.js';
 import { serverUsage, storageCard } from './storage.js';
@@ -17,7 +17,7 @@ function partnerDialog(p, done) {
   openDialog({
     title: p ? t("Ta'minotchini tahrirlash") : t("Yangi ta'minotchi"),
     body: el('div', { class: 'grid2' },
-      field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 20, required: true })),
+      field(t('Kod *'), el('input', { class: 'input', name: 'code', value: v('code'), maxlength: 20, required: true }), t('Probel chiziqchaga aylanadi: B 1 → B-1')),
       field(t('Nomi *'), el('input', { class: 'input', name: 'name', value: v('name'), maxlength: 160, required: true })),
       field(t('Telefon'), el('input', { class: 'input', name: 'phone', value: v('phone'), maxlength: 40, inputmode: 'tel' })),
       field('Email', el('input', { class: 'input', name: 'email', value: v('email'), maxlength: 120, inputmode: 'email' })),
@@ -27,7 +27,7 @@ function partnerDialog(p, done) {
       el('label', { class: 'check span2' }, el('input', { type: 'checkbox', name: 'active', checked: v('active', true) }), ' ' + t('Faol'))),
     onSubmit: async (fd) => {
       await rpc('save_partner', { p_id: p ? p.id : null, p_expected_version: p ? p.version : null,
-        p_data: { kind: 'supplier', code: fd.get('code'), name: fd.get('name'), phone: fd.get('phone') || '',
+        p_data: { kind: 'supplier', code: codeOf(fd.get('code')), name: fd.get('name'), phone: fd.get('phone') || '',
           email: fd.get('email') || '', address: fd.get('address') || '', tax_id: fd.get('tax_id') || '',
           note: fd.get('note') || '', active: fd.has('active') } });
       toast(t('Saqlandi'));

@@ -1,5 +1,5 @@
 // Helpers shared by the screens: document labels, small builders and links, the search over text fields, and grouping by day.
-import { query } from './api.js';
+import { query, AppError } from './api.js';
 import { el } from './ui.js';
 import { t } from './i18n.js';
 
@@ -22,6 +22,19 @@ export const stat = (value, label, cls = '') => el('div', { class: 'stat ' + cls
 export const badge = (text, cls) => el('span', { class: 'badge ' + cls }, text);
 export const activeBadge = (active) => (active ? badge(t('Faol'), 'ok') : badge(t('Nofaol'), 'gray'));
 export const title = (text, ...actions) => el('div', { class: 'toolbar' }, el('h1', { class: 'grow' }, text), actions);
+
+// Codes (warehouse, row, supplier, product) are saved in capitals without spaces. People type them the way they say
+// them ("B 1 qator"), so spaces and other marks become dashes: B-1-QATOR. A code that is already valid stays as it is.
+// What cannot be turned into a code (Russian letters, for example) is refused here, in the reader's language.
+export function codeOf(value, { sku = false } = {}) {
+  const typed = String(value ?? '').trim();
+  const valid = sku ? /^[A-Z0-9][A-Z0-9._-]*$/i : /^[A-Z0-9][A-Z0-9-]*$/i;
+  if (!typed || valid.test(typed)) return typed.toUpperCase();
+  const made = typed.replace(/['`´ʻʼ‘’]/g, '').replace(sku ? /[^\p{L}\p{N}._-]+/gu : /[^\p{L}\p{N}]+/gu, '-')
+    .replace(/-{2,}/g, '-').replace(/^[._-]+|[._-]+$/g, '').toUpperCase();
+  if (!valid.test(made)) throw new AppError('invalid_input', t("Kodda faqat lotin harflari va raqam bo'lsin, masalan: B-1."));
+  return made;
+}
 
 // The name of a product or a supplier opens its page, with its history of who moved what.
 export const productLink = (id, name, test) => el('a', { href: '#/product/' + encodeURIComponent(id), class: 'linkbtn', 'data-test': test }, name);

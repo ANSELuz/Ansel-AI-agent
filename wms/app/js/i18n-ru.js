@@ -113,6 +113,8 @@ export const RU = {
   "Joyni tahrirlash": "Редактировать место",
   "Joy saqlandi": "Место сохранено",
   "masalan A-01": "например A-01",
+  "Probel chiziqchaga aylanadi: B 1 → B-1": "Пробел заменяется на дефис: B 1 → B-1",
+  "Kodda faqat lotin harflari va raqam bo'lsin, masalan: B-1.": "В коде должны быть только латинские буквы и цифры, например: B-1.",
   "— joy —": "— место —",
   "— tovar —": "— товар —",
   "— yo‘q (asosiy)": "— нет (основная)",

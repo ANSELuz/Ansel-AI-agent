@@ -14,7 +14,7 @@ import { saveFile, csvText } from './files.js';
 import { xlsxBytes, XLSX_MIME } from './xlsx.js';
 import { PERIODS, loadAnalysis, analysisBody, saveAnalysisReport } from './analysis.js';
 import { newId } from './ids.js';
-import { productLink, partnerLine } from './common.js';
+import { productLink, partnerLine, codeOf } from './common.js';
 
 // Screen state kept while the app is open (the same filters come back after switching tabs).
 const ws = { tab: '', wh: '', row: '', q: '', low: false, logWh: '', logAct: '', logMode: 'moves', ana: { days: 30 } };
@@ -158,7 +158,7 @@ async function loadAllWarehouses(warehouses) {
 async function createProduct(fd) {
   const name = clean(fd.get('name'), 200);
   if (!name) throw new AppError('invalid_input', t('Tovar nomini kiriting.'));
-  const sku = String(fd.get('sku') || '').trim().toUpperCase() || 'T' + Date.now().toString(36).toUpperCase();
+  const sku = codeOf(fd.get('sku'), { sku: true }) || 'T' + Date.now().toString(36).toUpperCase();
   const saved = await rpc('save_product', {
     p_id: null,
     p_expected_version: null,
@@ -249,7 +249,7 @@ async function itemDialog(ctx, loc, s) {
 
       const newName = clean(fd.get('name'), 200);
       if (!newName) throw new AppError('invalid_input', t('Tovar nomini kiriting.'));
-      const newSku = String(fd.get('sku') || '').trim().toUpperCase() || p.sku;
+      const newSku = codeOf(fd.get('sku'), { sku: true }) || p.sku;
       const newUnit = String(fd.get('unit_code') || p.unit_code);
       const minV = amount(fd.get('min_stock'), { label: t('Minimal qoldiq') });
       const costV = amount(fd.get('cost_price'), { label: t('Tan narxi') });

@@ -4,7 +4,7 @@ import { rpc, query, queryAll, allProducts } from './api.js';
 import { el, field, selectEl, table, openDialog, toast, errorBox, fmtQty, fmtDate, debounce } from './ui.js';
 import { t } from './i18n.js';
 import { can } from './roles.js';
-import { memo, loading, title, badge, activeBadge, docLabel, partnerLine } from './common.js';
+import { memo, loading, title, badge, activeBadge, docLabel, partnerLine, codeOf } from './common.js';
 import { latestRate, moneyPair } from './value.js';
 import { photoSlot, photosFor } from './photos.js';
 import { moveDialog } from './dialogs.js';
@@ -38,7 +38,7 @@ function productDialog(p, lookups, done) {
         p_id: p ? p.id : null,
         p_expected_version: p ? p.version : null,
         p_data: {
-          sku: fd.get('sku'), barcode: fd.get('barcode'), name: fd.get('name'), unit_code: fd.get('unit_code'),
+          sku: codeOf(fd.get('sku'), { sku: true }), barcode: fd.get('barcode'), name: fd.get('name'), unit_code: fd.get('unit_code'),
           category_id: fd.get('category_id') || null, min_stock: fd.get('min_stock') || '0',
           cost_price: fd.get('cost_price') || '0', sale_price: p ? p.sale_price : '0', // not shown; a saved one is kept
           description: fd.get('description') || '', active: fd.has('active'),

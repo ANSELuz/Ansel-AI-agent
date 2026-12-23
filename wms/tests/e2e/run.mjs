@@ -1775,6 +1775,58 @@ async function main() {
       expect(found.length === 0, found.join('; '));
     });
 
+    await check('a code typed with spaces is saved with dashes in every form; Russian letters are refused in Uzbek', async () => {
+      const codeInDb = async (table, column, value) => (await db.query(`select code from ${table} where ${column} = $1`, [value])).rows.map((r) => r.code).join(' ');
+      await go(A, 'rows', 'Qatorlar');
+      await A.locator('[data-test=wh-chip]', { hasText: 'Asosiy sklad' }).click();
+      const newRow = async (code, rowName) => {
+        await A.click('[data-test=new-row]');
+        await A.waitForSelector('#dlg[open] input[name=code]');
+        await A.fill('#dlg input[name=code]', code);
+        await A.fill('#dlg input[name=name]', rowName);
+      };
+      await newRow('B 1 qator', 'B 1');
+      await finishDialog(A);
+      expect(await codeInDb('locations', 'name', 'B 1') === 'B-1-QATOR', `the row was saved as: ${await codeInDb('locations', 'name', 'B 1')}`);
+      await newRow('Б 2', 'Kirill qator');
+      await A.click('#dlg button[type=submit]');
+      await waitText(A, '#dlg [role=alert]', /Kodda faqat lotin harflari/);
+      await A.click('#dlg button:has-text("Bekor qilish")');
+      expect(await codeInDb('locations', 'name', 'Kirill qator') === '', 'a row with Russian letters in the code was saved');
+
+      await A.click('[data-test=wh-add]');
+      await A.waitForSelector('#dlg[open] input[name=code]');
+      await A.fill('#dlg input[name=code]', 'sklad 3');
+      await A.fill('#dlg input[name=name]', 'Uchinchi sklad');
+      await finishDialog(A);
+      expect(await codeInDb('warehouses', 'name', 'Uchinchi sklad') === 'SKLAD-3', `the warehouse was saved as: ${await codeInDb('warehouses', 'name', 'Uchinchi sklad')}`);
+
+      await openRow(A, 'B 1');
+      await A.click('[data-test=add-item]');
+      await A.waitForSelector('#dlg[open] [data-test=item-name]');
+      await A.fill('#dlg [data-test=item-sku]', 'kod 5');
+      await A.fill('#dlg [data-test=item-name]', 'Qator tovari');
+      await finishDialog(A);
+      const sku = async (productName) => (await db.query('select sku from products where name = $1', [productName])).rows.map((r) => r.sku).join(' ');
+      expect(await sku('Qator tovari') === 'KOD-5', `the product from the row was saved as: ${await sku('Qator tovari')}`);
+
+      await go(A, 'products', 'Katalog');
+      await A.click('[data-test=new-product]');
+      await A.waitForSelector('#dlg[open] [data-test=p-sku]');
+      await A.fill('#dlg [data-test=p-sku]', 'stol 2.m');
+      await A.fill('#dlg [data-test=p-name]', 'Katalog tovari');
+      await finishDialog(A);
+      expect(await sku('Katalog tovari') === 'STOL-2.M', `the product from the catalogue was saved as: ${await sku('Katalog tovari')}`);
+
+      await go(A, 'partners', "Ta'minotchilar");
+      await A.click('button:text-is("+ Yangi")');
+      await A.waitForSelector('#dlg[open] input[name=code]');
+      await A.fill('#dlg input[name=code]', 'tam 9');
+      await A.fill('#dlg input[name=name]', 'Probelli ta\'minotchi');
+      await finishDialog(A);
+      expect(await codeInDb('partners', 'name', "Probelli ta'minotchi") === 'TAM-9', `the supplier was saved as: ${await codeInDb('partners', 'name', "Probelli ta'minotchi")}`);
+    });
+
     await q1.ctx.close();
     await mq.ctx.close();
     await ph2.ctx.close();
