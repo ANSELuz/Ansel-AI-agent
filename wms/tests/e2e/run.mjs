@@ -1827,6 +1827,74 @@ async function main() {
       expect(await codeInDb('partners', 'name', "Probelli ta'minotchi") === 'TAM-9', `the supplier was saved as: ${await codeInDb('partners', 'name', "Probelli ta'minotchi")}`);
     });
 
+    await check('a label that is out of date says so, and the operator corrects its quantity and place without moving goods', async () => {
+      const made = await rpc('save_product', { p_id: null, p_expected_version: null,
+        p_data: { sku: 'YORLIQ-1', name: 'Yorliqli stul', unit_code: 'dona', cost_price: 0 } }, mgT);
+      expect(made.status === 200, `save_product: ${made.status} ${JSON.stringify(made.json)}`);
+      const [from, to] = [await placeIdOf('A-01'), await placeIdOf('A-03')];
+      const stock = async (type, lines) => {
+        const r = await rpc('post_stock_document', { p_doc_type: type, p_idempotency_key: randomUUID(), p_lines: lines,
+          p_partner_id: null, p_reference: 'YORLIQ', p_note: '' }, opT);
+        expect(r.status === 200, `${type}: ${r.status} ${JSON.stringify(r.json)}`);
+      };
+      const tag = await rpc('create_qr_tag', { p_idempotency_key: randomUUID(), p_product: made.json.id, p_location: from, p_qty: '8', p_receive: true }, opT);
+      expect(tag.status === 200, `create_qr_tag: ${tag.status} ${JSON.stringify(tag.json)}`);
+      const code = tag.json.code;
+      const label = async () => (await db.query('select qty::float8 as qty, location_id from qr_tags where code = $1', [code])).rows[0];
+      const open = async () => { await go(Q, 'scan', 'Skaner'); await onTag(Q, code); await Q.waitForSelector('#view [data-test=tag-where]'); };
+      const figures = () => Q.$$eval('[data-test=tag-where] .kv3 b', (els) => els.map((e) => e.textContent).join(' | '));
+      const edit = async () => { await Q.locator('[data-test=tag-act]', { hasText: 'Tahrirlash' }).click(); await Q.waitForSelector('#dlg[open] [data-test=tag-shelf]'); };
+
+      // Four of the eight leave the shelf without the label.
+      await stock('dispatch', [{ product_id: made.json.id, location_id: from, qty: 4 }]);
+      await open();
+      await waitText(Q, '[data-test=tag-stale]', /joyda 4 dona bor, yorliqlarda esa 8 dona/);
+      expect(await figures() === '4 dona | 8 dona | 0 dona', `the figures of the out-of-date label: ${await figures()}`);
+      const documents = async () => Number((await db.query('select count(*) from stock_documents')).rows[0].count);
+      const before = await documents();
+      await edit();
+      await waitText(Q, '#dlg [data-test=tag-shelf]', /Bu joyda 4 dona bor/);
+      await Q.fill('#dlg [data-test=tag-qty-edit]', '100');
+      await Q.click('#dlg button[type=submit]');
+      await waitText(Q, '#dlg [role=alert]', /ko.pi bilan 4 yozish mumkin/);
+      expect(!/free on this shelf/.test(await Q.textContent('#dlg [role=alert]')), 'the refusal is in English');
+      await Q.click('#dlg [data-test=tag-use-shelf]');
+      await finishDialog(Q);
+      await waitText(Q, '[data-test=tag-where]', /4 dona.*4 dona.*0 dona/);
+      expect((await Q.locator('[data-test=tag-stale]').count()) === 0, 'the warning stayed after the correction');
+      expect((await label()).qty === 4 && await documents() === before, `the label says ${(await label()).qty}; documents ${await documents()} (before ${before})`);
+      await waitText(Q, '[data-test=tag-history]', /miqdor: 8 → 4/);
+      await edit();
+      await Q.fill('#dlg [data-test=tag-info-edit]', 'Faqat izoh');
+      await finishDialog(Q);
+      await waitText(Q, '[data-test=tag-info]', /Faqat izoh/);
+      expect((await label()).qty === 4, 'editing the info alone changed the quantity');
+
+      // Ten more arrive: the label can take them.
+      await stock('receipt', [{ product_id: made.json.id, location_id: from, qty: 10 }]);
+      await open();
+      await waitText(Q, '[data-test=tag-more]', /Tahrirlash/);
+      await edit();
+      await waitText(Q, '#dlg [data-test=tag-use-shelf]', /14 dona deb yozish/);
+      await Q.click('#dlg [data-test=tag-use-shelf]');
+      await finishDialog(Q);
+      await waitText(Q, '[data-test=tag-where]', /14 dona.*14 dona.*0 dona/);
+
+      // The goods are moved by the stock screen: the label is put where they are now.
+      await stock('transfer', [{ product_id: made.json.id, from_location_id: from, to_location_id: to, qty: 14 }]);
+      await open();
+      await waitText(Q, '[data-test=tag-stale]', /joyda 0 dona bor/);
+      const moved = await documents();
+      await edit();
+      await Q.selectOption('#dlg [data-test=tag-location-edit]', to);
+      await waitText(Q, '#dlg [data-test=tag-shelf]', /Bu joyda 14 dona bor/);
+      await finishDialog(Q);
+      await waitText(Q, '[data-test=tag-location]', /A-03/);
+      await waitText(Q, '[data-test=tag-history]', /joy: Asosiy sklad · A-01 → Asosiy sklad · A-03/);
+      expect((await label()).location_id === to && (await label()).qty === 14 && await documents() === moved, 'the label or the documents are not as expected');
+      await shot(Q, 'label-corrected.png');
+    });
+
     await q1.ctx.close();
     await mq.ctx.close();
     await ph2.ctx.close();

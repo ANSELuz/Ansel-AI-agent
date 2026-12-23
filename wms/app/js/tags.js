@@ -1,6 +1,6 @@
 // QR labels: the scanner screen, the label page (where the goods are first, then the product and the rest), and the
 // actions on a label. Every action is a database function; the page only sends the version and the request key.
-import { rpc, query, queryAll } from './api.js';
+import { rpc, query, queryAll, AppError } from './api.js';
 import { el, field, selectEl, table, openDialog, toast, errorBox, fmtQty, fmtDate } from './ui.js';
 import { t } from './i18n.js';
 import { can } from './roles.js';
@@ -32,11 +32,19 @@ function eventDetail(e, unit) {
   switch (e.action) {
     case 'created': return `${fmtQty(x.qty)} ${unit}${x.received ? ' · ' + t('kirim {doc}', { doc: x.doc_no || '' }) : ''}`;
     case 'moved': return `${fmtQty(x.qty)} ${unit} · ${x.doc_no || ''}`;
-    case 'edited': return (x.changed || []).map((c) => (c === 'photo' ? t('surat') : t('ma’lumot'))).join(', ');
+    case 'edited': return (x.changed || []).map((c) => changeText(c, x)).join(', ');
     case 'written_off': return `${fmtQty(x.qty)} ${unit} · ${x.reason || ''} · ${x.doc_no || ''}`;
     case 'deleted': return t('holat: {s}', { s: x.status === 'written_off' ? t('spisanie') : t('faol') });
     default: return '';
   }
+}
+
+// One corrected value of a label, with what it said before.
+function changeText(what, x) {
+  if (what === 'qty') return t('miqdor: {a} → {b}', { a: fmtQty(x.qty_from), b: fmtQty(x.qty_to) });
+  if (what === 'product') return t('tovar: {a} → {b}', { a: x.product_from || '—', b: x.product_to || '—' });
+  if (what === 'place') return t('joy: {a} → {b}', { a: x.place_from || '—', b: x.place_to || '—' });
+  return what === 'photo' ? t('surat') : t('ma’lumot');
 }
 
 function statusBadge(tag) {
@@ -122,6 +130,10 @@ export async function tagView(c) {
   const unit = product.unit_code;
   const [rate, photos] = await Promise.all([latestRate(), photosFor([product.id]), ensureLabelLibrary()]);
   const active = tag.status === 'active' && !tag.deleted_at;
+  const canEdit = active && can(c.role, 'operator');
+  // A label keeps what was written on it, so goods that come or go without it leave it out of date.
+  const stale = active && Number(free) < 0;
+  const underLabels = Math.round((Number(onShelf) - Number(free)) * 1000) / 1000;
   const again = () => c.reload();
   const act = (label, fn, cls = '') => el('button', { class: 'btn ' + cls, type: 'button', onclick: fn, 'data-test': 'tag-act' }, label);
   const photo = tag.photo || photos.get(product.id) || '';
@@ -135,7 +147,12 @@ export async function tagView(c) {
     el('div', { class: 'kv3' },
       kv(t('Joyda (qoldiq)'), `${fmtQty(onShelf)} ${unit}`),
       kv(t('Yorliqda'), `${fmtQty(tag.qty)} ${unit}`),
-      kv(t('Yorliqsiz'), `${fmtQty(free)} ${unit}`)),
+      kv(t('Yorliqsiz'), `${fmtQty(Math.max(0, Number(free)))} ${unit}`)),
+    stale ? el('p', { class: 'notice bad', role: 'alert', 'data-test': 'tag-stale' },
+      t('Yorliqdagi miqdor eskirgan: bu joyda {on} {unit} bor, yorliqlarda esa {sum} {unit} yozilgan.', { on: fmtQty(onShelf), sum: fmtQty(underLabels), unit }),
+      canEdit ? ' ' + t('«Tahrirlash»ni bosib to‘g‘rilang.') : null) : null,
+    canEdit && Number(free) > 0 ? el('p', { class: 'muted', 'data-test': 'tag-more' },
+      t('Yorliqsiz tovarni yorliqqa yozish uchun «Tahrirlash»ni bosing.')) : null,
     el('div', { class: 'row-wrap' }, statusBadge(tag),
       tag.deleted_at ? el('span', { class: 'sub' }, t('O‘chirdi: {who}, {when}', { who: tag.deleted_by_name || '—', when: fmtDate(tag.deleted_at) })) : null,
       tag.written_off_at ? el('span', { class: 'sub' }, t('Spisat qildi: {who}, {when}', { who: tag.written_off_by_name || '—', when: fmtDate(tag.written_off_at) })) : null));
@@ -164,7 +181,7 @@ export async function tagView(c) {
 
   const actions = el('div', { class: 'actions wrap', 'data-test': 'tag-actions' },
     active && can(c.role, 'operator') ? act(t('Ko‘chirish'), () => moveTagDialog(d, again), 'pri') : null,
-    active && can(c.role, 'operator') ? act(t('Tahrirlash'), () => editTagDialog(d, again)) : null,
+    canEdit ? act(t('Tahrirlash'), () => editTagDialog(d, again), stale ? 'pri' : '') : null,
     active && can(c.role, 'manager') ? act(t('Spisanie'), () => writeOffDialog(d, again), 'danger') : null,
     !tag.deleted_at && can(c.role, 'manager') ? act(t('O‘chirish'), () => deleteTagDialog(d, again), 'danger') : null);
 
@@ -253,23 +270,86 @@ function moveTagDialog(d, done) {
   });
 }
 
-function editTagDialog(d, done) {
+// What a label of this product in this place may say: what is on the shelf, less what other active labels there hold.
+async function shelfFor(productId, locationId, tagId) {
+  const [stock, tags] = await Promise.all([
+    query('v_stock', (q) => q.eq('product_id', productId).eq('location_id', locationId).limit(1)),
+    query('qr_tags', (q) => q.eq('product_id', productId).eq('location_id', locationId).eq('status', 'active').limit(1000)),
+  ]);
+  const on = Number(stock[0]?.qty || 0);
+  const others = tags.filter((x) => x.id !== tagId && !x.deleted_at).reduce((s, x) => s + Number(x.qty), 0);
+  return { on, max: Math.max(0, Math.round((on - others) * 1000) / 1000) };
+}
+
+// Correct what is written on a label: product, place, quantity, info and photo. The code stays, so the printed
+// sticker stays valid. The stock is not touched; the server refuses more than the shelf holds.
+async function editTagDialog(d, done) {
+  const [products, places] = await Promise.all([
+    queryAll('products', (q) => q.eq('active', true).order('sku').order('id')),
+    placeOptions(),
+  ]);
+  const productList = products.map((p) => [p.id, `${p.sku} · ${p.name}`]);
+  if (!products.some((p) => p.id === d.product.id)) productList.unshift([d.product.id, `${d.product.sku} · ${d.product.name}`]);
+  if (!places.some(([id]) => id === d.location.id)) places.unshift([d.location.id, `${d.warehouse.name} · ${d.location.code}`]);
+  const units = new Map([[d.product.id, d.product.unit_code], ...products.map((p) => [p.id, p.unit_code])]);
+  const product = selectEl('product', productList, d.product.id, { 'data-test': 'tag-product-edit' });
+  const location = selectEl('location', places, d.location.id, { 'data-test': 'tag-location-edit' });
+  const qty = el('input', { class: 'input', name: 'qty', type: 'number', step: 'any', min: '0.001', inputmode: 'decimal',
+    value: String(Number(d.tag.qty)), 'data-test': 'tag-qty-edit' });
+  const shelf = el('p', { class: 'muted', role: 'status', 'data-test': 'tag-shelf' });
+  let max = 0;
+  const useShelf = el('button', { type: 'button', class: 'btn small', hidden: true, 'data-test': 'tag-use-shelf',
+    onclick: () => { qty.value = String(max); useShelf.hidden = true; } });
+  let asked = 0;
+  const showShelf = async () => {
+    const turn = ++asked;
+    shelf.textContent = t('Yuklanmoqda…');
+    useShelf.hidden = true;
+    try {
+      const s = await shelfFor(product.value, location.value, d.tag.id);
+      if (turn !== asked) return; // the choice has changed while waiting
+      const unit = units.get(product.value) || '';
+      max = s.max;
+      shelf.textContent = t('Bu joyda {on} {unit} bor. Yorliqqa ko‘pi bilan {max} {unit} yozish mumkin.', { on: fmtQty(s.on), max: fmtQty(max), unit });
+      useShelf.textContent = t('{max} {unit} deb yozish', { max: fmtQty(max), unit });
+      useShelf.hidden = !(max > 0) || Number(qty.value) === max;
+    } catch (e) {
+      if (turn === asked) shelf.replaceChildren(errorBox(e));
+    }
+  };
+  product.addEventListener('change', showShelf);
+  location.addEventListener('change', showShelf);
+  qty.addEventListener('input', () => { useShelf.hidden = !(max > 0) || Number(qty.value) === max; });
   const info = el('textarea', { class: 'input', name: 'info', maxlength: 500, rows: 3, 'data-test': 'tag-info-edit' }, d.tag.info || '');
   const file = el('input', { type: 'file', name: 'photo', accept: 'image/*', 'data-test': 'tag-photo-edit' });
   const rm = d.tag.photo ? el('label', { class: 'field check' }, el('input', { type: 'checkbox', name: 'rmPhoto' }), el('span', {}, t('Suratni olib tashlash'))) : null;
   openDialog({
     title: t('Yorliqni tahrirlash: {code}', { code: d.tag.code }),
-    body: el('div', { class: 'dlg-body' }, field(t("Ma'lumot"), info), field(t('Yangi surat (ixtiyoriy)'), file), rm),
+    body: el('div', { class: 'dlg-body' },
+      el('p', { class: 'muted' }, t('Bu faqat yorliqdagi yozuvni to‘g‘rilaydi, ombordagi qoldiq o‘zgarmaydi. Tovar kelgan bo‘lsa, avval «Kirim» qiling.')),
+      field(t('Tovar *'), product),
+      field(t('Qayerda (joy) *'), location),
+      field(t('Miqdor *'), qty),
+      shelf, el('div', { class: 'field' }, useShelf),
+      field(t("Ma'lumot"), info), field(t('Yangi surat (ixtiyoriy)'), file), rm),
     onSubmit: async (fd) => {
+      if (!(Number(fd.get('qty')) > 0)) throw new AppError('invalid_input', t('Miqdorni kiriting.'));
       const f = fd.get('photo');
       let photo = d.tag.photo || null;
       if (f && f.size) photo = await photoToDataUrl(f);
       if (fd.has('rmPhoto')) photo = null;
-      await rpc('update_qr_tag', { p_tag: d.tag.id, p_expected_version: d.tag.version, p_info: fd.get('info') || '', p_photo: photo });
+      const data = { p_tag: d.tag.id, p_expected_version: d.tag.version, p_info: fd.get('info') || '', p_photo: photo };
+      // Info and photo alone go through the older function: they work even on a database without migration 0014.
+      if (fd.get('product') === d.product.id && fd.get('location') === d.location.id && Number(fd.get('qty')) === Number(d.tag.qty)) {
+        await rpc('update_qr_tag', data);
+      } else {
+        await rpc('correct_qr_tag', { ...data, p_product: fd.get('product'), p_location: fd.get('location'), p_qty: String(fd.get('qty')) });
+      }
       toast(t('Saqlandi'));
       await done();
     },
   });
+  await showShelf();
 }
 
 function writeOffDialog(d, done) {

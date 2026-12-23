@@ -66,6 +66,8 @@ export function describeError(err) {
     }
   }
   if (e.code === 'schema_missing' && e.details) return `${e.message}\n${e.details}`;
+  const free = /^qty: only (-?[\d.]+) free on this shelf/.exec(e.details || '');
+  if (free) return t('Bu joyda yorliqqa ko‘pi bilan {n} yozish mumkin. Miqdorni kamaytiring yoki avval «Kirim» qiling.', { n: Math.max(0, Number(free[1])) });
   if (e.code === 'invalid_input' && e.details) return `${e.message}\n${e.details}`;
   if (e.code === 'duplicate_value' && e.details) return `${e.message} (${e.details})`;
   return e.message;

@@ -37,6 +37,7 @@ run "$HERE/14_stock_restore.sql"
 run "$HERE/15_qr_value.sql"
 run "$HERE/16_server_usage.sql"
 run "$HERE/17_stock_places_paging.sql"
+run "$HERE/18_qr_correct.sql"
 
 echo "== concurrency"
 "$HERE/20_concurrency.sh" "$DB"

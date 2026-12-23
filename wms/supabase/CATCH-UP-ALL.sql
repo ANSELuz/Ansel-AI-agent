@@ -4030,4 +4030,360 @@ exception
 end
 $catch_up$;
 
+-- ===== 0013_stock_places_paging.sql =====
+
+-- 0013_stock_places_paging.sql, statement 177
+do $catch_up$
+begin
+-- WMS migration 0013: two read-only functions for the Qatorlar and Ostatka screens (steps M1 and M2 of the plan).
+-- They only add functions. They write nothing and change no table, view or existing function.
+--
+-- stock_places(p_warehouse): one row per active place, with the counts the place cards show.
+--   Today the phone loads every stock line of a warehouse just to count them. This returns the counts only.
+-- stock_lines_page(...): one page (100 lines by default, at most 500) of stock lines, with the search and the
+--   "low only" filter done on the server. The CSV export still reads every line.
+--
+-- Both run as the caller (security invoker), so the row level security of the tables decides what each user sees,
+-- exactly as for v_stock today: an inactive user gets no rows, and anonymous callers get no access at all.
+-- The rules are the app's own: only active products are counted. A line is "zero" when qty <= 0, "low" when
+-- 0 < qty <= min_stock (and min_stock > 0), and "enough" otherwise. Stock lines in a deactivated place are still
+-- listed by stock_lines_page, as the app's Ostatka lists them today; stock_places lists only active places.
+
+-- M1: one row per active place (of one warehouse, or of all warehouses).
+create or replace function public.stock_places(p_warehouse uuid default null)
+returns table (
+  warehouse_id   uuid,
+  warehouse_name text,
+  location_id    uuid,
+  location_code  text,
+  location_name  text,
+  line_count     integer,
+  zero_count     integer,
+  low_count      integer,
+  enough_count   integer
+)
+language sql
+stable
+security invoker
+set search_path = public, pg_temp
+as $$
+  with lines as (
+    select b.location_id, b.qty, p.min_stock
+    from public.stock_balances b
+    join public.products p on p.id = b.product_id
+    where p.active
+  )
+  select
+    w.id,
+    w.name,
+    l.id,
+    l.code,
+    l.name,
+    count(x.qty)::integer,
+    (count(x.qty) filter (where x.qty <= 0))::integer,
+    (count(x.qty) filter (where x.qty > 0 and x.min_stock > 0 and x.qty <= x.min_stock))::integer,
+    (count(x.qty) filter (where x.qty > 0 and (x.min_stock <= 0 or x.qty > x.min_stock)))::integer
+  from public.locations l
+  join public.warehouses w on w.id = l.warehouse_id
+  left join lines x on x.location_id = l.id
+  where l.active
+    and (p_warehouse is null or l.warehouse_id = p_warehouse)
+  group by w.id, w.name, l.id, l.code, l.name
+  order by w.name, l.code, l.id
+$$
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0013_stock_places_paging.sql statement 177';
+end
+$catch_up$;
+
+-- 0013_stock_places_paging.sql, statement 178
+do $catch_up$
+begin
+-- M2: one page of stock lines, with the search and the low-stock filter on the server.
+-- The search looks in the product name, the SKU and the barcode, ignoring case, as the app's search does.
+-- total_count is the number of lines that match all the filters (not only the lines on this page).
+create or replace function public.stock_lines_page(
+  p_warehouse uuid default null,
+  p_location  uuid default null,
+  p_search    text default null,
+  p_low_only  boolean default false,
+  p_limit     integer default 100,
+  p_offset    integer default 0
+)
+returns table (
+  product_id     uuid,
+  sku            text,
+  product_name   text,
+  unit_code      text,
+  min_stock      numeric,
+  location_id    uuid,
+  location_code  text,
+  location_name  text,
+  warehouse_id   uuid,
+  warehouse_name text,
+  qty            numeric,
+  updated_at     timestamptz,
+  total_count    bigint
+)
+language sql
+stable
+security invoker
+set search_path = public, pg_temp
+as $$
+  with term as (
+    select nullif(lower(left(btrim(coalesce(p_search, '')), 100)), '') as s
+  )
+  select
+    p.id,
+    p.sku,
+    p.name,
+    p.unit_code,
+    p.min_stock,
+    l.id,
+    l.code,
+    l.name,
+    w.id,
+    w.name,
+    b.qty,
+    b.updated_at,
+    count(*) over ()
+  from public.stock_balances b
+  join public.products p   on p.id = b.product_id and p.active
+  join public.locations l  on l.id = b.location_id
+  join public.warehouses w on w.id = l.warehouse_id
+  cross join term
+  where (p_warehouse is null or l.warehouse_id = p_warehouse)
+    and (p_location is null or l.id = p_location)
+    and (not coalesce(p_low_only, false)
+         or (b.qty > 0 and p.min_stock > 0 and b.qty <= p.min_stock))
+    and (term.s is null
+         or strpos(lower(p.name), term.s) > 0
+         or strpos(lower(p.sku), term.s) > 0
+         or strpos(lower(coalesce(p.barcode, '')), term.s) > 0)
+  order by w.name, l.code, p.name, p.sku, b.product_id, b.location_id
+  limit least(greatest(coalesce(p_limit, 100), 1), 500)
+  offset greatest(coalesce(p_offset, 0), 0)
+$$
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0013_stock_places_paging.sql statement 178';
+end
+$catch_up$;
+
+-- 0013_stock_places_paging.sql, statement 179
+do $catch_up$
+begin
+-- Who may call them: signed-in users only. Anonymous callers and the public role get nothing.
+revoke all on function public.stock_places(uuid) from public, anon
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0013_stock_places_paging.sql statement 179';
+end
+$catch_up$;
+
+-- 0013_stock_places_paging.sql, statement 180
+do $catch_up$
+begin
+grant execute on function public.stock_places(uuid) to authenticated
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0013_stock_places_paging.sql statement 180';
+end
+$catch_up$;
+
+-- 0013_stock_places_paging.sql, statement 181
+do $catch_up$
+begin
+revoke all on function public.stock_lines_page(uuid, uuid, text, boolean, integer, integer) from public, anon
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0013_stock_places_paging.sql statement 181';
+end
+$catch_up$;
+
+-- 0013_stock_places_paging.sql, statement 182
+do $catch_up$
+begin
+grant execute on function public.stock_lines_page(uuid, uuid, text, boolean, integer, integer) to authenticated
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0013_stock_places_paging.sql statement 182';
+end
+$catch_up$;
+
+-- 0013_stock_places_paging.sql, statement 183
+do $catch_up$
+begin
+comment on function public.stock_places(uuid) is
+  'Read only. One row per active place with its line counts (zero, low, enough). For the Qatorlar cards.'
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0013_stock_places_paging.sql statement 183';
+end
+$catch_up$;
+
+-- 0013_stock_places_paging.sql, statement 184
+do $catch_up$
+begin
+comment on function public.stock_lines_page(uuid, uuid, text, boolean, integer, integer) is
+  'Read only. One page of stock lines (at most 500). total_count is the number of lines matching the filters.'
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0013_stock_places_paging.sql statement 184';
+end
+$catch_up$;
+
+-- ===== 0014_qr_label_correct.sql =====
+
+-- 0014_qr_label_correct.sql, statement 185
+do $catch_up$
+begin
+-- WMS migration 0014: what is written on a QR label can be corrected (product, place, quantity, info, photo).
+-- It only adds one function. It changes no table and no existing function, and it posts no stock document.
+--
+-- A label keeps the quantity it was made with, so it goes out of date when goods are received, issued or moved
+-- without it. correct_qr_tag() writes the right values on the label; the stock itself is not touched. The rule
+-- of creation still holds: a label cannot cover more than is on the shelf and not under another active label.
+-- The code of the label stays, so the printed sticker stays valid. Every correction is kept in qr_tag_events
+-- with the old and the new values and the name of the person.
+
+create or replace function public.correct_qr_tag(
+  p_tag uuid,
+  p_expected_version integer,
+  p_product uuid,
+  p_location uuid,
+  p_qty text,
+  p_info text default '',
+  p_photo text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_actor public.profiles;
+  v_tag public.qr_tags;
+  v_qty numeric;
+  v_info text := btrim(coalesce(p_info, ''));
+  v_free numeric;
+  v_changed text[] := '{}';
+  v_detail jsonb;
+begin
+  v_actor := public.require_role(array['operator', 'manager', 'admin']);
+  select * into v_tag from public.qr_tags where id = p_tag for update;
+  if not found then
+    raise exception 'not_found' using errcode = 'P0002', detail = 'QR tag not found';
+  end if;
+  if v_tag.deleted_at is not null or v_tag.status <> 'active' then
+    raise exception 'invalid_input' using errcode = '22023', detail = 'only an active QR tag can be corrected';
+  end if;
+  if v_tag.version <> p_expected_version then
+    raise exception 'version_conflict' using errcode = '40001';
+  end if;
+  v_qty := public.clean_number(p_qty, 'qty', 0.001, 1000000000, 3);
+  if char_length(v_info) > 500 then
+    raise exception 'invalid_input' using errcode = '22023', detail = 'info: at most 500 characters';
+  end if;
+  perform public.qr_check_photo(p_photo);
+
+  if p_product is distinct from v_tag.product_id then
+    if not exists (select 1 from public.products where id = p_product and active) then
+      raise exception 'not_found' using errcode = 'P0002', detail = 'active product not found';
+    end if;
+    v_changed := array_append(v_changed, 'product');
+  end if;
+  if p_location is distinct from v_tag.location_id then
+    if not exists (select 1 from public.locations where id = p_location and active) then
+      raise exception 'not_found' using errcode = 'P0002', detail = 'active location not found';
+    end if;
+    v_changed := array_append(v_changed, 'place');
+  end if;
+  if v_qty <> v_tag.qty then v_changed := array_append(v_changed, 'qty'); end if;
+
+  -- Checked only when the product, the place or the quantity changes, so the info and the photo of a label
+  -- that is already out of date can still be edited.
+  if cardinality(v_changed) > 0 then
+    -- The shelf row is locked, so two labels cannot both take the same goods.
+    perform 1 from public.stock_balances where product_id = p_product and location_id = p_location for update;
+    v_free := public.qr_free_qty(p_product, p_location)
+      + case when p_product = v_tag.product_id and p_location = v_tag.location_id then v_tag.qty else 0 end;
+    if v_qty > v_free then
+      raise exception 'invalid_input' using errcode = '22023',
+        detail = format('qty: only %s free on this shelf (not yet under a QR tag)', greatest(v_free, 0));
+    end if;
+  end if;
+
+  if v_info is distinct from v_tag.info then v_changed := array_append(v_changed, 'info'); end if;
+  if p_photo is distinct from v_tag.photo then v_changed := array_append(v_changed, 'photo'); end if;
+  if cardinality(v_changed) = 0 then
+    return jsonb_build_object('id', p_tag, 'version', v_tag.version, 'changed', '[]'::jsonb);
+  end if;
+
+  -- The history keeps the names as they were at this moment.
+  v_detail := jsonb_build_object('changed', to_jsonb(v_changed));
+  if 'qty' = any (v_changed) then
+    v_detail := v_detail || jsonb_build_object('qty_from', v_tag.qty, 'qty_to', v_qty);
+  end if;
+  if 'product' = any (v_changed) then
+    v_detail := v_detail || jsonb_build_object(
+      'product_from', (select name from public.products where id = v_tag.product_id),
+      'product_to', (select name from public.products where id = p_product));
+  end if;
+  if 'place' = any (v_changed) then
+    v_detail := v_detail || jsonb_build_object(
+      'place_from', (select w.name || ' · ' || l.code from public.locations l
+                       join public.warehouses w on w.id = l.warehouse_id where l.id = v_tag.location_id),
+      'place_to', (select w.name || ' · ' || l.code from public.locations l
+                     join public.warehouses w on w.id = l.warehouse_id where l.id = p_location));
+  end if;
+
+  update public.qr_tags
+     set product_id = p_product, location_id = p_location, qty = v_qty, info = v_info, photo = p_photo,
+         version = version + 1, updated_at = now(), updated_by_name = v_actor.full_name
+   where id = p_tag;
+  insert into public.qr_tag_events (tag_id, action, detail, actor_id, actor_name)
+  values (p_tag, 'edited', v_detail, v_actor.id, v_actor.full_name);
+  perform public.log_activity(v_actor, 'update', 'qr_tag', p_tag::text, v_detail);
+  return jsonb_build_object('id', p_tag, 'version', v_tag.version + 1, 'changed', to_jsonb(v_changed));
+end;
+$$
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0014_qr_label_correct.sql statement 185';
+end
+$catch_up$;
+
+-- 0014_qr_label_correct.sql, statement 186
+do $catch_up$
+begin
+revoke all on function public.correct_qr_tag(uuid, integer, uuid, uuid, text, text, text) from public, anon
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0014_qr_label_correct.sql statement 186';
+end
+$catch_up$;
+
+-- 0014_qr_label_correct.sql, statement 187
+do $catch_up$
+begin
+grant execute on function public.correct_qr_tag(uuid, integer, uuid, uuid, text, text, text) to authenticated
+;
+exception
+  when duplicate_object or duplicate_table or duplicate_function or duplicate_column or unique_violation then
+    raise notice 'already in place: 0014_qr_label_correct.sql statement 187';
+end
+$catch_up$;
+
 commit;
