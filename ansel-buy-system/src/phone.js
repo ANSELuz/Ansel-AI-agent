@@ -110,6 +110,30 @@ const Phone = (() => {
 
   document.documentElement.classList.toggle('touch', touch);
 
+  // ---------- Klaviatura ----------
+  // Android'da klaviatura sahifani qisqartiradi. iPhone'da esa ustini yopadi: pastdan chiqqan oynaning tugmalari,
+  // ba'zan yozilayotgan maydon ham uning ortida qoladi. Shuning uchun yozish paytida oyna ko'rinib turgan joyga suriladi
+  function followKeyboard() {
+    const view = window.visualViewport;
+    const root = document.documentElement;
+    const fit = () => {
+      const field = document.activeElement;
+      const body = field && field.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea') && field.closest('.dlg-body');
+      root.classList.toggle('typing', Boolean(body));
+      if (!body) return;
+      root.style.setProperty('--seen', `${view.height}px`);
+      root.style.setProperty('--seen-end', `${view.offsetTop + view.height}px`);
+      const at = field.getBoundingClientRect();
+      const box = body.getBoundingClientRect();
+      if (at.top < box.top + 24 || at.bottom > box.bottom - 8) field.scrollIntoView({ block: 'center' });
+    };
+    let next = 0;
+    const soon = () => { cancelAnimationFrame(next); next = requestAnimationFrame(fit); };
+    for (const name of ['resize', 'scroll']) view.addEventListener(name, soon);
+    for (const name of ['focusin', 'focusout']) document.addEventListener(name, () => setTimeout(fit, 60)); // keyingi maydonga o'tganda fokus bir lahza yo'qoladi
+  }
+  if (ios && window.visualViewport) followKeyboard();
+
   return {
     app, web, ios, touch, here, installed, sends, must, save, given, sendText, print,
     bars: (color) => { if (app) app.bars(color); },

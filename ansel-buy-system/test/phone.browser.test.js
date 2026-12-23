@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const { becomes, clean, inBrowser } = require('./browser.js');
 
+const SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
 const PHONE = { viewport: { width: 393, height: 780 }, isMobile: true, hasTouch: true };
 
 // Bridge.java bilan bir xil: javob — matn, "" bo'lsa bajarilgan
@@ -271,8 +272,33 @@ inBrowser('telefonda', {
     await shop.done();
   },
 
+  'iPhone: klaviatura ochilsa, oyna uning ustida turadi': async (open) => {
+    // Klaviatura sahifani qisqartirmaydi, faqat ko'rinib turgan joyni: bu yerda uning soxtasi
+    const keyboard = () => {
+      const view = Object.assign(new EventTarget(), { height: 780, offsetTop: 0 });
+      Object.defineProperty(window, 'visualViewport', { value: view });
+      window.keyboard = (height, offsetTop) => { Object.assign(view, { height, offsetTop }); view.dispatchEvent(new Event('resize')); };
+    };
+    const shop = await open('empty', { ...PHONE, url: 'https://ansel.test/', init: [iphone, keyboard], userAgent: SAFARI });
+    const { page } = shop;
+    const place = (what) => page.evaluate((q) => { const { top, bottom } = document.querySelector(q).getBoundingClientRect(); return [Math.round(top), Math.round(bottom)]; }, what);
+    await shop.go('katalog');
+    await page.tap('main [data-act="product-edit"]');
+    await page.waitForSelector('dialog');
+    await page.evaluate(() => window.keyboard(440, 60)); // ko'rinib turgan joy: 60 dan 500 gacha
+    await becomes(async () => (await place('dialog'))[1], 500);
+    assert.ok((await place('dialog'))[0] >= 60);
+    for (const name of ['name', 'price', 'barcode']) {
+      await page.focus(`dialog [name="${name}"]`);
+      await becomes(async () => { const [a, b] = await place(`dialog [name="${name}"]`); const [c, d] = await place('.dlg-body'); return a >= c && b <= d; }, true);
+    }
+    await page.evaluate(() => { document.activeElement.blur(); window.keyboard(780, 0); });
+    await becomes(async () => (await place('dialog'))[1], 780);
+    await shop.done();
+  },
+
   "iPhone: faylni odamning o'zi saqlaydi, saqlamasa zaxira olingan hisoblanmaydi": async (open) => {
-    const shop = await open('empty', { ...PHONE, url: 'https://ansel.test/', init: [iphone], userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
+    const shop = await open('empty', { ...PHONE, url: 'https://ansel.test/', init: [iphone], userAgent: SAFARI });
     const { page } = shop;
     await addProduct(page);
     await shop.go('zaxira');

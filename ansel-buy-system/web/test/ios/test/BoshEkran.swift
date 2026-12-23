@@ -15,8 +15,8 @@ final class BoshEkran: XCTestCase {
 
     override func setUp() { continueAfterFailure = true }
 
-    /// Klaviatura ustidagi qatorning tugmasi: "Next" keyingi maydonga o'tkazadi, "Done" klaviaturani yopadi.
-    /// Klaviatura ochiqligida maydonning joyi noto'g'ri aytiladi (sahifa surilgan bo'ladi), shuning uchun maydon bosilmaydi
+    /// Klaviatura ustidagi qatorning tugmasi: "Done" klaviaturani yopadi. Klaviatura ochiqligida maydonlarning
+    /// joyi noto'g'ri aytiladi (sahifa surilgan bo'ladi), shuning uchun keyingisini bosishdan oldin u yopiladi
     private func bar(_ name: String) throws {
         let button = app.buttons.matching(NSPredicate(format: "label ==[c] %@ OR identifier ==[c] %@", name, name)).firstMatch
         try wait(button, "klaviatura ustidagi \(name)", 5).tap()
@@ -156,14 +156,16 @@ final class BoshEkran: XCTestCase {
             if tip.exists { tip.tap() }
             app.typeText("Stul Milano")
             shot("klaviatura", app)
-            try bar("Next") // kelish narxi
-            try bar("Next") // sotuv narxi
-            app.typeText("420000")
-            shot("narx")
-            try bar("Next") // hozir nechta bor
-            app.typeText("10")
-            shot("qoldiq")
+            let next = app.buttons.matching(NSPredicate(format: "label == 'Next'")).firstMatch
+            if next.exists { next.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap(); sleep(1); shot("keyingi-maydon") }
             try bar("Done")
+            for (label, value) in [("Kelish narxi", "290000"), ("Sotuv narxi", "420000"), ("Hozir nechta bor", "10")] {
+                try field(label).tap()
+                sleep(2)
+                app.typeText(value)
+                shot("klaviatura-\(label.prefix(5))")
+                try bar("Done")
+            }
             shot("tovar-toldirildi", app)
             try find("Saqlash", in: app).tap()
             sleep(2)
