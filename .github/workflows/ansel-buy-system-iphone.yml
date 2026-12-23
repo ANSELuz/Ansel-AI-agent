@@ -3,6 +3,7 @@ name: Ansel Buy System on iPhone
 # Opens the iPhone version (web/) in Safari on simulators, adds it to the Home Screen, uses it from there, also without
 # internet, and keeps the screenshots. Test only: the page is served on the test machine itself, nothing is published.
 on:
+  workflow_dispatch:
   push:
     branches: [claude/gallant-rubin-sh8vzz]
     paths: ['ansel-buy-system/src/**', 'ansel-buy-system/web/**', '.github/workflows/ansel-buy-system-iphone.yml']

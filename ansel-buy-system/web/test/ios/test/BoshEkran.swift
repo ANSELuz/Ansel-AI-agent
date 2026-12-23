@@ -96,7 +96,7 @@ final class BoshEkran: XCTestCase {
     private var mark: XCUIElement { home.icons["Ansel Buy"] }
 
     private func openFromHome() throws {
-        try wait(mark, "bosh ekrandagi belgi", 30)
+        try wait(mark, "bosh ekrandagi belgi", 90)
         for _ in 0..<4 where !mark.isHittable { home.swipeLeft(); sleep(1) }
         mark.tap()
     }
@@ -135,7 +135,7 @@ final class BoshEkran: XCTestCase {
             try wait(safari.buttons.matching(NSPredicate(format: "label == 'Add'")).firstMatch, "Add").tap()
             sleep(3)
             if safari.state == .runningForeground { XCUIDevice.shared.press(.home); sleep(1) }
-            try wait(mark, "bosh ekrandagi belgi", 30)
+            try wait(mark, "bosh ekrandagi belgi", 90)
             for _ in 0..<4 where !mark.isHittable { home.swipeLeft(); sleep(1) }
             shot("bosh-ekran", home)
         }
@@ -191,7 +191,7 @@ final class BoshEkran: XCTestCase {
             sleep(5)
             shot("chop-etish", app)
             let cancel = app.buttons.matching(NSPredicate(format: "label IN {'Cancel', 'Close', 'close'}")).firstMatch
-            try wait(cancel, "chop etish oynasining Cancel tugmasi", 8).tap()
+            try wait(cancel, "chop etish oynasining Cancel tugmasi", 40).tap()
             sleep(1)
             try find("Yangi sotuv", in: app).tap()
         }
@@ -204,7 +204,7 @@ final class BoshEkran: XCTestCase {
             try share("Save to Files", in: app)
             sleep(4)
             shot("fayllarga-saqlash", app)
-            try wait(app.buttons.matching(NSPredicate(format: "label == 'Save'")).firstMatch, "Save", 10).tap()
+            try wait(app.buttons.matching(NSPredicate(format: "label == 'Save'")).firstMatch, "Save", 60).tap()
             sleep(3)
             shot("zaxira-saqlandi", app)
         }

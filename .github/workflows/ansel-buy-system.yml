@@ -4,6 +4,7 @@ name: Ansel Buy System on Android
 # nothing is published and no signing key is used here (the test APK is signed with a throwaway key). The signed APK
 # that people install, Ansel-Buy-System.apk, is used too, once it is in the repository.
 on:
+  workflow_dispatch:
   push:
     branches: [claude/gallant-rubin-sh8vzz]
     paths: ['ansel-buy-system/**', '!ansel-buy-system/web/**', '!**.md', '.github/workflows/ansel-buy-system.yml']
