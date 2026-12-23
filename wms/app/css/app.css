@@ -137,6 +137,9 @@ p { margin: 6px 0 12px; }
 
 #banner, .view, .whs { max-width: 1200px; margin: 0 auto; padding-left: 14px; padding-right: 14px; }
 .view { padding-bottom: 28px; }
+/* On an iPhone or a Mac a tap does not focus the button, so the page itself gets the focus back when a dialog closes.
+   It is not a control: the browser's focus frame around the whole page would only look like a fault. */
+.view:focus { outline: none; }
 .banner {
   margin-top: 12px; padding: 10px 14px; border-radius: 12px;
   background: #fff7e0; color: #6b4300; border: 1px solid #f1d58a;

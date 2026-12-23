@@ -992,6 +992,21 @@ async function main() {
       await ph.ctx.close();
     });
 
+    await check('no frame is drawn around the page after a dialog closes', async () => {
+      // On an iPhone or a Mac a tap does not focus the button, so the page has the focus before the dialog and after it.
+      // A click made by a script leaves the focus alone in every browser, so these taps repeat that everywhere.
+      const tap = (selector) => O.evaluate((s) => document.querySelector(s).click(), selector);
+      await openProduct(O, 'TEST-1');
+      await O.evaluate(() => document.getElementById('view').focus());
+      await tap('[data-test=product-actions] [data-test=act-in]');
+      await O.waitForSelector('#dlg[open] [data-test=mv-qty]');
+      await O.locator('#dlg [data-test=mv-qty]').pressSequentially('1'); // real keys: a browser marks the focus after the keyboard was used
+      await tap('#dlg .actions button[type=button]');
+      await O.waitForSelector('#dlg:not([open])', { state: 'attached' });
+      const after = await O.evaluate(() => `${document.activeElement.id}, outline ${getComputedStyle(document.activeElement).outlineStyle}`);
+      expect(after === 'view, outline none', `the focus is on: ${after}`);
+    });
+
     await check('phone: the AI page (wide tables) does not scroll sideways', async () => {
       const mph = await openAs(browser, 'manager@test.local', null, { viewport: { width: 390, height: 844 }, isMobile: true, dsf: 2 });
       const MP = mph.page;
