@@ -1,0 +1,28 @@
+# XcodeGen shu fayldan sinov loyihasini yasaydi. App Store'ga chiqadigan ilova emas: Xcode'dagi ekran sinovi
+# ishlashi uchun bo'sh ilova kerak, xolos.
+name: Sinov
+options:
+  bundleIdPrefix: uz.anseluz.sinov
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  GENERATE_INFOPLIST_FILE: YES
+  CODE_SIGNING_ALLOWED: NO
+  SWIFT_VERSION: "5.0"
+targets:
+  Qobiq:
+    type: application
+    platform: iOS
+    sources: [app]
+  BoshEkran:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [test]
+    dependencies:
+      - target: Qobiq
+schemes:
+  BoshEkran:
+    build:
+      targets: { Qobiq: all, BoshEkran: [test] }
+    test:
+      targets: [BoshEkran]

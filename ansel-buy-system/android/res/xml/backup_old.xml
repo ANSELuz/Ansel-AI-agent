@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- backup.xml ning Android 11 va eskisi uchun varianti -->
+<full-backup-content>
+    <include domain="database" path="ansel.db" requireFlags="deviceToDeviceTransfer" />
+</full-backup-content>

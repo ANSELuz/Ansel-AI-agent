@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Versiya raqami package.json dan olinadi (build.js). Internet ruxsati ataylab yo'q: ma'lumot telefondan o'zi chiqib keta olmaydi.
+     hasFragileUserData: ilova o'chirilayotganda telefon yozuvlarni saqlab qolishni taklif qiladi. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="uz.anseluz.buysystem">
+
+    <!-- Faqat Android 9 va eskisi: zaxira va Excel faylini Download papkasiga yozish uchun -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:label="Ansel Buy System"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/App"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_old"
+        android:dataExtractionRules="@xml/backup"
+        android:hasFragileUserData="true"
+        android:enableOnBackInvokedCallback="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="mcc|mnc|locale|layoutDirection|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|density|uiMode|colorMode|fontScale|fontWeightAdjustment|grammaticalGender|assetsPaths">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Zaxira faylini boshqa ilovadan ochish: Telegramda faylni bosib, shu dasturni tanlasa bo'ladi -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/json" />
+            </intent-filter>
+            <!-- Fayl turi noma'lum deb aytilsa, nomining oxiriga qaraladi. pathSuffix Android 12 dan, eskilarida har
+                 bir nuqta uchun alohida yo'l yoziladi (papka nomida ham nuqta bo'ladi: org.telegram.messenger) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.json" android:pathSuffix=".json" />
+                <data android:pathPattern=".*\\..*\\.json" />
+                <data android:pathPattern=".*\\..*\\..*\\.json" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.json" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name=".PhotoProvider"
+            android:authorities="uz.anseluz.buysystem.photo"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

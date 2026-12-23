@@ -1,0 +1,89 @@
+name: Ansel Buy System on iPhone
+
+# Opens the iPhone version (web/) in Safari on simulators, adds it to the Home Screen, uses it from there, also without
+# internet, and keeps the screenshots. Test only: the page is served on the test machine itself, nothing is published.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/gallant-rubin-sh8vzz]
+    paths: ['ansel-buy-system/src/**', 'ansel-buy-system/web/**', '.github/workflows/ansel-buy-system-iphone.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ansel-buy-system-iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    name: iPhone with iOS ${{ matrix.ios }} on ${{ matrix.mac }}
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # iOS 18 is the oldest one on these machines, and the iPhone SE has the smallest screen that is still in use.
+          # Each one is tried on two kinds of Mac: often there is no free machine of one kind for hours
+          - { ios: 26, phone: iPhone 17 Pro, mac: macos-15 }
+          - { ios: 26, phone: iPhone 17 Pro, mac: macos-26-intel }
+          - { ios: 18, phone: iPhone SE (3rd generation), mac: macos-15 }
+          - { ios: 18, phone: iPhone SE (3rd generation), mac: macos-15-intel }
+    env:
+      SHOTS: /tmp/shots
+      IOS: ${{ matrix.ios }}
+      PHONE: ${{ matrix.phone }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Serve the iPhone version on this machine
+        run: |
+          mkdir -p "$SHOTS"
+          node ansel-buy-system/web/build.js /tmp/site/buy
+          nohup node ansel-buy-system/web/test/server.js /tmp/site 8080 "$SHOTS/internet-yoq" > "$SHOTS/server.txt" 2>&1 &
+          sleep 2
+          curl -fsS http://localhost:8080/buy/ | head -c 100
+
+      - name: Start an iPhone
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | tee "$SHOTS/devices.txt" | tail -40
+          udid="$(xcrun simctl list devices available -j | node -e '
+            const { devices } = JSON.parse(require("fs").readFileSync(0));
+            const minor = (key) => Number(key.split("-").pop());
+            const phones = Object.keys(devices).filter((key) => key.includes(`.iOS-${process.env.IOS}-`)).sort((a, b) => minor(b) - minor(a)).flatMap((key) => devices[key]);
+            console.log(phones.find((d) => d.name === process.env.PHONE).udid);')"
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b | tail -2
+          xcrun simctl openurl "$udid" http://localhost:8080/buy/ || true # Safari's first start is slow, get it over with
+          sleep 15
+
+      - name: Open every page in Safari
+        run: |
+          sudo safaridriver --enable
+          safaridriver -p 4444 > "$SHOTS/safaridriver.txt" 2>&1 &
+          sleep 3
+          node ansel-buy-system/web/test/safari.js "$UDID" http://localhost:8080/buy/ "$SHOTS"
+
+      - name: Add it to the Home Screen and use it from there
+        if: always()
+        working-directory: ansel-buy-system/web/test/ios
+        run: |
+          brew install xcodegen > /dev/null
+          xcodegen generate
+          TEST_RUNNER_SHOTS="$SHOTS" TEST_RUNNER_SITE=http://localhost:8080 xcodebuild test -project Sinov.xcodeproj -scheme BoshEkran \
+            -destination "id=$UDID" -derivedDataPath /tmp/derived > "$SHOTS/xcodebuild.txt" 2>&1 || failed=1
+          grep -E "^(OK|XATO) |error:|Executed|\*\* TEST" "$SHOTS/xcodebuild.txt" | head -60
+          [ -z "$failed" ]
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-${{ matrix.ios }}-${{ matrix.mac }}
+          path: /tmp/shots

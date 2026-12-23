@@ -1,0 +1,13 @@
+{
+  "name": "ansel-buy-system",
+  "version": "2.1.1",
+  "private": true,
+  "description": "Ansel Buy System: do'kon uchun sotuv, ombor, qarz va kassa dasturi (serversiz ishlaydi)",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
