@@ -68,6 +68,9 @@ export function describeError(err) {
   if (e.code === 'schema_missing' && e.details) return `${e.message}\n${e.details}`;
   const free = /^qty: only (-?[\d.]+) free on this shelf/.exec(e.details || '');
   if (free) return t('Bu joyda yorliqqa ko‘pi bilan {n} yozish mumkin. Miqdorni kamaytiring yoki avval «Kirim» qiling.', { n: Math.max(0, Number(free[1])) });
+  const stocked = /^product: (-?[\d.]+) still in stock/.exec(e.details || '');
+  if (stocked) return t('Omborda bu tovardan hali {n} bor. Avval qoldiqni nolga tushiring.', { n: Number(stocked[1]) });
+  if (/^product: an active QR label/.test(e.details || '')) return t('Bu tovarda faol QR yorliq bor. Avval yorliqni o‘chiring.');
   if (e.code === 'invalid_input' && e.details) return `${e.message}\n${e.details}`;
   if (e.code === 'duplicate_value' && e.details) return `${e.message} (${e.details})`;
   return e.message;

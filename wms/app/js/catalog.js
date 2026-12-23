@@ -1,7 +1,7 @@
 // Catalog: the products with filters and pictures, and the product page. The product page has the four movements
 // (Kirim, Chiqim, Ko'chirish, Tuzatish); then the warehouse and the place, the labels, the details and the history.
-import { rpc, query, queryAll, allProducts } from './api.js';
-import { el, field, selectEl, table, openDialog, toast, errorBox, fmtQty, fmtDate, debounce } from './ui.js';
+import { rpc, query, queryAll, allProducts, describeError } from './api.js';
+import { el, field, selectEl, table, openDialog, showSheet, toast, errorBox, fmtQty, fmtDate, debounce } from './ui.js';
 import { t } from './i18n.js';
 import { can } from './roles.js';
 import { memo, loading, title, badge, activeBadge, docLabel, partnerLine, codeOf } from './common.js';
@@ -57,9 +57,47 @@ function productCard(p, totals, catName) {
     el('span', { class: 'pc-main' },
       el('b', {}, p.name),
       el('span', { class: 'sub' }, [p.sku, p.barcode, catName[p.category_id]].filter(Boolean).join(' · ')),
-      p.active ? null : badge(t('Nofaol'), 'gray')),
+      p.active ? null : badge(t('O‘chirilgan'), 'gray')),
     el('span', { class: 'pc-right' },
       el('b', { class: total <= 0 ? 'minus' : '' }, fmtQty(total) + ' ' + p.unit_code)));
+}
+
+// ---------- removing and bringing back ----------
+// A product that was never used is deleted. One with a history is only taken off the catalogue and the lists, so
+// the history keeps its name (the server decides which). Goods on a shelf and an active label come first.
+function removeProduct(p, { total, used, label }) {
+  const name = el('p', {}, el('b', {}, p.name), ` · ${p.sku}`);
+  if (total > 0 || label) {
+    const why = total > 0
+      ? t('Omborda bu tovardan hali {qty} {unit} bor. Avval «Chiqim» yoki «Tuzatish» qilib qoldiqni nolga tushiring, keyin o‘chiring.', { qty: fmtQty(total), unit: p.unit_code })
+      : t('Bu tovarda faol QR yorliq bor ({code}). Avval yorliqni ochib, uni o‘chiring.', { code: label.code });
+    const sheet = showSheet({
+      content: el('div', {}, el('h2', {}, t('Tovarni hozir o‘chirib bo‘lmaydi')), name, el('p', { class: 'notice', 'data-test': 'remove-blocked' }, why)),
+      actions: el('div', { class: 'actions' }, el('button', { type: 'button', class: 'btn', onclick: () => sheet.close() }, t('Yopish'))),
+    });
+    return;
+  }
+  openDialog({
+    title: t('Tovarni o‘chirish'),
+    body: el('div', {}, name, el('p', { class: 'muted', 'data-test': 'remove-what' }, used
+      ? t('Tovar katalog va ro‘yxatlardan olib tashlanadi. Harakatlar tarixi saqlanadi, kerak bo‘lsa «O‘chirilgan» bo‘limidan qaytarasiz.')
+      : t('Bu tovar hali ishlatilmagan: butunlay o‘chiriladi va uni qaytarib bo‘lmaydi.'))),
+    submitLabel: t('O‘chirish'),
+    onSubmit: async () => {
+      await rpc('remove_product', { p_id: p.id, p_expected_version: p.version });
+      toast(t('Tovar o‘chirildi'));
+      location.hash = '#/products';
+    },
+  });
+}
+
+// A removed product comes back as it was: saved again, switched on.
+async function restoreProduct(p) {
+  await rpc('save_product', { p_id: p.id, p_expected_version: p.version, p_data: {
+    sku: p.sku, barcode: p.barcode || '', name: p.name, unit_code: p.unit_code, category_id: p.category_id || null,
+    min_stock: String(p.min_stock), cost_price: String(p.cost_price), sale_price: String(p.sale_price),
+    description: p.description || '', active: true } });
+  toast(t('Tovar qaytarildi'));
 }
 
 // ---------- catalog ----------
@@ -86,16 +124,18 @@ export async function productsView(c) {
       for (const r of stock) totals.set(r.product_id, (totals.get(r.product_id) || 0) + Number(r.qty));
       const isLow = (p) => p.active && Number(p.min_stock) > 0 && (totals.get(p.id) || 0) <= Number(p.min_stock);
       const isZero = (p) => p.active && !((totals.get(p.id) || 0) > 0);
-      const counts = { all: products.length, low: products.filter(isLow).length, zero: products.filter(isZero).length,
+      // A removed product (inactive) is listed only under "O‘chirilgan".
+      const isListed = (p) => p.active;
+      const counts = { all: products.filter(isListed).length, low: products.filter(isLow).length, zero: products.filter(isZero).length,
         inactive: products.filter((p) => !p.active).length };
-      const pass = { all: () => true, low: isLow, zero: isZero, inactive: (p) => !p.active }[st.filter] || (() => true);
+      const pass = { all: isListed, low: isLow, zero: isZero, inactive: (p) => !p.active }[st.filter] || isListed;
       const term = st.term.trim().toLowerCase();
       const match = (p) => !term || [p.name, p.sku, p.barcode].some((x) => String(x || '').toLowerCase().includes(term));
       const rows = products.filter((p) => pass(p) && match(p));
       const shown = rows.slice(0, 300);
       // The pictures are not read here: each card reads its own when it comes into view (photos.js).
       chipBox.replaceChildren(...[['all', t('Hammasi'), counts.all], ['low', t('Kam qolgan'), counts.low],
-        ['zero', t('Qoldig‘i yo‘q'), counts.zero], ['inactive', t('Nofaol'), counts.inactive]].map(([key, label, n]) =>
+        ['zero', t('Qoldig‘i yo‘q'), counts.zero], ['inactive', t('O‘chirilgan'), counts.inactive]].map(([key, label, n]) =>
         el('button', { class: 'chip', type: 'button', 'aria-pressed': String(st.filter === key), 'data-filter': key,
           onclick: () => { st.filter = key; load(); } }, `${label} (${n})`)));
       list.replaceChildren(shown.length
@@ -159,11 +199,34 @@ export async function productView(c) {
   const act = (kind, label, test, cls = 'btn') => el('button', { type: 'button', class: cls, 'data-test': test,
     onclick: () => moveDialog({ kind, productId: p.id, presetWh: first?.warehouse_id || '', presetLoc: first?.location_id || '',
       done: () => c.reload() }) }, label);
-  const actions = (canStock || canEdit) ? el('div', { class: 'acts', 'data-test': 'product-actions' },
+  // Removing it. A product that was ever moved or labelled is kept for its history.
+  const used = history.length > 0 || tags.length > 0;
+  const label = tags.find((x) => x.status === 'active' && !x.deleted_at) || null;
+  const removeButton = () => el('button', { type: 'button', class: 'btn danger', 'data-test': 'act-remove',
+    onclick: () => removeProduct(p, { total, used, label }) }, t('O‘chirish'));
+  // No goods are posted to a removed product (the server refuses), so it offers only to come back.
+  const actions = p.active && (canStock || canEdit) ? el('div', { class: 'acts', 'data-test': 'product-actions' },
     canStock ? act('in', '＋ ' + t('Kirim'), 'act-in', 'btn pri') : null,
     canStock ? act('out', '− ' + t('Chiqim'), 'act-out') : null,
     canStock ? act('move', '⇄ ' + t("Ko'chirish"), 'act-move') : null,
-    canEdit ? act('fix', '✎ ' + t('Tuzatish'), 'act-fix') : null) : null;
+    canEdit ? act('fix', '✎ ' + t('Tuzatish'), 'act-fix') : null,
+    canEdit ? removeButton() : null) : null;
+  const restore = async (e) => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+      await restoreProduct(p);
+      await c.reload();
+    } catch (err) {
+      toast(describeError(err), true);
+      button.disabled = false;
+    }
+  };
+  const gone = p.active ? null : el('div', { class: 'notice', 'data-test': 'product-removed' },
+    el('p', {}, t('Bu tovar o‘chirilgan: katalog va ro‘yxatlarda ko‘rinmaydi, tarixi saqlanadi.')),
+    canEdit ? el('div', { class: 'acts' },
+      el('button', { type: 'button', class: 'btn pri', 'data-test': 'act-restore', onclick: restore }, t('Qaytarish')),
+      used ? null : removeButton()) : null);
 
   // Warehouse and place first: where the goods are, place by place.
   const where = el('section', { class: 'card where', 'data-test': 'product-where' },
@@ -202,7 +265,7 @@ export async function productView(c) {
         el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Birlik')), el('b', {}, unit)),
         el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Minimal qoldiq')), el('b', {}, fmtQty(p.min_stock))),
         el('div', { class: 'kv' }, el('span', { class: 'sub' }, t('Tan narxi')), el('b', {}, ...moneyPair(p.cost_price, rate))),
-        el('div', { class: 'row-wrap' }, activeBadge(p.active)))),
+        el('div', { class: 'row-wrap' }, p.active ? activeBadge(true) : badge(t('O‘chirilgan'), 'gray')))),
     p.description ? el('p', { class: 'desc' }, p.description) : null,
     canEdit ? el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', 'data-test': 'edit-product',
       onclick: () => productDialog(p, { units, categories }, () => c.reload()) }, t('Tahrirlash'))) : null);
@@ -229,5 +292,5 @@ export async function productView(c) {
     ], history, { empty: t('Harakat yo‘q') }),
     history.length >= 300 ? el('p', { class: 'muted' }, t("Oxirgi 300 ta harakat ko'rsatilgan.")) : null);
 
-  return el('section', { class: 'product-page' }, title(p.name), actions, where, labels, details, movements);
+  return el('section', { class: 'product-page' }, title(p.name), gone, actions, where, labels, details, movements);
 }

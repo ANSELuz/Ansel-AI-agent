@@ -1960,6 +1960,80 @@ async function main() {
       await Q.click('#dlg button:has-text("Bekor qilish")');
     });
 
+    await check('a manager removes a product: a never-used one is deleted, a used one leaves the catalogue and can come back; goods and labels stop it', async () => {
+      for (const [sku, name] of [['RM-1', 'Keraksiz tovar'], ['RM-2', 'Eski tovar']]) {
+        const r = await rpc('save_product', { p_id: null, p_expected_version: null, p_data: { sku, name, unit_code: 'dona', cost_price: 0 } }, mgT);
+        expect(r.status === 200, `save_product: ${r.status} ${JSON.stringify(r.json)}`);
+      }
+      const [place, old] = [await placeIdOf('A-01'), await productIdOf('RM-2')];
+      const post = async (type, qty) => {
+        const r = await rpc('post_stock_document', { p_doc_type: type, p_idempotency_key: randomUUID(),
+          p_lines: [{ product_id: old, location_id: place, qty }], p_partner_id: null, p_reference: 'RM', p_note: '' }, opT);
+        expect(r.status === 200, `${type}: ${r.status} ${JSON.stringify(r.json)}`);
+      };
+      const stopped = async (why) => {
+        await openProduct(M, 'RM-2');
+        await M.click('[data-test=act-remove]');
+        await waitText(M, '#dlg[open] [data-test=remove-blocked]', why);
+        await M.click('#dlg button:has-text("Yopish")');
+        await M.waitForSelector('#dlg:not([open])', { state: 'attached' });
+      };
+      const activeOf = async (sku) => (await db.query('select active from products where sku = $1', [sku])).rows[0]?.active ?? 'gone';
+      const cards = () => M.$$eval('[data-test=product-card]', (els) => els.map((e) => e.textContent).join(' '));
+
+      await post('receipt', 5);
+      await post('dispatch', 3);
+      await M.reload(); // the app keeps the product list for a minute
+      await M.waitForFunction(() => document.getElementById('view')?.dataset.route);
+      await stopped(/hali 2 dona bor/);
+      const tag = await rpc('create_qr_tag', { p_idempotency_key: randomUUID(), p_product: old, p_location: place, p_qty: '1', p_receive: false }, opT);
+      expect(tag.status === 200, `create_qr_tag: ${tag.status} ${JSON.stringify(tag.json)}`);
+      await post('dispatch', 2);
+      await stopped(/faol QR yorliq bor/);
+      const gone = await rpc('delete_qr_tag', { p_tag: tag.json.id,
+        p_expected_version: (await db.query('select version from qr_tags where id = $1', [tag.json.id])).rows[0].version }, mgT);
+      expect(gone.status === 200, `delete_qr_tag: ${gone.status} ${JSON.stringify(gone.json)}`);
+
+      // A used product: listed only under "O'chirilgan", and the AI report no longer orders it.
+      await go(M, 'ai', 'AI yordamchi');
+      await waitText(M, '[data-test=ai-panel]', /Eski tovar/);
+      await openProduct(M, 'RM-2');
+      await M.click('[data-test=act-remove]');
+      await waitText(M, '#dlg[open] [data-test=remove-what]', /tarixi saqlanadi/);
+      await clearToast(M);
+      await finishDialog(M);
+      await waitText(M, '#toast', /Tovar o.chirildi/);
+      await M.waitForSelector('[data-test=product-list]');
+      expect(!(await cards()).includes('RM-2') && await activeOf('RM-2') === false, 'the removed product is still listed');
+      await go(M, 'ai', 'AI yordamchi');
+      await waitText(M, '[data-test=ai-panel]', /TEST-1/);
+      expect(!/Eski tovar/.test(await M.textContent('[data-test=ai-panel]')), 'the AI report still names the removed product');
+      await go(M, 'products', 'Katalog');
+      await M.locator('.chip[data-filter=inactive]').click();
+      await M.locator('[data-test=product-card]', { hasText: 'RM-2' }).click();
+      await M.waitForSelector('[data-test=product-removed]');
+      expect(await M.locator('[data-test=act-in]').count() === 0, 'a removed product still offers receipts');
+      await clearToast(M);
+      await M.click('[data-test=act-restore]');
+      await waitText(M, '#toast', /Tovar qaytarildi/);
+      await M.waitForSelector('[data-test=act-in]');
+      expect(await activeOf('RM-2') === true, 'the product did not come back');
+
+      // A product that was never used is deleted for good.
+      await go(M, 'products', 'Katalog');
+      await M.locator('.chip[data-filter=all]').click();
+      await openProduct(M, 'RM-1');
+      await M.click('[data-test=act-remove]');
+      await waitText(M, '#dlg[open] [data-test=remove-what]', /butunlay/);
+      await clearToast(M);
+      await finishDialog(M);
+      await waitText(M, '#toast', /Tovar o.chirildi/);
+      await M.waitForSelector('[data-test=product-list]');
+      expect(!(await cards()).includes('RM-1') && await activeOf('RM-1') === 'gone', 'the unused product is still there');
+      await openProduct(Q, 'TEST-1');
+      expect(await Q.locator('[data-test=act-remove]').count() === 0, 'the operator is offered to remove a product');
+    });
+
     await q1.ctx.close();
     await mq.ctx.close();
     await ph2.ctx.close();

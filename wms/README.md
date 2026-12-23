@@ -23,7 +23,7 @@ app/                  static frontend: index.html, js/, css/, vendor/supabase.um
 mobile/               Android and iOS apps (Capacitor): packages app/ into the native projects, see section 14
 supabase/migrations/  database: 0001 schema, 0002 auth and row level security, 0003 functions,
                       0004 views and grants, 0005 seed data, 0006 analytics, 0007 workspace, 0008 two starting warehouses, 0009 stock restore, 0010 QR labels, USD rate and stock value, 0011–0012 server storage, 0013 stock paging,
-                      0014 correcting what a QR label says.
+                      0014 correcting what a QR label says, 0015 removing a product from the catalogue.
                       Run them in this order.
 scripts/              backup.sh, restore.sh, import-artifact-backup.mjs, check-secrets.mjs, sql/integrity-check.sql
 tests/sql/            database tests (run.sh): rules, security, posting, concurrency, analytics, workspace
@@ -189,7 +189,7 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races, analytics, workspace (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 102 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && npm install && node run.mjs            # 103 checks: real app in Chromium, test gateway, API security
 cd tests/e2e && BROWSER=webkit node run.mjs            # the same checks in WebKit, the engine of Safari and the iPhone (CI runs this)
 cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. mobile/www
 cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
@@ -208,7 +208,7 @@ serves the app's own `config.js` (the test gateway otherwise replaces it).
 ## 11. What was tested, and what was not
 
 **Tested here:**
-- All database rules and grants on PostgreSQL 16 (roles, default grants, `auth.uid()` as Supabase provides it): 274 checks, including the two starting warehouses, the stock restore, and the QR labels (create, move, correct, write-off, delete, history), the USD rate and the stock value.
+- All database rules and grants on PostgreSQL 16 (roles, default grants, `auth.uid()` as Supabase provides it): 289 checks, including the two starting warehouses, the stock restore, the QR labels (create, move, correct, write-off, delete, history), the USD rate, the stock value and removing a product.
 - Concurrency: two dispatches racing for the same stock (one succeeds, the other gets `insufficient_stock`);
   the same idempotency key from two sessions (one document).
 - The app in Chromium at 390 px (phone), 820 px (tablet) and 1280/1366 px (desktop): sign-in, blocked inactive
@@ -491,6 +491,10 @@ no shelves or products yet. The products are not in the new database until the o
   it can be removed only when it is empty (it is then deactivated; its history stays). "＋ Tovar qo'shish" adds a new
   product or one from the catalogue: a search box above that list finds it by name, code or barcode, and a product
   already in the row is named as such instead of being offered again. The two QR label dialogs have the same search.
+- **Removing a product (migration 0015):** managers and administrators press "O‘chirish" on the product page. A product
+  that was never used is deleted with its photo. One with movements or labels is kept for the history: it leaves the
+  catalogue, the lists and the AI report, and can be brought back from the "O‘chirilgan" filter of the catalogue.
+  It is refused while the goods are on a shelf or an active label names the product.
 - **Ostatka:** all stock of the chosen warehouse by row, with search, a "only low or empty" filter and CSV downloads
   (this warehouse, or all warehouses).
 - **Haftalik hisobot:** saves the stock of all warehouses once per week (the week's key is its Monday) and downloads

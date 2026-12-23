@@ -2,7 +2,7 @@
 // function and the recent movements from v_transactions; the rules are the ones written in the ANSEL UZ "Sklad" artifact
 // (lead time 7 days, safety 3 days, cover 30 days, 3x the usual size is unusual). The summary is written from those same
 // figures by fixed rules: no outside AI service is used, so it works offline and costs nothing.
-import { rpc, query, describeError } from './api.js';
+import { rpc, query, describeError, allProducts } from './api.js';
 import { el, fmtQty, fmtMoney, fmtDate, toast } from './ui.js';
 import { t } from './i18n.js';
 import { saveFile, csvText } from './files.js';
@@ -34,14 +34,17 @@ function median(values) {
 // Loads the figures for every product in the last `days` days. Movements are the newest 5000 in that window.
 export async function loadAnalysis(days) {
   const since = new Date(Date.now() - days * DAY).toISOString();
-  const [stats, moves] = await Promise.all([
+  const [stats, moves, products] = await Promise.all([
     rpc('stock_analytics', { p_days: days, p_target_days: COVER_DAYS, p_warehouse: null }),
     query('v_transactions', (q) => q.gte('created_at', since).in('doc_type', ['receipt', 'dispatch', 'adjustment'])
       .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(5000)),
+    allProducts(),
   ]);
 
   const now = Date.now();
-  const rows = (stats || []).map((s) => {
+  // A product removed from the catalogue keeps its past movements, but nothing is ordered for it.
+  const removed = new Set(products.filter((p) => !p.active).map((p) => p.id));
+  const rows = (stats || []).filter((s) => !removed.has(s.product_id)).map((s) => {
     const qty = Number(s.on_hand) || 0;
     const daily = Number(s.daily_rate) || 0;
     const daysLeft = s.days_left === null || s.days_left === undefined ? null : Number(s.days_left);
