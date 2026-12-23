@@ -27,6 +27,56 @@ export function selectEl(name, options, selected = '', props = {}) {
     options.map(([value, label]) => el('option', { value, selected: String(value) === String(selected) }, label)));
 }
 
+// Lower case without apostrophes, so "o‘tov", "o'tov" and "otov" are found alike.
+const plain = (s) => String(s ?? '').toLowerCase().replace(/['`´ʻʼ‘’]/g, '');
+const SHOWN = 10;
+
+// A long list (the products) with a search box above it: typing shows the matching entries and a tap picks one.
+// The list itself stays and keeps the value, so the form reads it as before.
+//   words(value)  more text an entry can be found by (the barcode)
+//   taken         entries that cannot be picked here, as [label, why, more text]
+export function searchSelect(select, { words = () => '', taken = [] } = {}) {
+  // data-nofocus: an opening dialog must not put the cursor here, or the phone's keyboard covers the form at once.
+  const input = el('input', { class: 'input', type: 'search', placeholder: t('Qidirish: tovar nomi yoki kodi…'),
+    'aria-label': t('Qidirish: tovar nomi yoki kodi…'), autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search',
+    'data-nofocus': true, 'data-test': 'pick-search' });
+  const hits = el('div', { class: 'pick-hits', hidden: true, 'data-test': 'pick-hits' });
+  const matching = () => {
+    const parts = plain(input.value).split(/\s+/).filter(Boolean);
+    const has = (text) => { const low = plain(text); return parts.every((p) => low.includes(p)); };
+    if (!parts.length) return { typed: false, open: [], closed: [] };
+    return { typed: true,
+      open: [...select.options].filter((o) => o.value && has(`${o.textContent} ${words(o.value)}`)),
+      closed: taken.filter(([label, , more]) => has(`${label} ${more || ''}`)) };
+  };
+  const pick = (value) => {
+    select.value = value;
+    input.value = '';
+    hits.hidden = true;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  input.addEventListener('input', () => {
+    const { typed, open, closed } = matching();
+    const appears = typed && hits.hidden;
+    hits.replaceChildren(...[
+      ...open.slice(0, SHOWN).map((o) => el('button', { type: 'button', onclick: () => pick(o.value) }, o.textContent)),
+      ...closed.slice(0, 3).map(([label, why]) => el('p', { class: 'off' }, label, el('span', { class: 'sub' }, why))),
+      open.length > SHOWN ? el('p', { class: 'off' }, t('Yana {n} ta bor. Aniqroq yozing.', { n: open.length - SHOWN })) : null,
+      typed && !open.length && !closed.length ? el('p', { class: 'off' }, t('Bunday tovar topilmadi.')) : null,
+    ].filter(Boolean));
+    hits.hidden = !typed;
+    if (appears) input.scrollIntoView({ block: 'start' }); // the matches stay above the phone's keyboard
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); // the keyboard's search key must not send the form
+    const { open } = matching();
+    if (open.length === 1) pick(open[0].value);
+    else input.blur(); // puts the keyboard away, so the matches can be seen
+  });
+  return el('div', { class: 'pick' }, input, hits, select);
+}
+
 export function fmtQty(n) {
   const x = Number(n) || 0;
   const [int, dec] = String(Math.abs(x)).split('.');
@@ -93,7 +143,7 @@ export function openDialog({ title, body, submitLabel = t('Saqlash'), onSubmit, 
   });
   dlg.replaceChildren(form);
   if (!dlg.open) dlg.showModal();
-  const first = form.querySelector('input, select, textarea');
+  const first = form.querySelector('input:not([data-nofocus]), select, textarea');
   if (first) first.focus();
   return form;
 }

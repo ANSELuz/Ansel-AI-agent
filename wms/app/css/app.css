@@ -305,6 +305,13 @@ span.ph { width: 44px; height: 44px; }
 .dlgform h2 { margin: 0 0 8px; font-size: 19px; }
 .dlgform p { margin: 6px 0 12px; }
 .dlg img.big { width: 100%; border-radius: 12px; display: block; }
+/* The search box above a long list, and what it found. */
+.pick > .input { margin-bottom: 6px; scroll-margin-top: 34px; } /* keeps the label above it in sight */
+.pick-hits { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; overflow: hidden; }
+.pick .pick-hits > * { display: block; width: 100%; margin: 0; padding: 11px; border: 0; border-bottom: 1px solid var(--line); background: var(--card); color: inherit; font: inherit; font-weight: 500; text-align: left; }
+.pick .pick-hits > :last-child { border-bottom: 0; }
+.pick .pick-hits > button { cursor: pointer; }
+.pick .pick-hits > .off { color: var(--muted); font-weight: 400; }
 .dlg table.grid td, .dlg table.grid th { padding: 7px 8px; }
 .field { display: block; margin-bottom: 10px; font-weight: 600; font-size: 14px; }
 .field > span:first-child { display: block; margin-bottom: 4px; }

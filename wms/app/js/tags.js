@@ -1,7 +1,7 @@
 // QR labels: the scanner screen, the label page (where the goods are first, then the product and the rest), and the
 // actions on a label. Every action is a database function; the page only sends the version and the request key.
 import { rpc, query, queryAll, AppError } from './api.js';
-import { el, field, selectEl, table, openDialog, toast, errorBox, fmtQty, fmtDate } from './ui.js';
+import { el, field, selectEl, searchSelect, table, openDialog, toast, errorBox, fmtQty, fmtDate } from './ui.js';
 import { t } from './i18n.js';
 import { can } from './roles.js';
 import { title, badge } from './common.js';
@@ -200,6 +200,12 @@ export async function tagView(c) {
 }
 
 // ---------- dialogs ----------
+// The product of a label: the list, with a search box above it (by name, code or barcode).
+function productField(select, products) {
+  const barcodes = new Map(products.map((p) => [p.id, p.barcode || '']));
+  return el('div', { class: 'field' }, el('span', {}, t('Tovar *')), searchSelect(select, { words: (id) => barcodes.get(id) || '' }));
+}
+
 // A new label. The goods must be on the shelf, or "receive" writes a receipt for them first.
 export async function createTagDialog(onDone) {
   const [products, places] = await Promise.all([
@@ -208,7 +214,7 @@ export async function createTagDialog(onDone) {
   ]);
   const key = newKey();
   let chosenPhoto = null;
-  const product = selectEl('product', [['', t('— tovar —')], ...products.map((p) => [p.id, `${p.sku} · ${p.name}`])], '', { 'data-test': 'tag-product-select' });
+  const product = selectEl('product', [['', t('— tovar —')], ...products.map((p) => [p.id, `${p.sku} · ${p.name}`])], '', { 'data-test': 'tag-product-select', 'aria-label': t('Tovar *') });
   const location = selectEl('location', [['', t('— joy —')], ...places], '', { 'data-test': 'tag-location-select' });
   const qty = el('input', { class: 'input', name: 'qty', type: 'number', step: 'any', min: '0.001', inputmode: 'decimal', required: true,
     placeholder: t('Miqdor'), 'data-test': 'tag-qty' });
@@ -228,7 +234,7 @@ export async function createTagDialog(onDone) {
     title: t('Yangi QR yorliq'),
     body: el('div', { class: 'dlg-body' },
       el('p', { class: 'muted' }, t('Tovar joyda bo‘lsa, shu miqdorga yorliq beriladi. «Kirim sifatida qabul qilish» belgilansa, avval kirim yoziladi.')),
-      field(t('Tovar *'), product),
+      productField(product, products),
       field(t('Qayerda (joy) *'), location),
       el('div', { class: 'grid2' },
         field(t('Miqdor *'), qty),
@@ -292,7 +298,7 @@ async function editTagDialog(d, done) {
   if (!products.some((p) => p.id === d.product.id)) productList.unshift([d.product.id, `${d.product.sku} · ${d.product.name}`]);
   if (!places.some(([id]) => id === d.location.id)) places.unshift([d.location.id, `${d.warehouse.name} · ${d.location.code}`]);
   const units = new Map([[d.product.id, d.product.unit_code], ...products.map((p) => [p.id, p.unit_code])]);
-  const product = selectEl('product', productList, d.product.id, { 'data-test': 'tag-product-edit' });
+  const product = selectEl('product', productList, d.product.id, { 'data-test': 'tag-product-edit', 'aria-label': t('Tovar *') });
   const location = selectEl('location', places, d.location.id, { 'data-test': 'tag-location-edit' });
   const qty = el('input', { class: 'input', name: 'qty', type: 'number', step: 'any', min: '0.001', inputmode: 'decimal',
     value: String(Number(d.tag.qty)), 'data-test': 'tag-qty-edit' });
@@ -327,7 +333,7 @@ async function editTagDialog(d, done) {
     title: t('Yorliqni tahrirlash: {code}', { code: d.tag.code }),
     body: el('div', { class: 'dlg-body' },
       el('p', { class: 'muted' }, t('Bu faqat yorliqdagi yozuvni to‘g‘rilaydi, ombordagi qoldiq o‘zgarmaydi. Tovar kelgan bo‘lsa, avval «Kirim» qiling.')),
-      field(t('Tovar *'), product),
+      productField(product, products),
       field(t('Qayerda (joy) *'), location),
       field(t('Miqdor *'), qty),
       shelf, el('div', { class: 'field' }, useShelf),

@@ -1895,6 +1895,71 @@ async function main() {
       await shot(Q, 'label-corrected.png');
     });
 
+    await check('the product lists have a search by name, code or barcode; a tap picks the product, and one already in the row is named, not offered again', async () => {
+      const extra = [...Array.from({ length: 11 }, (_, i) => [`QID-${String(i + 1).padStart(2, '0')}`, `Qidiruv kursi ${i + 1}`]),
+        ['QID-12', 'O‘rindiq Buxoro', '4600000000028']];
+      for (const [sku, name, barcode] of extra) {
+        const r = await rpc('save_product', { p_id: null, p_expected_version: null,
+          p_data: { sku, name, unit_code: 'dona', cost_price: 0, ...(barcode ? { barcode } : {}) } }, mgT);
+        expect(r.status === 200, `save_product: ${r.status} ${JSON.stringify(r.json)}`);
+      }
+      const chair = await productIdOf('QID-12');
+      await M.reload(); // the app keeps the product list for a minute
+      await M.waitForFunction(() => document.getElementById('view')?.dataset.route);
+      await openRow(M, 'Qator A, 3-rafa');
+      await M.click('[data-test=add-item]');
+      await M.waitForSelector('#dlg[open] [data-test=pick-search]');
+      expect(await M.evaluate(() => document.activeElement?.dataset.test) !== 'pick-search', 'the dialog opens in the search box, so a phone would raise its keyboard at once');
+      const search = M.locator('#dlg [data-test=pick-search]');
+      const hits = M.locator('#dlg [data-test=pick-hits]');
+      const offered = async () => (await hits.locator('button').allTextContents()).join('|');
+      await search.fill('qid');
+      expect(await hits.locator('button').count() === 10, `offered: ${await offered()}`);
+      expect((await hits.textContent()).includes('Yana 2 ta bor'), 'the rest is not announced');
+      await search.fill('bux orindiq');
+      expect(await offered() === 'QID-12 · O‘rindiq Buxoro', `words in any order, without the apostrophe: ${await offered()}`);
+      await search.fill('4600000000028');
+      expect(await offered() === 'QID-12 · O‘rindiq Buxoro', `barcode: ${await offered()}`);
+      await search.fill('yorliqli');
+      expect(await offered() === '' && /YORLIQ-1 · Yorliqli stul.*shu qatorda bor/.test(await hits.textContent()), `a product already in the row: ${await hits.textContent()}`);
+      await search.fill('zzzz');
+      expect(await hits.textContent() === 'Bunday tovar topilmadi.', await hits.textContent());
+      await search.fill('buxoro');
+      await search.press('Enter');
+      expect(await M.locator('#dlg[open]').count() === 1, 'the search key sent the form');
+      expect(await M.inputValue('#dlg [data-test=item-existing]') === chair, 'the search key did not pick the only match');
+      expect(await M.locator('#dlg [data-test=item-name]').isHidden(), 'the new-product fields stay for a product that exists');
+      await M.selectOption('#dlg [data-test=item-existing]', '');
+      expect(await M.locator('#dlg [data-test=item-name]').isVisible(), 'the new-product fields did not come back');
+      await search.fill('bux');
+      await hits.locator('button').click();
+      expect(await M.inputValue('#dlg [data-test=item-existing]') === chair && await hits.isHidden() && await search.inputValue() === '', 'a tap did not pick the product');
+      const count = async () => Number((await db.query('select count(*) from products')).rows[0].count);
+      const before = await count();
+      await M.fill('#dlg [data-test=item-qty]', '3');
+      await finishDialog(M);
+      await waitDb(() => dbStock('A-03', 'QID-12'), 3, 'QID-12 in A-03');
+      expect(await count() === before, 'another product was made');
+
+      // The two label dialogs have the same search.
+      await go(Q, 'scan', 'Skaner');
+      await Q.click('[data-test=new-tag]');
+      await Q.waitForSelector('#dlg[open] [data-test=tag-qty]');
+      await Q.fill('#dlg [data-test=pick-search]', '4600000000011');
+      await Q.locator('#dlg [data-test=pick-hits] button').click();
+      expect(await Q.inputValue('#dlg [data-test=tag-product-select]') === await productIdOf('TEST-1'), 'new label: the search did not pick the product');
+      await Q.click('#dlg button:has-text("Bekor qilish")');
+      await go(Q, 'scan', 'Skaner');
+      await onTag(Q, (await db.query("select code from qr_tags t join products p on p.id = t.product_id where p.sku = 'YORLIQ-1'")).rows[0].code);
+      await Q.locator('[data-test=tag-act]', { hasText: 'Tahrirlash' }).click();
+      await Q.waitForSelector('#dlg[open] [data-test=tag-shelf]');
+      await Q.fill('#dlg [data-test=pick-search]', 'buxoro');
+      await Q.locator('#dlg [data-test=pick-hits] button').click();
+      expect(await Q.inputValue('#dlg [data-test=tag-product-edit]') === chair, 'label edit: the search did not pick the product');
+      await waitText(Q, '#dlg [data-test=tag-shelf]', /Bu joyda 3 dona bor/);
+      await Q.click('#dlg button:has-text("Bekor qilish")');
+    });
+
     await q1.ctx.close();
     await mq.ctx.close();
     await ph2.ctx.close();

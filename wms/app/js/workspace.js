@@ -4,7 +4,7 @@
 // The rules are checked on the server; this file shows the data and collects what the user types.
 import { rpc, query, queryAll, sb, toAppError, AppError, describeError, allProducts, allPeople } from './api.js';
 import { photosFor, photoSlot } from './photos.js';
-import { el, toast, errorBox, openDialog, showSheet, field, fmtQty, fmtMoney, fmtDate, debounce, selectEl } from './ui.js';
+import { el, toast, errorBox, openDialog, showSheet, field, fmtQty, fmtMoney, fmtDate, debounce, selectEl, searchSelect } from './ui.js';
 import { t } from './i18n.js';
 import { can } from './roles.js';
 import { moveDialog, warehouseDialog, locationDialog, stockPoster } from './dialogs.js';
@@ -198,7 +198,12 @@ async function itemDialog(ctx, loc, s) {
   const photo = editing ? await photoOf(p.id) : '';
   const inPlace = new Set(ctx.stock.filter((x) => x.location_id === loc.id).map((x) => x.product_id));
   const existing = editing ? null : selectEl('existing', [['', t('— yangi tovar —')],
-    ...ctx.products.filter((x) => !inPlace.has(x.id)).map((x) => [x.id, `${x.sku} · ${x.name}`])], '', { 'data-test': 'item-existing' });
+    ...ctx.products.filter((x) => !inPlace.has(x.id)).map((x) => [x.id, `${x.sku} · ${x.name}`])], '', { 'data-test': 'item-existing', 'aria-label': t('Mavjud tovar') });
+  // A product that is already in this row is not in the list; the search says so, so it is not entered a second time.
+  const existingField = editing ? null : el('div', { class: 'field' }, el('span', {}, t('Mavjud tovar')), searchSelect(existing, {
+    words: (id) => ctx.productById.get(id)?.barcode || '',
+    taken: ctx.products.filter((x) => inPlace.has(x.id)).map((x) => [`${x.sku} · ${x.name}`, t('shu qatorda bor'), x.barcode]),
+  }));
 
   const preview = el('div', { class: 'pp', 'data-test': 'item-photo-preview' },
     editing && photo ? el('img', { class: 'photo-lg', src: photo, alt: '' }) : null);
@@ -232,7 +237,7 @@ async function itemDialog(ctx, loc, s) {
   openDialog({
     title: editing ? t('Tovarni tahrirlash') : t("Yangi tovar qo'shish"),
     submitLabel: t('Saqlash'),
-    body: el('div', {}, existing ? field(t('Mavjud tovar'), existing) : null, editing ? details : newBlock, qtyField, reason),
+    body: el('div', {}, existingField, editing ? details : newBlock, qtyField, reason),
     onSubmit: async (fd) => {
       const post = stockPoster();
       if (!editing) {

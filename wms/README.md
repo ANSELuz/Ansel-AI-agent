@@ -189,7 +189,7 @@ administrators only) compares balances with the ledger.
 
 ```
 tests/sql/run.sh                      # database rules, security, posting, two concurrency races, analytics, workspace (PostgreSQL 16)
-cd tests/e2e && npm install && node run.mjs            # 101 checks: real app in Chromium, test gateway, API security
+cd tests/e2e && npm install && node run.mjs            # 102 checks: real app in Chromium, test gateway, API security
 cd tests/e2e && BROWSER=webkit node run.mjs            # the same checks in WebKit, the engine of Safari and the iPhone (CI runs this)
 cd tests/e2e && APP_DIR=<folder> node run.mjs          # the same checks against another copy, e.g. mobile/www
 cd tests/e2e && HEADERS_FILE=<file> node run.mjs       # use other server headers; an empty file = only the CSP in index.html
@@ -488,7 +488,9 @@ no shelves or products yet. The products are not in the new database until the o
 - **Qatorlar (rows):** the rows of the chosen warehouse as cards. Inside a row: the products, with "＋ Kirim" (receipt),
   "− Chiqim" (take out), "⇄" (move to another warehouse), "✎" (edit) and "📜" (the product page). The product name opens
   the product page too. A receipt can name the supplier and the invoice number (both optional); who took the goods can be written in the note of a dispatch. A row can be renamed, and
-  it can be removed only when it is empty (it is then deactivated; its history stays).
+  it can be removed only when it is empty (it is then deactivated; its history stays). "＋ Tovar qo'shish" adds a new
+  product or one from the catalogue: a search box above that list finds it by name, code or barcode, and a product
+  already in the row is named as such instead of being offered again. The two QR label dialogs have the same search.
 - **Ostatka:** all stock of the chosen warehouse by row, with search, a "only low or empty" filter and CSV downloads
   (this warehouse, or all warehouses).
 - **Haftalik hisobot:** saves the stock of all warehouses once per week (the week's key is its Monday) and downloads
