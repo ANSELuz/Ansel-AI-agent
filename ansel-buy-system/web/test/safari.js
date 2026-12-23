@@ -15,6 +15,12 @@ async function driver(method, url, body) {
   if (value && value.error) throw new Error(`${url}: ${value.error} ${value.message}`);
   return value;
 }
+// Ekrandan chiqib turgan elementlar (o'zi suriladigan qatorlar hisobga kirmaydi)
+const WIDE = `return [...document.querySelectorAll('main *')].filter((el) => {
+  if (el.getBoundingClientRect().right <= innerWidth + 1) return false;
+  for (let up = el.parentElement; up && up !== document.body; up = up.parentElement) if (getComputedStyle(up).overflowX !== 'visible') return false;
+  return true;
+}).slice(0, 6).map((el) => el.tagName + '.' + el.className + ' ' + Math.round(el.getBoundingClientRect().right) + ' "' + el.textContent.trim().slice(0, 40) + '"').join('; ') || 'main ichida emas'`;
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 (async () => {
@@ -56,7 +62,7 @@ const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
       await js('App.go(arguments[0])', name);
       await sleep(250);
       const wide = await js('return document.documentElement.scrollWidth - innerWidth');
-      say(wide <= 0, `${name}${wide > 0 ? `: eniga ${wide}px sig'madi` : ''}`);
+      say(wide <= 0, `${name}${wide > 0 ? `: eniga ${wide}px sig'madi — ${await js(WIDE)}` : ''}`);
       await shot(name.replace(/-.*/, ''));
     }
 

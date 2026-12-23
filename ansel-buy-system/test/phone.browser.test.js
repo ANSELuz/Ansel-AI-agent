@@ -188,6 +188,8 @@ inBrowser('telefonda', {
   'Android: zaxira fayli Telegramdan ochiladi': async (open) => {
     const other = await open('demo', { ...PHONE, init: [androidShell] });
     const file = await other.page.evaluate(() => JSON.stringify(Core.exportData(App.state, Date.now())));
+    const count = await other.page.evaluate(() => App.state.sales.size); // namunada kunga qarab o'zgaradi
+    assert.ok(count > 20);
     await other.done();
 
     const shop = await open('empty', { ...PHONE, init: [androidShell] });
@@ -196,20 +198,20 @@ inBrowser('telefonda', {
     const give = () => page.evaluate((text) => { window.told.given = text.match(/[^]{1,50000}/g); App.openFile(); }, file);
     await give();
     await page.waitForSelector('dialog');
-    assert.match(await shop.text('dialog'), /Zaxiradan tiklash.*17 ta tovar, 7 ta mijoz, 68 ta sotuv/);
+    assert.match(await shop.text('dialog'), new RegExp(`Zaxiradan tiklash.*17 ta tovar, 7 ta mijoz, ${count} ta sotuv`));
     await dialog.locator('[data-act="close-dialog"]').first().tap();
     await shop.noDialog();
     assert.equal(await page.evaluate(() => App.state.products.size), 1);
     await give();
     await shop.save();
-    await becomes(() => page.evaluate(() => App.state.sales.size), 68);
+    await becomes(() => page.evaluate(() => App.state.sales.size), count);
     assert.match((await told(page)).files[0].name, /tiklashdan-oldin/);
     await shop.noDialog();
 
     // Boshqa fayl ochilsa, hech narsa o'zgarmaydi
     await page.evaluate(() => { window.told.given = ['{"boshqa":1}']; App.openFile(); });
     await page.waitForSelector('#toast.error');
-    assert.equal(await page.evaluate(() => App.state.sales.size), 68);
+    assert.equal(await page.evaluate(() => App.state.sales.size), count);
     await shop.done();
   },
 

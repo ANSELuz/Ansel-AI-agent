@@ -22,7 +22,7 @@ fs.mkdirSync(out, { recursive: true });
 function adb(...args) {
   for (let i = 0; ; i++) {
     try {
-      return execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
+      return execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], timeout: 180000 });
     } catch (err) {
       const lost = /device (offline|'.*' not found|still)|no devices|error: closed|protocol fault/.test(err.stderr) || (err.status === 255 && !err.stdout && !err.stderr);
       if (!lost || i === 6) throw err;
@@ -223,7 +223,8 @@ async function shot(name) {
   await sleep(700);
   fs.writeFileSync(path.join(out, `${String(pictures += 1).padStart(2, '0')}-${name}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }));
 }
-const start = () => sh(`am start -W -n ${APP}/.MainActivity`);
+// Android 8 da "am start -W" ba'zan javobsiz qotib qoladi, ilova esa ochilgan bo'ladi: buni keyingi qadam baribir tekshiradi
+const start = () => quiet(`timeout 20 am start -W -n ${APP}/.MainActivity`);
 const files = () => quiet(`ls "${FOLDER}"`).split('\n').filter(Boolean);
 const sizes = () => js(() => ({ mahsulot: App.state.products.size, sotuv: App.state.sales.size, kassa: App.state.kassa.cash }));
 
