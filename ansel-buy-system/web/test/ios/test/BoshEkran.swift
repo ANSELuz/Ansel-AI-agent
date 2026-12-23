@@ -15,6 +15,14 @@ final class BoshEkran: XCTestCase {
 
     override func setUp() { continueAfterFailure = true }
 
+    /// Klaviatura ustidagi qatorning tugmasi: "Next" keyingi maydonga o'tkazadi, "Done" klaviaturani yopadi.
+    /// Klaviatura ochiqligida maydonning joyi noto'g'ri aytiladi (sahifa surilgan bo'ladi), shuning uchun maydon bosilmaydi
+    private func bar(_ name: String) throws {
+        let button = app.buttons.matching(NSPredicate(format: "label ==[c] %@ OR identifier ==[c] %@", name, name)).firstMatch
+        try wait(button, "klaviatura ustidagi \(name)", 5).tap()
+        sleep(1)
+    }
+
     // MARK: - Yordamchilar
 
     /// owner berilsa, undagi hamma narsaning ro'yxati ham yoziladi
@@ -142,19 +150,21 @@ final class BoshEkran: XCTestCase {
         step("tovar qo'shiladi, klaviatura oynani buzmaydi") {
             try tab("Katalog")
             try find("Yangi tovar", in: app).tap()
-            let name = try field("Nomi")
-            name.tap()
-            sleep(1)
+            _ = try field("Nomi") // kursor unda turadi, klaviatura o'zi ochiladi
+            sleep(2)
             let tip = app.buttons["Continue"] // klaviaturaning birinchi ochilishdagi maslahati
             if tip.exists { tip.tap() }
-            name.typeText("Stul Milano")
+            app.typeText("Stul Milano")
             shot("klaviatura", app)
-            for (label, value) in [("Sotuv narxi", "420000"), ("Hozir nechta bor", "10")] {
-                let input = try field(label)
-                input.tap()
-                input.typeText(value)
-            }
-            shot("tovar-toldirildi")
+            try bar("Next") // kelish narxi
+            try bar("Next") // sotuv narxi
+            app.typeText("420000")
+            shot("narx")
+            try bar("Next") // hozir nechta bor
+            app.typeText("10")
+            shot("qoldiq")
+            try bar("Done")
+            shot("tovar-toldirildi", app)
             try find("Saqlash", in: app).tap()
             sleep(2)
             try find("Stul Milano", in: app)
