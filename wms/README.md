@@ -561,6 +561,7 @@ to them open the nearest screen.
 - **Move:** moves the whole label quantity to any place, including another warehouse. Posts a transfer (KCH) with the label code as reference.
 - **Write-off (spisanie):** manager or administrator. Posts an adjustment (TZT) of minus the label quantity, reference `SPISANIE QR <code>`, with the reason. The label stays in the database with status "written off".
 - **Delete:** manager or administrator. Marks the label deleted and records who did it. Nothing is removed; the goods do not change.
+- **On the product page** only the labels in use are listed; written-off and deleted ones stay in Tarix.
 - **History:** every event is kept in `qr_tag_events` (created, moved, edited, written off, deleted) with the name of the person who did it. Tarix has a "QR yorliqlar" view (who added, last changed, wrote off or deleted each label) and a "Spisanie" filter for write-off movements.
 - **Stock value:** `stock_value_by_warehouse()` (managers and administrators) gives quantity × cost price per warehouse in so'm. Dollar amounts use the **USD rate typed in by a manager** (`set_usd_rate`); every rate change is kept in `exchange_rates`. The app does not fetch a rate from the internet.
 - **Transfers between warehouses:** the transfer form already lists the places of every warehouse; a label move uses the same ledger rule.

@@ -387,7 +387,6 @@ export const RU = {
   "O‘chirilgan": "Удалено",
   "Spisanie": "Списание",
   "Kim qo‘shdi": "Кто добавил",
-  "Kim o‘chirdi / spisdi": "Кто удалил / списал",
   "QR yorliq yo‘q": "QR-меток нет",
   "Harakat yo‘q": "Движений нет",
   "Ombor qiymati (hammasi)": "Стоимость склада (всего)",

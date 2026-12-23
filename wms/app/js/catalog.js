@@ -201,7 +201,9 @@ export async function productView(c) {
       done: () => c.reload() }) }, label);
   // Removing it. A product that was ever moved or labelled is kept for its history.
   const used = history.length > 0 || tags.length > 0;
-  const label = tags.find((x) => x.status === 'active' && !x.deleted_at) || null;
+  // Only the labels in use are listed: a written-off or deleted one is not shown with the product (Tarix keeps it).
+  const live = tags.filter((x) => x.status === 'active' && !x.deleted_at);
+  const label = live[0] || null;
   const removeButton = () => el('button', { type: 'button', class: 'btn danger', 'data-test': 'act-remove',
     onclick: () => removeProduct(p, { total, used, label }) }, t('O‘chirish'));
   // No goods are posted to a removed product (the server refuses), so it offers only to come back.
@@ -241,18 +243,15 @@ export async function productView(c) {
           el('p', { class: 'where-total', 'data-test': 'product-total' }, t('Jami qoldiq: {qty} {unit}', { qty: fmtQty(total), unit })))
       : el('p', { class: 'muted' }, t('Qoldiq yo‘q')));
 
-  // Then: the labels on this product (a deleted label stays in the list, with who deleted it).
+  // Then: the labels on this product.
   const labels = el('section', { class: 'card', 'data-test': 'product-labels' },
     el('h2', {}, t('QR yorliqlar')),
     table([
       { label: t('Kod'), render: (r) => el('a', { href: '#/tag/' + encodeURIComponent(r.code), 'data-test': 'label-link' }, r.code) },
       { label: t('Joy'), render: (r) => places.get(r.location_id) || '—' },
       { label: t('Miqdor'), num: true, render: (r) => fmtQty(r.qty) + ' ' + unit },
-      { label: t('Holat'), render: (r) => (r.deleted_at ? badge(t('O‘chirilgan'), 'gray')
-        : r.status === 'written_off' ? badge(t('Spisanie'), 'bad') : badge(t('Faol'), 'ok')) },
       { label: t('Kim qo‘shdi'), render: (r) => r.created_by_name || '—' },
-      { label: t('Kim o‘chirdi / spisdi'), render: (r) => r.deleted_by_name || r.written_off_by_name || '—' },
-    ], tags, { empty: t('QR yorliq yo‘q') }));
+    ], live, { empty: t('QR yorliq yo‘q') }));
 
   // Details: the picture, the codes, the cost price in so'm and dollars.
   const details = el('section', { class: 'card', 'data-test': 'product-details' },

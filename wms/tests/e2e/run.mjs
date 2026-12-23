@@ -1316,6 +1316,8 @@ async function main() {
       await waitDb(() => dbStock('B-01'), before - 2, 'B-01 after the write-off');
       expect((await MQ.textContent('[data-test=tag-history]')).includes('Menejer Test'), 'the history does not name the manager');
       expect(/Spisat qilindi/.test(await MQ.textContent('[data-test=tag-history]')), 'the history has no write-off line');
+      await openProduct(MQ, 'TEST-1');
+      expect(!(await MQ.textContent('[data-test=product-labels]')).includes(labelCode), 'a written-off label is still listed with the product');
     });
 
     await check('transactions: the write-off is a movement in the history with the label code, under the write-off filter', async () => {
@@ -1336,6 +1338,8 @@ async function main() {
       await waitText(MQ, '#view', new RegExp(labelCode));
       const line = await MQ.locator('[data-test=label-row]', { hasText: labelCode }).innerText();
       expect(line.includes('Menejer Test'), 'the label log does not name who deleted the label');
+      await openProduct(MQ, 'TEST-1');
+      expect(!(await MQ.textContent('[data-test=product-labels]')).includes(labelCode), 'a deleted label is still listed with the product');
     });
 
     await check('stock value: the manager sees the stock in so\'m and in dollars; the dollar rate is typed in and the dollar amount follows it', async () => {
@@ -1990,9 +1994,13 @@ async function main() {
       expect(tag.status === 200, `create_qr_tag: ${tag.status} ${JSON.stringify(tag.json)}`);
       await post('dispatch', 2);
       await stopped(/faol QR yorliq bor/);
+      const listed = () => M.textContent('[data-test=product-labels]');
+      expect((await listed()).includes(tag.json.code), 'a label in use is not listed with its product');
       const gone = await rpc('delete_qr_tag', { p_tag: tag.json.id,
         p_expected_version: (await db.query('select version from qr_tags where id = $1', [tag.json.id])).rows[0].version }, mgT);
       expect(gone.status === 200, `delete_qr_tag: ${gone.status} ${JSON.stringify(gone.json)}`);
+      await openProduct(M, 'RM-2');
+      expect(!(await listed()).includes(tag.json.code), 'the deleted label is still listed with its product');
 
       // A used product: listed only under "O'chirilgan", and the AI report no longer orders it.
       await go(M, 'ai', 'AI yordamchi');
